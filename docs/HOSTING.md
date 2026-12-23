@@ -20,7 +20,7 @@ Where the game is served from, what it loads, and what to do if that has to chan
 
 ## Limits
 
-- **GitHub Pages** has a soft limit of about 100 GB a month. On a first visit the start screen takes 1.1 MB from it, more than half of that for its pictures. A first match brings that to about 4.5 MB without sound and 8 to 9 MB with sound and music, so the limit is some 12,000 new players a month. Returning players fetch next to nothing.
+- **GitHub Pages** has a soft limit of about 100 GB a month. On a first visit the start screen takes 1.1 MB from it, more than half of that for its pictures. A first match brings that to about 3 MB without sound and 6.5 to 7.5 MB with sound and music, so the limit is some 14,000 new players a month. Returning players fetch next to nothing.
 - **`raw.githubusercontent.com` limits each visitor**, not the site. Someone who opens the whole field guide quickly on a first visit can be slowed down: portraits then come late.
 - **PeerJS's public server** is run by volunteers. If it is down, no new rooms can be made. `?peer=` points at a server of your own.
 

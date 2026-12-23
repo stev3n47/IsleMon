@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.0.1: a smaller first download
+
+- **The first match downloads 1.5 MB less:** 3 MB instead of 4.5 without sound, 6.5 instead of 8 with it. The game used to fetch twelve big effects that only Pokémon Arena's Battle plays. Everything you see in a match is as it was.
+
 ## 2.0.0: a game of its own
 
 - **IsleMon is its own game now**, at its own address and in its own repository. It plays exactly as the Royale did in Pokémon Arena 1.129.0: the same island for the same number, the same Pokémon, moves, items, storm and rivals.

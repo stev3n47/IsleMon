@@ -116,7 +116,7 @@ node tests/run.js
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages | node |
 | `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection. `--shots <folder>` keeps pictures | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |
-| `run.js code` | Names used where they may not be, and the usual slips (the layer check) | ESLint 9 |
+| `run.js code` | Every script can be read, the big effects that play are fetched, names used where they may not be, and the usual slips (the layer check) | ESLint 9 for the last two |
 
 The rest of `tests/` is what these share: `load.js` puts the game into node, `player.js` is the stand-in player, `server.js` serves the page and brings rooms together, and `many.js` runs several cases side by side.
 

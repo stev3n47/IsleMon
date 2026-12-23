@@ -4,7 +4,7 @@
 //   node tests/run.js files code     only these: files, code, match, net, browser
 //
 //   files     the version number is the same everywhere, every file and every link in the documents is there, the shared code is as it came
-//   code      every script can be read, and the layer check (docs/CODE.md); it needs ESLint 9:  npm install --no-save eslint@9
+//   code      every script can be read, the big effects that play are fetched, and the layer check (docs/CODE.md); that one needs ESLint 9:  npm install --no-save eslint@9
 //   match     whole matches in node                      match.js
 //   net       online matches in node                     net.js
 //   browser   the page as people use it                  browser.js, needs Playwright
@@ -34,6 +34,9 @@ const PARTS = {
     const wrong = []; ['sw.js'].concat(walk('js'), walk('tests'), walk('tools')).filter(function (f) { return /\.js$/.test(f); }).forEach(function (f) {
       try { new vm.Script('(function () {' + fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^#!.*/, '') + '\n})', { filename: f }); } catch (e) { wrong.push(f + ': ' + e.message); } });
     say(!wrong.length, 'every script can be read', wrong.join('\n'));
+    const has = require('./load.js').load().run('brGame.efx'), used = {}; walk('js/royale').forEach(function (f) { for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/efkPlay\('(\w+)'/g)) used[m[1]] = f; }); // (one that is not on the list is not fetched, and never shows)
+    const un = Object.keys(used).filter(function (k) { return has.indexOf(k) < 0; }).map(function (k) { return k + ', played in ' + used[k] + ', is not in efx (js/royale/game.js)'; }), idle = has.filter(function (k) { return !used[k]; }).map(function (k) { return k + ' is in efx (js/royale/game.js), but nothing plays it'; });
+    say(!un.length && !idle.length, 'the big effects it plays are the ones it fetches', un.concat(idle).join('\n'));
     const es = [process.env.ESLINT, path.join(ROOT, 'node_modules', '.bin', 'eslint')].find(function (f) { return f && fs.existsSync(f); });
     if (!es) return skip('layer check', 'it needs ESLint 9 (npm install --no-save eslint@9)');
     const r = cp.spawnSync(es, ['-c', 'tools/eslint.config.mjs', 'js', 'sw.js'], { cwd: ROOT, encoding: 'utf8' }); say(r.status === 0 && !r.stdout.trim(), 'layer check', r.stdout + r.stderr);
