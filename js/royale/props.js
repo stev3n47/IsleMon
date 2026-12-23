@@ -152,13 +152,7 @@ function islDrawProp(g, p, t, fade) {
     g.globalAlpha = 1; return; }
   const big = p.tall, w = islPropW(p), hop = GS.length ? Math.round(gsLift(p.x, p.y)) : 0; // (hop: a ground shock passing under it)
   g.fillStyle = 'rgba(0,0,0,.24)'; g.beginPath(); g.ellipse(p.x + 3, p.y - 2, Math.max(8, w * (big ? 0.34 : 0.4)), big ? 7 : 4, 0, 0, 6.2832); g.fill();
+  const lq = ltTop(p), lh = lq ? islPropH(p) : 0; if (lq) { g.save(); g.transform(1, 0, -lq / lh, 1, lq / lh * p.y, 0); } // (shaken: light.js)
   const sw = islSwayAmp(p); if (sw) atlSway(g, p.k, p.x, p.y - hop, p.s || undefined, sw, performance.now() / 1000); else atl(g, p.k, p.x, p.y - hop, p.s || undefined); // (leaning in the wind)
-  g.globalAlpha = 1;
-}
-let islSkirtC = null;
-function islSkirt(g, x, y, w) { // tall-grass blades over the feet of anyone standing in a patch
-  if (!islSkirtC) { const c = document.createElement('canvas'); c.width = 34; c.height = 14; const q = c.getContext('2d');
-    for (let i = 0; i < 9; i++) { const bx = i * 4 - 1, top = 1 + (i * 5) % 4; q.fillStyle = i % 2 ? '#2e7a3c' : '#3c9446'; q.beginPath(); q.moveTo(bx, 14); q.lineTo(bx + 2.5, top); q.lineTo(bx + 5, 14); q.fill(); q.fillStyle = '#7cc86a'; q.fillRect(bx + 2, top + 1, 1, 3); }
-    islSkirtC = c; }
-  g.drawImage(islSkirtC, Math.round(x - w / 2), Math.round(y - 10), w, 14);
+  if (lq) g.restore(); g.globalAlpha = 1;
 }

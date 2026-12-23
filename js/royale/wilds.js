@@ -130,7 +130,7 @@ function brWildFlee(B, w, t) { // a shy wild Pokemon runs from trainer t; Abra a
   if (!(w.fleeT > 0) && brNear(B, P.x, P.y)) brTxt(B, P.x, P.y - 44, '!', '#8fd0ff', true, P.y);
   w.fleeT = Math.max(w.fleeT, 100 + Math.floor(Math.random() * 60)); w.fleeFrom = t; w.fleeCd = Math.max(w.fleeCd, 300);
 }
-function brWildDownFx(B, w) { const D = w.poke; if (brNear(B, D.x, D.y)) { cry(brVo(D), 0.8, w.raid ? 0.35 : 0.16); burstParts(D.m.ty[0], D.x, D.y - 14, w.raid ? 30 : 10); sfx('ko'); pfxPlay('spawn/poof', D.x, D.y + 2); } }
+function brWildDownFx(B, w) { const D = w.poke; feelOut(B, D, !!w.raid); if (brNear(B, D.x, D.y)) { cry(brVo(D), 0.8, w.raid ? 0.35 : 0.16); burstParts(D.m.ty[0], D.x, D.y - 14, w.raid ? 30 : 10); sfx('ko'); pfxPlay('spawn/poof', D.x, D.y + 2); } }
 function brWildDown(B, w, src) { // a wild Pokemon fainted: experience for whoever did it, and the raid's prize
   const D = w.poke; D.hp = 0; D.faintT = 30; D.st = null; D.cast = D.act = null; D.z = 0; D.nap = 0; D.seed = D.grip = null; w.alive = false; w.cap = null;
   brWildDownFx(B, w); w.gone = -2;

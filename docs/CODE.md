@@ -29,6 +29,7 @@ A name used where it may not be shows as "not defined".
 - **Who is who.** `BR.self` is you and `BR.others` the rivals: trainers `t` with a party `t.party`, a pen, a bag, and the Pokémon that is out, `t.poke`. `BR.wilds` are the wild ones. `BR.all` is everything that can be hit.
 - **Chance.** Each part of the setup draws from its own row of random numbers: `brWith(brRng(seed, k), f)`. That is why one number gives the same match everywhere. If you add something to the setup, give it a `k` nobody uses; a draw from another part's row changes every match after it.
 - **Moves.** `BRM` is the shared list `MOVES` as this game plays it: other ranges and speeds, and special kinds (charging, holding, building up, blowing up). Moves travel between browsers as their place in the list, so new ones go at the end.
+- **Looks only watch.** `meadow.js`, `feel.js` and `light.js` are stepped by `feelTick()`, once a step but outside `brStep()`. Where something inside a step calls them (`feelHit`, `mdMark`, `ltShake` …), they only take a note: no random numbers, no change to the match. That is what keeps one number the same match everywhere, and `node tests/match.js 8 --hash` shows it.
 - **Online.** `RN` holds an online match and is null in any other. Every browser runs the whole match, and for each thing one of them decides ([ONLINE.md](ONLINE.md)).
 
 In the browser's console all of this is at hand: `BR.self.bag`, `BR.zone`, `brSeedQ = 8; brLaunch()`.
@@ -43,9 +44,13 @@ The second line of every file says what it is for. The game:
 | `trainers.js` | The trainers, their faces, and the walking sprites of their Pokémon |
 | `island.js` | A new island for every match: coast, towns, routes, woods and landmarks from one number |
 | `ground.js` | The ground, painted texel by texel from our own colour ramps, and the marks fights leave on it |
+| `pixel.js` | Drawing on the island's own pixel grid (2 px of the world to a pixel): layers, ellipses, rings, the pixel letters, health bars, attack warnings |
+| `meadow.js` | Long grass and flowers, drawn blade by blade: wind, whoever walks through, burnt, cut and frozen patches |
+| `feel.js` | Weight: squash and stretch, held frames, the camera's kick, footprints, dust, cast shadows |
+| `light.js` | The storm's wall and rain, the time of day, lamps, trees that shake, smoke, sparrows, butterflies and fireflies |
 | `places.js` | Building interiors, walls and doors, walking, finding a way for the rivals, and ground kept ready in chunks |
 | `sea.js` | The surf, the sea's crests, and water that ripples round whatever moves in it |
-| `props.js` | What floats on the water, buildings and other props, trees that sway, the skirts of the island |
+| `props.js` | What floats on the water, buildings and other props, trees that sway |
 | `combat.js` | Fights: levels, strength, aiming, hits, status and knockback |
 | `moves.js` | Patches, holds, rampages, seeds, and moves that charge, build up or blow up |
 | `items.js` | Tables: items, held items, TMs, learnsets, evolutions, habitats, wild tempers and rides |
@@ -89,7 +94,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the field guide; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the field guide, `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -146,7 +151,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 ## Releasing a version
 
 1. Write what changed at the top of [CHANGELOG.md](CHANGELOG.md), for the people who play. If the game works differently now, change [GAME.md](GAME.md) and the game's own How to play (in `index.html`) with it; [ONLINE.md](ONLINE.md) for what travels between browsers, and [ASSETS.md](ASSETS.md) for a new picture or sound.
-2. `node tools/release.js 2.1.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
+2. `node tools/release.js 2.2.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
 3. `node tests/run.js`.
 4. Commit and push to `main`. GitHub Pages has it online a minute or two later, and an open page offers to update.
 

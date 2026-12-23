@@ -5,13 +5,14 @@ function brRender(B) {
   const outNow = !B.self.alive || !!B.won || !!(RN && RN.over); if (outNow !== !!B.outCls) { B.outCls = outNow; $('battle').classList.toggle('brout', outNow); } // touch controls step aside for the results
   const noStk = B.ph === 'pick' || B.self.sky === 1; if (noStk !== !!B.stkCls) { B.stkCls = noStk; $('battle').classList.toggle('brnostk', noStk); } // and for the starter card and the airship (a tap anywhere jumps)
   const M = B.map; B.zoom = brZoom(B.zk); fxAr = 1; pfxTick(B.t); B.uiP = B.ui.slice(); B.ui.length = 0; B.covP = B.cov || []; B.cov = []; // (uiP: last frame's tap targets, so the waypoint arrow can keep off buttons drawn after it) the shared effects take the forest's light and dust
-  const zt = B.zoom, shk = st.shake && (!paused || RN) && !B.mgr ? B.shake : 0, shkX = shakeX(shk), shkY = shakeY(shk); // SHAKE OFF holds the camera still here too
+  const zt = B.zoom, shk = st.shake && (!paused || RN) && !B.mgr ? B.shake : 0, KC = paused && !RN ? { x: 0, y: 0 } : feelCam(), shkX = shakeX(shk) + KC.x, shkY = shakeY(shk) + KC.y; // SHAKE OFF holds the camera still here too
   const VR = B.vr = !B.self.alive && !B.specOn && !B.won && B.outT > 0 ? null : (!B.self.alive && B.spec ? B.spec : B.self).room || null; // the room on screen, if any (none while the camera pulls back over the island when you are out)
   const z = zt;
   const SO = !!st.stk, SA = SO && !VR ? B.ca || 0 : 0, turned = SA !== 0; B.sa = SA; gsOff = turned; if (SO) { STK.frame(B.ca || 0, B.caT || 0); if (B.ph !== 'play' || B.self.sky) STK.prebake(M, 8); if (B.ship && B.ph === 'pick') STK.ship(B.ship.a); } // the stacked view, and how far its camera is turned (indoors: never)
   const DG = Math.hypot(vw, vh) / 2, cx = B.camX + shkX, cy = B.camY + shkY, halfW = (turned ? DG : vw / 2) / z + 40, halfH = (turned ? DG : vh / 2) / z + 40, x0 = cx - halfW, x1 = cx + halfW, y0 = cy - halfH, y1 = cy + halfH; // (turned: the whole circle the screen sweeps)
   const ox = Math.round((vw / 2 - cx * z) * dpr), oy = Math.round((vh * 0.5 - cy * z) * dpr);
   const cs = Math.cos(SA), sn = Math.sin(SA), zd = z * dpr, gE = (vw / 2 - z * (cs * cx - sn * cy)) * dpr, gF = (vh * 0.5 - z * (sn * cx + cs * cy)) * dpr; // (unturned, all three below are the plain world transform)
+  pxView(cs, sn, cx, cy, z);
   const ground = function () { ctx.setTransform(zd * cs, zd * sn, -zd * sn, zd * cs, Math.round(gE), Math.round(gF)); }; // the ground, turned about the camera
   const body = function () { ctx.setTransform(zd * cs, zd * sn, -zd * sn, zd * cs, Math.round(gE - 12 * zd * sn), Math.round(gF + 12 * zd * (cs - 1))); }; // the same, at a body's height (shots, beams and effects fly 12 px up the screen from the feet)
   const up = function (x, y, h) { h = h || 0; const dx = x - cx, dy = y + h - cy; ctx.setTransform(zd, 0, 0, zd, Math.round((vw / 2 + z * (cs * dx - sn * dy - x)) * dpr), Math.round((vh * 0.5 + z * (sn * dx + cs * dy - h - y)) * dpr)); }; // standing up at (x, y): it goes where the turned ground puts (x, y + h), h px up
@@ -25,6 +26,8 @@ function brRender(B) {
   islCrests(G, M, B.t, x0, y0, x1, y1); islWaves(G, M, B.t, x0, y0, x1, y1); // the sea's crests and the surf
   const wq = turned ? Math.max(vw, vh) / (2 * z) + 40 : 0, wvOn = turned ? brWater(B, VR, cx - wq, cy - wq, cx + wq, cy + wq) : brWater(B, VR, x0, y0, x1, y1); if (wvOn) wvDraw(G); // ripples and wakes
   if (wvOn && !turned) brDrawFloats(B); // lily pads, leaves and driftwood
+  if (!VR) feelPrints(G, B, x0, y0, x1, y1);
+  if (!VR) mdDraw(G, B, M, x0, y0, x1, y1, performance.now() / 1000); // what grows, moving
   if (SO && !VR) STK.shadows(G, M, x0, y0, x1, y1); // the stacks' shadows
   if (!VR) clDraw(G, x0, y0, x1, y1, performance.now() / 1000, 1); // cloud shadows drifting over
   if (turned) { STK.groundEnd(); ground(); if (wvOn) brDrawFloats(B); }
@@ -36,12 +39,11 @@ function brRender(B) {
   // Pokemon Center mats, and your aim along the ground
   const mats = VR ? B.ccIn.filter(function (c) { return c.room === VR; }) : B.centers;
   for (let i = 0; i < mats.length; i++) { const C = mats[i]; if (Math.abs(C.x - cx) > halfW || Math.abs(C.y - cy) > halfH) continue; const ready = B.self.pcCd <= 0;
-    ctx.globalAlpha = ready ? 0.5 + Math.sin(B.t * 0.08) * 0.15 : 0.25; ctx.fillStyle = '#ff8ab0'; ctx.beginPath(); ctx.ellipse(C.x, C.y, 18, 8, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = ready ? 0.9 : 0.4; ctx.fillStyle = '#ffffff'; ctx.fillRect(C.x - 6, C.y - 1.5, 12, 3); ctx.fillRect(C.x - 1.5, C.y - 4, 3, 8); ctx.globalAlpha = 1; }
+    ctx.globalAlpha = ready ? 0.55 : 0.25; pxEll(ctx, C.x, C.y, 18, 8, '#ff8ab0'); if (ready) { ctx.globalAlpha = 0.9; pxRing(ctx, C.x, C.y, 21, 10, '#ff8ab0', RMQ.matches ? undefined : B.t / 6); } ctx.globalAlpha = ready ? 0.9 : 0.4; ctx.fillStyle = '#ffffff'; ctx.fillRect(C.x - 6, C.y - 1.5, 12, 3); ctx.fillRect(C.x - 1.5, C.y - 4, 3, 8); ctx.globalAlpha = 1; }
   brDrawLoot(B, x0, y0, x1, y1, turned ? up : null);
   const me = B.self, mp = me.poke; if (turned) body();
   if (me.alive && !me.sky && !me.ride && mp && mp.hp > 0 && useMouse && mouseAim && !B.won) { const a = brAimPt(B, me), dx = a.x - mp.x, dy = a.y - (mp.y - 12), d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, ex = mp.x + ux * 62, ey = mp.y + uy * 62;
-    ctx.globalAlpha = 0.55; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(mp.x + ux * 16, mp.y + uy * 16); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]);
-    ctx.beginPath(); ctx.moveTo(ex + ux * 8, ey + uy * 8); ctx.lineTo(ex - uy * 6, ey + ux * 6); ctx.lineTo(ex + uy * 6, ey - ux * 6); ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.globalAlpha = 0.75; pxDots(ctx, mp.x, mp.y, ux, uy, 16, 60, RMQ.matches ? 0 : B.t * 0.25); pxArrow(ctx, ex + ux * 4, ey + uy * 4, Math.atan2(uy, ux) + (turned ? SA : 0), '#ffffff'); ctx.globalAlpha = 1; }
   // one y-sorted list of scenery, trainers and Pokemon, so you can walk behind a tree or a house. Eliminated trainers stay for elimT frames so the fade can play.
   const ents = brEnts; ents.length = 0;
   if (!VR) for (let cj = Math.max(0, Math.floor(y0 / ISL_CH)); cj <= Math.min(ISL_NCH - 1, Math.floor((y1 + 180) / ISL_CH)); cj++)
@@ -60,6 +62,8 @@ function brRender(B) {
       e._k = sn * (x - cx) + cs * (y - cy) + k; }
     ents.sort(function (a, b) { return a._k - b._k; }); }
   else ents.sort(function (a, b) { return a.y - b.y; });
+  if (SO && !VR) feelShades(B, ents, cs, sn, up); for (let i = 0; i < ents.length; i++) { const t = ents[i].t, P = ents[i].e === 2 ? t.poke : null; if (P && P.hp > 0 && (!t.self || brOwnTell(P)) && !t.cap && !t.mnt && (P.cast || (P.act && (P.act.k === 'rage' || P.act.k === 'roll')))) brTell(B, t); } pxTells(ctx); // every wind-up, marked on the ground under everybody (since 1.122.0 with the camera turned too: the marks had pointed the way they would with it straight)
+  if (turned) body(); else ctx.setTransform(zd, 0, 0, zd, ox, oy);
   B.mntTag = null; let meHid = false, meDr = null; const swT = performance.now() / 1000, mdx = me.x - cx, mdy = me.y - cy, msx = cs * mdx - sn * mdy, msy = sn * mdx + cs * mdy;
   const hi = (me.ride && me.ride.k === 'fly') || (me.sky && me.z > 60); // up in the air nothing stands in front of you (since 1.121.0 on a sky taxi and on the way down too: houses had gone see-through under you)
   const peek = []; // rivals and Pokemon near the middle of the screen: a tall tree or a house over one of them goes see-through too, so nothing fights you unseen (since 1.55.0; a sneaking trainer stays hidden)
@@ -74,8 +78,8 @@ function brRender(B) {
         const pc = STK.pic(S, SA);
         const fade = me.alive && !hi && S.H > 12 && msy < ey - 2 && msy > ey - (S.H * STK.V + 8) && Math.abs(msx - ex) < pc.w * 0.42; if (fade) meHid = true;
         let fade2 = fade; if (!fade && S.H > 12) for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.sy < ey - 2 && q.sy > ey - (S.H * STK.V + 8) && Math.abs(q.sx - ex) < pc.w * 0.42) { fade2 = true; break; } }
-        const amp = islSwayAmp(e), zy = e.y * 1.41421356, top = amp ? amp * (Math.sin(swT * 1.25 + e.x * 0.031 + zy * 0.017) + 0.4 * Math.sin(swT * 2.7 + zy * 0.05)) : 0, hp = S.H * STK.V, hop = GS.length ? Math.round(gsLift(e.x, e.y)) : 0;
-        ctx.globalAlpha = fade2 ? 0.42 : 1; ctx.setTransform(zd, 0, 0, zd, Math.round(sx * dpr), Math.round((sy - hop * z) * dpr)); STK.draw(ctx, pc, top, hp, cs, sn);
+        const amp = islSwayAmp(e), zy = e.y * 1.41421356, top = amp ? amp * (Math.sin(swT * 1.25 + e.x * 0.031 + zy * 0.017) + 0.4 * Math.sin(swT * 2.7 + zy * 0.05)) : 0, tq = top + ltTop(e), hp = S.H * STK.V, hop = GS.length ? Math.round(gsLift(e.x, e.y)) : 0;
+        ctx.globalAlpha = fade2 ? 0.42 : 1; ctx.setTransform(zd, 0, 0, zd, Math.round(sx * dpr), Math.round((sy - hop * z) * dpr)); STK.draw(ctx, pc, tq, hp, cs, sn);
         if (e.stg > 0) { const hx = (Math.abs(cs) * e.w + Math.abs(sn) * e.d) / 2, fy = (Math.abs(sn) * e.w + Math.abs(cs) * e.d) / 2; ctx.strokeStyle = 'rgba(28,20,14,' + (0.3 + e.stg * 0.14).toFixed(2) + ')'; ctx.lineWidth = 1.6; // worn: cracks down its face, more with each stage
           for (let k = 0; k < e.stg + 1; k++) { const cx0 = -hx * 0.8 + Math.abs((e.y * 7 + k * 41) % 53) / 53 * hx * 1.6, cy0 = fy - 30 - k * (hp * 0.16); ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.lineTo(cx0 + 10 - k * 5, cy0 + 14); ctx.lineTo(cx0 - 4 + k * 3, cy0 + 27); ctx.stroke(); } }
         ctx.globalAlpha = 1;
@@ -88,31 +92,30 @@ function brRender(B) {
       islDrawProp(ctx, e, B.t, fade); continue;
     }
     if (e.e === 3) { if (turned) up(e.t.x, e.t.y); gzPiece(e); continue; } // a flame or a puff of a patch
-    if (e.e === 2) { const P = e.t.poke; if (P && P.hp > 0 && (!e.t.self || brOwnTell(P)) && !e.t.cap && !e.t.mnt && (P.cast || (P.act && (P.act.k === 'rage' || P.act.k === 'roll')))) { if (turned) ground(); brTell(B, e.t); } /* its wind-up, marked on the ground (since 1.122.0 with the camera turned too: the marks had pointed the way they would with it straight) */ if (turned) up(P.x, P.y); if (B.mntN && B.mntN === e.t) brMntRing(B, P);
+    if (e.e === 2) { const P = e.t.poke; if (turned) up(P.x, P.y); if (B.mntN && B.mntN === e.t) brMntRing(B, P);
       monRow(P, function () { if (e.t.cap) brDrawCap(B, e.t); else { const g = P && P.grip ? brGripped(P) : null; if (g) brGripFx(B, P, g, true); brDrawMon(B, e.t); if (g) brGripFx(B, P, g, false); if (P && P.hp > 0) { if (P.seed) brSeedFx(B, P); if (P.conf > 0) brConfFx(P, B.t); } } }); continue; }
     const t = e.t, set = scGet(t.dex); if (!set) continue; if (turned) up(t.x, t.y); const tdir = turned ? STK.rowFor(t.dir || 0, SA) : t.dir;
     const elimF = !t.alive && t.elimT > 0 ? t.elimT / 45 : 1, lift = brRideLift(t);
     const sink = !t.alive || lift ? 0 : islSinkPx(M, t.x, t.y, 8), sy = sink; // wading: down to the waterline (a rider: see brDrawRide)
-    if (!sink && !lift) { ctx.globalAlpha = 0.34 * elimF; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(t.x, t.y, 10, 4, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; }
-    if (e.self && t.alive) { const pulse = 2.5 + throb(B.t * 0.14) * 1.2; ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = pulse; ctx.beginPath(); ctx.ellipse(t.x, t.y + 1, lift ? 25 : 17, lift ? 9 : 6, 0, 0, 6.2832); ctx.stroke(); }
+    if (!sink && !lift) { ctx.globalAlpha = 0.34 * elimF; pxEll(ctx, t.x, t.y, 10, 4, '#121a36'); ctx.globalAlpha = 1; }
+    if (e.self && t.alive) pxRing(ctx, t.x, t.y + 1, lift ? 25 : 17, lift ? 9 : 6, '#ffd23f', RMQ.matches ? undefined : B.t / 5);
     const moving = !lift && Math.abs(t.vx) + Math.abs(t.vy) > 0.02, roll = t.rollT > 0;
     ctx.globalAlpha = elimF * (t.sneak && t.alive ? 0.6 : 1);
     const wash = !t.alive ? 'rgba(255,60,60,.8)' : t.hit > 6 ? 'rgba(255,255,255,1)' : t.hit > 0 ? 'rgba(255,90,90,.6)' : t.stagT > 0 && (B.t >> 1) % 2 ? 'rgba(255,240,180,.55)' : roll ? 'rgba(200,235,255,.35)' : null;
-    const trAnim = set.an.Idle || set.an.Walk, trSc = trAnim && trAnim.fw >= 32 ? 1.25 : 2, trPhase = t.dex * 0.6;
+    const trAnim = set.an.Idle || set.an.Walk, trSc = pxSc(trAnim && trAnim.fw >= 32 ? 1.25 : 2), trPhase = t.dex * 0.6;
     const hopY = !t.alive ? 0 : roll ? -Math.sin((1 - t.rollT / BR_ROLL_T) * Math.PI) * 8 : moving ? -Math.abs(Math.sin(B.t * 0.35 + trPhase)) * 2.2 : Math.sin(B.t * 0.08 + trPhase) * 0.6;
     let tx = t.x, tyD = t.y + hopY + sy, tr0 = tdir; if (lift) { const D = brDrawRide(B, t, set, turned ? SA : 0, trSc, wash, elimF); tx = D.x; tyD = D.y; tr0 = D.row; const h = t.y - tyD; t.rdH = t.rdH === undefined || Math.abs(t.rdH - h) > 60 ? h : t.rdH + (h - t.rdH) * 0.2; } /* its ride, and it in the saddle */ else {
     const clip = !!sink; if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(t.x - 120, t.y - 400, 240, 400); ctx.clip(); }
-    scDraw(ctx, set, moving ? 'Walk' : 'Idle', roll ? B.t * 3 : B.t, tdir, t.x, tyD, trSc, wash);
+    feelDraw(ctx, t, set, moving ? 'Walk' : 'Idle', roll ? B.t * 3 : B.t, tdir, t.x, tyD, trSc, wash);
     if (clip) ctx.restore(); if (sink) { ctx.globalAlpha = elimF; islWaterline(ctx, t.x, t.y + sy - sink, 9); ctx.globalAlpha = elimF * (t.sneak && t.alive ? 0.6 : 1); }
     if (roll && !sink && tkN(2) && brNear(B, t.x, t.y)) emit('dust', t.x, t.y, 2, 1, { spd: 0.7, life: 16, s: 4 });
-    if (islTerAt(M, t.x, t.y) === TT.TALL) islSkirt(ctx, t.x, t.y, 30); }
+    if (islTerAt(M, t.x, t.y) === TT.TALL) mdFront(ctx, t.x, t.y, 30); }
     if (t.alive && t.shieldT > B.t) { const a = t.pcT > 0 ? 1 : Math.min(1, (t.shieldT - B.t) / 30); ctx.globalAlpha = elimF * 0.5 * a; ctx.fillStyle = 'rgba(255,138,176,.35)'; ctx.strokeStyle = '#ff8ab0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(tx, lift ? tyD - 16 : t.y - 16, 20, 24, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); } // the Center's protection
     ctx.globalAlpha = 1;
     if (e.self) meDr = [set, moving ? 'Walk' : 'Idle', tr0, tyD, trSc, tx];
   }
   if (turned) body();
-  { const LK = me.alive && !me.sky ? brLockOk(B, me) : null; if (LK) { const p = brTgtPt(LK), r = 19 + Math.sin(B.t * 0.2) * 1.5, a0 = B.t * 0.05; ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.95; // locked on: four turning brackets
-      for (let k = 0; k < 4; k++) { const a = a0 + k * 1.5708; ctx.beginPath(); ctx.arc(p.x, p.y, r, a - 0.42, a + 0.42); ctx.stroke(); } ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; } }
+  { const LK = me.alive && !me.sky ? brLockOk(B, me) : null; if (LK) { const p = brTgtPt(LK); if (turned) up(p.x, p.y, 12); pxLock(ctx, p.x, p.y, 18 + Math.round(throb(B.t * 0.2) * 1.5), '#ffd23f'); if (turned) body(); } } // locked on: four corners round it, breathing
   { const D = held.drag, P = me.poke; if (D && D.on && me.alive && !me.ride && Math.hypot(D.dx, D.dy) >= 22 && P && P.hp > 0 && P.mv[D.i] !== undefined) { const mv = BRM[P.mv[D.i]], q = mv.q, l = Math.hypot(D.dx, D.dy) || 1, ux = (cs * D.dx + sn * D.dy) / l, uy = (cs * D.dy - sn * D.dx) / l, f = clamp((l - 22) / 60, 0.2, 1), k = mv.k; /* (back on the button: cancelled, no arrow) */
       const len = k === 'leap' || k === 'air' || k === 'burrow' || k === 'zone' ? brAimLen(mv, f) : k === 'rage' ? (mv.ring ? 0 : BR_RAGE_GO + 62) : k === 'shot' || k === 'hex' || k === 'multi' ? Math.min(360, q.spd * q.life) : k === 'beam' ? q.len : k === 'cone' ? q.range : k === 'dash' || k === 'roll' ? q.t * q.spd : k === 'melee' || k === 'flurry' || k === 'hold' ? q.range + 20 : 0;
       const x0 = P.x, y0 = P.y - 12, x1 = x0 + ux * len, y1 = y0 + uy * len, col = TCOL[mv.t]; ctx.globalAlpha = 0.55; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 6; ctx.lineCap = 'round';
@@ -121,8 +124,9 @@ function brRender(B) {
         if (k === 'leap' || k === 'air' || k === 'burrow') { ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x1, y1 + 12, q.r, q.r * 0.5, ringA(), 0, 6.2832); ctx.stroke(); } }
       if (k === 'zone' || mv.ring) { const G = mv.ring ? { x: P.x, y: P.y } : brGzAt(B, me, mv, x1, y1); if (turned) ground(); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(G.x, G.y, mv.ring || q.r, 0, 6.2832); ctx.globalAlpha = 0.18; ctx.fill(); ctx.globalAlpha = 0.75; ctx.stroke(); if (turned) body(); } // where the patch would lie (a rampage of petals: its ring)
       ctx.lineCap = 'butt'; ctx.globalAlpha = 1; } }
-  rsWatch();
+  rsWatch(); feelWatch();
   if (meHid && meDr && me.alive) { if (turned) up(me.x, me.y); ctx.globalAlpha = 0.8; scDraw(ctx, meDr[0], meDr[1], B.t, meDr[2], meDr[5], meDr[3], meDr[4], 'rgba(255,236,150,.35)'); ctx.globalAlpha = 1; } // x-ray of you through the canopy
+  if (!VR) { ltDraw(B, ents, up, x0, y0, x1, y1); if (turned) body(); else ctx.setTransform(zd, 0, 0, zd, ox, oy); } // smoke, wings, the light of the hour
   // moves: shots, beams and the shared effect layers
   brDrawBalls(B, turned ? up : null); if (turned) body();
   for (let i = 0; i < B.proj.length; i++) { const p = B.proj[i]; if (Math.abs(p.x - cx) < halfW && Math.abs(p.y - cy) < halfH) drawShot(p, B.t); }
@@ -132,25 +136,21 @@ function brRender(B) {
   pfxDrawA(); if (fxN) { if (turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); fxBlit(fxA); fxBlit(fxL, 'lighter', 0.7); if (turned) body(); } dfxDraw(ctx, false); dfxV = null; efkDraw(B.t); pfxDraw(); // (two full-screen draws saved when the layers are empty; turned, the layers took the turn in already and go on straight)
   // Storm: tint everything outside the safe circle, with a ring at the edge and the next circle dotted in while it is announced
   if (turned) ground();
-  if (B.zone.phase > 0) { const Z = B.zone, pulse = 0.5 + Math.sin(B.t * 0.07) * 0.05, dangerA = 0.3 + (Z.closing ? Math.sin(B.t * 0.3) * 0.06 : 0); // (calm: no storm yet, so nothing to tint)
+  if (B.zone.phase > 0) { const Z = B.zone, dangerA = 0.3 + (Z.closing ? Math.sin(B.t * 0.3) * 0.06 : 0); // (calm: no storm yet, so nothing to tint)
     ctx.save();
     ctx.fillStyle = 'rgba(150,52,170,' + dangerA.toFixed(3) + ')';
     if (VR) { if ((VR.dx - Z.cx) * (VR.dx - Z.cx) + (VR.dy - Z.cy) * (VR.dy - Z.cy) > Z.r * Z.r) ctx.fillRect(x0 - 100, y0 - 100, x1 - x0 + 200, y1 - y0 + 200); ctx.restore(); } else { // (indoors: all of the room, when its door is outside the circle)
     ctx.beginPath(); ctx.rect(x0 - 100, y0 - 100, x1 - x0 + 200, y1 - y0 + 200); ctx.moveTo(Z.cx + Z.r, Z.cy); ctx.arc(Z.cx, Z.cy, Z.r, 0, 6.2832, true); ctx.fill('evenodd');
     ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,' + Math.min(0.85, dangerA * 1.9).toFixed(3) + ')'; ctx.beginPath(); ctx.rect(x0 - 100, y0 - 100, x1 - x0 + 200, y1 - y0 + 200); ctx.moveTo(Z.cx + Z.r, Z.cy); ctx.arc(Z.cx, Z.cy, Z.r, 0, 6.2832, true); ctx.fill('evenodd'); ctx.globalCompositeOperation = 'source-over'; // (the storm bleaches the colour out of whatever it takes)
-    ctx.lineWidth = Z.closing ? 5 : 3; ctx.strokeStyle = Z.closing ? 'rgba(236,150,255,0.95)' : 'rgba(190,110,230,0.8)';
-    ctx.beginPath(); ctx.arc(Z.cx, Z.cy, Z.r, 0, 6.2832); ctx.stroke();
-    if (Z.closing) { ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.strokeStyle = 'rgba(255,255,255,' + (pulse + 0.3).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(Z.tcx, Z.tcy, Z.targetR, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); }
     ctx.restore(); }
   }
   { const Z = B.zone, vw = x1 - x0, vh = y1 - y0; if (Z.phase > 0 && !VR) { // the storm's weather lens: rain, lightning at the wall, a dark vignette the deeper you are (the storm is weather, not just a line)
     const dEdge = Math.hypot(B.camX - Z.cx, B.camY - Z.cy) - Z.r, dep = clamp(1 + dEdge / 900, 0, 1) * (Z.phase >= 3 ? 1 : 0.75);
-    if (dEdge > -140) { ctx.strokeStyle = 'rgba(190,200,235,' + (0.3 * dep).toFixed(3) + ')'; ctx.lineWidth = 1; ctx.beginPath();
-      for (let k = 0; k < 90; k++) { const h = (k * 2654435761) >>> 0, rx = x0 + (h % 1000) / 1000 * vw, ry = y0 + (((h >> 10) % 1000) / 1000 * vh + B.t * 26 + k * 13) % vh; ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 11); } ctx.stroke();
+    ltStorm(B, dEdge, dep); if (dEdge > -140) {
       if (!B.lgt) B.lgt = { next: B.t + 300, x: 0, y: 0, a: 0, s: -1 }; const L = B.lgt;
       if (B.t >= L.next) { L.next = B.t + Math.max(200, 520 - Z.phase * 60 + Math.random() * 300); L.a = 1; L.s = B.t; const ang = Math.random() * 6.2832, rr = Z.r + Math.random() * 500; L.x = Z.cx + Math.cos(ang) * rr; L.y = Z.cy + Math.sin(ang) * rr; }
       L.a = L.s >= 0 ? Math.pow(0.9, B.t - L.s) : 0; /* (since 1.99.0 by the clock: it had faded a tenth a frame drawn, faster on a 144 Hz screen) */ if (L.a > 0.02 && !RMQ.matches) { ctx.fillStyle = 'rgba(235,240,255,' + (L.a * 0.2 * dep).toFixed(3) + ')'; ctx.fillRect(x0 - 100, y0 - 100, vw + 200, vh + 200);
-        if (L.a > 0.55) { if (L.jt !== B.t) { L.jt = B.t; L.j = [0, 1, 2, 3, 4, 5].map(function () { return (Math.random() - 0.5) * 38; }); } ctx.strokeStyle = 'rgba(250,250,255,' + (L.a * 0.85).toFixed(3) + ')'; ctx.lineWidth = 2.5; ctx.beginPath(); let bx = L.x, by = L.y - 150; ctx.moveTo(bx, by); for (let k = 0; k < 6; k++) { bx += L.j[k]; by += 25; ctx.lineTo(bx, by); } ctx.stroke(); } } } // (since 1.107.0) the bolt's kinks change once a game tick, so it holds still while the match waits
+        if (L.a > 0.55) { if (L.jt !== B.t) { L.jt = B.t; L.j = [0, 1, 2, 3, 4, 5].map(function () { return (Math.random() - 0.5) * 38; }); } ltBolt(L); } } } // (since 1.107.0) the bolt's kinks change once a game tick, so it holds still while the match waits
     const gr = ctx.createRadialGradient(B.camX, B.camY, Math.min(vw, vh) * 0.3, B.camX, B.camY, Math.max(vw, vh) * 0.75);
     gr.addColorStop(0, 'rgba(10,6,24,0)'); gr.addColorStop(1, 'rgba(10,6,24,' + (0.45 * dep).toFixed(3) + ')'); ctx.fillStyle = gr; ctx.fillRect(x0 - 100, y0 - 100, vw + 200, vh + 200); } }
   brDrawSky(B, cx, cy, halfW, halfH, turned ? up : null, turned ? ground : null, 0); brDrawShip(B, SO ? { stk: true, ground: ground, a: SA, rest: B.ca === B.caT, plain: turned ? null : function () { ctx.setTransform(zd, 0, 0, zd, ox, oy); },
@@ -166,29 +166,28 @@ function brRender(B) {
       const P = t.poke; if (P.hp <= 0 || (P.act && P.act.k === 'burrow')) continue; if (P.m.base) brMgWords(B, t, P, lab);
       if (t.mnt) { brMntTag(B, t, lab); continue; } if (!brPk(P)) continue; if (t.wild) { brWildTag(B, t, function (ax, ay) { lab(P.x, P.y, ax, ay); }, wHide.has(t)); continue; } const by = P.y + 6, pkf = P.hp / P.mhp, BW = 26, bx = P.x - BW / 2 + 6; // under its feet, clear of the trainer's nameplate
       lab(P.x, P.y, P.x, by);
-      ctx.font = '800 8px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(10,14,30,.85)';
       const mL = !t.self && B.self && B.self.poke ? B.self.poke.lv : 0, gap = mL ? P.lv - mL : 0, lv = (P.shiny ? '★ ' : '') + (t.self ? String(P.lv) : (gap >= 3 ? '▲' : '') + 'Lv ' + P.lv); // (since 1.69.0) a rival's level against yours: red 3 or more above, green 3 or more below. It was a plain white number, and 39 of 105 fights a stand-in walked into were against one 3+ levels up
-      if (!t.self) ctx.font = '900 9px "Trebuchet MS",system-ui,sans-serif'; ctx.strokeText(lv, bx - 2, by + 5); ctx.fillStyle = t.self ? '#ffd23f' : gap >= 3 ? '#ff7f6e' : gap <= -3 ? '#a6f08a' : '#e4e8ff'; ctx.fillText(lv, bx - 2, by + 5); if (P.m.base) mgSignAt(bx - 7 - ctx.measureText(lv).width, by + 2, 0.34);
-      ctx.fillStyle = 'rgba(16,22,48,.85)'; ctx.fillRect(bx - 1, by, BW + 2, 5); ctx.fillStyle = hpCol(pkf); ctx.fillRect(bx, by + 1, BW * Math.max(0, pkf), 3);
+      const lvW = pxSay(ctx, lv, t.self ? '#ffd23f' : gap >= 3 ? '#ff7f6e' : gap <= -3 ? '#a6f08a' : '#e4e8ff', bx - 3, by + 5, 2, t.self ? 8 : 9); if (P.m.base) mgSignAt(bx - 8 - lvW, by + 2, 0.34);
+      ctx.fillStyle = 'rgba(16,22,48,.85)'; ctx.fillRect(bx - 1, by, BW + 2, 5); hpBar(ctx, P, bx, by + 1, BW, 3, hpCol(pkf));
       if (!t.self && t.party.length > 1) for (let k = 0; k < t.party.length; k++) { ctx.fillStyle = 'rgba(10,14,30,.85)'; ctx.fillRect(bx + k * 6 - 1, by + 6, 5, 5); ctx.fillStyle = t.party[k].hp > 0 ? '#ffffff' : '#5a6380'; ctx.fillRect(bx + k * 6, by + 7, 3, 3); } // its party: one pip each, grey once fainted
-      if (!t.self && t.meW > B.t) { const k = 1 - (t.meW - B.t) / BR_TWARN, pu = 1 + 0.16 * throb(B.t * 0.55), r = 9 * pu, hy = P.y - 46 * (P.big || 1) - (P.z || 0) - 5 * Math.min(1, k * 5); lab(P.x, P.y, P.x, hy); ctx.fillStyle = '#ff4d4d'; ctx.beginPath(); ctx.arc(P.x, hy, r, 0, 6.2832); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.font = '900 ' + Math.round(14 * pu) + 'px system-ui,sans-serif'; ctx.fillText('!', P.x, hy + 5 * pu); lab(P.x, P.y, P.x, by); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(10,14,30,.85)'; } // about to turn on you: the wild one's red '!'
+      if (!t.self && t.meW > B.t) { const k = 1 - (t.meW - B.t) / BR_TWARN, pu = 1 + 0.16 * throb(B.t * 0.55), r = 9 * pu, hy = P.y - 46 * (P.big || 1) - (P.z || 0) - 5 * Math.min(1, k * 5); lab(P.x, P.y, P.x, hy); pxBang(ctx, P.x, hy, r); lab(P.x, P.y, P.x, by); } // about to turn on you: the wild one's red '!'
       if (P.st) { const S0 = STAT[P.st.k]; ctx.fillStyle = S0.c; ctx.fillRect(bx + BW + 3, by - 2, 20, 9); ctx.fillStyle = '#16203a'; ctx.font = '800 7px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(S0.n, bx + BW + 13, by + 5); }
       if (P.conf > 0) { const cx = bx + BW + (P.st ? 25 : 3); ctx.fillStyle = STAT_CNF.c; ctx.fillRect(cx, by - 2, 20, 9); ctx.fillStyle = '#16203a'; ctx.font = '800 7px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(STAT_CNF.n, cx + 10, by + 5); }
       brTagsAt(P, bx + BW + 3 + (P.st ? 22 : 0) + (P.conf > 0 ? 22 : 0), by - 2);
       ctx.textAlign = 'left'; continue;
     }
     const tr = TRAINER[t.dex] || {}, label = e.self ? (t.sneak && t.alive ? 'YOU · SNEAKING' : 'YOU') : t.nick || tr.name || 'Rival', exposed = !(t.poke && t.poke.hp > 0);
-    ctx.font = '800 9px "Trebuchet MS",system-ui,sans-serif';
-    const lw = ctx.measureText(label).width, npW = lw + 26, npH = 14, nx = t.x - npW / 2, rH = t.ride && t.rdH !== undefined ? t.rdH : 0, ny = t.y - 52 - rH; // (rH: as high as it sits on a ride just now)
+    if (turned) up(t.x, t.y); else ctx.setTransform(zd, 0, 0, zd, ox, oy); if (lk !== 1) ctx.scale(lk, lk);
+    const lw = pxWide(ctx, label, 9), npW = lw + 26, npH = 14, nx = t.x - npW / 2, rH = t.ride && t.rdH !== undefined ? t.rdH : 0, ny = t.y - 52 - rH; // (rH: as high as it sits on a ride just now)
     lab(t.x, t.y, t.x, ny + npH + 2); // (the plate shrinks toward the health bar under it)
     hudRound(ctx, nx, ny, npW, npH, 4); ctx.fillStyle = 'rgba(14,20,40,.85)'; ctx.fill();
     hudRound(ctx, nx, ny, npW, 2, 4); ctx.fillStyle = tr.tone || '#ffd23f'; ctx.fill();
     drawPortraitCircle(ctx, t.dex, nx + 7, ny + 7, 5);
-    ctx.textAlign = 'left'; ctx.fillStyle = e.self ? '#ffd23f' : t.hum ? '#8ff0b0' : '#f0f3ff'; ctx.fillText(label, nx + 14, ny + 10); // (a person's name in green)
+    pxSay(ctx, label, e.self ? '#ffd23f' : t.hum ? '#8ff0b0' : '#f0f3ff', nx + 15, ny + 11, 0, 9); // (a person's name in green)
     const hpf = t.hp / t.mhp, barY = t.y - 36 - rH, BW = 34;
     lab(t.x, t.y, t.x, barY);
     ctx.fillStyle = 'rgba(16,22,48,.82)'; ctx.fillRect(t.x - BW / 2 - 1, barY - 1, BW + 2, 6);
-    ctx.fillStyle = exposed ? (hpf > 0.35 ? '#ff7a5a' : '#f05040') : hpCol(hpf); ctx.fillRect(t.x - BW / 2, barY, BW * Math.max(0, hpf), 4);
+    hpBar(ctx, t, t.x - BW / 2, barY, BW, 4, exposed ? (hpf > 0.35 ? '#ff7a5a' : '#f05040') : hpCol(hpf));
     if (e.self && t.pcT > 0) { lab(t.x, t.y, t.x, t.y); ctx.strokeStyle = '#ff8ab0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(t.x, t.y - 16, 22, -1.5708, -1.5708 + 6.2832 * t.pcT / BR_PC_T); ctx.stroke(); }
   }
   if (turned && B.self && B.self.alive && !B.self.room && !B.self.sky && B.map.rooms) { const s0 = B.self, RS = B.map.rooms; // the camera is turned, so a building can stand in front of its own door: mark each doorway near you, with an arrow the way in
@@ -199,7 +198,7 @@ function brRender(B) {
       ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(bx + vx * 4.5, by + vy * 4.5); ctx.lineTo(bx - vx * 4.5, by - vy * 4.5); ctx.closePath(); ctx.fillStyle = '#ffd23f'; ctx.fill(); } }
   // damage numbers and call-outs
   ctx.textAlign = 'center';
-  for (let i = 0; i < B.txt.length; i++) { const f = B.txt[i], k = f.life / f.max, yy = f.y - (1 - k) * 24; if (turned) up(f.x, f.y, f.h); else ctx.setTransform(zd, 0, 0, zd, ox, oy); if (lk !== 1) { ctx.translate(f.x, yy); ctx.scale(lk, lk); ctx.translate(-f.x, -yy); } ctx.globalAlpha = Math.min(1, k * 2.5); ctx.font = '900 ' + (f.big ? 15 : 11) + 'px "Trebuchet MS",system-ui,sans-serif'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#16203a'; ctx.strokeText(f.s, f.x, yy); ctx.fillStyle = f.c; ctx.fillText(f.s, f.x, yy); }
+  for (let i = 0; i < B.txt.length; i++) { const f = B.txt[i], yy = f.y - 12; if (turned) up(f.x, f.y, f.h); else ctx.setTransform(zd, 0, 0, zd, ox, oy); if (lk !== 1) { ctx.translate(f.x, yy); ctx.scale(lk, lk); ctx.translate(-f.x, -yy); } pxPop(ctx, f); }
   ctx.globalAlpha = 1; ctx.textAlign = 'left'; if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy);
   if (VR) { ctx.fillStyle = '#07090f'; ctx.beginPath(); ctx.rect(x0 - 100, y0 - 100, x1 - x0 + 200, y1 - y0 + 200); ctx.rect(VR.x - 28, VR.y - 40, VR.w + 56, VR.h + 56); ctx.fill('evenodd'); }
   // ===== HUD, screen space =====
@@ -213,8 +212,7 @@ function brRender(B) {
   ctx.setTransform(dpr * hs, 0, 0, dpr * hs, 0, 0);
   const ek = hs * brK, fz = ek < 1 ? Math.min(3, Math.ceil(8 / ek - 0.01) - 8) : 0; // (since 1.63.0) the card's smallest words are bigger where the card is drawn small, so none is under 8 px on a phone (since 1.66.0 the HUD size counts too: a 360 px phone draws it at 0.95, which left them at 7.6 px)
   hudRound(ctx, 16, 18, alW, 38, 10); ctx.fillStyle = 'rgba(14,20,40,.78)'; ctx.fill();
-  ctx.font = '800 ' + (narrow ? 20 : 22) + 'px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.65)';
-  ctx.strokeText(aliveN + ' ALIVE', narrow ? 27 : 30, 45); ctx.fillStyle = '#ffd23f'; ctx.fillText(aliveN + ' ALIVE', narrow ? 27 : 30, 45);
+  { const al = aliveN + ' ALIVE', aW = pxWide(ctx, al, narrow ? 19 : 21); pxSay(ctx, al, '#ffd23f', 16 + (alW - aW) / 2, 44 + (B.t - (B.alT || -99) < 8 && !RMQ.matches ? -2 : 0), 0, narrow ? 19 : 21); if (B.alN !== aliveN) { if (B.alN !== undefined) B.alT = B.t; B.alN = aliveN; } } // (it hops as someone goes out)
   const nud = brHealNudge(B); if (!!(nud && touch) !== brNudgeCls) { brNudgeCls = !!(nud && touch); $('basic').classList.toggle('nudge', brNudgeCls); } // (since 1.49.0) low on HP with a heal in the bag
   // Player card: you, then your Pokemon with its level, health and experience, and your party under it
   if (me.alive && B.ph !== 'pick') {
@@ -225,7 +223,7 @@ function brRender(B) {
     ctx.textAlign = 'left'; ctx.font = '800 13px "Trebuchet MS",system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)';
     const nm = 'YOU · ' + (tr.name || 'Trainer'); ctx.strokeText(nm, X + 46, Y + 22); ctx.fillStyle = '#ffd23f'; ctx.fillText(nm, X + 46, Y + 22);
     ctx.font = '800 11px system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#e4e8ff'; ctx.fillText('KO ' + (me.kills || 0), X + W - 12, Y + 22); ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(X + 46, Y + 28, W - 58, 9); ctx.fillStyle = mp && mp.hp > 0 ? hpCol(hpf) : '#ff6a4a'; ctx.fillRect(X + 47, Y + 29, (W - 60) * Math.max(0, hpf), 7);
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(X + 46, Y + 28, W - 58, 9); hpBar(ctx, me, X + 47, Y + 29, W - 60, 7, mp && mp.hp > 0 ? hpCol(hpf) : '#ff6a4a');
     ctx.font = '700 ' + (8 + fz) + 'px system-ui,sans-serif'; { const t = 'TRAINER ' + Math.ceil(me.hp) + '/' + me.mhp; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(8,12,24,.85)'; ctx.strokeText(t, X + 50, Y + 35.5); ctx.fillStyle = '#ffffff'; ctx.fillText(t, X + 50, Y + 35.5); } // (an outline: white on the green bar was under 2:1, since 1.60.0)
     if (mp) {
       const py = Y + 46, pset = brPk(mp);
@@ -237,7 +235,7 @@ function brRender(B) {
       if (mp.st) { const S0 = STAT[mp.st.k]; hudRound(ctx, tx, py + 19 - fz / 2, 30, 11 + fz, 4); ctx.fillStyle = S0.c; ctx.fill(); ctx.fillStyle = '#16203a'; ctx.font = '800 ' + (8 + fz) + 'px system-ui,sans-serif'; ctx.fillText(S0.n, tx + 6, py + 27.5 + fz / 4); }
       if (mp.conf > 0) { const cx = tx + (mp.st ? 34 : 0); hudRound(ctx, cx, py + 19 - fz / 2, 30, 11 + fz, 4); ctx.fillStyle = STAT_CNF.c; ctx.fill(); ctx.fillStyle = '#16203a'; ctx.font = '800 ' + (8 + fz) + 'px system-ui,sans-serif'; ctx.fillText(STAT_CNF.n, cx + 6, py + 27.5 + fz / 4); } brTagsAt(mp, tx + (mp.st ? 34 : 0) + (mp.conf > 0 ? 34 : 0), py + 19 - fz / 2, 34, 11 + fz, 8 + fz);
       const pkf = mp.hp / mp.mhp, bw = W - 84;
-      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(X + 72, py + 35, bw, 11); ctx.fillStyle = hpCol(pkf); ctx.fillRect(X + 73, py + 36, (bw - 2) * Math.max(0, pkf), 9);
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(X + 72, py + 35, bw, 11); hpBar(ctx, mp, X + 73, py + 36, bw - 2, 9, hpCol(pkf));
       ctx.font = '800 ' + (9 + fz) + 'px system-ui,sans-serif'; const hpT = mp.hp > 0 ? 'HP ' + mp.hp + ' / ' + mp.mhp : brHas(me, 'revive') || brHas(me, 'maxrev') ? 'FAINTED · ' + brKey(B, 'press R', 'press B', 'tap HEAL') + ' to revive' : me.sendT > 0 ? 'FAINTED · the next one is coming' : me.party.some(function (p) { return p.hp > 0; }) ? 'FAINTED · ' + brKey(B, 'Q/E or click', 'LB/RB for', 'tap') + ' a Pokémon below' : brPenBest(me) ? 'FAINTED · swap one in: ' + brKey(B, 'Tab', 'View', 'POKÉMON') : brRoundIn(me) ? 'FAINTED · back ' + (B.t - (me.pvpT || -1e9) < BR_REST_T ? brRoundIn(me) + ' s after fights' : 'in ' + brRoundIn(me) + ' s') : 'FAINTED · catch one or find a Center';
       ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(8,12,24,.85)'; ctx.strokeText(hpT, X + 77, py + 44, W - 87); ctx.fillStyle = '#ffffff'; ctx.fillText(hpT, X + 77, py + 44, W - 87); // (since 1.68.0 kept inside the card: on a phone the longest ran off it)
       const lo = mp.lv * mp.lv * mp.lv, hi = (mp.lv + 1) * (mp.lv + 1) * (mp.lv + 1), xf = mp.lv >= BR_LVMAX ? 1 : (mp.xp - lo) / (hi - lo);
@@ -261,8 +259,8 @@ function brRender(B) {
     const label = stormTop && Math.floor(B.t / 80) % 2 === 0 ? (Z.state === 'done' || (Z.state === 'over' && Z.r < 30) ? 'NO SAFE ZONE!' : 'IN THE STORM!') : brStormLabel(B); // (a short phone: by turns with the time)
     hudRound(ctx, stX, stY, stW, 38, 10); ctx.fillStyle = stormTop ? 'rgba(140,28,104,.92)' : closing ? 'rgba(62,18,80,.88)' : 'rgba(14,20,40,.78)'; ctx.fill();
     hudRound(ctx, stX, stY, stW, 4, 10); ctx.fillStyle = closing ? '#ec96ff' : '#c98fff'; ctx.fill();
-    ctx.font = '800 14px "Trebuchet MS",system-ui,sans-serif'; if (ctx.measureText(label).width > stW - 20) ctx.font = '800 12px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.6)';
-    ctx.strokeText(label, stX + 12, stY + 24); ctx.fillStyle = closing ? '#f3d0ff' : '#f0f3ff'; ctx.fillText(label, stX + 12, stY + 24);
+    if (pxWide(ctx, label, 15) <= stW - 18) pxSay(ctx, label, closing ? '#f3d0ff' : '#f0f3ff', stX + 11, stY + 27, 0, 15); else { ctx.font = '800 14px "Trebuchet MS",system-ui,sans-serif'; if (ctx.measureText(label).width > stW - 20) ctx.font = '800 12px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    ctx.strokeText(label, stX + 12, stY + 24); ctx.fillStyle = closing ? '#f3d0ff' : '#f0f3ff'; ctx.fillText(label, stX + 12, stY + 24); }
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // Kill feed with portraits: top right on desktop; on phones beside or under the minimap, or under the card when narrow

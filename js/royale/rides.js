@@ -8,7 +8,7 @@ const BR_FLYA = { 18: ['FlapAround', [0, 1], 9, [1, 5, 7, 4]], 149: ['Special0',
 const brST = { x: 0, h: 0, back: false };
 function brSeatAt(q, s, row) { const r = row & 7, sd = r === 0 || r === 4 ? 0 : r < 4 ? -1 : 1, dg = r & 1, f = r === 0 || r === 1 || r === 7; // for this facing: how far sideways and how high (drawn pixels), and whether its head hides part of the rider
   brST.x = sd * q[0] * (dg ? 0.6 : 1) * s; brST.h = (r === 2 || r === 6 ? q[1] : f ? (dg ? (q[1] + q[2] * 2) / 3 : q[2]) : dg ? (q[1] + q[3]) / 2 : q[3]) * s; brST.back = f; return brST; }
-function brSeat(P, set, row) { const h = set.h || 24; return brSeatAt(BR_SEAT[P.dex] || [h * 0.1, h * 0.54, h * 0.76, h * 0.48], 1.3 * (P.big || 1), row); }
+function brSeat(P, set, row) { const h = set.h || 24; return brSeatAt(BR_SEAT[P.dex] || [h * 0.1, h * 0.54, h * 0.76, h * 0.48], pxSc(1.3 * (P.big || 1)), row); }
 function scMid(a, r) { // the middle of what is drawn in each frame of one facing, from the frame's middle: [x, y, x, y, …] (measured once)
   const M = a.mid || (a.mid = {}); if (M[r]) return M[r]; const n = Math.max(1, Math.round(a.img.width / a.fw)), out = new Float32Array(n * 2);
   try { const w = n * a.fw, c = document.createElement('canvas'); c.width = w; c.height = a.fh; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a.img, 0, r * a.fh, w, a.fh, 0, 0, w, a.fh); const d = g.getImageData(0, 0, w, a.fh).data;
@@ -178,7 +178,7 @@ function brFlap(set, dex, T, row) { // a flier's wings: which sheet and time to 
 }
 function brIdleT(B, P) { const s = SC[P.m.dex], a = s && s.an.Idle; if (!a || !(a.dur[0] >= 40)) return B.t; const t = (B.t + P.dex * 37) % (a.tot + 170); return t < a.tot ? t : 0; } // the ones that stand, then hop or toss their head, do it now and then: once a second, Tauros bounced its rider without end
 function brRidePose(B, P, set, row) { // where its rider sits just now, on the ground: x from its middle, h above its feet, back: its head is in front of them
-  const sc = 1.3 * (P.big || 1); if (!set) { brST.x = 0; brST.h = 16 * sc; brST.back = false; return brST; }
+  const sc = pxSc(1.3 * (P.big || 1)); if (!set) { brST.x = 0; brST.h = 16 * sc; brST.back = false; return brST; }
   const tm = brMonAnim(B, P), up = brStride(set, P.an, tm, row) * sc; brSeat(P, set, row); brST.h -= up; return brST;
 }
 function brDrawRider(B, set, row, x, hip, sc, wash, k, x0, y0) { // someone in the saddle, down to the hips; for the first moments (k below 1) still in the air, from where they stood (x0, y0)
@@ -188,14 +188,14 @@ function brDrawRider(B, set, row, x, hip, sc, wash, k, x0, y0) { // someone in t
 function brDrawRide(B, t, set, SA, sc, wash, al) { // a ride with its rider, each in front of the other as they stand
   const R = t.ride, P = R.P, fly = R.k === 'fly', ms = brPk(P, t.self ? 2 : true), S0 = [P.row, P.z, P.x, P.y], row = SA ? STK.rowFor(P.row || 0, SA) : P.row || 0, big = P.big || 1;
   P.row = row; P.z = fly ? 24 + Math.sin(B.t * 0.09) * 2.5 : 0; P.x = t.x; P.y = t.y + 1; const sink = fly || !ms ? 0 : R.k === 'surf' ? (islTerAt(B.map, t.x, t.y) <= TT.SHAL ? 7 : 0) : islSinkPx(B.map, P.x, P.y, Math.min(10, (ms.h || 30) * 1.3 * big * 0.28));
-  const F = fly && ms ? brFlap(ms, P.dex, B.t, row) : null, q = F ? brSeatAt(F.q, 1.3 * big, row) : brRidePose(B, P, ms, row), x = t.x + q.x, hip = P.y - P.z - q.h + sink - (F ? ms.h * 0.65 * big : 0), k = R.t0 === undefined || RMQ.matches ? 1 : clamp((B.t - R.t0) / 11, 0, 1), back = q.back && k > 0.7;
+  const F = fly && ms ? brFlap(ms, P.dex, B.t, row) : null, q = F ? brSeatAt(F.q, pxSc(1.3 * big), row) : brRidePose(B, P, ms, row), x = t.x + q.x, hip = P.y - P.z - q.h + sink - (F ? ms.h * 0.65 * big : 0), k = R.t0 === undefined || RMQ.matches ? 1 : clamp((B.t - R.t0) / 11, 0, 1), back = q.back && k > 0.7;
   const mon = function () { brDrawMon(B, R.W || t); if (P.conf > 0 && P.hp > 0) brConfFx(P, B.t); };
   if (!back) mon(); ctx.globalAlpha = al; brDrawRider(B, set, row, x, hip, sc, wash, k, t.x + (R.hx || 0), t.y + (R.hy || 0)); ctx.globalAlpha = 1; if (back) mon();
   P.row = S0[0]; P.z = S0[1]; P.x = S0[2]; P.y = S0[3]; if (P.moving && !fly && !sink && tkN(6) && brNear(B, t.x, t.y)) emit('dust', t.x - P.fx * 12, t.y, 2, 1, { spd: 0.8, life: 18, s: 4 });
   return brRD;
 }
 function brDrawFlier(B, dex, big, x, y, z, row, al, rider) { // one in the air over (x, y): its shadow, its wings beating, and whoever it carries
-  const set = brSet(dex, true), sc = 1.3 * big, g = clamp(1 - z / 420, 0.4, 1); ctx.globalAlpha = al * 0.34 * g; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x, y, 13 * big * g, 5 * big * g, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = al;
+  const set = brSet(dex, true), sc = pxSc(1.3 * big), g = clamp(1 - z / 420, 0.4, 1); ctx.globalAlpha = al * 0.34 * g; pxEll(ctx, x, y, 13 * big * g, 5 * big * g, '#121a36'); ctx.globalAlpha = al;
   if (!set) { ctx.fillStyle = TCOL[BYDEX[dex].ty[0]] || '#c5cde4'; ctx.beginPath(); ctx.ellipse(x, y - z - 18, 13, 15, 0, 0, 6.2832); ctx.fill(); if (rider) rider(x, y - z - 26); ctx.globalAlpha = 1; return; }
   const by = y - z + (RMQ.matches ? 0 : Math.sin(B.t * 0.07) * 2 * Math.min(1, z / 60)), F = brFlap(set, dex, B.t, row), q = F ? brSeatAt(F.q, sc, row) : brSeat({ dex: dex, big: big }, set, row), rx = x + q.x, hip = by - q.h - (F ? set.h * sc * 0.5 : 0), back = q.back; if (rider && back) rider(rx, hip);
   if (F) scDraw(ctx, set, F.an, F.tm, row, x + F.x * sc, by - set.h * sc * 0.5 + F.y * sc, sc); else scDraw(ctx, set, 'Walk', B.t * 1.4, row, x, by, sc); if (rider && !back) rider(rx, hip); ctx.globalAlpha = 1;
@@ -207,7 +207,7 @@ function brDrawAir(B, cx, cy, halfW, halfH, put, gnd, SA) { // over everything: 
     if (s.self && see(H.x1, H.y1, 0)) { if (gnd) gnd(); ctx.globalAlpha = 0.85; ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(H.x1, H.y1, 30, 11, 0, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; } // where it sets you down
     if (put) put(s.x, s.y); const P = H.W.poke, row = rw(P.row), set = scGet(s.dex, 2), a = set && (set.an.Idle || set.an.Walk), k = RMQ.matches || !s.self ? 1 : clamp(H.k / 11, 0, 1); brDrawFlier(B, H.W.dex, P.big, s.x, s.y, s.z, row, 1, set ? function (x, hip) { brDrawRider(B, set, row, x, hip, a && a.fw >= 32 ? 1.25 : 2, null, k, s.x + (H.hx || 0), s.y + (H.hy || 0)); } : null); }
 }
-function brMntRing(B, P) { const k = throb(B.t * 0.12), w = 21 * P.big + k * 3; ctx.globalAlpha = 0.55 + 0.35 * k; ctx.strokeStyle = '#9fe0ff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(P.x, P.y + 1, w, w * 0.4, 0, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1; } // round the feet of the one you could get on
+function brMntRing(B, P) { const k = throb(B.t * 0.12), w = 21 * P.big + k * 3; ctx.globalAlpha = 0.7 + 0.25 * k; pxRing(ctx, P.x, P.y + 1, w, w * 0.4, '#9fe0ff', RMQ.matches ? undefined : B.t / 5); ctx.globalAlpha = 1; } // round the feet of the one you could get on
 function brMntMark(c, x, y, r, taxi) { // on the maps and over their heads: a horseshoe for a ride, wings for a sky taxi
   const j = c.lineJoin; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); if (taxi) { c.moveTo(x - r * 1.35, y - r * 0.4); c.quadraticCurveTo(x - r * 0.5, y - r, x, y + r * 0.55); c.quadraticCurveTo(x + r * 0.5, y - r, x + r * 1.35, y - r * 0.4); } else c.arc(x, y - r * 0.05, r * 0.82, 2.25, 0.9);
   c.lineWidth = r * 0.5 + 2.4; c.strokeStyle = 'rgba(8,12,24,.9)'; c.stroke(); c.lineWidth = r * 0.5 + 0.3; c.strokeStyle = '#9fe0ff'; c.stroke(); c.lineCap = 'butt'; c.lineJoin = j;
@@ -215,10 +215,10 @@ function brMntMark(c, x, y, r, taxi) { // on the maps and over their heads: a ho
 function brMntLab(W) { return (W.taxi ? 'FLY: ' : 'RIDE ') + W.poke.m.name.toUpperCase(); }
 function brMntTag(B, W, lab) { // over its head: its name, and on the one you could get on now, the key
   const P = W.poke, set = brSet(P.dex), on = B.mntN === W, cd = on && B.self.rideCd > 0, top = P.y - (set ? set.h : 24) * 1.3 * P.big - 7; lab(P.x, P.y, P.x, top);
-  const txt = cd ? 'READY IN ' + Math.ceil(B.self.rideCd / 60) + ' s' : on ? brMntLab(W) : P.m.name, key = on && !cd && !B.touch ? (padOn ? '←' : 'M') : ''; ctx.font = '900 ' + (on ? 10 : 9) + 'px "Trebuchet MS",system-ui,sans-serif'; const w = ctx.measureText(txt).width + 23 + (key ? 17 : 0), h = on ? 18 : 14, x = P.x - w / 2, y = top - h;
+  const txt = cd ? 'READY IN ' + Math.ceil(B.self.rideCd / 60) + ' s' : on ? brMntLab(W) : P.m.name, key = on && !cd && !B.touch ? (padOn ? '←' : 'M') : ''; const sz = on ? 10 : 9, w = pxWide(ctx, txt, sz) + 23 + (key ? 17 : 0), h = on ? 18 : 14, x = P.x - w / 2, y = top - h;
   hudRound(ctx, x, y, w, h, 5); ctx.fillStyle = on && !cd ? 'rgba(20,48,86,.95)' : 'rgba(14,20,40,.82)'; ctx.fill(); if (on) { ctx.strokeStyle = cd ? '#8a93b0' : '#9fe0ff'; ctx.lineWidth = 1.5; ctx.stroke(); }
-  brMntMark(ctx, x + 9.5, y + h / 2 + 0.3, on ? 4 : 3.3, W.taxi); ctx.textAlign = 'left'; ctx.fillStyle = cd ? '#c5cde4' : on ? '#ffffff' : '#bfe6fa'; ctx.fillText(txt, x + 17.5, y + h / 2 + 3.5);
-  if (key) { hudRound(ctx, x + w - 18, y + 3, 14, h - 6, 3); ctx.fillStyle = '#9fe0ff'; ctx.fill(); ctx.fillStyle = '#0e1428'; ctx.textAlign = 'center'; ctx.fillText(key, x + w - 11, y + h / 2 + 3.6); ctx.textAlign = 'left'; }
+  brMntMark(ctx, x + 9.5, y + h / 2 + 0.3, on ? 4 : 3.3, W.taxi); pxSay(ctx, txt, cd ? '#c5cde4' : on ? '#ffffff' : '#bfe6fa', x + 17.5, y + h / 2 + 3.8, 0, sz);
+  if (key) { hudRound(ctx, x + w - 18, y + 3, 14, h - 6, 3); ctx.fillStyle = '#9fe0ff'; ctx.fill(); ctx.fillStyle = '#0e1428'; ctx.textAlign = 'center'; ctx.font = '900 10px "Trebuchet MS",system-ui,sans-serif'; ctx.fillText(key, x + w - 11, y + h / 2 + 3.6); ctx.textAlign = 'left'; }
   if (on && B.touch) { const T = ctx.getTransform(); B.mntTag = { x: (x * T.a + T.e) / dpr, y: (y * T.d + T.f) / dpr, w: w * T.a / dpr, h: h * T.d / dpr }; } // (on a touch screen it is a button too: see the HUD)
 }
 function brHopHud(B, me, touch) { // on a sky taxi: where to, how long, and the way off

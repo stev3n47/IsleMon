@@ -51,8 +51,11 @@ function trFace(dex) { // a square canvas with every pixel of the sprite five wi
   for (let i = 0; i < a.fw * 12; i++) if (d[i * 4 + 3] > 40) { x0 = Math.min(x0, i % a.fw); x1 = Math.max(x1, i % a.fw); }
   c.width = c.height = N * 5; g.imageSmoothingEnabled = false; g.drawImage(a.img, Math.round(((x1 < 0 ? a.fw : x0 + x1 + 1) - N) / 2), top - 2, N, N, 0, 0, N * 5, N * 5); return (trFaces[dex] = c);
 }
-// Round-cornered rect helper for premium HUD panels
-function hudRound(g, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+// The outline of every panel on the HUD: corners rounded in steps, as pixel art rounds them (since 2.2.0: they had been arcs)
+function hudRound(g, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2)); const q = r > 5 ? 2 : 1, n = Math.floor(r / q), S = []; for (let i = 0; i < n; i++) { const v = n - i - 0.5; S.push(Math.round((n - Math.sqrt(Math.max(0, n * n - v * v))) * 0.8) * q); } // (S: how far in each step of the corner stands, from the top down)
+  const c = function (cx, cy, dx, dy, back) { for (let k = 0; k < n; k++) { const i = back ? n - 1 - k : k, a = cx + dx * S[i], y0 = cy + dy * i * q, y1 = cy + dy * (i + 1) * q; if (back) { g.lineTo(a, y1); g.lineTo(a, y0); } else { g.lineTo(a, y0); g.lineTo(a, y1); } } };
+  g.beginPath(); g.moveTo(x + (S[0] || 0), y); c(x + w, y, -1, 1); c(x + w, y + h, -1, -1, true); c(x, y + h, 1, -1); c(x, y, 1, 1, true); g.closePath(); }
 // The ring: the trainer's face, or its letter while the sprite is on its way
 function drawPortraitCircle(g, dex, cx, cy, r) {
   const face = trFace(dex), tr = TRAINER[dex] || {};

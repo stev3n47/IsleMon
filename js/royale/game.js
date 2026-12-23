@@ -144,7 +144,7 @@ function brFrame(now) {
   raf = requestAnimationFrame(brFrame); if (!BR) return; sfxN = 0; padPoll(); if (!BR) return; padLabels(); if (rsDue) { rsDue = false; resize(); } // (the sound cap counts per frame; padPoll: a controller, since 1.52.0; rsDue: a softer canvas, since 1.75.0)
   let dt = snapDt(now - last); last = now; if (dt > 100) dt = 100; fDt = dt;
   if (RN) { rnFrame(dt); if (!BR) return; }
-  else if (!paused && (!BR.mgr || brMapLive(BR))) { acc += dt; let n = 0; while (acc >= TICK && n < 4) { acc -= TICK; n++; brMark(BR); brStep(BR, BR.mgr ? brMapInp(brInput()) : brInput()); if (!BR) return; tickParts(); gsStep(brDusty); } if (n === 4) acc = 0; }
+  else if (!paused && (!BR.mgr || brMapLive(BR))) { acc += feelPace(dt); let n = 0; while (acc >= TICK && n < 4) { acc -= TICK; n++; brMark(BR); brStep(BR, BR.mgr ? brMapInp(brInput()) : brInput()); if (!BR) return; tickParts(); gsStep(brDusty); feelTick(BR); } if (n === 4) acc = 0; }
   else if (BR.mgr) { acc = 0; if (!paused && BR.self.swapCd > 0) BR.self.swapCd -= dt / TICK; const c = held.brCmd; held.brCmd = null; if (c === 'nolearn') brLearnPick(BR, BR.self, -1); else if (c && c.slice(0, 5) === 'learn') brLearnPick(BR, BR.self, +c.slice(5)); } // the Pokemon screen: the match waits (a move card over it still takes its answer; since 1.98.0 the switch wait runs down, so a swap it refused goes through a second later: it had never run out while the screen was open)
   if (!!BR.mgr !== !!BR.mgrCls) { BR.mgrCls = !!BR.mgr; $('battle').classList.toggle('brmgr', BR.mgrCls); brStkT = -1e9; } // (the touch controls step aside)
   if (paused || BR.mgr) BR.uiHold = null; else brUiHoldTick(BR);

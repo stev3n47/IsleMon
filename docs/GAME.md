@@ -253,11 +253,17 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **The ground** is painted by the game, texel by texel, from its own colour ramps and small hand-drawn stamps: lit blades of grass, tall-grass clumps, rippled sand, cracked rock, town paving with moss in the joints. Big hits leave craters, scorch marks, puddles, frost and torn turf that fade after a minute and a half.
 
+**The meadow** grows on top of it, blade by blade, and is drawn anew for every picture. Long grass and flowers lean with the wind, part around anyone who walks through and spring back. A roll, a landing or a blast sends a ring through them. Fire burns grass down to black stubble that glows at first, cutting moves mow it, ice freezes it, and all of it grows back within about half a minute. None of this changes who can be seen: tall grass hides you as before, cut or not.
+
+**Weight.** Trainers and Pokémon squash and stretch as they start, stop, land and are hit, cast their own shadow in the stacked view, leave prints on sand and kick up what they walk on. A strong hit holds the picture for a few hundredths of a second and kicks the camera along the blow; in an online match only the camera moves, because the match cannot wait.
+
+**The time of day** follows the storm: morning before the first circle, dusk by the last. At dusk street lamps and doorways glow and fireflies come out. Sparrows and butterflies keep out of everyone's way, chimneys smoke, and trees shake and lose leaves when something hits beside them. None of these can be hit or give anyone away.
+
 **The water** is a ripple simulation, a heightfield on a 4-pixel grid over the view, stepped once a game tick, only where the waves have reached. Anyone wading, swimming or surfing pushes a wake, shots leave a trail, hits make a ring that bounces off the banks. Waves that reach a bank break into foam. Lily pads, leaves, driftwood and seaweed rock on it. Out at sea short crests roll, and six-frame waves break along the beaches.
 
-**Big hits shake the ground:** a ridge runs out through the floor and lifts what stands on it. Cloud shadows drift with the wind. In and near the storm the picture greys over, rain falls and lightning strikes along its wall.
+**Big hits shake the ground:** a ridge runs out through the floor and lifts what stands on it. Cloud shadows drift with the wind. The storm's edge is a wall of violet flame, and the next circle a ring of white dashes. In and near the storm the picture greys over, rain falls and lightning strikes along the wall.
 
-**Motion.** The rules run 60 times a second and the picture is drawn part way between the last two steps, so it glides on any screen rate. SHAKE OFF turns off the camera shake, the ridges and the rumble, and reduced motion in the system's settings is respected.
+**Motion.** The rules run 60 times a second and the picture is drawn part way between the last two steps, so it glides on any screen rate. SHAKE OFF turns off the camera shake and kick, the held frames, the ridges and the rumble. With reduced motion in the system's settings the grass, trees and bodies keep still too. Where pictures come slower than about 37 a second, the game leaves out the small extras (smoke, wings, the shadows of bodies).
 
 **Pokémon and moves.** Sprite Collab's sprites, with their own walk, attack, shoot, hurt and sleep animations. Moves look and sound as they do in Pokémon Mystery Dungeon (MOVE ART: MYSTERY DUNGEON); CLASSIC draws them another way.
 

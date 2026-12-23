@@ -53,30 +53,32 @@ function brBarGeo() { // (since 1.93.0) the move bar's slots, and whether the ba
 }
 function brMoveBar(B) { // the move bar along the bottom: name, type, cooldown sweep and key for each move, then the roll
   const s = B.self, P = s.poke; if (!s.alive || !P) return;
-  const G = brBarGeo(), rw = G.rw, gap = G.gap, sw = G.sw, sh = 58, tot = G.tot, x0 = G.x0, y0 = vh - sh - 14, off = P.hp <= 0 || !!s.ride || (P.st && (P.st.k === 2 || P.st.k === 3));
+  const G = brBarGeo(), rw = G.rw, gap = G.gap, sw = G.sw, sh = 58, tot = G.tot, x0 = G.x0, Y0 = vh - sh - 14, off = P.hp <= 0 || !!s.ride || (P.st && (P.st.k === 2 || P.st.k === 3));
   for (let i = 0; i < 4; i++) {
     const x = x0 + i * (sw + gap), id = P.mv[i];
-    hudRound(ctx, x, y0, sw, sh, 10); ctx.fillStyle = 'rgba(14,20,40,.86)'; ctx.fill(); if (id === undefined) continue;
+    if (id === undefined) { hudRound(ctx, x, Y0, sw, sh, 10); ctx.fillStyle = 'rgba(14,20,40,.7)'; ctx.fill(); continue; } const ky = feelKey(B, i, P.cds[i]), y0 = Y0 + ky[0]; hudRound(ctx, x, Y0 + 4, sw, sh, 10); ctx.fillStyle = mixHex(TCOL[BRM[id].t], -0.6); ctx.fill(); // (since 2.2.0 a key you can see go down: its side shows under it)
+    hudRound(ctx, x, y0, sw, sh, 10); ctx.fillStyle = 'rgba(14,20,40,.94)'; ctx.fill();
     const mv = BRM[id], sp = brCanStop(P, i), cd = sp ? 0 : P.cds[i], k = cd / mv.q.cd, busy = cd > 0 || off; // (sp, since 1.125.0: about to blow up, and pressed again it stops)
     ctx.save(); hudRound(ctx, x, y0, sw, sh, 10); ctx.clip();
     ctx.globalAlpha = 0.22; ctx.fillStyle = TCOL[mv.t]; ctx.fillRect(x, y0, sw, sh); ctx.globalAlpha = 1; ctx.fillRect(x, y0 + sh - 5, sw, 5);
     if (cd > 0 && !off) { ctx.fillStyle = 'rgba(4,8,20,.7)'; ctx.fillRect(x, y0, sw, sh * k); }
     { const g = off || sp ? 0 : P.gcd || 0; if (g > cd && P.gcd0) { ctx.fillStyle = 'rgba(4,8,20,.42)'; ctx.fillRect(x, y0, sw, sh * Math.min(1, g / P.gcd0)); } } // the recovery after any move, lighter (since 1.66.0)
     if (off) { ctx.fillStyle = 'rgba(4,8,20,.55)'; ctx.fillRect(x, y0, sw, sh); }
+    ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(x, y0, sw, 2); if (ky[1]) { ctx.fillStyle = 'rgba(255,255,255,' + ky[1].toFixed(2) + ')'; ctx.fillRect(x, y0, sw, sh); }
     ctx.restore();
     hudRound(ctx, x + 7, y0 + 7, 17, 17, 4); ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fill();
     ctx.font = '800 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e4e8ff'; ctx.fillText(String(i + 1), x + 15.5, y0 + 20);
-    if ((i < 2 || padOn) && !B.touch) { const lb = padOn ? PAD_MV[i] : i ? 'R-CLICK' : 'CLICK'; ctx.font = '800 9px system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,12,24,.75)'; ctx.strokeText(lb, x + sw - 8, y0 - 5); ctx.fillStyle = 'rgba(228,232,255,.9)'; ctx.fillText(lb, x + sw - 8, y0 - 5); } // mouse hint rides above the slot, clear of the move name
+    if ((i < 2 || padOn) && !B.touch) { const lb = padOn ? PAD_MV[i] : i ? 'R-CLICK' : 'CLICK'; ctx.font = '800 9px system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,12,24,.75)'; ctx.strokeText(lb, x + sw - 8, Y0 - 5); ctx.fillStyle = 'rgba(228,232,255,.9)'; ctx.fillText(lb, x + sw - 8, Y0 - 5); } // mouse hint rides above the slot, clear of the move name
     ctx.textAlign = 'left'; ctx.font = '800 13px "Trebuchet MS",system-ui,sans-serif'; ctx.fillStyle = busy ? '#8f99b8' : '#ffffff';
     let nm = brMvN(P, i), fs = 13; while (fs > 10 && ctx.measureText(nm).width > sw - 36) ctx.font = '800 ' + (--fs) + 'px "Trebuchet MS",system-ui,sans-serif'; // a long name shrinks a little before it is cut
     while (nm.length > 4 && ctx.measureText(nm).width > sw - 36) nm = nm.slice(0, -2) + '…'; ctx.fillText(nm, x + 30, y0 + 21);
     ctx.font = '700 9px system-ui,sans-serif'; ctx.fillStyle = sp ? '#ffb27a' : busy ? '#7c86a4' : TLT[mv.t]; ctx.fillText(sp ? 'PRESS AGAIN TO STOP' : TY[mv.t].toUpperCase() + ' · ' + brKl(mv).toUpperCase() + (brPl(mv) ? '  ' + brPl(mv) : ''), x + 9, y0 + 41, sw - 14); if (sp) { hudRound(ctx, x + 1, y0 + 1, sw - 2, sh - 2, 9); ctx.lineWidth = 2; ctx.strokeStyle = '#ff9a5a'; ctx.stroke(); } /* (since 1.69.0 kept inside its slot: a narrow bar ran it past the edge) */
-    if (cd > 0 && P.hp > 0) { ctx.font = '900 17px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(String(Math.ceil(cd / 60)), x + sw - 8, y0 + 43); ctx.fillStyle = '#ffffff'; ctx.fillText(String(Math.ceil(cd / 60)), x + sw - 8, y0 + 43); }
-    brUi(B, x, y0, sw, sh, function () {}); brUiBg(B); // a tap on the bar is not a move aimed at the bar (a mouse in a fight attacks through it, since 1.60.0)
+    if (cd > 0 && P.hp > 0) pxSay(ctx, String(Math.ceil(cd / 60)), '#ffffff', x + sw - 8, y0 + 43, 2, 19);
+    brUi(B, x, Y0, sw, sh, function () {}); brUiBg(B); // a tap on the bar is not a move aimed at the bar (a mouse in a fight attacks through it, since 1.60.0)
   }
-  const x = x0 + 4 * (sw + gap), rk = s.rollCd / BR_ROLL_CD;
-  hudRound(ctx, x, y0, rw, sh, 10); ctx.fillStyle = 'rgba(14,20,40,.86)'; ctx.fill();
-  ctx.save(); hudRound(ctx, x, y0, rw, sh, 10); ctx.clip(); ctx.fillStyle = '#8fd0ff'; ctx.fillRect(x, y0 + sh - 5, rw, 5); if (rk > 0) { ctx.fillStyle = 'rgba(4,8,20,.7)'; ctx.fillRect(x, y0, rw, sh * rk); } ctx.restore();
+  const x = x0 + 4 * (sw + gap), rk = s.rollCd / BR_ROLL_CD, ky = feelKey(B, 4, s.rollCd), y0 = Y0 + ky[0]; hudRound(ctx, x, Y0 + 4, rw, sh, 10); ctx.fillStyle = '#39536b'; ctx.fill();
+  hudRound(ctx, x, y0, rw, sh, 10); ctx.fillStyle = 'rgba(14,20,40,.94)'; ctx.fill();
+  ctx.save(); hudRound(ctx, x, y0, rw, sh, 10); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(x, y0, rw, 2); if (ky[1]) { ctx.fillStyle = 'rgba(255,255,255,' + ky[1].toFixed(2) + ')'; ctx.fillRect(x, y0, rw, sh); } ctx.fillStyle = '#8fd0ff'; ctx.fillRect(x, y0 + sh - 5, rw, 5); if (rk > 0) { ctx.fillStyle = 'rgba(4,8,20,.7)'; ctx.fillRect(x, y0, rw, sh * rk); } ctx.restore();
   ctx.textAlign = 'center'; ctx.font = '800 13px "Trebuchet MS",system-ui,sans-serif'; ctx.fillStyle = rk > 0 ? '#8f99b8' : '#ffffff'; ctx.fillText('ROLL', x + rw / 2, y0 + 26);
   ctx.font = '700 9px system-ui,sans-serif'; ctx.fillStyle = 'rgba(228,232,255,.6)'; ctx.fillText(padOn ? 'A' : 'SPACE', x + rw / 2, y0 + 42); ctx.textAlign = 'left';
   brUi(B, x, y0, rw, sh, function () { held.dodgeT = 12; }); // clicking ROLL rolls

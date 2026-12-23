@@ -58,16 +58,15 @@ function brLandPt(B, t, k, q, ax, ay) { // where a leap, a flight or a dig aimed
 }
 function brTell(B, t) { // a wild Pokémon's (since 1.73.0 any but your own) move marked on the ground while it winds up: a lane for a shot, a strike or a dash, a wedge for a cone, a ring for a blast or a leap (since 1.67.0)
   const P = t.poke, C = P.cast || (P.act && P.act.k === 'roll' ? brRlC(B, t, P, P.act) : brRageC(P)), me = !!t.self; if (!C || C.mv.z === 'smoke' || !brNear(B, P.x, P.y)) return; const q = C.mv.q, kd = C.mv.k, d0 = Math.hypot(C.ax - P.x, C.ay + 12 - P.y), go = clamp(d0 - 22, 0, BR_RAGE_GO), k = 1 - C.t / C.t0, a = Math.atan2(C.ay - (P.y - 12), C.ax - P.x), cx = Math.cos(a), cy = Math.sin(a);
-  ctx.save(); ctx.globalAlpha = C.mv.chg && C.t <= BR_CHG_FIX ? 0.95 : 0.35 + 0.5 * k; ctx.fillStyle = me ? 'rgba(90,190,255,.2)' : 'rgba(255,64,48,.2)'; ctx.strokeStyle = me ? '#9fdcff' : '#ff5040'; ctx.lineWidth = 2; // (since 1.125.0 your own charges and rolls are marked too, in blue; one whose line is fixed shows it brighter)
-  if (kd === 'nova') { ctx.beginPath(); ctx.ellipse(P.x, P.y, q.r, q.r * 0.66, ringA(), 0, 6.2832); ctx.fill(); ctx.stroke(); } // (0.66 tall, as the ring that lands and as brArea tests you, since 1.73.0)
-  else if (kd === 'cone') { ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.arc(P.x, P.y, q.range, a - q.half, a + q.half); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-  else if (kd === 'leap' || kd === 'air' || kd === 'burrow') { const r = q.r || 60, L = brLandPt(B, t, kd, q, C.ax, C.ay); ctx.beginPath(); ctx.ellipse(L.x, L.y, r, r * 0.66, ringA(), 0, 6.2832); ctx.fill(); ctx.stroke(); } // (since 1.103.0) where it will come down, past its reach or off a wall as brFire has it, not where it aimed; and a Dig's ring too (it had fallen to the lane below, whose length came out NaN, so nothing was drawn)
-  else if (kd === 'zone') { const G = brGzAt(B, t, C.mv, C.ax, C.ay); ctx.beginPath(); ctx.arc(G.x, G.y, q.r, 0, 6.2832); ctx.fill(); ctx.stroke(); } // (since 1.122.0) where a patch will lie: a true circle, as it is drawn and tests you
-  else if (kd === 'rage' && C.mv.ring) { ctx.beginPath(); ctx.ellipse(P.x + cx * go, P.y + cy * go, C.mv.ring, C.mv.ring * 0.66, ringA(), 0, 6.2832); ctx.fill(); ctx.stroke(); }
-  else { const L = Math.min(C.mv.chg ? 480 : 260, kd === 'beam' ? q.len : kd === 'rage' ? go + 62 : kd === 'dash' || kd === 'roll' ? q.spd * q.t : kd === 'melee' || kd === 'flurry' || kd === 'hold' ? d0 + 16 : q.spd * (q.life || 60)), W = kd === 'beam' ? q.w * 2 : kd === 'dash' ? 22 : kd === 'roll' ? 26 : 2 * (q.r || 9) + 6;
-    ctx.lineCap = 'round'; ctx.lineWidth = W; ctx.strokeStyle = me ? 'rgba(90,190,255,.3)' : 'rgba(255,64,48,.34)'; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P.x + cx * L, P.y + cy * L); ctx.stroke();
-    ctx.lineWidth = 3; ctx.strokeStyle = me ? '#9fdcff' : '#ff3a2a'; ctx.setLineDash([8, 5]); ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P.x + cx * L * Math.min(1, 0.3 + k), P.y + cy * L * Math.min(1, 0.3 + k)); ctx.stroke(); ctx.setLineDash([]); }
-  ctx.restore();
+  const al = C.mv.chg && C.t <= BR_CHG_FIX ? 0.95 : 0.35 + 0.5 * k, cs = PV.cs, sn = PV.sn; // (since 1.125.0 your own charges and rolls are marked too, in blue; one whose line is fixed shows it brighter. Since 2.2.0 all of them are laid on the ground in its own pixels: pxTells)
+  const ring = function (X, Y, R) { pxTell(me, al, k, [X - R, Y - R, X + R, Y + R], function (x, y) { const u = cs * (x - X) - sn * (y - Y), v = (sn * (x - X) + cs * (y - Y)) / 0.66, d = Math.sqrt(u * u + v * v) || 1; return (R - d) * (Math.abs(v) > Math.abs(u) ? 0.75 : 1); }, function (x, y) { const u = cs * (x - X) - sn * (y - Y), v = (sn * (x - X) + cs * (y - Y)) / 0.66; return Math.sqrt(u * u + v * v) / R; }); }; // (0.66 tall, as the ring that lands and as brArea tests you, since 1.73.0)
+  if (kd === 'nova') ring(P.x, P.y, q.r);
+  else if (kd === 'cone') { const R = q.range; pxTell(me, al, k, [P.x - R, P.y - R, P.x + R, P.y + R], function (x, y) { const dx = x - P.x, dy = y - P.y, d = Math.sqrt(dx * dx + dy * dy); if (d > R) return 0; let da = Math.abs(Math.atan2(dy, dx) - a) % 6.2832; if (da > Math.PI) da = 6.2832 - da; return Math.min(R - d, (q.half - da) * d); }, function (x, y) { return Math.hypot(x - P.x, y - P.y) / R; }); }
+  else if (kd === 'leap' || kd === 'air' || kd === 'burrow') { const L = brLandPt(B, t, kd, q, C.ax, C.ay); ring(L.x, L.y, q.r || 60); } // (since 1.103.0) where it will come down, past its reach or off a wall as brFire has it, not where it aimed; and a Dig's ring too (it had fallen to the lane below, whose length came out NaN, so nothing was drawn)
+  else if (kd === 'zone') { const G = brGzAt(B, t, C.mv, C.ax, C.ay), R = q.r; pxTell(me, al, k, [G.x - R, G.y - R, G.x + R, G.y + R], function (x, y) { return R - Math.hypot(x - G.x, y - G.y); }, function (x, y) { return Math.hypot(x - G.x, y - G.y) / R; }); } // (since 1.122.0) where a patch will lie: a true circle, as it is drawn and tests you
+  else if (kd === 'rage' && C.mv.ring) ring(P.x + cx * go, P.y + cy * go, C.mv.ring);
+  else { const L = Math.min(C.mv.chg ? 480 : 260, kd === 'beam' ? q.len : kd === 'rage' ? go + 62 : kd === 'dash' || kd === 'roll' ? q.spd * q.t : kd === 'melee' || kd === 'flurry' || kd === 'hold' ? d0 + 16 : q.spd * (q.life || 60)), W = (kd === 'beam' ? q.w * 2 : kd === 'dash' ? 22 : kd === 'roll' ? 26 : 2 * (q.r || 9) + 6) / 2, X = P.x + cx * L, Y = P.y + cy * L, m = W + 2; // a lane, pointed at its far end
+    pxTell(me, al, k, [Math.min(P.x, X) - m, Math.min(P.y, Y) - m, Math.max(P.x, X) + m, Math.max(P.y, Y) + m], function (x, y) { const dx = x - P.x, dy = y - P.y, s = dx * cx + dy * cy, p = Math.abs(dy * cx - dx * cy); return Math.min(W - p, s - 4, (L + W - s - p) * 0.7); }, function (x, y) { return ((x - P.x) * cx + (y - P.y) * cy) / L; }); }
 }
 function brDrawMon(B, t) {
   const P = t.poke, set = brPk(P, t.self ? 2 : true); if (cries[P.m.dex] === undefined) cryLoad(P.m.dex);
@@ -76,11 +75,11 @@ function brDrawMon(B, t) {
   const bur = P.act && P.act.k === 'burrow', near = brNear(B, P.x, P.y);
   const rd = t.ride && t.alive && t.ride.P === P, sink = !bur && !P.evo && P.z < 3 ? (rd && t.ride.k !== 'land' ? (t.ride.k === 'surf' && islTerAt(B.map, P.x, P.y) <= TT.SHAL ? 7 : 0) : brHovers(P) ? 0 : islSinkPx(B.map, P.x, P.y, Math.min(10, (set.h || 30) * 1.3 * (P.big || 1) * 0.28))) : 0;
   const sy = sink; // in the water: sunk to the waterline
-  if (!sink) { ctx.globalAlpha = 0.26 * faintF * Math.max(0.3, 1 - P.z / 110); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(P.x, P.y, 9 * (P.big || 1) * Math.max(0.5, 1 - P.z / 160), 3.5 * (P.big || 1), 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; }
+  if (!sink) { ctx.globalAlpha = 0.3 * faintF * Math.max(0.3, 1 - P.z / 110); pxEll(ctx, P.x, P.y, 9 * (P.big || 1) * Math.max(0.5, 1 - P.z / 160), 3.5 * (P.big || 1), '#121a36'); ctx.globalAlpha = 1; }
   if (P.hp > 0 && near && ((P.cast && P.cast.mv.chg) || P.restT > B.t)) brChgArc(B, P);
   if (bur) { ctx.fillStyle = '#6a4a2a'; ctx.beginPath(); ctx.ellipse(P.x, P.y, 13, 6, 0, 0, 6.2832); ctx.fill(); ctx.fillStyle = '#8a6a40'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 2, 10, 4, 0, 0, 6.2832); ctx.fill(); return; } // a mound tunnelling along
   const tm = brMonAnim(B, P), ph = P.dex * 0.7 + t.dex * 0.3, still = P.hp > 0 && !P.cast && !P.act && !P.fireT && !rd && !t.who; // (with someone on its back it only moves as its legs do, and they with it: see brRidePose)
-  const hop = still && !P.nap ? (P.moving ? -Math.abs(Math.sin(B.t * 0.3 + ph)) * 1.6 : Math.sin(B.t * 0.07 + ph) * 0.5) : 0, sc = (1.3 + (still && !P.moving ? Math.sin(B.t * 0.055 + ph) * 0.018 : 0)) * (P.big || 1);
+  const hop = still && !P.nap ? (P.moving ? -Math.abs(Math.sin(B.t * 0.3 + ph)) * 1.6 : Math.sin(B.t * 0.07 + ph) * 0.5) : 0, sc = pxSc(1.3 * (P.big || 1)); // (since 2.2.0 at a size whose pixels are all as big as each other)
   if (P.evo && P.evo.mg) { brMgShow(B, P, set, sc, tm); return; }
   if (P.evo) { // evolving: a white shape flickering between the old form and the new, faster and faster, then a flash
     const E = P.evo, k = E.t / E.T, s2 = brShi(E.to, P.shiny), nw = !!s2 && (RMQ.matches ? k > 0.5 : Math.sin(k * k * 80) > 0), a = 0.3 + throb(B.t * 0.3) * 0.15; // (since 1.102.0, with the device set to reduce motion, the shape changes once, halfway, and the flash stays soft: it had flickered between the forms 26 times)
@@ -93,9 +92,9 @@ function brDrawMon(B, t) {
   const rw = P.act && P.act.k === 'roll' && P.act.t < P.act.mv.q.t && !RMQ.matches ? (P.row + (B.t >> 1)) % 8 : P.row; const pk = t.pfxK || (t.pfxK = 'b' + (++pfxSeq)), pstk = P.hp > 0 && near ? (P.st ? P.st.k : 0) : 0, pfast = P.hp > 0 && near && P.haste > 0 && P.moving && Math.abs(P.fx) > 0.35 ? Math.sign(P.fx) : 0;
   const FL = rd && t.ride.k === 'fly' ? brFlap(set, P.dex, B.t, P.row) : null, dA = FL ? FL.an : P.an, dT = FL ? FL.tm : tm, dX = P.x + (FL ? FL.x * sc : 0), dY = P.y - P.z + hop + sy + (FL ? (FL.y - set.h * 0.5) * sc : 0); // (since 1.121.0 your own flier beats its wings too)
   const pv = pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'back');
-  ctx.globalAlpha = faintF; if (pv > 0.5) { if (sink) { ctx.save(); ctx.beginPath(); ctx.rect(P.x - 160, P.y - 400, 320, 400); ctx.clip(); } scDraw(ctx, set, dA, dT, rw, dX, dY, sc, wash); if (sink) ctx.restore(); }
+  ctx.globalAlpha = faintF; if (pv > 0.5) { if (sink) { ctx.save(); ctx.beginPath(); ctx.rect(P.x - 160, P.y - 400, 320, 400); ctx.clip(); } if (FL) pxDraw(ctx, set, dA, dT, rw, dX, dY, sc, wash); else feelDraw(ctx, P, set, dA, dT, rw, dX, dY, sc, wash); if (sink) ctx.restore(); }
   if (sink) { ctx.globalAlpha = faintF; islWaterline(ctx, P.x, P.y + sy - sink, rd ? 17 : clamp((set.h || 30) * sc * 0.3, 6, 18)); }
-  if (P.z < 4 && islTerAt(B.map, P.x, P.y) === TT.TALL) islSkirt(ctx, P.x, P.y, 26 * Math.max(1, (P.big || 1) * 0.9));
+  if (P.z < 4 && islTerAt(B.map, P.x, P.y) === TT.TALL) mdFront(ctx, P.x, P.y, 26 * Math.max(1, (P.big || 1) * 0.9));
   pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'front'); if (P.shiny && P.hp > 0) brShineFx(B, P, dX, dY - set.h * sc * 0.5); if (P.m.base && P.hp > 0) brMgGlow(B, P, dX, dY, set.h * sc); const pfx = pfxOn();
   if (P.guard > 0 && !xGuard('xg' + pk, P.dex, P.x, P.y - P.z)) { const a = 0.35 + Math.sin(B.t * 0.4) * 0.12; ctx.globalAlpha = a * 0.5; ctx.fillStyle = '#bfe6fa'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 14 - P.z, 22, 24, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = a + 0.3; ctx.strokeStyle = '#e8f8ff'; ctx.lineWidth = 2; ctx.stroke(); }
   ctx.globalAlpha = 1;
@@ -131,32 +130,31 @@ function brStar(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { cons
 function brDrawLoot(B, x0, y0, x1, y1, put) { // item balls (Poke, Great or Ultra Ball by tier) and fallen trainers' bags, flat on the ground; put: the stacked view's camera is turned (each stands up where it lies)
   for (let i = 0; i < B.loot.length; i++) { const L = B.loot[i]; if (L.x < x0 || L.x > x1 || L.y < y0 || L.y > y1 || (L.room || null) !== B.vr) continue; if (put) put(L.x, L.y);
     const bob = throb(B.t * 0.06 + L.ph) * 1.2 - (GS.length ? gsLift(L.x, L.y) * 1.6 : 0) - (L.sup !== undefined && B.t - L.sup < 45 ? Math.pow(45 - (B.t - L.sup), 2) * 0.12 : 0); // (a ground shock passing bounces it; a supply ball falls in from the sky)
-    ctx.globalAlpha = 0.3; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(L.x, L.y + 1, L.drop ? 13 : 9, 3.5, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.3; pxEll(ctx, L.x, L.y + 1, L.drop ? 13 : 9, 3.5, '#121a36'); ctx.globalAlpha = 1;
     if (L.drop) { const ids = Object.keys(L.items || {}).slice(0, 3), a = 0.4 + throb(B.t * 0.1 + L.ph) * 0.2;
-      ctx.globalAlpha = a; ctx.strokeStyle = '#d9a8ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(L.x, L.y, 17, 7, 0, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
-      for (let k = 0; k < ids.length; k++) brIcon(ctx, ids[k], L.x + (k - (ids.length - 1) / 2) * 11, L.y - 9 + bob - (k === 1 ? 3 : 0), 0.55);
+      ctx.globalAlpha = a + 0.3; pxRing(ctx, L.x, L.y, 17, 7, '#d9a8ff', RMQ.matches ? undefined : B.t / 6); ctx.globalAlpha = 1;
+      for (let k = 0; k < ids.length; k++) pxIcon(ctx, ids[k], L.x + (k - (ids.length - 1) / 2) * 11, L.y - 9 + bob - (k === 1 ? 3 : 0), 0.55);
       continue; }
-    const gc = L.tier === 2 ? '255,210,63' : L.tier === 1 ? '124,196,255' : '255,255,255', pu = 0.5 + throb(B.t * 0.08 + L.ph) * 0.5; // a soft pulse on the ground and a thin beam of light, so items read from a distance
-    ctx.globalAlpha = 0.2 + pu * 0.14; ctx.fillStyle = 'rgb(' + gc + ')'; ctx.beginPath(); ctx.ellipse(L.x, L.y, 15, 6, 0, 0, 6.2832); ctx.fill();
-    const bg = ctx.createLinearGradient(0, L.y - 46, 0, L.y); bg.addColorStop(0, 'rgba(' + gc + ',0)'); bg.addColorStop(1, 'rgba(' + gc + ',' + (0.22 + L.tier * 0.1 + pu * 0.1).toFixed(2) + ')');
-    ctx.globalAlpha = 1; ctx.fillStyle = bg; ctx.fillRect(L.x - 4, L.y - 46, 8, 46);
-    brIcon(ctx, L.tier === 2 ? 2 : L.tier === 1 ? 1 : 0, L.x, L.y - 10 + bob, 0.85);
+    const gc = L.tier === 2 ? '#ffd23f' : L.tier === 1 ? '#7cc4ff' : '#ffffff', pu = 0.5 + throb(B.t * 0.08 + L.ph) * 0.5; // a soft pulse on the ground and a thin beam of light, so items read from a distance
+    ctx.globalAlpha = 0.2 + pu * 0.14; pxEll(ctx, L.x, L.y, 15, 6, gc); if (L.tier) { ctx.globalAlpha = 0.75; pxRing(ctx, L.x, L.y, 15, 6, gc, RMQ.matches ? undefined : B.t / 6 + i * 3); }
+    { const zd = PV.z * dpr, bx = Math.round((L.x - 4) * zd) / zd, by = Math.round(L.y * zd) / zd, ba = 0.24 + L.tier * 0.1 + pu * 0.1; ctx.fillStyle = gc; for (let k = 0; k < 6; k++) { ctx.globalAlpha = ba * (1 - k / 6); const n = k > 4 ? 2 : k > 2 ? 1 : 0; ctx.fillRect(bx + n, by - (k + 1) * 8, 8 - n * 2, 8); } ctx.globalAlpha = 1; } // (in steps, narrower as it rises)
+    pxIcon(ctx, L.tier === 2 ? 2 : L.tier === 1 ? 1 : 0, L.x, L.y - 10 + bob, 0.85);
     const g = (B.t + Math.round(L.ph * 40)) % 150; if (g < 14) { const s = Math.sin(g / 14 * Math.PI) * 7; ctx.fillStyle = '#ffffff'; ctx.fillRect(L.x + 6 - s / 2, L.y - 18 + bob, s, 1.2); ctx.fillRect(L.x + 5.4, L.y - 17.4 + bob - s / 2, 1.2, s); } // a glint now and then
   }
 }
 function brDrawCap(B, w) { // pulled into the ball, the ball drops, wobbles, and clicks shut (or bursts open)
   const C = w.cap, P = w.poke, t = C.t, end = 42 + C.sh * 32;
-  if (t < 16) { const set = brPk(P), k = 1 - t / 16; if (set) { ctx.globalAlpha = k; scDraw(ctx, set, 'Hurt', 0, P.row, P.x, P.y - (1 - k) * 12, 1.3 * (P.big || 1) * Math.max(0.12, k), 'rgba(255,96,96,.9)'); ctx.globalAlpha = 1; } }
+  if (t < 16) { const set = brPk(P), k = 1 - t / 16; if (set) { ctx.globalAlpha = k; scDraw(ctx, set, 'Hurt', 0, P.row, P.x, P.y - (1 - k) * 12, pxSc(1.3 * (P.big || 1)) * Math.max(0.12, k), 'rgba(255,96,96,.9)'); ctx.globalAlpha = 1; } }
   const z = t < 16 ? 26 : t < 28 ? 26 * (1 - (t - 16) / 12) : t < 34 ? Math.sin((t - 28) / 6 * Math.PI) * 5 : 0; let rot = 0;
   for (let j = 0; j < C.sh; j++) { const s = t - (42 + 32 * j); if (s >= 0 && s < 22) rot = Math.sin(s / 22 * Math.PI * 2) * 0.5; }
-  ctx.globalAlpha = 0.3; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(P.x, P.y + 1, 6, 2.5, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
-  ctx.save(); ctx.translate(P.x, P.y - 7 - z); ctx.rotate(rot); brIcon(ctx, C.id, 0, 0, 0.55); ctx.restore();
+  ctx.globalAlpha = 0.3; pxEll(ctx, P.x, P.y + 1, 6, 2.5, '#121a36'); ctx.globalAlpha = 1;
+  ctx.save(); ctx.translate(P.x, P.y - 7 - z); ctx.rotate(rot); brIcon(ctx, C.id, 0, 0, pxSc(0.6)); ctx.restore();
   if (C.ok && t >= end + 6) { const k = Math.min(1, (t - end - 6) / 34); ctx.globalAlpha = 1 - k; ctx.fillStyle = '#ffe14a'; for (let s = 0; s < 3; s++) { const a = -1.5708 + (s - 1) * 0.75, r = 9 + k * 16; brStar(ctx, P.x + Math.cos(a) * r, P.y - 9 + Math.sin(a) * r, 4 - k * 2); } ctx.globalAlpha = 1; }
 }
 function brDrawBalls(B, put) { // balls in flight, spinning, with their shadows
   for (let i = 0; i < B.balls.length; i++) { const b = B.balls[i]; if (put) put(b.x, b.y);
-    ctx.globalAlpha = 0.26; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(b.x, b.y + 1, 5, 2, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.save(); ctx.translate(b.x, b.y - b.z - 6); ctx.rotate(b.spin + b.t * 0.45); brIcon(ctx, b.id, 0, 0, 0.5); ctx.restore(); }
+    ctx.globalAlpha = 0.3; pxEll(ctx, b.x, b.y + 1, 5, 2, '#121a36'); ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(b.x, b.y - b.z - 6); ctx.rotate(b.spin + b.t * 0.45); brIcon(ctx, b.id, 0, 0, pxSc(0.55)); ctx.restore(); }
 }
 function brWildHide(B, ents, lk, cs, sn) { // wild Pokemon standing close together: only the one that matters most (locked on, fighting you, about to, hurt, then the nearest) keeps the label under its feet, so the labels never pile up (since 1.61.0)
   const L = [], s = B.self, hide = new Set();
@@ -170,25 +168,24 @@ function brWildHide(B, ents, lk, cs, sn) { // wild Pokemon standing close togeth
 function brWildTag(B, w, L, bare) { // a wild Pokemon's level under its feet; its health once it is hurt; Zzz while it naps; a raid boss gets a big bar. L(ax, ay) sets the label transform about an anchor. bare: another's label is in the way, so only the '!' and the Zzz
   const P = w.poke, by = P.y + 6; L = L || function () {};
   if (w.raid) { const W = 96, x = P.x - W / 2, y = P.y - brRaidH(P), f = P.hp / P.mhp; L(P.x, y);
-    ctx.font = '900 10px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,14,30,.9)'; const nm = P.m.name.toUpperCase(), sb = 'RAID · Lv ' + P.lv + (w.downed ? ' · CATCH IT!' : ''), T = vw < 500 ? [sb, nm] : [nm + ' · ' + sb], z = (B.zoom || 1) * brLabK(B), sx = brW2S(B, P.x, P.y).x; ctx.fillStyle = '#ffd23f'; // (since 1.127.0 in two lines on an upright phone, and near the edge of the screen it moves in to stay whole)
-    for (let i = 0; i < T.length; i++) { const m = 6 + ctx.measureText(T[i]).width / 2 * z, tx = P.x + (sx > -30 && sx < vw + 30 && m < vw / 2 ? (clamp(sx, m, vw - m) - sx) / z : 0); ctx.strokeText(T[i], tx, y - 4 - i * 11); ctx.fillText(T[i], tx, y - 4 - i * 11); } ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(16,22,48,.9)'; ctx.fillRect(x - 1, y - 1, W + 2, 8); ctx.fillStyle = hpCol(f); ctx.fillRect(x, y, W * Math.max(0, f), 6); if (!w.downed) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + W * 0.3 - 1, y - 3, 2, 12); } // the gold mark: below it, it is down and a ball can catch it (since 1.67.0)
+    const nm = P.m.name.toUpperCase(), sb = 'RAID · Lv ' + P.lv + (w.downed ? ' · CATCH IT!' : ''), T = vw < 500 ? [sb, nm] : [nm + ' · ' + sb], z = (B.zoom || 1) * brLabK(B), sx = brW2S(B, P.x, P.y).x; // (since 1.127.0 in two lines on an upright phone, and near the edge of the screen it moves in to stay whole)
+    for (let i = 0; i < T.length; i++) { const m = 6 + pxWide(ctx, T[i], 10) / 2 * z, tx = P.x + (sx > -30 && sx < vw + 30 && m < vw / 2 ? (clamp(sx, m, vw - m) - sx) / z : 0); pxSay(ctx, T[i], '#ffd23f', tx, y - 4 - i * 11, 1, 10); }
+    ctx.fillStyle = 'rgba(16,22,48,.9)'; ctx.fillRect(x - 1, y - 1, W + 2, 8); hpBar(ctx, P, x, y, W, 6, hpCol(f)); if (!w.downed) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + W * 0.3 - 1, y - 3, 2, 12); } // the gold mark: below it, it is down and a ball can catch it (since 1.67.0)
     if (P.conf > 0) { const cx = x + W + 4; ctx.fillStyle = STAT_CNF.c; ctx.fillRect(cx, y - 2, 20, 9); ctx.fillStyle = '#16203a'; ctx.font = '800 7px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(STAT_CNF.n, cx + 10, y + 5); ctx.textAlign = 'left'; } brTagsAt(P, x + W + 4 + (P.conf > 0 ? 22 : 0), y - 2); return; }
   L(P.x, by); ctx.font = '800 8px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(10,14,30,.85)';
-  if (!bare) { const lv = (w.shiny ? '★ ' : '') + (w.agg ? '▲ ' : w.shy ? '» ' : '') + 'Lv ' + P.lv; ctx.strokeText(lv, P.x, by + 7); ctx.fillStyle = w.agg ? '#ff7f6e' : w.shy ? '#7fc8ff' : w.shiny ? '#ffd23f' : '#c8f0b0'; ctx.fillText(lv, P.x, by + 7); } // red ▲: attacks on sight; blue »: runs off; ★: shiny, gold unless it has a temper (the marks since 1.60.0, so the colour is not the only sign; a shiny one's too since 1.95.0)
+  if (!bare) { const lv = (w.shiny ? '★ ' : '') + (w.agg ? '▲ ' : w.shy ? '» ' : '') + 'Lv ' + P.lv; pxSay(ctx, lv, w.agg ? '#ff7f6e' : w.shy ? '#7fc8ff' : w.shiny ? '#ffd23f' : '#c8f0b0', P.x, by + 7, 1, 8); } // red ▲: attacks on sight; blue »: runs off; ★: shiny, gold unless it has a temper (the marks since 1.60.0, so the colour is not the only sign; a shiny one's too since 1.95.0)
   if (w.warnT > 0) { const k = 1 - w.warnT / BR_WARN, pu = 1 + 0.16 * throb(B.t * 0.55), r = 9 * pu, hy = P.y - 46 * (P.big || 1) - (P.z || 0) - 5 * Math.min(1, k * 5); // about to attack: a red '!' badge for the whole warning
-    L(P.x, hy); ctx.fillStyle = '#ff4d4d'; ctx.beginPath(); ctx.arc(P.x, hy, r, 0, 6.2832); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + Math.round(14 * pu) + 'px system-ui,sans-serif'; ctx.fillText('!', P.x, hy + 5 * pu); ctx.font = '800 8px "Trebuchet MS",system-ui,sans-serif'; ctx.lineWidth = 2.5; L(P.x, by); }
-  if (!bare && (P.hp < P.mhp || w.foe)) { const BW = 24, f = P.hp / P.mhp; ctx.fillStyle = 'rgba(16,22,48,.85)'; ctx.fillRect(P.x - BW / 2 - 1, by + 9, BW + 2, 5); ctx.fillStyle = hpCol(f); ctx.fillRect(P.x - BW / 2, by + 10, BW * Math.max(0, f), 3); }
+    L(P.x, hy); pxBang(ctx, P.x, hy, r); L(P.x, by); }
+  if (!bare && (P.hp < P.mhp || w.foe)) { const BW = 24, f = P.hp / P.mhp; ctx.fillStyle = 'rgba(16,22,48,.85)'; ctx.fillRect(P.x - BW / 2 - 1, by + 9, BW + 2, 5); hpBar(ctx, P, P.x - BW / 2, by + 10, BW, 3, hpCol(f)); }
   { const s = B.self; if (!bare && s && s.alive && !s.sky && !w.cap && w.free !== s && P.hp > 0 && (P.x - s.x) * (P.x - s.x) + (P.y - s.y) * (P.y - s.y) < (BR_BALL_R + 30) * (BR_BALL_R + 30)) { const id = brBestBall(s, w); // your chance with the ball G would throw
-      if (id) { const tch = !!B.touch; if (tch) ctx.font = '800 10px "Trebuchet MS",system-ui,sans-serif'; /* (on a phone the chance is two points larger: since 1.64.0) */ const full = s.party.length >= BR_PARTY && (s.pen ? s.pen.length : 0) >= BR_PEN, c = brCatchP(s, w, id), pc = full ? 'FULL' : Math.round(c * 100) + '%', cy = by + (P.hp < P.mhp || w.foe ? 24 : 18) + (tch ? 1 : 0), col = full ? '#9aa3bd' : c >= 0.6 ? '#7fe08a' : c >= 0.3 ? '#ffd23f' : '#ff8a7a', tw = ctx.measureText(pc).width, x0 = P.x - (tw + 10) / 2;
+      if (id) { const tch = !!B.touch; /* (on a phone the chance is two points larger: since 1.64.0) */ const full = s.party.length >= BR_PARTY && (s.pen ? s.pen.length : 0) >= BR_PEN, c = brCatchP(s, w, id), pc = full ? 'FULL' : Math.round(c * 100) + '%', cy = by + (P.hp < P.mhp || w.foe ? 24 : 18) + (tch ? 1 : 0), col = full ? '#9aa3bd' : c >= 0.6 ? '#7fe08a' : c >= 0.3 ? '#ffd23f' : '#ff8a7a', tw = pxWide(ctx, pc, tch ? 10 : 8), x0 = P.x - (tw + 10) / 2;
         ctx.fillStyle = 'rgba(10,14,30,.85)'; ctx.beginPath(); ctx.arc(x0 + 3.5, cy - 3, 4.5, 0, 6.2832); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x0 + 3.5, cy - 3, 3.5, Math.PI, 6.2832); ctx.fill(); ctx.fillStyle = '#f4f6ff'; ctx.beginPath(); ctx.arc(x0 + 3.5, cy - 3, 3.5, 0, Math.PI); ctx.fill();
-        ctx.textAlign = 'left'; ctx.strokeText(pc, x0 + 10, cy); ctx.fillStyle = col; ctx.fillText(pc, x0 + 10, cy); ctx.textAlign = 'center';
+        pxSay(ctx, pc, col, x0 + 10, cy, 0, tch ? 10 : 8); ctx.textAlign = 'center';
         if (w === B.ballTgt && !full) { ctx.save(); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1.5; hudRound(ctx, x0 - 3.5, cy - (tch ? 9.5 : 8.8), tw + 17, tch ? 13 : 12, 6); ctx.stroke(); ctx.restore(); } } } } // (since 1.64.0) a gold ring round the chance of the one a ball from your bag goes at
   if (P.st && !bare) { const S0 = STAT[P.st.k]; ctx.fillStyle = S0.c; ctx.fillRect(P.x + 14, by - 1, 20, 9); ctx.fillStyle = '#16203a'; ctx.font = '800 7px system-ui,sans-serif'; ctx.fillText(S0.n, P.x + 24, by + 6); }
   if (P.conf > 0 && !bare) { const cx = P.x + (P.st ? 36 : 14); ctx.fillStyle = STAT_CNF.c; ctx.fillRect(cx, by - 1, 20, 9); ctx.fillStyle = '#16203a'; ctx.font = '800 7px system-ui,sans-serif'; ctx.fillText(STAT_CNF.n, cx + 10, by + 6); }
   if (!bare) brTagsAt(P, P.x + 14 + (P.st ? 22 : 0) + (P.conf > 0 ? 22 : 0), by - 1);
-  if (P.nap) { ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(10,14,30,.8)'; ctx.fillStyle = '#e8eeff'; for (let k = 0; k < 2; k++) { const q = ((B.t + k * 40 + P.dex * 7) % 80) / 80; ctx.font = '900 ' + (k ? 13 : 10) + 'px "Trebuchet MS",system-ui,sans-serif'; ctx.globalAlpha = Math.sin(q * Math.PI); ctx.strokeText(k ? 'Z' : 'z', P.x + 10 + q * 8, P.y - 30 - q * 14); ctx.fillText(k ? 'Z' : 'z', P.x + 10 + q * 8, P.y - 30 - q * 14); } ctx.globalAlpha = 1; }
+  if (P.nap) { for (let k = 0; k < 2; k++) { const q = ((B.t + k * 40 + P.dex * 7) % 80) / 80; ctx.globalAlpha = Math.sin(q * Math.PI); pxSay(ctx, 'Z', '#e8eeff', P.x + 10 + q * 8, P.y - 30 - q * 14, 1, k ? 12 : 8); } ctx.globalAlpha = 1; }
   ctx.textAlign = 'left';
 }
 // sprite-gen's drawing of the airship (pixel-draw, 48 px, one palette for both views; tools/airship/grid.txt): seen from above and from its left side, the nose to

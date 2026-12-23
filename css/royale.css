@@ -27,3 +27,4 @@
 @media (prefers-reduced-motion:reduce){#battle.br #basic.nudge{animation:none!important;box-shadow:0 0 0 4px rgba(106,224,138,.6)}}
 #brgo{flex:none;min-width:104px;height:56px;border-radius:16px;padding:0 12px} /* (since 1.58.0 the Royale button is not the smallest on the bar) */
 @media (max-width:374px){#brgo{min-width:92px}}
+#battle.br .mv{border-radius:6px;box-shadow:0 5px 0 -1px #0a0f22;transition:transform .05s linear,box-shadow .05s linear}#battle.br .mv.dn{transform:translateY(4px);box-shadow:0 1px 0 -1px #0a0f22}@media (prefers-reduced-motion:reduce){#battle.br .mv{transition:none}} /* (since 2.2.0) a move's button is a key: it stands up, and goes down under your thumb */

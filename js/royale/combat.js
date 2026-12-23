@@ -171,7 +171,7 @@ function brMvSnd(n, mv) { if (!msndPlay(mv.n, n)) sfx(n, mv.t); } // a move's My
 function brHitSnd(B, q, mv, n, gap) { if (q.sndT > B.t || !brNear(B, q.x, q.y)) return; q.sndT = B.t + gap; const m = mv && msndPlay(mv.n, 'hit'); sfx(n, m || !mv ? -1 : mv.t); } // (gap: frames before the next, so a beam's every tick doesn't thud)
 let RN = null; // the online Royale's room and connection, null offline
 function brHitFx(B, A, mv, tgt, mon, v, e, back, ax, ay) { // what a hit looks and sounds like: the number, the thud, the move's own impact and the words over it (mon: on the Pokemon, else on the trainer)
-  const o = mon ? tgt.poke : tgt, beam = mv.k === 'beam';
+  const o = mon ? tgt.poke : tgt, beam = mv.k === 'beam'; feelHit(B, A, mv, tgt, mon, v, e, back, ax, ay);
   if (mon) { brTxt(B, o.x, o.y - 36, String(v), e > 1 ? '#ffd23f' : e < 1 ? '#aeb8d4' : '#ffffff', e > 1 || back, o.y); brHitSnd(B, o, mv, e > 1 ? 'super' : e < 1 ? 'weak' : 'hit', beam ? 24 : 6); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 14 - o.z, Math.atan2(o.y - ay, o.x - ax), e > 1, o, beam ? 10 : 0);
     if (back) brTxt(B, o.x, o.y - 54, 'BACK HIT!', '#ff9a5a', false, o.y); else if (e > 1) brTxt(B, o.x, o.y - 54, "IT'S SUPER EFFECTIVE!", '#ffd23f', false, o.y); return; }
   brTxt(B, o.x, o.y - 40, String(v), '#ff7070', back, o.y); brHitSnd(B, o, mv, 'hit', 8); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 18, Math.atan2(o.y - ay, o.x - ax), false, o, beam ? 10 : 0); if (back) brTxt(B, o.x, o.y - 58, 'BACK HIT!', '#ff9a5a', false, o.y);
@@ -250,6 +250,7 @@ function brFaintSay(B, t, src, next) { const D = t.poke;
   if (t.self || (src && src.self) || brNear(B, D.x, D.y)) B.feed.push({ msg: t.self ? 'Your ' + D.m.name + (next ? ' fainted!' : ' fainted! You are exposed') : brName(t) + "'s " + D.m.name + ' fainted', col: t.self ? '#ff9a5a' : '#ffb060', life: 200, dex: t.dex }); // (a rival's faint far away is not news)
 }
 function brFaintFx(B, D) {
+  feelOut(B, D, false);
   if (brNear(B, D.x, D.y)) { cry(brVo(D), 0.8, 0.2); burstParts(D.m.ty[0], D.x, D.y - 14, 12); sfx('ko'); efkPlay('burst', D.x, D.y, { z: 20, life: 24 }); pfxPlay('spawn/poof', D.x, D.y + 2); }
 }
 function brFaint(B, t, src, boom) {
@@ -287,7 +288,7 @@ function brElim(B, t, src, storm) { // storm: lost to the storm (since 1.99.0 th
   brOutSay(B, t, src, storm, L);
   if (src && src !== t) { src.kills = (src.kills || 0) + 1; if (src.poke) brXp(B, src, brXpFor(t.poke ? t.poke.lv : 10, src.poke.lv) * 1.25); } // (since 1.68.0: was twice)
   const it = brGone(B, t, src); if (RN) rnElim(B, t, src, storm, L, it);
-  if (brNear(B, t.x, t.y)) sfx('ko');
+  if (brNear(B, t.x, t.y)) sfx('ko'); feelOut(B, t, true);
 }
 function brMonMove(M, P, dx, dy) { // Pokemon stop at water and walls: whole feet clear, in small steps so a lunge cannot hop a hedge
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 4));
@@ -305,7 +306,7 @@ function brArea(B, t, mv, frac, x, y, r, a, half) { // every rival Pokemon and t
   return n;
 }
 // a blow landing in the Battle Royale: a crossover fighter's own (pixelfx), or the Pokémon kind
-function brImp(e) { if (e.big && e.pw >= 90 && e.hit !== false) gsAdd(e.x, (e.y || 0) + 14, 64, 2.5); if (xImpact(e) || dfxImpact(e)) impSnd(e); else impactFx(e); const y = (e.y || 0) + 14; if (WV.src && wvAt(e.x, y)) { wvPush(e.x, y, e.big ? 14 : 9, e.big ? -1 : -0.55); emit('water', e.x, y, 2, e.big ? 8 : 4, { spd: 1.4, up: 3.2, life: 22, s: 3, c: '#e6f6ff' }); } } // (on the water: a splash, and a ring that runs out from it)
+function brImp(e) { if (BR) feelBlow(BR, e); if (e.big && e.pw >= 90 && e.hit !== false) gsAdd(e.x, (e.y || 0) + 14, 64, 2.5); if (xImpact(e) || dfxImpact(e)) impSnd(e); else impactFx(e); const y = (e.y || 0) + 14; if (WV.src && wvAt(e.x, y)) { wvPush(e.x, y, e.big ? 14 : 9, e.big ? -1 : -0.55); emit('water', e.x, y, 2, e.big ? 8 : 4, { spd: 1.4, up: 3.2, life: 22, s: 3, c: '#e6f6ff' }); } } // (on the water: a splash, and a ring that runs out from it)
 const BR_CUT_T = 10; // how long after the dart in a close blow still meets a shot
 function brCut(B, p) { // (since 1.113.0) has your Pokemon's close blow met this shot? Any but your own. Only yours cuts: rivals', which swing at you and not at shots, had knocked down one of yours every 50 s or so by luck
   const t = B.self, P = t.poke; if (!t.alive || t === p.own || !P || !(P.cutT > 0) || P.hp <= 0) return false; const dx = p.x - P.x, dy = p.y - (P.y - 12), d = Math.hypot(dx, dy); if (d > P.cutR + p.r) return false;

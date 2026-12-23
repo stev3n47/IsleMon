@@ -143,11 +143,12 @@ function islBakeChunk(M, ci, cj) { // one 512 px chunk of ground, a texel to 2 w
   const c = document.createElement('canvas'); c.width = c.height = ISL_CB; const g = c.getContext('2d'); g.putImageData(islPaint(M, ci * ISL_CH, cj * ISL_CH, ISL_CB).im, 0, 0);
   return { c: c, art: true }; // (art: nothing here waits for the atlas any more)
 }
+function islTexTer(M, bx, by) { // the terrain under a texel, through a small warp so cell edges wobble instead of stepping (islWaterAt's warp)
+  const N = ISL_N, wx = bx * 2 + 1, wy = by * 2 + 1, ox = 3.5 * Math.sin(wy * 0.11 + 1.7 * Math.sin(wx * 0.043)), oy = 3.5 * Math.sin(wx * 0.13 + 1.3 * Math.sin(wy * 0.051));
+  const cx = Math.floor((wx + ox) / 8), cy = Math.floor((wy + oy) / 8); return cx < 0 || cy < 0 || cx >= N || cy >= N ? TT.DEEP : M.ter[cy * N + cx]; }
 function islPaint(M, X0, Y0, B) { // B x B texels of ground from (X0, Y0), painted by GRD (our own ground): a whole chunk, or since 1.112.0 the patch under a mark. The same texels either way, as each comes from its place alone (X0 and Y0 on a 16 px step, B a multiple of 8: the slow noise's grid)
   const P = 6, W = B + P * 2, N = ISL_N, im = new ImageData(B, B), bx0 = X0 >> 1, by0 = Y0 >> 1, tq = new Uint8Array(W * W);
-  const warpTer = function (bx, by) { // the terrain under a texel, through a small warp so cell edges wobble instead of stepping (islWaterAt's warp)
-    const wx = bx * 2 + 1, wy = by * 2 + 1, ox = 3.5 * Math.sin(wy * 0.11 + 1.7 * Math.sin(wx * 0.043)), oy = 3.5 * Math.sin(wx * 0.13 + 1.3 * Math.sin(wy * 0.051));
-    const cx = Math.floor((wx + ox) / 8), cy = Math.floor((wy + oy) / 8); return cx < 0 || cy < 0 || cx >= N || cy >= N ? TT.DEEP : M.ter[cy * N + cx]; };
+  const warpTer = function (bx, by) { return islTexTer(M, bx, by); };
   const fs = GRD.fs, sx = new Float32Array(W), sy = new Float32Array(W); for (let i = 0; i < W; i++) { sx[i] = 1.7 * Math.sin(((bx0 + i - P) * 2 + 1) * 0.043); sy[i] = 1.3 * Math.sin(((by0 + i - P) * 2 + 1) * 0.051); } // (the warp's inner waves, once a row and column)
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const wx = (bx0 + x - P) * 2 + 1, wy = (by0 + y - P) * 2 + 1, cx = Math.floor((wx + 3.5 * fs(wy * 0.11 + sx[x])) / 8), cy = Math.floor((wy + 3.5 * fs(wx * 0.13 + sy[y])) / 8);
     tq[y * W + x] = cx < 0 || cy < 0 || cx >= N || cy >= N ? TT.DEEP : M.ter[cy * N + cx]; }

@@ -7,6 +7,8 @@
 // shadow on the ground below; sand darkens where the sea wets it, and the sea turns pale and foams along the shore. Then stamps
 // (tufts, flowers, clover, leaves, pebbles, shells), small grids of tones drawn by hand, are dropped on a jittered grid. Every texel
 // comes from its world position alone, so neighbouring chunks meet without a seam. No tile, here or anywhere in the ground, is ripped.
+// What grows (the clumps of tall grass, the lawn's tufts and flowers) is not in this picture since 2.2.0: grows() lists where each one
+// stands, and the meadow (meadow.js) draws the same stamps on top, moving. Here is only the bed they grow from.
 const GRD = (function () {
   const hx = function (s) { return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)]; };
   const rp = function (a) { const c = a.map(hx), o = []; for (let i = 0; i < 6; i++) { o.push(c[i]); if (i < 5) o.push([0, 1, 2].map(function (j) { return Math.round((c[i][j] + c[i + 1][j]) / 2); })); } return o; }; // (eleven: a half step between each tone)
@@ -45,16 +47,6 @@ const GRD = (function () {
   // dark at the roots. A clump stands only where its root is tall grass, so blade tips poke up over the ground above a patch.
   const TC = [['...5....', '.4.4..5.', '.434.44.', '43332434', '33233333', '32223223', '.211122.'], ['..5....', '.44.5..', '4343.4.', '3332343', '3222332', '.21112.'],
     ['.5...5', '.4..4.', '434.43', '332433', '.2122.']];
-  function tallAt(o, bx, by) { // the tone of the tall grass at this texel, or -1 where no clump covers it
-    const H = o.H; let best = -1, front = -1e9;
-    for (let cy = Math.floor((by - 7) / 4); cy <= Math.floor(by / 4); cy++) for (let cx = Math.floor((bx - 8) / 6); cx <= Math.floor(bx / 6); cx++) {
-      const h = H(cx, cy, 5), sh = TC[h < 0.4 ? 0 : h < 0.75 ? 1 : 2], ax = cx * 6 + Math.floor(H(cx, cy, 6) * 4), ay = cy * 4 + Math.floor(H(cx, cy, 14) * 3), lx = bx - ax, ly = by - ay;
-      if (ly < 0 || ly >= sh.length || lx < 0 || lx >= sh[0].length || ay + sh.length <= front) continue;
-      const row = sh[ly], ch = row.charCodeAt(H(cx, cy, 15) < 0.5 ? lx : row.length - 1 - lx); if (ch === 46) continue;
-      if (o.ter(ax + (row.length >> 1), ay + sh.length - 1) !== TL) continue; // (rooted in the tall grass)
-      front = ay + sh.length; best = ch - 48; }
-    return best;
-  }
   // stamps: a digit is a tone of the terrain's own ramp, a letter a colour of K, '.' leaves the ground as it is
   const ST = {};
   ST[G] = [ // [weight, rows]
@@ -74,6 +66,22 @@ const GRD = (function () {
   }
   const PICK = {}; for (const t in ST) { const a = ST[t]; let s = 0; a.forEach(function (e) { s += e[0]; }); PICK[t] = { a: a, s: s }; }
   const STP = [0, 0, 0.45, 0.55, 0, 0.6, 0.5, 0.3, 0, 0]; // the share of stamp cells that get one, by terrain
+  function pickOf(pk, h) { let r = h * pk.s; for (let i = 0; i < pk.a.length; i++) { r -= pk.a[i][0]; if (r < 0) return i; } return pk.a.length - 1; }
+  function clear(ter, t, ax, ay, sw, sh) { // is the stamp clear of its terrain's edge?
+    for (let j = -1; j <= sh; j += sh + 1) for (let i = -1; i <= sw; i += 2) if (ter(ax + i, ay + j) !== t) return false; return ter(ax - 1, ay + (sh >> 1)) === t && ter(ax + sw, ay + (sh >> 1)) === t; }
+  // what grows with its root in the n x n texels from (bx0, by0), as [left, top, stamp] in turn: first TC's clumps in the tall grass (on a jittered grid of
+  // 6 x 4 texels, odd ones mirrored: 0 to 5), then the lawn's stamps (from GROW on, in ST's order)
+  const GROW = TC.length * 2;
+  function grows(bx0, by0, n, ter, sol, H) {
+    const out = [], bx1 = bx0 + n, by1 = by0 + n, C = 9;
+    for (let cy = Math.floor((by0 - 9) / 4); cy <= Math.floor(by1 / 4); cy++) for (let cx = Math.floor((bx0 - 8) / 6); cx <= Math.floor(bx1 / 6); cx++) {
+      const h = H(cx, cy, 5), k = h < 0.4 ? 0 : h < 0.75 ? 1 : 2, sh = TC[k], ax = cx * 6 + Math.floor(H(cx, cy, 6) * 4), ay = cy * 4 + Math.floor(H(cx, cy, 14) * 3), rx = ax + (sh[0].length >> 1), ry = ay + sh.length - 1;
+      if (rx < bx0 || rx >= bx1 || ry < by0 || ry >= by1 || ter(rx, ry) !== TL) continue; out.push(ax, ay, k * 2 + (H(cx, cy, 15) < 0.5 ? 0 : 1)); } // (rooted in the tall grass)
+    const pk = PICK[G]; for (let cy = Math.floor((by0 - 8) / C); cy <= Math.floor(by1 / C); cy++) for (let cx = Math.floor((bx0 - 8) / C); cx <= Math.floor(bx1 / C); cx++) {
+      const ax = cx * C + Math.floor(H(cx, cy, 32) * (C - 2)), ay = cy * C + Math.floor(H(cx, cy, 33) * (C - 2)); if (ax < bx0 || ax >= bx1 || ay < by0 || ay >= by1 || H(cx, cy, 31) > STP[G] || ter(ax, ay) !== G || sol(ax, ay)) continue;
+      const i = pickOf(pk, H(cx, cy, 34)), rows = pk.a[i][1]; if (clear(ter, G, ax, ay, rows[0].length, rows.length)) out.push(ax, ay, GROW + i); }
+    return out;
+  }
   // o: B (texels a side), X0/Y0 (the chunk's corner, world px), P (pad of tq), tq (terrain under each texel, B + 2P a side, warped),
   // ter(bx, by) (terrain under any texel, the same warp), sol(bx, by) (something solid stands there), mot(x, y) (slow noise 0..1 at a
   // texel of the chunk), hv(wx, wy) (the sea's depth 0..255), H(x, y, s) (hash 0..1), d (the ImageData's bytes)
@@ -85,14 +93,13 @@ const GRD = (function () {
       let ramp = RQ[t], n = 3, col = 0;
       if (cl === 2) { // ----- grass, tall grass, forest floor
         const m = o.mot(x, y);
-        if (t === TL) { n = tallAt(o, bx, by); if (n < 0) { n = 1; const o2 = up !== TL && CL[up] === 2 ? up : up2 !== TL && CL[up2] === 2 ? up2 : -1; if (o2 >= 0) { ramp = RQ[o2]; n = 3; } } } // (no clump: the dark at the roots, or the ground above the patch's top edge)
+        if (t === TL) { const h = H(bx, by >> 1, 7); n = h < 0.3 ? 0.5 : h > 0.8 ? 1.5 : 1; } // (the dark at the roots: the clumps stand over it)
         else { n = t === F ? (m > 0.55 ? 3 : 2.5) : m > 0.66 ? 4 : m > 0.57 ? 3.5 : m < 0.34 ? 2.5 : 3;
           if (H(bx, by, 7) < 0.06) n -= 1; else if (H(bx, by + 1, 7) < 0.06) n += 1; // (a blade: a lit tip over a dark base)
           else if (H(bx, by, 8) > 0.996) n = 5;
-          if (t === G && up === TL) n = 1; else if (t === G && up2 === TL) n = Math.min(n, 2); // (tall grass throws a short shadow)
-          if (tq[k + W] === TL || tq[k + 2 * W] === TL || tq[k + 3 * W] === TL || tq[k + 4 * W] === TL || tq[k + 5 * W] === TL) { const q = tallAt(o, bx, by); if (q >= 0) { ramp = RQ[TL]; n = q; } } } // (blade tips over the ground above a patch)
+          if (t !== TL && (up === TL || lf === TL)) n = 1; else if (t === G && (up2 === TL || tq[k - 2] === TL)) n = Math.min(n, 2); } // (tall grass throws a short shadow, away from the sun)
         const cd = CL[dn], cu = CL[up];
-        if (ramp === RQ[TL] && t !== TL) { } else if (cd === 0 || cd === 1) n = 1; // (the dark side of grass standing over the ground below it)
+        if (cd === 0 || cd === 1) n = 1; // (the dark side of grass standing over the ground below it)
         else if (cu === 0 || cu === 1) n = Math.min(5, n + 1); // (its sunlit top edge)
         else if (CL[lf] === 0 || CL[lf] === 1 || CL[rt] === 0 || CL[rt] === 1) n = Math.max(1, n - 1);
       } else if (cl === 1) { // ----- bare ground: sand, dirt paths, rock, paving
@@ -132,11 +139,8 @@ const GRD = (function () {
     const C = 9, cx0 = Math.floor((bx0 - 8) / C), cx1 = Math.floor((bx0 + B) / C), cy0 = Math.floor((by0 - 8) / C), cy1 = Math.floor((by0 + B) / C);
     for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
       const ax = cx * C + Math.floor(H(cx, cy, 32) * (C - 2)), ay = cy * C + Math.floor(H(cx, cy, 33) * (C - 2)), t = o.ter(ax, ay), pk = PICK[t];
-      if (!pk || H(cx, cy, 31) > STP[t] || o.sol(ax, ay)) continue;
-      let r = H(cx, cy, 34) * pk.s, e = null; for (let i = 0; i < pk.a.length; i++) { r -= pk.a[i][0]; if (r < 0) { e = pk.a[i]; break; } } if (!e) e = pk.a[pk.a.length - 1];
-      const rows = e[1], sh = rows.length, sw = rows[0].length, ramp = RQ[t];
-      let ok = true; for (let j = -1; j <= sh && ok; j += sh + 1) for (let i = -1; i <= sw; i += 2) if (o.ter(ax + i, ay + j) !== t) { ok = false; break; } // (clear of the terrain's edge)
-      if (!ok || o.ter(ax - 1, ay + (sh >> 1)) !== t || o.ter(ax + sw, ay + (sh >> 1)) !== t) continue;
+      if (!pk || t === G || H(cx, cy, 31) > STP[t] || o.sol(ax, ay)) continue; // (the lawn's grow: see grows)
+      const rows = pk.a[pickOf(pk, H(cx, cy, 34))][1], sh = rows.length, sw = rows[0].length, ramp = RQ[t]; if (!clear(o.ter, t, ax, ay, sw, sh)) continue;
       for (let j = 0; j < sh; j++) { const yy = ay + j - by0; if (yy < 0 || yy >= B) continue; const row = rows[j];
         for (let i = 0; i < sw; i++) { const xx = ax + i - bx0, ch = row.charCodeAt(i); if (xx < 0 || xx >= B || ch === 46) continue;
           const c = ch >= 48 && ch <= 53 ? ramp[(ch - 48) * 2] : KQ[row[i]]; if (c) d[yy * B + xx] = c; } }
@@ -151,7 +155,7 @@ const GRD = (function () {
         d[(by - by0) * B + bx - bx0] = ch === 'c' ? KQ[pc] : ch === 'q' ? (pc === 'y' ? KQ.n : KQ.q) : ch === 'l' ? RQ[G][2] : RQ[G][4]; }
     }
   }
-  return { R: R, K: K, paint: paint, fs: fs, ramp: function (t) { return RP[t]; } };
+  return { R: R, K: K, paint: paint, fs: fs, ramp: function (t) { return RP[t]; }, grows: grows, GROW: GROW, stamps: TC.concat(ST[G].map(function (e) { return e[1]; })), words: KQ, pk: pk, rp: rp, tones: RQ };
 })();
 const ISL_PAL = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (t) { const r = GRD.ramp(t), b = t === TT.DEEP ? 2 : t === TT.FOREST ? 5 : 6; return [r[b], r[b - 2], r[b + 2]]; }); // each terrain's colours (base, dark, light), for the minimap
 function islBuild(seed) {
@@ -190,6 +194,7 @@ const BMK_D = (function () { const q = function (a) { return a.map(scRGB); }, so
   o[TT.SAND] = sand; o[TT.ROCK] = o[TT.TOWN] = rock; o[TT.GRASS] = o[TT.TALL] = o[TT.FOREST] = o[TT.PATH] = o[TT.BRIDGE] = soil; return o; })(); // the pit, its wall, its lit rim and the loose dirt, by ground
 let bmkS = 1; const bmkRnd = function () { bmkS = (bmkS * 16807) % 2147483647; return (bmkS - 1) / 2147483646; }; // (its own dice: a match's stay as they were)
 function brScar(B, k, x, y, r, e) { // a hit asks for a mark at (x, y); e: a streak's other end (x2, y2) and its type
+  if (x < BR_MAP_W && brNear(B, x, y)) mdMark(B, k, x, y, r, e); // (and what grows there feels it)
   const q = B.mkQ || (B.mkQ = []); if (q.length >= 8 || x > BR_MAP_W || !brNear(B, x, y)) return; // (indoors, east of the island: none)
   const t = islTerAt(B.map, x, y); if (t === TT.DEEP || t === TT.SHAL) return;
   if (t === TT.BRIDGE && (k === 'crater' || k === 'hole' || k === 'quake')) k = 'splinter';

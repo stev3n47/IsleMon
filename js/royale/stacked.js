@@ -72,7 +72,7 @@ const STK = (function () {
       for (let t = 0; t <= 1; t += 0.5) { const zz = z + t, X = Math.floor(x + ox + zz * SH[0]), Y = Math.floor(y + oy + zz * SH[1]); if (X >= 0 && Y >= 0 && X < sw && Y < sd) sp[(Y * sw + X) * 4 + 3] = 255; } }
     for (let i = 0; i < sp.length; i += 4) if (sp[i + 3]) { sp[i] = 18; sp[i + 1] = 26; sp[i + 2] = 52; }
     sg.putImageData(sid, 0, 0);
-    return { W: W, D: D, H: H, slices: slices, shadow: sc, sox: ox, soy: oy, pics: [] };
+    return { W: W, D: D, H: H, slices: slices, shadow: sc, sox: ox, soy: oy, pics: [], smk: M.smk };
   }
   function hash(seed) { let a = seed >>> 0 || 1; return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   // ---- the models ----
@@ -154,7 +154,7 @@ const STK = (function () {
     if (gable) { // a gable, the ridge along its length, shingle rows, a chimney
       for (let k = 0; k <= roofH; k++) { const hd = (D / 2 + o) - k / 0.85; if (hd < 0.5) break; const y0 = Math.round(MD / 2 - hd), y1 = Math.round(MD / 2 + hd); M.box(0, Math.max(0, y0), wh + k, MW, Math.min(MD, y1), wh + k + 1, (k % 3 === 2) ? roofD : roof);
         for (let x = 0; x < MW; x += MW - 1) for (let y = Math.max(0, y0 + 1); y < Math.min(MD, y1) - 1; y++) M.set(x, y, wh + k, wall); } // (the gable ends are wall)
-      if (!sty || sty === 'mansion') { const br = M.mat('brick', R.brick, { noise: 0.1 }), cx = Math.round(MW * (sty ? 0.18 : 0.72)); M.box(cx, Math.round(MD * 0.3), wh, cx + 3, Math.round(MD * 0.3) + 3, wh + roofH + 3, br); }
+      if (!sty || sty === 'mansion') { const br = M.mat('brick', R.brick, { noise: 0.1 }), cx = Math.round(MW * (sty ? 0.18 : 0.72)); M.smk = [(cx + 1.5 - MW / 2) * V, (Math.round(MD * 0.3) + 1.5 - MD / 2) * V, (wh + roofH + 3) * V]; /* (where its smoke comes out: light.js) */ M.box(cx, Math.round(MD * 0.3), wh, cx + 3, Math.round(MD * 0.3) + 3, wh + roofH + 3, br); }
       if (sty === 'school') { const cx = Math.round(MW / 2) - 3, cy = Math.round(MD / 2) - 3, top = wh + roofH - 2; M.box(cx, cy, top - 3, cx + 6, cy + 6, top + 4, wall); M.box(cx - 1, cy - 1, top + 4, cx + 7, cy + 7, top + 5, roofD); const wt = M.mat('clock', R.white, { flat: 0.8 }); M.box(cx + 1, cy + 6, top, cx + 5, cy + 7, top + 3, wt); } // (a clock tower on the ridge)
     } else if (tower) { // a steep roof, a layer in each way, up to a spire
       let k = 0; for (; k < roofH; k++) { if (MW - 2 * k < 2 || MD - 2 * k < 2) break; M.box(k, k, wh + k, MW - k, MD - k, wh + k + 1, k % 3 === 2 ? roofD : roof); }

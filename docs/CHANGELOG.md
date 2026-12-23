@@ -2,6 +2,18 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.2.0: the island comes alive
+
+How the island looks and answers you. The rules, the numbers and what a match number gives you are exactly as they were.
+
+- **The meadow moves.** Every blade of long grass and every flower sways, bends out of the way of whoever walks through and springs back behind them. A roll or a big hit sweeps it flat. Fire burns it to black stubble with glowing edges, slashing moves mow it, ice freezes it stiff, and it grows back.
+- **Everything has weight.** Trainers and Pokémon stretch when they set off, squash when they land and are knocked back when they are hit. Feet leave prints on sand and kick up dust, grass or water. A strong hit holds the picture for a moment and kicks the camera the way it went (playing alone; an online match never stops). Those who faint go down with a thud.
+- **Pixels that stay pixels.** Names, levels, damage numbers, aim lines, lock-on corners, attack warnings, rings and shadows are drawn on the same pixel grid as the island now, and the panels have stepped corners. Health bars show in white what a hit just took. The move bar's keys go down when you use them.
+- **The day goes by.** A match begins in the morning and ends at dusk, as the storm closes in. Then the street lamps come on, light falls out of the doors and fireflies rise from the grass.
+- **The storm is a wall** of violet flame, with rain that splashes where it lands.
+- **Small life.** Sparrows and butterflies make off when you come close. Chimneys smoke. Trees shake and drop leaves when a hit lands beside them.
+- SHAKE OFF turns off the camera kick and the held frames too, and reduced motion in your system's settings keeps grass, trees and bodies still. On a slow device the game leaves out the small extras by itself.
+
 ## 2.1.0: watch the airship on the map
 
 - **The map is live on the airship.** Open it before you jump (tap or click the minimap, or N) and you see the airship fly along its line. Playing alone, the flight used to stop while the map was open.
