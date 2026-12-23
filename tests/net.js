@@ -18,7 +18,9 @@ const GAMES = {
   reload: { seed: 57, people: 3, rule: { at: 'half' }, secs: 200, hunt: 2, reload: [[1, 30, 33], [2, 60, 63], [1, 100, 104], [2, 150, 152]] },
   eight: { seed: 59, people: 8, rule: { at: 'half' }, secs: 75, hunt: 1, cut: [[4, 20, 35]], reload: [[5, 40, 43]] },
   cuts: { seed: 53, people: 4, rule: { at: 'half' }, secs: 120, hunt: 1, cut: [[1, 15, 16], [1, 40, 41], [2, 60, 61.5], [3, 80, 110]], leave: [[2, 100]] },
-  end: { seed: 55, people: 2, rule: { at: 'final' }, secs: 300, hunt: 2, cut: [[1, 40, 55]] }
+  end: { seed: 55, people: 2, rule: { at: 'final' }, secs: 300, hunt: 2, cut: [[1, 40, 55]] },
+  pairs: { seed: 61, people: 4, rule: { at: 'quick', team: '2' }, secs: 110, hunt: 1, cut: [[1, 20, 32]], reload: [[2, 50, 53]], leave: [[3, 90]] },
+  duo: { seed: 63, people: 3, rule: { at: 'final', team: '2', foes: 11 }, secs: 300, hunt: 1, cut: [[1, 30, 38]] }
 };
 const DELAY = 60, WOBBLE = 30; // (ms each way)
 // The host's copy also writes down each wild one's HP whenever it changes: w.hpL, [tick, HP], as far back as half a second ago
@@ -30,7 +32,7 @@ const KNOWS = `globalThis.KNOWS = function () { const B = BR, W = {}, L = {}, Z 
     t.hop ? 200 + t.hop.W.id : !t.ride ? 0 : t.ride.W ? 100 + t.ride.W.id : t.ride.k, t.kills || 0, t.net ? 1 : 0, P ? P.x : 0, P ? P.y : 0]; });
   const own = {}; RN.pc.forEach(function (c) { if (c.P) own[c.o.wid] = (own[c.o.wid] || 0) + c.v; });
   RN.W.forEach(function (w, id) { if (w.alive) W[id] = [w.x, w.y, w.poke.hp, w.poke.m.name, RN.host ? (w.hpL || []).map(function (q) { return q[1]; }) : own[id] || 0]; }); for (const l of B.loot) L[l.id] = 1;
-  return JSON.stringify({ t: B.t - (RN.sk || 0), pick: B.ph === 'pick', R: R, W: W, L: L, Z: [Z.state, Z.phase, Z.r], M: B.mnts.map(function (m) { return [m.id, m.x, m.y, m.who ? m.who.ni : -1]; }), won: B.won ? 1 : 0, winner: B.winner ? B.winner.ni : -1, place: B.place,
+  return JSON.stringify({ t: B.t - (RN.sk || 0), pick: B.ph === 'pick', R: R, W: W, L: L, Z: [Z.state, Z.phase, Z.r], M: B.mnts.map(function (m) { return [m.id, m.x, m.y, m.who ? m.who.ni : -1]; }), won: B.won ? 1 : 0, winner: B.winner ? B.winner.ni : -1, place: B.place, ws: !!B.wonSelf, ff: B.nt.some(function (t) { const m = brMate(B, t); return m && t.hurtBy && t.hurtBy[brIx(B, m)] > 0; }),
     lost: !!RN.lost, errs: RN.errs || 0, ak: RN.host ? RN.peers.map(function (p) { return p ? p.ak : 0; }) : 0, open: RN.pc.length ? RN.pc[0].n : 0, future: B.nt.filter(function (t) { return t.fightT > B.t || t.nT > B.t; }).length, away: RN.host ? RN.peers.map(function (p) { return !!p && !!(p.away || p.off); }) : [], team: B.self.party.map(function (p) { return p.m.name + ' ' + p.lv; }) }); };`;
 
 function play(name, log) {
@@ -117,6 +119,8 @@ function play(name, log) {
   }
 
   if (over) { const w = last.filter(Boolean).map(function (d) { return d.winner; }); if (w.some(function (x) { return x !== w[0]; })) say('who won', over, w.join()); } else if (O.rule.at === 'final') say('no winner', O.secs, 'everyone');
+  if (O.rule.team) last.forEach(function (d, k) { // in teams: partners never hurt each other, and share the place and the win
+    const m = last[k ^ 1]; if (d && d.ff) say('a partner that was hurt', O.secs, k); if (over && d && m && (d.ws !== m.ws || (d.place !== m.place && !gone[k] && !gone[k ^ 1]))) say("the team's place", over, k + ': #' + d.place + ' and #' + m.place); if (over && d && d.ws !== (last[0].winner >> 1 === k >> 1)) say('whose win it is', over, k); });
   last.forEach(function (d, k) { if (d && d.errs) errs.push('copy ' + k + ' skipped ' + d.errs + ' bad messages'); });
   const wrong = Object.keys(bad), ok = !wrong.length && !errs.length;
   console.log((ok ? 'PASS ' : 'FAIL ') + 'online ' + name + ': ' + n + ' people, ' + (over ? 'won by ' + (last[0].winner < n ? NAMES[last[0].winner] : 'a rival') + ' after ' + over + ' s' : O.secs + ' s') + ', ' + (sent / 1024 / ((over || O.secs) - went)).toFixed(0) + ' KB a second in all, biggest message ' + (big / 1024).toFixed(0) + ' KB (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)');

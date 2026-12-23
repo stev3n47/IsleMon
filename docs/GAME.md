@@ -30,6 +30,13 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 **Quick match.** A short match on the start screen: 12 trainers on the ground inside the first circle, at Lv 12 with two Pokémon each and the bag of a late start, and a storm that takes 0.6 of its usual time. In tests between rivals it took 5 to 6½ minutes, with half of the knockouts by about 4½. The raid is announced as it begins. It has a record of its own (`st.br.q`), and what you catch counts in your Pokédex.
 
+**Teams of two.** With this rule everyone in the match is in a pair (`team.js`), and the last team with someone standing wins, both of them. The number of trainers is made even, four at least.
+- **Who is with whom.** People come first, in the order of the room's list, two by two. Whoever is left over gets a rival, and so do you when you play alone.
+- **No friendly fire.** Moves, patches, blasts, holds and seeds pass a partner by, and shots fly through them.
+- **Shared experience.** What one gets for beating a Pokémon or a trainer, the other gets half of as well, within 700 px (44 m) and in the same building or both outdoors.
+- **A rival as partner** jumps just after you, comes back when it is more than about 190 px away, takes on those who have just hit you first, and leaves a wild Pokémon that you are fighting to you. It keeps inside the circle, and waits for you there.
+- **Places** count teams: #2 of 12. When you go out first, yours is settled once your partner is out too. The record is separate (`st.br.t`), and what you catch counts in your Pokédex.
+
 **Partners.** Each match offers six partners drawn from its number: three true starters, one Grass, one Fire and one Water, of any region, and three more from a list of 22. No two of the six share a type, so each is another choice.
 
 | | |
@@ -234,9 +241,9 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Royale your way, and links
 
-Change the rules for everyone in the match: the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none) and the difficulty. A fast storm halves every storm time and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty alone doesn't count as a change.
+Change the rules for everyone in the match: teams (everyone alone, or teams of two), the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none) and the difficulty. A fast storm halves every storm time and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty alone doesn't count as a change, and teams have a record of their own.
 
-A link to a match has its number in `seed=`. The rest are optional: `start=land`, `half` or `final`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
+A link to a match has its number in `seed=`. The rest are optional: `start=land`, `half`, `final` or `quick`, `team=2`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
 
 ## Controls and screens
 

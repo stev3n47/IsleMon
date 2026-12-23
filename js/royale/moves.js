@@ -35,7 +35,7 @@ function brGzTick(B) { // the patches, once a tick: who is in them, and what it 
     const K = BR_GZ[G.k], src = G.own, near = brNear(B, G.x, G.y); if (near) brGzDust(B, G); if (G.k === 'fate') { brFate(B, G, near); continue; }
     for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (!o.alive || o.sky || o.cap || (o.wild && !o.awake) || (o.room || null) !== G.room) continue; const D = o.poke, up = !!D && D.hp > 0;
       if (G.k === 'smoke') { if (brGzOn(G, o.wild ? D : o, -10)) o.smk = B.t; continue; } // (from 10 px in: at the very rim you still show)
-      if (o.net || o === src || (o.wild && src.wild) || o.rollT > 0 || o.ride || (!o.wild && o.shieldT > B.t) || brTruce(B, src, o)) continue; // (a roll, a saddle and a Center's mat keep you out of it)
+      if (o.net || brOwn(o, src) || (o.wild && src.wild) || o.rollT > 0 || o.ride || (!o.wild && o.shieldT > B.t) || brTruce(B, src, o)) continue; // (a roll, a saddle and a Center's mat keep you out of it)
       if (K.pull && !o.wild && !src.wild && brGzOn(G, o)) { o.gzS = o.gzT === B.t ? Math.min(o.gzS, K.sp) : K.sp; o.gzT = B.t; brGzPull(G, o, K.pull, islMove, M); } // (a wild one's leaves trainers be, as its blows do)
       const b = up ? D : !o.wild && !src.wild && !(o.sendT > 0) ? o : null; if (!b) continue; let n = G.in.get(b) || 0;
       if (!brGzOn(G, b)) { if (n) { if (n > 3) G.in.set(b, n - 3); else G.in.delete(b); } continue; }
@@ -64,7 +64,7 @@ function brHoldSay(B, D, mine) { brTxt(B, D.x, D.y - 68, 'HOLDING ON!', '#ffd23f
 function brRaidDown(B, w) { const D = w.poke; if (!w.raid || w.downed || D.hp > D.mhp * 0.3) return; w.downed = 1; brRaidDownSay(B, w); } // a boss can only be caught once it is down
 function brRaidDownSay(B, w) { const D = w.poke; if (brNear(B, D.x, D.y)) { cry(brVo(D), 0.8, 0.5); brTxt(B, D.x, D.y - 74, "IT'S DOWN — THROW A BALL!", '#ffd23f', true, D.y); } B.feed.push({ msg: 'The raid Pokémon is down: throw a ball!', col: '#ffd23f', life: 300 }); }
 function brHid(B, o, x, y) { return o.smk >= B.t - 1 && !(o.showT > B.t) && (o.x - x) * (o.x - x) + (o.y - y) * (o.y - y) > BR_SM_SEE * BR_SM_SEE; } // is o out of sight in smoke, for eyes at (x, y)? Not from close by, nor just after it attacked
-function brUnseen(B, o) { const s = B.self; return B.gz.length > 0 && o !== s && s.alive && brHid(B, o, s.x, s.y); } // is o hidden from you on screen: no body, no name, not on the maps? Once you are out you see everyone
+function brUnseen(B, o) { const s = B.self; return B.gz.length > 0 && !brOwn(o, s) && s.alive && brHid(B, o, s.x, s.y); } // is o hidden from you on screen: no body, no name, not on the maps? Once you are out you see everyone
 function brGzOut(B, t) { // a rival caught in a patch: after a moment to notice it walks straight out, maybe rolling once. True while it is on its way
   const L = B.gz, P = t.poke, nt = 8 + 8 * brTdf(t, 2); let G = null;
   for (let i = 0; i < L.length && !G; i++) { const g = L[i]; if (g.k === 'smoke' || g.own === t || g.room !== (t.room || null) || g.T - g.t <= BR_GZ_END + 6) continue; if (Math.max(g.in.get(t) || 0, P ? g.in.get(P) || 0 : 0) >= nt && brGzOn(g, t, 34)) G = g; }
@@ -95,7 +95,7 @@ function brMidMv(O) { return !!(O.cast || (O.act && O.act.k !== 'hold')); } // i
 function brUnhold(B, P, say, on, q) { const A = P.act; if (!A || A.k !== 'hold') return; P.act = null; A.D.grip = null; if (RN && !q) rnUnhold(B, P, A, say, on); const Q = on ? P : A.D; if (say && brNear(B, Q.x, Q.y)) brTxt(B, Q.x, Q.y - 52, say, '#9fe0ff', !!(A.o.self || A.by.self), Q.y); }
 function brGrab(B, t, mv) { // the dart has come in: the blow, and the nearest Pokemon it landed on is held (not a raid boss, nor one in the saddle)
   const P = t.poke, a = Math.atan2(P.fy, P.fx); brStrike(B, t, mv, 1); if (!t.alive || P.hp <= 0) return; let b = null, bd = 1e9;
-  for (let i = 0; i < B.all.length; i++) { const o = B.all[i], D = o.poke; if (o === t || !o.alive || o.raid || (o.wild && t.wild) || o.cap || o.ride || o.sky || !D || D.hp <= 0 || D.hit !== 8 || D.evo || D.z > 6 || brGripped(D) || (o.room || null) !== (t.room || null)) continue; // (hit is 8 only on the tick a blow lands)
+  for (let i = 0; i < B.all.length; i++) { const o = B.all[i], D = o.poke; if (brOwn(o, t) || !o.alive || o.raid || (o.wild && t.wild) || o.cap || o.ride || o.sky || !D || D.hp <= 0 || D.hit !== 8 || D.evo || D.z > 6 || brGripped(D) || (o.room || null) !== (t.room || null)) continue; // (hit is 8 only on the tick a blow lands)
     const d = (D.x - P.x) * (D.x - P.x) + (D.y - P.y) * (D.y - P.y); if (d < bd && brIn(P.x + P.fx * 8, P.y + P.fy * 8, mv.q.range + BR_PR, a, 1.15, D.x, D.y)) { bd = d; b = o; } }
   if (b) { brTake(B, t, b, mv); if (RN) rnGrab(B, t, b, mv); }
 }
@@ -174,7 +174,7 @@ function brBoomPlan(B, t) { // a rival's hurt Pokemon that means to blow up: it 
 }
 function brBoomOut(B, t) { // a rival by a Pokemon that is about to blow up: after a moment to notice, it runs out of the ring
   const P = t.poke, up = P && P.hp > 0;
-  for (let i = 0; i < B.all.length; i++) { const o = B.all[i], Q = o.poke, C = Q && Q.hp > 0 ? Q.cast : null; if (o === t || !o.alive || !C || !C.mv.boom || (o.wild && !up) || (o.room || null) !== (t.room || null) || C.t0 - C.t < 8 + 10 * brTdf(t, 2)) continue;
+  for (let i = 0; i < B.all.length; i++) { const o = B.all[i], Q = o.poke, C = Q && Q.hp > 0 ? Q.cast : null; if (brOwn(o, t) || !o.alive || !C || !C.mv.boom || (o.wild && !up) || (o.room || null) !== (t.room || null) || C.t0 - C.t < 8 + 10 * brTdf(t, 2)) continue;
     const R = C.mv.q.r + 26, d2 = Math.min((t.x - Q.x) * (t.x - Q.x) + (t.y - Q.y) * (t.y - Q.y), up ? (P.x - Q.x) * (P.x - Q.x) + (P.y - Q.y) * (P.y - Q.y) : 1e9); if (d2 <= R * R) return brRunOut(B, t, { x: Q.x, y: Q.y, rl: C.rl || (C.rl = new Set()) }, 'blast'); }
   return false;
 }
@@ -188,7 +188,7 @@ function brRlAct(B, t, P, A) {
   const q = A.mv.q, near = brNear(B, P.x, P.y);
   if (A.t < q.t) { let wall = false; for (let s = 0; s < 3 && !wall; s++) wall = !brMonMove(B.map, P, A.ux * q.spd / 3, A.uy * q.spd / 3); P.fx = A.ux; P.fy = A.uy; P.aimT = 20;
     const f = BR_RL_F[Math.min(A.n, 4)], bx = P.x - A.ux * 30, by = P.y - A.uy * 30;
-    for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (o === t || !o.alive || o.cap || (o.wild && t.wild)) continue; const D = o.poke, up = !!D && D.hp > 0, ly = brLy(o);
+    for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || (o.wild && t.wild)) continue; const D = o.poke, up = !!D && D.hp > 0, ly = brLy(o);
       if (up && A.hit.indexOf(o) < 0 && (D.x - P.x) * (D.x - P.x) + (D.y - ly - P.y) * (D.y - ly - P.y) < 26 * 26) { const g = D.guard > 0; if (brHit(B, t, A.mv, f, o, true, bx, by)) { A.hit.push(o); if (!g) A.got = 1; if (brNear(B, D.x, D.y)) brImp({ ty: A.mv.t, x: D.x, y: D.y - 14 - ly, vx: A.ux, vy: A.uy, big: true, pw: A.mv.p * f, d: P.dex, mn: A.mv.n, br: 1 }); if (t.self || o.self) B.shake = Math.min(14, B.shake + 3 + A.n); } }
       else if (A.hitT.indexOf(o) < 0 && (o.x - P.x) * (o.x - P.x) + (o.y - ly - P.y) * (o.y - ly - P.y) < 22 * 22 && brHit(B, t, A.mv, f, o, false, bx, by)) { A.hitT.push(o); if (!up && !(o.sendT > 0)) A.got = 1; } } // (a stagger does not keep it rolling)
     if (near && A.t % 2 === 0) emit('dust', P.x, P.y, 2, 1, { spd: 0.8, life: 16, s: 4 }); if (P.act !== A) return; A.t = wall ? q.t : A.t + 1; if (A.t < q.t || t.net) return; // (another machine's says itself whether it rolls on: 'ra')
@@ -202,7 +202,7 @@ function brRlC(B, t, P, A) { // the next roll, as a wind-up brTell can mark
 }
 function brFate(B, G, near) { // Future Sight: who stands in its ring (so a rival can walk out: brGzOut), and then the blow, on everyone still there
   const src = G.own, hit = G.t === BR_FATE_T; if (G.t > BR_FATE_T) return;
-  for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (o === src || !o.alive || o.sky || o.cap || (o.wild && src.wild) || (o.room || null) !== G.room) continue; const D = o.poke, up = !!D && D.hp > 0, on = up && brGzOn(G, D), onT = !o.wild && brGzOn(G, o);
+  for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (brOwn(o, src) || !o.alive || o.sky || o.cap || (o.wild && src.wild) || (o.room || null) !== G.room) continue; const D = o.poke, up = !!D && D.hp > 0, on = up && brGzOn(G, D), onT = !o.wild && brGzOn(G, o);
     if (!hit) { if (on) G.in.set(D, (G.in.get(D) || 0) + 1); else G.in.delete(D); if (onT) G.in.set(o, (G.in.get(o) || 0) + 1); else G.in.delete(o);
       if (o.self && (on || (onT && !src.wild)) && !B.tipFate) { B.tipFate = true; brTip(B, 'A blow is about to come down on this ring: walk out of it, or ' + brKey(B, 'roll (Space)', 'roll (A)', 'tap DODGE') + ' as it lands', 2, '', 240); } continue; }
     if (brTruce(B, src, o)) continue; if (on) brHit(B, src, G.mv, 1, o, true, D.x + D.fx * 20, D.y + D.fy * 20, G.P); if (up && D.hp <= 0) continue; if (onT && !src.wild) brHit(B, src, G.mv, 1, o, false, o.x + o.fx * 20, o.y + o.fy * 20, G.P); } // (from the front: it never counts as from behind)

@@ -5,7 +5,7 @@ const BR_DAY_RULE = { diff: 'normal' }; // (and the same rivals for everyone, wh
 function brDayNow() { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; } // the day it is where you are, as a number
 function brDaySeed(n) { let h = Math.imul(n + 1, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) % 2147483646 + 1; } // its match (never change this: everyone has to get the same)
 function brDayName(n) { const l = navigator.language || ''; return new Date(n * 864e5).toLocaleDateString(/^en/.test(l) ? l : 'en-US', { day: 'numeric', month: 'long', timeZone: 'UTC' }); }
-function brDayOf(seed, rule) { const n = brDayNow(); return rule.at || brRuleAny(rule) || brRuleV(rule, 'diff') !== 'normal' ? 0 : seed === brDaySeed(n) ? n : seed === brDaySeed(n - 1) ? n - 1 : 0; } // the day a match belongs to, 0 for any other match (yesterday's still counts as such: midnight can pass while you play)
+function brDayOf(seed, rule) { const n = brDayNow(); return rule.at || rule.team || brRuleAny(rule) || brRuleV(rule, 'diff') !== 'normal' ? 0 : seed === brDaySeed(n) ? n : seed === brDaySeed(n - 1) ? n - 1 : 0; } // the day a match belongs to, 0 for any other match (yesterday's still counts as such: midnight can pass while you play)
 function brDayGo() { brSeedQ = brDaySeed(brDayNow()); brRuleQ = Object.assign({}, BR_DAY_RULE); brLaunch(); }
 function brQuickGo() { brRuleQ = { at: 'quick' }; brLaunch(); } // (since 2.6.0)
 function brDayDone(B) { // a match has gone into your record: was it the day's?
@@ -19,7 +19,7 @@ function brShare(txt, url, b, was) { // hands a result over: to the phone's own 
 function brDayShare(b) { const D = st.br.day; if (D) brShare(brDayTxt(D), brLink(brDaySeed(D.d), BR_DAY_RULE), b, 'Share'); }
 function brOwnTxt() { // about the match on screen: how it went once you are out, or only which one it is
   const B = BR, D = st.br.day, t = brRuleTxt(B.rule), me = B.self, p = B.won && B.wonSelf ? 1 : B.place; if (B.day && D && D.d === B.day) return brDayTxt(D);
-  return SITE.name + ', ' + (B.day ? 'today’s match' : 'match ' + B.seed + (t ? ': ' + t : '')) + (p ? '\n' + brResTxt(p, B.tr.length, me.kills || 0, me.caught || 0, brSurv(B)) : '') + '\nHow far do you get?'; }
+  return SITE.name + ', ' + (B.day ? 'today’s match' : 'match ' + B.seed + (t ? ': ' + t : '')) + (p ? '\n' + brResTxt(p, me.tm ? B.tr.length / 2 + ' teams' : B.tr.length, me.kills || 0, me.caught || 0, brSurv(B)) : '') + '\nHow far do you get?'; }
 // ----- Royale your way (since 1.120.0): where a match starts and by what rules, a match by its number, and a link to one -----
 const BR_ATS = { '': 'The whole match, about 15 minutes', quick: '12 trainers in one circle, about 6 minutes', land: 'No flight: you start in a town', half: 'Third circle next, about 7 minutes', final: 'Last circle next, about 3 minutes' };
 const brSh = { r: {}, n: 0, own: false }; // the rules and the number on the sheet (0: a new one); own: it is about the match being played, to share it
@@ -34,7 +34,7 @@ function brShDraw() { const own = brSh.own, r = own ? BR.rule : brSh.r, t = brRu
   const L = $('brsr'); L.textContent = ''; for (const k in BR_RULE) { if (k === 'at') continue; const row = el('div', 'brrow'), sg = el('div', 'seg'), v = brRuleV(r, k), O = BR_RULE[k][2].slice(); row.appendChild(el('span', '', BR_RULE[k][1])); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', BR_RULE[k][1]);
     if (typeof v === 'number' && !O.some(function (o) { return o[0] === v; })) { O.push([v, String(v)]); O.sort(function (a, b) { return a[0] - b[0]; }); } O.forEach(function (o) { pick(sg, k, o); }); row.appendChild(sg); L.appendChild(row); } // (a link may name any number of rivals or level)
   if (document.activeElement !== $('brsn')) $('brsn').value = brSh.n ? String(brSh.n) : ''; $('brsnx').disabled = !brSh.n;
-  $('brsi').textContent = (brSh.n ? 'This number' : 'A number') + ' decides the island, partners, rivals, items and storm.' + (prac ? ' With changed rules it is practice: it does not count in your record.' : ''); }
+  $('brsi').textContent = (brSh.n ? 'This number' : 'A number') + ' decides the island, partners, rivals, items and storm.' + (prac ? ' With changed rules it is practice: it does not count in your record.' : r.team ? ' Teams of two have a record of their own' + (brTeamRec() ? ': ' + brTeamRec() : '') + '.' : ''); }
 function brShNum() { const v = Math.floor(+$('brsn').value.replace(/\D/g, '')) || 0; brSh.n = v ? v % 2147483647 || 1 : 0; brSh.link = false; }
 function brShLink() { if (brSh.own) return brLink(BR.seed, BR.rule); if (!brSh.n) { brSh.n = Math.floor(Math.random() * 999999) + 1; $('brsn').value = String(brSh.n); brShDraw(); } return brLink(brSh.n, brSh.r); } // (a link needs a number: one is drawn, and START plays it too)
 function brShSay(t, c) { const e = $('brsst'); e.textContent = t; e.className = 'onstat' + (c ? ' ' + c : ''); }

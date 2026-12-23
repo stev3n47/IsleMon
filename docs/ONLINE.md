@@ -1,13 +1,14 @@
 # Playing with friends
 
-Up to eight people play one match together, and rivals fill the other seats. Everyone is on their own: one of them wins, or a rival does.
+Up to eight people play one match together, and rivals fill the other seats. Everyone is on their own, or you play in teams of two: one of you wins, or a rival does.
 
 ## How to play
 
 1. Start screen → **Royale with friends**, type a name, **Create a room**. A 5-character code appears (no look-alikes such as O/0 or I/1).
 2. Send the code, or tap **Copy link** / **Share** (`?royale=CODE`). Friends type the code and tap **Join**, or just open the link.
-3. The host picks the rules (**Rules**, the same choices as Royale your way) and taps **Start**. Everyone lands in the same match and chooses a partner; it begins once all have chosen, or after 20 seconds.
-4. After the match the host starts the next one from the result card or from the room. The room stays open until the host closes it.
+3. The host chooses **Everyone alone** or **Teams of two**. In teams the list shows the pairs, **Mix the teams** makes others, and a rival plays beside whoever is left over.
+4. The host picks the other rules (**Rules**, the same choices as Royale your way) and taps **Start**. Everyone lands in the same match and chooses a partner; it begins once all have chosen, or after 20 seconds.
+5. After the match the host starts the next one from the result card or from the room. The room stays open until the host closes it.
 
 ## The connection
 
@@ -41,8 +42,8 @@ Guests talk only to the host, which passes on what the others should see. A mess
 
 `[tick, last claim dealt with, events, trainers, wild Pokémon]`
 
-- **Trainers and wild Pokémon** travel as rows of numbers, and only the fields that changed (`rnDiff`, `rnPatch`). Whoever is on a player's screen or just off it is sent 15 times a second (wild ones 10), within about 1,500 px 5 times (wild ones 4), and the other trainers once a second. One that has just been hurt is sent at once, in the same message as the hit, so its health bar drops as the number comes up. Wild Pokémon further away than that are not sent at all.
-- **Events** are what can't be a number in a row: a move starts, where a charging one is aimed and when it is called off, a roll, a hit, a grip, a faint, someone is out, items appear and go, a ball is thrown, a building falls, the storm moves on, experience. `RN_EV` lists them all, and `RN_UP` those a host accepts from a guest. A guest may only speak for its own trainer (`rnOwn`), numbers are held to sane limits (`rnN`), and one bad message is skipped, not fatal.
+- **Trainers and wild Pokémon** travel as rows of numbers, and only the fields that changed (`rnDiff`, `rnPatch`). Whoever is on a player's screen or just off it is sent 15 times a second (wild ones 10), within about 1,500 px 5 times (wild ones 4), your partner in a team 7 times wherever they are, and the other trainers once a second. One that has just been hurt is sent at once, in the same message as the hit, so its health bar drops as the number comes up. Wild Pokémon further away than that are not sent at all.
+- **Events** are what can't be a number in a row: a move starts, where a charging one is aimed and when it is called off, a roll, a hit, a grip, a faint, someone is out, items appear and go, a ball is thrown, a building falls, the storm moves on, experience, a partner's waypoint. `RN_EV` lists them all, and `RN_UP` those a host accepts from a guest. A guest may only speak for its own trainer (`rnOwn`), numbers are held to sane limits (`rnN`), and one bad message is skipped, not fatal.
 - **The start.** All build the island from the match number. The host then sends its list of items, rides, landing spots and the airship's path (13 to 14 KB, `rnSetup`), so a last digit that differs between two browsers' maths can't matter. The island's own sums use `islHyp`, `islSin` and `islCos`, which give the same digits everywhere.
 - **The clock.** The host's tick comes with every message; a guest runs up to 10% faster or slower until it agrees, and jumps ahead when it is far behind. One that is far ahead (the host's machine is slow) is never set back, since things that began a moment ago would then lie in the future: it notes how far ahead it is (`RN.sk`, `rnClock`). Times are sent as what is left.
 
@@ -53,6 +54,7 @@ Between messages a puppet walks on the way it was going, and glides to where it 
 - **Nothing heard from a guest for 3 seconds**, or its line drops: a rival plays on for them, with their own team and bag. When they are back they get the trainer back as it stands then (`rnTakeOver`, `rnReturn`, `rnBack`).
 - **So that nothing is lost** the host always has a copy of each guest's party, pen, bag and moves on offer (`rnPack`). A change in any of them goes out in the same message as what caused it (`rnKey`); HP and experience follow every 2 seconds. A catch the guest has not heard of yet is in the copy too (`rnKeep`).
 - **What the rival leaves alone:** it does not make your Pokémon forget a move (what they could learn is offered when you are back, `rnLater`), and what it catches with a full party waits in your pen.
+- **In a team** that rival stays with their partner. When someone is out and their partner plays on, the host tells both their place once it is settled (`brTeamOut`).
 - **Knocked out just as the line went:** nobody else has heard, so your machine says it again when it is back, and your place and the other's KO count.
 - **A dropped line or a reloaded page** comes back by itself. Each seat has a secret pass, kept in the tab (`sessionStorage`, good for 90 seconds). The same pass opened in a second tab moves the match there.
 - **The host's page stops** (a locked phone, another app): everyone waits, with a countdown after 8 seconds, for up to a minute. A host who only switches to another tab keeps the match going; their own trainer stands still.
@@ -102,6 +104,6 @@ In node, with 60 to 90 ms each way, and a simple stand-in player each:
 1. **The match lives on the host's page.** If that page crashes or is closed, the match is over for everyone. Handing it to another player would need every page to hold the rivals' plans too.
 2. **A guest is trusted about itself.** It decides what hits it, and tells the host what its moves did (within limits). That is right for friends, not for strangers: a changed page could cheat.
 3. **Someone who joins during a match waits for the next one.** They can't watch it yet.
-4. **No teams.** Everyone is on their own.
+4. **Teams are pairs, and nobody comes back in.** There are no teams of three or four, and a partner can't bring you back once you are out.
 5. **Two players who step on the same item ball in the same instant both get it.** Taking it back from the slower one would feel worse than the odd extra item.
 6. **The public broker is best-effort.** If `0.peerjs.com` is down, rooms can't be made (a match already running is unaffected). The fix is a PeerServer of your own and a default `?peer=` built in.

@@ -2,6 +2,18 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.7.0: teams of two
+
+- **Play in pairs with your friends.** In a room, the host picks **Teams of two**. The list shows who is with whom, and **Mix the teams** makes other pairs. If one of you is left over, a rival plays beside them.
+- **The last team standing wins, both of you.** If you are knocked out and your partner wins, you win too. Until then you watch them play.
+- **Your moves go past your partner.** No attack, patch, explosion or status can hurt them.
+- **You always know where they are.** Their name is green, and they are a green dot on both maps, however far away. When they are off your screen, an arrow points to them, with their face, their health and how far it is. The ring turns red when they have no Pokémon left to fight with.
+- **A waypoint you set shows on their map,** in green, and theirs on yours.
+- **You grow together.** When one of you beats a Pokémon or a trainer, the other gets half of that experience as well, if they are near.
+- **Teams with a rival, on your own.** Royale your way has the same choice. Your partner jumps when you jump, stays close, helps when someone attacks you, and leaves the wild Pokémon you are fighting to you.
+- Every start works in teams: the whole match, a quick one, halfway or the final circle. Teams have a record of their own.
+- Everyone in a room needs this version.
+
 ## 2.6.0: a quick match
 
 - **Quick match,** on the start screen: 12 trainers, about 6 minutes. There is no flight. You all stand on the ground inside the first circle, each with two Pokémon at about level 12, and the storm closes in faster. You still catch, evolve and look for items, and the raid comes right at the start.

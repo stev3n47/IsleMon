@@ -9,7 +9,7 @@ function brThreat(B, t, o) { if (t.thrO === o && t.thrT > B.t) return true; cons
 function brAfter(B, t, o) { if (o.wild || o.hum) return true; const H = t.hurtBy, oi = o._i !== undefined ? o._i : (o._i = B.tr.indexOf(o)); return (o.chase === t && B.t - (o.chaseT || -1e9) < 90) || !!(H && H[oi] > B.t - 300); } // is it after this bot?
 function brFleeDir(B, t, near, zx, zy, zr, dz) { // away from every threat at once (the nearer, the stronger), turned along the safe circle's edge rather than out into the storm
   let vx = 0, vy = 0; const dn = Math.hypot(near.x - t.x, near.y - t.y) || 1, R = Math.max(260, dn * 1.6);
-  for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (o === t || !o.alive || o.sky || o.cap || (o.room || null) !== (t.room || null)) continue;
+  for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (brOwn(o, t) || !o.alive || o.sky || o.cap || (o.room || null) !== (t.room || null)) continue;
     if (o !== near && (o.wild ? o.foe !== t : !brThreat0(B, t, o))) continue;
     const ex = t.x - o.x, ey = t.y - o.y, dd = Math.hypot(ex, ey) || 1; if (dd > R && o !== near) continue; vx += ex / (dd * dd); vy += ey / (dd * dd); }
   let l = Math.hypot(vx, vy); if (l < 1e-9) { vx = t.x - near.x; vy = t.y - near.y; l = Math.hypot(vx, vy) || 1; } let ux = vx / l, uy = vy / l;

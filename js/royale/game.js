@@ -91,7 +91,7 @@ function brQuitAsk() { // QUIT on the pause card; mid-match it asks first, and l
   if (RN) { const n = rmLeft(BR), t0 = performance.now(); if (n && !(quitArm > t0)) { quitArm = t0 + 3000; $('quit').textContent = n === 2 ? 'LEAVE? ENDS IT FOR ALL' : 'LEAVE? COUNTS AS OUT'; setTimeout(function () { if (!(quitArm > performance.now())) $('quit').textContent = RN ? 'LEAVE' : 'QUIT'; }, 3050); return; } quitArm = 0; rmBack(); return; }
   const B = BR, mid = B.ph === 'play' && B.self.alive && !B.won, now = performance.now();
   if (mid && !(quitArm > now)) { quitArm = now + 3000; $('quit').textContent = 'LEAVE? COUNTS AS OUT'; setTimeout(function () { if (!(quitArm > performance.now()) && $('quit').textContent !== 'QUIT') $('quit').textContent = 'QUIT'; }, 3050); return; }
-  quitArm = 0; if (mid) { let n = 0; for (let i = 0; i < B.others.length; i++) if (B.others[i].alive) n++; B.place = n + 1; brRecord(B); }
+  quitArm = 0; if (mid) { B.place = brPlcNow(B); brRecord(B); }
   brQuit();
 }
 function brMonPage(m, box, live) { // on a Pokemon's page: how it grows here, level by level (since 1.116.0), and its shiny colours (since 1.124.0)

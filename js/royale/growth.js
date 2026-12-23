@@ -90,7 +90,7 @@ function brXp(B, t, n) { // the Pokemon out gets it all, the rest of the party h
 }
 function brFoeNear(B, t, R, big) { // a rival trainer (or a wild Pokemon after this one) within R; big: a trainer or the raid, no other wild one
   const P = t.poke, x = P ? P.x : t.x, y = P ? P.y : t.y;
-  for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (o === t || !o.alive || o.sky || o.cap || (o.wild && (big ? !o.raid : o.foe !== t)) || (o.room || null) !== (t.room || null)) continue; const D = o.poke, ox = D && D.hp > 0 ? D.x : o.x, oy = D && D.hp > 0 ? D.y : o.y; if ((ox - x) * (ox - x) + (oy - y) * (oy - y) < R * R) return true; }
+  for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.sky || o.cap || (o.wild && (big ? !o.raid : o.foe !== t)) || (o.room || null) !== (t.room || null)) continue; const D = o.poke, ox = D && D.hp > 0 ? D.x : o.x, oy = D && D.hp > 0 ? D.y : o.y; if ((ox - x) * (ox - x) + (oy - y) * (oy - y) < R * R) return true; }
   return false;
 }
 function brEvolve(B, t, P, to, now) { // now: no animation (a Pokemon resting in its ball)

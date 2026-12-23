@@ -27,6 +27,7 @@ function brRng(seed, k) { return islRng((seed ^ Math.imul(k, 0x9e3779b1)) >>> 0)
 function brWith(R, f) { const M = Math.random; Math.random = R; try { return f(); } finally { Math.random = M; } } // f throws R's dice: for setting up, which runs in one go with nothing in between
 const BR_RULE = { // what can be changed: [its name in a link, its row on the sheet, the choices]
   at: ['start', 'Start', [['', 'Airship'], ['quick', 'Quick match'], ['land', 'On foot'], ['half', 'Halfway'], ['final', 'Final circle']]],
+  team: ['team', 'Teams', [['', 'Everyone alone'], ['2', 'Teams of two']]], // (since 2.7.0)
   foes: ['foes', 'Rivals', [[1, '1'], [5, '5'], [11, '11'], [19, '19'], [23, '23']]],
   lv: ['lv', 'Level', [[5, '5'], [20, '20'], [30, '30'], [40, '40'], [50, '50']]],
   storm: ['storm', 'Storm', [['', 'Normal'], ['fast', 'Fast'], ['off', 'Off']]],
@@ -40,13 +41,13 @@ function brRuleV(r, k) { const A = BR_AT[r.at || '']; return k === 'lv' ? r.lv |
 function brRuleSet(r, k, v) { r[k] = v; const A = BR_AT[r.at || '']; if (r.lv === A[1]) r.lv = 0; if (r.foes === A[2]) r.foes = 0; if (r.diff === st.diff) r.diff = ''; for (const q in r) if (!r[q]) delete r[q]; return r; } // (set to the usual, it is no rule)
 const BR_QUICK = 0.6; // (since 2.6.0) a quick match: everyone on the ground inside the first circle, two Pokemon each, and the storm takes this much of its usual time
 function brQuick(B) { return B.rule.at === 'quick'; }
-function brRuleAny(r) { for (const k in r) if (k !== 'diff' && r[k] && r[k] !== 'quick') return true; return false; } // a changed match is practice: it is not in your record (a quick one is no practice: it has a record of its own)
+function brRuleAny(r) { for (const k in r) if (k !== 'diff' && k !== 'team' && r[k] && r[k] !== 'quick') return true; return false; } // a changed match is practice: it is not in your record (a quick one and one in teams are no practice: they have records of their own)
 function brRuleRead(q) { const r = {}, num = function (k, a, b) { const v = Math.floor(+q.get(BR_RULE[k][0])); return v >= a && v <= b ? v : 0; }; // the rules in a link, whatever else is in it
-  ['at', 'storm', 'bag', 'wild', 'diff'].forEach(function (k) { let v = q.get(BR_RULE[k][0]); if (v === '0') v = k === 'storm' ? 'off' : 'none'; if (v && BR_RULE[k][2].some(function (o) { return o[0] === v; })) r[k] = v; }); if (!r.at && q.get('drop') === '0') r.at = 'land';
+  ['at', 'team', 'storm', 'bag', 'wild', 'diff'].forEach(function (k) { let v = q.get(BR_RULE[k][0]); if (v === '0') v = k === 'storm' ? 'off' : 'none'; if (v && BR_RULE[k][2].some(function (o) { return o[0] === v; })) r[k] = v; }); if (!r.at && q.get('drop') === '0') r.at = 'land';
   r.foes = num('foes', 1, BR_ROSTER - 1); r.lv = num('lv', BR_LV0, BR_LVMAX); return brRuleSet(r, 'at', r.at || ''); }
 function brRuleTxt(r) { const A = BR_AT[r.at || ''], L = [], f = brRuleV(r, 'foes'), nm = function (k, a, b) { if (r[k]) L.push(r[k] === 'fast' || r[k] === 'full' || r[k] === 'many' ? a : b); }; // 'Final circle · 5 rivals · Lv 40'
   if (r.at) L.push(BR_RULE.at[2].find(function (o) { return o[0] === r.at; })[1]); const q = r.at === 'quick'; if (r.foes || (A[0] && !q)) L.push(f + (f === 1 ? ' rival' : ' rivals')); if (r.lv || (A[0] && !q)) L.push('Lv ' + brRuleV(r, 'lv'));
-  nm('storm', 'fast storm', 'no storm'); nm('bag', 'full bags', 'empty bags'); nm('wild', 'many wild Pokémon', 'no wild Pokémon'); if (r.diff) L.push(r.diff); return L.length ? cap(L.join(' · ')) : ''; }
+  if (r.team) L.push('teams of two'); nm('storm', 'fast storm', 'no storm'); nm('bag', 'full bags', 'empty bags'); nm('wild', 'many wild Pokémon', 'no wild Pokémon'); if (r.diff) L.push(r.diff); return L.length ? cap(L.join(' · ')) : ''; }
 function brRuleQs(r) { const q = []; for (const k in BR_RULE) if (r[k]) q.push(BR_RULE[k][0] + '=' + r[k]); return q.join('&'); }
 function brLink(seed, r) { return location.href.split(/[?#]/)[0] + '?seed=' + seed + '&' + brRuleQs(Object.assign({}, r, { diff: brRuleV(r, 'diff') })); } // (the difficulty always: it decides how good the rivals are)
 let brRuleQ = (function () { const r = brRuleRead(QS); return Object.keys(r).length ? r : null; })(); // the next match's rules, when a link or the sheet set any
@@ -66,7 +67,8 @@ function brSpots(B) { // a match without the airship: where everyone stands as i
   for (let i = 0; i < L.length; i++) { let q = null;
     for (let k = 0; k < 500; k++) { const T = C ? { x: C.x, y: C.y, r: C.r * 0.85 } : M.towns[Math.floor(R() * M.towns.length)], p = T ? islLand(M, R, T.x, T.y, T.r, 30) : islLand(M, R); if (!p) continue; if (!q) q = p; if (clear(p)) { q = p; break; } if (k % 8 === 7) gap *= 0.94; }
     if (!q) q = C ? { x: C.x, y: C.y } : islLand(M, R) || { x: ISL_W / 2, y: ISL_W / 2 }; put.push(q); L[i].dropX = q.x; L[i].dropY = q.y; }
-}
+  brTeamSpots(B); }
 function brSetDown(B) { // and as you choose your partner, there you all are (later in a match nobody is new to the ground: the rivals fight as they do by then. But everyone is safe for three seconds first, you for five or until you attack)
   const s = B.self, late = BR_AT[B.rule.at][0]; for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; t.x = t.dropX; t.y = t.dropY; t.z = 0; brLand(B, t); if (late) { t.landT = B.t - (t.hum ? BR_FRESH - 300 : BR_QUIET); t.shieldT = B.t + (t.hum ? 300 : 180); } } B.ph = 'play'; B.camX = s.x; B.camY = s.y; B.zk = 1;
-  if (late) { B.banner = { name: brQuick(B) ? 'Quick match' : late > 3 ? 'Final circle' : 'Halfway', t: B.t }; B.feed.push({ msg: B.tr.length + (brQuick(B) ? ' trainers' : ' trainers left'), col: '#ffd23f', life: 240 }, { msg: 'Safe for 5 seconds, or until you attack', col: '#ff8ab0', life: 300 }); } }
+  if (s.tm) B.feed.push({ msg: 'Your partner: ' + brName(brMate(B, s)), col: '#8ff0b0', life: 300, dex: brMate(B, s).dex });
+  if (late) { B.banner = { name: brQuick(B) ? 'Quick match' : late > 3 ? 'Final circle' : 'Halfway', t: B.t }; B.feed.push({ msg: s.tm ? B.tr.length / 2 + ' teams of two' : B.tr.length + (brQuick(B) ? ' trainers' : ' trainers left'), col: '#ffd23f', life: 240 }, { msg: 'Safe for 5 seconds, or until you attack', col: '#ff8ab0', life: 300 }); } }

@@ -140,7 +140,7 @@ function brWildDown(B, w, src) { // a wild Pokemon fainted: experience for whoev
   const D = w.poke; D.hp = 0; D.faintT = 30; D.st = null; D.cast = D.act = null; D.z = 0; D.nap = 0; D.seed = D.grip = null; w.alive = false; w.cap = null;
   brWildDownFx(B, w); w.gone = -2;
   let top = null, tb = 0; if (w.raid && w.dmg) for (const k in w.dmg) { const o = B.tr[k]; if (o && o.alive && w.dmg[k] > tb) { tb = w.dmg[k]; top = o; } } // (since 1.67.0) a raid's prize is for whoever did the most to it: the last hit had taken the double experience, and the Master Ball went to whoever walked over it first
-  if (src && !src.wild && src.poke) brXp(B, src, brXpFor(D.lv, src.poke.lv) * (w.raid && (!top || top === src) ? 2 : 1));
+  if (src && !src.wild && src.poke) { const n = brXpFor(D.lv, src.poke.lv) * (w.raid && (!top || top === src) ? 2 : 1); brXp(B, src, n); if (!top || !brOwn(top, src) || top === src) brTeamXp(B, src, n); } // (a partner who did most of it gets their own share, on the next line)
   if (top && top !== src && top.poke) brXp(B, top, brXpFor(D.lv, top.poke.lv) * 2);
   if (w.raid) { brDrop(B, { x: D.x, y: D.y, tier: 2, kind: 'drop', items: Object.assign({ master: 1, candy: 2, maxrev: 1, ultra: 3 }, brRaidN(B, w) > MGA ? { key: 1 } : null), drop: true, ph: 0, res: top, resT: B.t + 900 }); // kept for them for 15 s
     brRaidWon(B, brRaidN(B, w), src, top); if (RN) rnEmit(['rk', src ? rnId(src) : -1, top ? top.ni : -1, brRaidN(B, w)]); }

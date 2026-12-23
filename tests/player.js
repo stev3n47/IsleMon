@@ -3,7 +3,7 @@
 //
 // player() runs inside the game (it uses the game's names): module.exports(seed, hunts, jump) is the code that puts it there, as globalThis.PLAY(B).
 'use strict';
-/* global clamp, brGripped */
+/* global clamp, brGripped, brOwn */
 function player(seed, hunts, jump) {
   let r = seed, dir = 0, dirT = 0, move = 0, wait = 100, at = seed % 7;
   const DO = ['heal', 'use', 'ball', 'next', 'ride', 'ball', 'teach', 'learn1', 'prev', 'lock', 'ball', 'nolearn', 'heal', 'ride', 'learn2'];
@@ -17,12 +17,12 @@ function player(seed, hunts, jump) {
     if (!s.alive) { if (B.t % 700 === 0) I.mx = 1; return I; } // (watching: on to the next trainer)
     if (s.sky === 1) { I.roll = B.t - B.t0 > jump; return I; }
     if (s.sky) { I.mx = Math.cos(dir); I.my = Math.sin(dir); return I; }
-    const here = function (o) { return o.alive && !o.sky && (o.room || null) === (s.room || null); };
+    const here = function (o) { return o.alive && !brOwn(o, s) && !o.sky && (o.room || null) === (s.room || null); };
     const wild = near(B.wilds, s, 420, function (w) { return w.alive && !w.cap; }), foe = near(B.others, s, 420, here, 0.5), T = foe && (!wild || foe.d < wild.d) ? foe : wild;
     if (--dirT <= 0) { // where to next: the circle, a trainer, a wild one, an item, or anywhere
       dirT = 40 + Math.floor(rnd() * 80); dir = rnd() * 6.2832;
       const Z = B.zone, c = Z.closing ? { x: Z.tcx, y: Z.tcy, r: Z.targetR } : { x: Z.cx, y: Z.cy, r: Z.r };
-      const out = Z.state !== 'off' && far(c, s) > (c.r * 0.8) ** 2, prey = hunts && near(B.others, s, 1e5, function (o) { return o.alive && !o.sky; }), item = near(B.loot, s, 500, function (l) { return !l.room; });
+      const out = Z.state !== 'off' && far(c, s) > (c.r * 0.8) ** 2, prey = hunts && near(B.others, s, 1e5, function (o) { return o.alive && !brOwn(o, s) && !o.sky; }), item = near(B.loot, s, 500, function (l) { return !l.room; });
       if (out) dir = toward(c, s, 1.2); else if (prey) dir = toward(prey.o, s, prey.d < 90000 ? 3 : 0.7); else if (T && rnd() < 0.6) dir = toward(T.o, s, 0.8); else if (item && rnd() < 0.8) dir = toward(item.o, s, 0);
     }
     if (rnd() < 0.9) { I.mx = Math.cos(dir); I.my = Math.sin(dir); }

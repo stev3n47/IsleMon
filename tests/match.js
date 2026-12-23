@@ -9,8 +9,8 @@
 // match has changed. PAGE=<index.html> picks the other version.
 'use strict';
 const load = require('./load.js').load, player = require('./player.js');
-const MATCHES = { 3: {}, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' } };
-const ORDER = [3, 12, 34, 21, 5, 77, 11, 8]; // (the long ones first: the first is a match as it usually is, the whole fifteen minutes)
+const MATCHES = { 3: {}, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
+const ORDER = [3, 12, 34, 14, 21, 5, 77, 11, 8, 'mates']; // (the long ones first: the first is a match as it usually is, the whole fifteen minutes)
 const HUNTS = [5, 8, 21, 77], LONG = 20 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
@@ -34,6 +34,7 @@ const WATCH = `globalThis.WATCH = function (B) { const bad = [], ok = function (
     ok(Object.values(t.bag).every(function (n) { return num(n) && n >= 0; }), who + "'s bag " + JSON.stringify(t.bag)); if (t.alive) for (const p of t.party) poke(p, who + "'s " + p.m.name, t.room || p !== t.poke); } // (one in its ball keeps the place it was last at)
   for (const w of B.wilds) if (w.alive) poke(w.poke, 'a wild ' + w.poke.m.name);
   ok(B.wilds.length < 320 && B.proj.length < 400 && B.loot.length < 900 && B.txt.length < 400, 'too much: ' + [B.wilds.length, B.proj.length, B.loot.length, B.txt.length]); ok(num(B.zone.r) && num(B.zone.cx) && num(B.zone.cy), 'the circle: ' + [B.zone.cx, B.zone.cy, B.zone.r]);
+  if (B.rule.team) for (const t of B.tr) { const m = brMate(B, t); ok(m && m !== t && m.tm === t.tm && !(t.hurtBy && t.hurtBy[brIx(B, m)] > 0), brName(t) + ' was hurt by a partner'); } if (B.won) ok(B.wonSelf === !!(B.winner && brOwn(B.winner, B.self)) && (!B.wonSelf || B.place === 1), 'whose win it is: ' + [B.wonSelf, B.place]);
   return bad; };`;
 
 function start(seed, rule, rs) {
@@ -64,6 +65,22 @@ function play(seed, hash) {
   return !bad.length;
 }
 
+// two partners and a rival in a row: every move there is goes at the partner, who must not feel it, and most reach the rival behind. Then the player
+// goes down, the partner wins, and it is a win for both
+const LINE = `globalThis.LINE = function (B, id) { const L = B.nt.slice(0, 3), s = L[0], m = L[1], f = L[2], P = s.poke, I = { mx: 0, my: 0, move: -1, roll: false, sneak: false, cmd: null, at: null }; let felt = '', reach = 0; B.proj.length = B.gz.length = B.loot.length = 0; for (const w of B.wilds) w.alive = false; B.nt[3].alive = false;
+  L.forEach(function (t, i) { t.sky = 0; t.alive = true; t.hp = t.mhp || 100; t.shieldT = 0; t.room = null; t.party.length = 1; const Q = t.poke = t.party[0]; Q.hp = Q.mhp; Q.st = Q.act = Q.cast = null; Q.conf = 0; Q.lv = 50; t.net = i > 0; });
+  const row = function () { L.forEach(function (t, i) { if (!i && P.act) return; t.x = LAWN.x + [0, 60, 84][i]; t.y = LAWN.y; t.poke.x = t.x + (i ? 2 : 14); t.poke.y = t.y + 4; }); }, sore = function (t) { return t.hp < (t.mhp || 100) || t.poke.hp < t.poke.mhp || !!t.poke.st || t.poke.conf > 0; };
+  row(); P.mv = [id]; P.own = [1]; P.cds = [0]; brCast(B, s, 0, m.x, m.y - 6); for (let i = 0; i < 150; i++) { row(); brStep(B, I); if (sore(m)) felt = id; if (sore(f)) reach = 1; } return [felt, reach]; };
+globalThis.LAWN = (function () { const M = BR.map; for (let k = 0; k < 40000; k++) { const x = 2000 + Math.random() * (ISL_W - 4000), y = 2000 + Math.random() * (ISL_W - 4000); let ok = true; for (let a = -60; a <= 160 && ok; a += 20) for (let b = -50; b <= 50 && ok; b += 20) ok = brOpen(M, x + a, y + b); if (ok) return { x: x, y: y }; } })();`;
+function mates() {
+  const t0 = Date.now(), bad = [], g = start(7, { at: 'final', team: '2', storm: 'off', wild: 'none', foes: 3 }, 4242); g.run('brPickStarter(BR, 0); BR.zoom = brZoom(BR.zk);' + LINE); let reach = 0; const ids = g.run('Object.keys(BRM)');
+  ids.forEach(function (id) { const r = g.run('LINE(BR, ' + JSON.stringify(id) + ')'); reach += r[1]; if (r[0] !== '') bad.push('a partner feels ' + g.run('BRM[' + JSON.stringify(id) + '].n')); }); if (reach < ids.length * 0.8) bad.push('only ' + reach + ' of ' + ids.length + ' moves reach a rival');
+  const end = JSON.parse(g.run('(function () { const B = BR, s = B.self, m = B.nt[1], f = B.nt[2], I = { mx: 0, my: 0, move: -1, roll: false, sneak: false, cmd: null, at: null }; B.won = false; B.rule = { team: "2" }; s.poke.hp = 0; s.hp = 0; s.alive = false; s.outAt = B.t; brGone(B, s, f); brStep(B, I); const mid = [!!B.won, B.place, st.br.t.n, st.br.t.w, B.spec === m]; f.alive = false; f.hp = 0; brStep(B, I); return JSON.stringify([mid, [!!B.won, B.wonSelf, B.place, st.br.t.n, st.br.t.w, st.br.t.best, st.br.n]]); })()'));
+  if (JSON.stringify(end) !== '[[false,2,1,0,true],[true,true,1,1,1,1,0]]') bad.push('out, and then won by the partner: ' + JSON.stringify(end));
+  console.log((bad.length ? 'FAIL ' : 'PASS ') + 'partners: ' + ids.length + ' moves, ' + reach + ' reach a rival (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.slice(0, 12).forEach(function (w) { console.log('     ' + w); }); return !bad.length;
+}
+
 const args = process.argv.slice(2), hash = args.indexOf('--hash') >= 0, one = args.filter(function (a) { return /^\d+$/.test(a); })[0];
-if (one) process.exit(play(+one, hash) ? 0 : 1);
+if (args.indexOf('mates') >= 0) process.exit(mates() ? 0 : 1);
+else if (one) process.exit(play(+one, hash) ? 0 : 1);
 else require('./many.js')(__filename, ORDER, hash ? ['--hash'] : []);
