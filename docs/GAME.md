@@ -52,6 +52,32 @@ All of them were measured by letting them fight: every first stage with a good l
 
 For your first half minute on the ground no rival starts a fight with you, unless you hit it first.
 
+## Goals
+
+A card under your party shows one goal: the thing that would help you most just then (`goals.js`). The game looks at how things stand three times a second. Every kind of goal says how much it would help, from 0 to 100, and the best one goes on the card. It stays until it is done or pointless, or until something matters clearly more; in a fight only something urgent replaces it.
+
+| Goal | When |
+|---|---|
+| **Get into the next circle** | you are outside it, more urgent the further you have to go in the time that is left |
+| **Catch a Pokémon**, a second, a third | you have none that can fight, or fewer than three. It picks one that is near, not too strong and not one you have |
+| **Find some Poké Balls**, **pick up 3 item balls** | you have nothing to catch with, an almost empty bag early on, or hardly any medicine later |
+| **Heal**, **revive**, **send out another**, **rest at the Pokémon Center** | what is out is badly hurt, by what you carry and what is near |
+| **Catch up: reach Lv 14** | the middle level of the others is above yours, more urgent the further you are behind. Otherwise it says *Stay ahead*, which is the goal when nothing else is |
+| **Evolve**, **use your Rare Candy**, **Mega Evolve**, **bring one from the pen** | it is possible now, or within two levels |
+| **Take on the raid**, **take its prize**, **get the supply drop** | you are not behind the others, within four levels of the raid and healthy; the drop is within reach |
+| **Beat a rival** | one close by that you are clearly stronger than: by level, number of Pokémon and how hurt it is. The later in the match, the bolder. With three left, whoever is there |
+| **Keep away** from a rival or the raid | a rival near you is four levels or more above you; the raid is right beside you and you can't win it yet |
+| **Be first in the middle** | late in the match |
+
+- **The arrow** hangs over the target when you can see it and circles you, pointing the way, when you can't. A ring marks it on the minimap. In a storm its own violet arrow shows the way.
+- **The prize** is what you are shortest of when the goal comes up: a Revive, balls, a Rare Candy if the others are two levels ahead, two if it is four, a drink for yourself, medicine. If you lack nothing it varies. Goals that pay for themselves (healing, the raid) bring none.
+- **Nothing that gets away.** If you come no nearer to a target and it gets no weaker for eight seconds, it is left alone for 25, and the card shows something else. While you chase one that runs, everyone else gains levels.
+- **Not that one?** Tap the card, and another takes its place for a minute and a half.
+- **Only people have goals,** and they are the same online: each machine sees to its own player's. GOALS in Settings and on the pause card turns them off.
+- **Do they help?** A stand-in player with a person's aim and pace played 16 quick matches twice, matches the goals had not been tuned on: doing what the card says it came 1.6th of 12 on average and won 10, going its own way 5.3rd and won 3 (`tools/humanbots/goals.js`). Where it went wrong before shaped the rules: it chased rivals who ran, went to raids while the others gained levels, and still looked for wild Pokémon with two rivals left.
+
+**Your first match** shows you how, in five steps on the same card: walk to a calm wild Pokémon, attack it, throw a ball, pick up an item ball, stay in the white ring. The button a step speaks of is ringed. Until the first four are done, two and a half minutes at most, no rival starts a fight with you, and the ordinary tips wait. A tap on the card skips a step. How far you got is kept (`st.gd`). Someone with a record is not shown round; *How to play* has a button that shows the steps again.
+
 ## The island
 
 8192 pixels square, made new for each match, with up to ten towns and fourteen landmarks between them.

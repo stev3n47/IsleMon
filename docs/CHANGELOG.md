@@ -2,6 +2,16 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.11.0: goals that help you win
+
+- **A card under your party always shows one goal: what would help you most right now.** Catch a second Pokémon, catch up in levels, heal, get into the next circle, take the raid, beat the weaker rival over there, or keep away from the stronger one. It changes as the match does.
+- **An arrow points to it,** and a ring marks it on your map.
+- **Most goals bring a prize, and it is what you are short of:** balls, medicine, a Revive, or a Rare Candy if the others are ahead of you.
+- **Not that one?** Tap the card for another.
+- **Your first match shows you how to play,** in five short steps on the same card: walk to a wild Pokémon, attack it, throw a ball, pick up an item ball, stay in the white ring. The button you need lights up, and no rival bothers you meanwhile. *How to play* has a button that shows the steps again.
+- **GOALS** in Settings and on the pause card turns them off.
+- Everyone in a room needs this version.
+
 ## 2.10.0: weather that matters
 
 - **Rain and strong sun come over the island** four or five times in a full match, for about a minute and a half each. The match number decides when, so it is the same for everyone. You are told a few seconds before, and a small badge at the corner of your map shows what it is and how long it lasts.

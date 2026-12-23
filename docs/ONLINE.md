@@ -31,6 +31,7 @@ The match runs whole on one machine when you play alone: camera, sounds, tips, t
 | What your moves do to rivals and wild Pokémon | your machine works out the numbers and shows them at once, then tells the host (a *claim*); the host takes them off the real HP |
 | A fight between two people | the one being hit |
 | The weather | nobody: every machine works it out from the match number, the clock and the raid |
+| Goals | your own machine: what would help you, whether you did it, and the prize in your bag. The others never hear of them |
 | A raid's big attack | the host says that it begins, at whom, with which dice, and where each rush, dive or hole is; every machine then plays it out and decides about its own trainer's Pokémon |
 | Whether a ball catches | the host. The ball closes on your screen at once, comes down where the host has the Pokémon, and the host says how often it shakes. If someone else was first you get the ball back |
 

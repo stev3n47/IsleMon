@@ -205,7 +205,7 @@ function brStep(B, inp) {
   // Bots: fight at the range their moves like (strafing round you), walk into the circle, limp to a Pokemon Center when hurt
   const AI_SP = 1.45;
   let liveN = 0; for (let k = 0; k < B.tr.length; k++) if (B.tr[k].alive) liveN++;
-  for (let k = 0; k < B.hum.length; k++) { const o = B.hum[k]; o.fresh = !o.sky && B.t - (o.landT || 0) < BR_FRESH; o.cap1 = liveN > 4 && o.alive && o.hunt && o.hunt.alive && o.huntT > B.t - 60 ? o.hunt : null; } // fresh: you only just landed; cap1: (since 1.69.0) one rival hunts you at a time, until four are left: a second joins only if you hit it. In 56 of 125 trainer KOs two or more had
+  for (let k = 0; k < B.hum.length; k++) { const o = B.hum[k]; o.fresh = !o.sky && (B.t - (o.landT || 0) < BR_FRESH || glCalm(B, o)); o.cap1 = liveN > 4 && o.alive && o.hunt && o.hunt.alive && o.huntT > B.t - 60 ? o.hunt : null; } // fresh: you only just landed; cap1: (since 1.69.0) one rival hunts you at a time, until four are left: a second joins only if you hit it. In 56 of 125 trainer KOs two or more had
   for (let i = 0; i < B.others.length; i++) {
     const t = B.others[i]; if (!t.alive || t.sky || t.net) continue;
     const P = t.poke, hasPoke = P && P.hp > 0, weak = hasPoke && P.hp < P.mhp * 0.3, bm = weak ? brBoomPlan(B, t) : null, lowPoke = !hasPoke || (weak && !bm);
@@ -317,7 +317,7 @@ function brStep(B, inp) {
   }
   if (B.gz.length) brGzTick(B);
   brBallTick(B);
-  brStorm(B); wxStep(B);
+  brStorm(B); wxStep(B); glStep(B);
   if (!B.raid && !B.raidAnnT && B.plan.raid && (!RN || RN.host) && (Z.phase >= 2 || (Z.state === 'off' && brClock(B) > 20100)) && B.ph === 'play' && !B.won) { B.raidAnnT = B.t + 900; brRaidScr(B, B.plan.raid.d); if (RN) rnEmit(['rd', 0, B.plan.raid.d]); } // (without a storm it comes when the second circle would have been marked)
   if (B.raidAnnT && B.t >= B.raidAnnT && !B.won) { B.raidAnnT = 0; brRaidSpawn(B); }
   if (B.t % 120 === 31 && B.self.bag && B.self.bag.key > 0 && B.self.party) B.self.party.forEach(function (P) { if (BR_MEGA[P.dex]) brMgFetch(P.dex); }); // (your Key Stone would work on it: its Mega form's sprites, cry and sounds, ahead of time)
@@ -362,7 +362,7 @@ function brStep(B, inp) {
     if (n === 0) { let w = null; for (let i = 0; i < B.tr.length; i++) { const o = B.tr[i]; if (o.outAt === B.t && (!w || (o.kills || 0) > (w.kills || 0))) w = o; } // the last ones went out on the same tick: the crown goes to the one with more KOs
       if (w) { n = 1; last = w; if (w.self) B.place = 1; } }
     if (n <= 1) brWin(B, last); }
-  if (B.t % 20 === 0 && s.alive && !s.sky && !B.tipWild && Z.state !== 'over' && Z.state !== 'done') for (let i = 0; i < B.wilds.length; i++) { const w = B.wilds[i]; if (w.alive && !w.raid && Math.abs(w.x - s.x) < 260 && Math.abs(w.y - s.y) < 200 && brOnScr(B, w.poke.x, w.poke.y - 12, 16)) { B.tipWild = true; brTip(B, brKey(B, 'Wild Pokémon! Weaken it, then press G to throw a ball', 'Wild Pokémon! Weaken it, then press up on the D-pad to throw a ball', 'Wild Pokémon! Weaken it, then tap a Poké Ball in your bag'), true, '', 420, function () { return brNearW(B, null, 320, 240); }, 'tipWild'); break; } }
+  if (B.t % 20 === 0 && s.alive && !s.sky && !B.tipWild && !st.goal && Z.state !== 'over' && Z.state !== 'done') for (let i = 0; i < B.wilds.length; i++) { const w = B.wilds[i]; if (w.alive && !w.raid && Math.abs(w.x - s.x) < 260 && Math.abs(w.y - s.y) < 200 && brOnScr(B, w.poke.x, w.poke.y - 12, 16)) { B.tipWild = true; brTip(B, brKey(B, 'Wild Pokémon! Weaken it, then press G to throw a ball', 'Wild Pokémon! Weaken it, then press up on the D-pad to throw a ball', 'Wild Pokémon! Weaken it, then tap a Poké Ball in your bag'), true, '', 420, function () { return brNearW(B, null, 320, 240); }, 'tipWild'); break; } }
   if (B.t % 20 === 5 && s.alive && !s.sky && !s.room && !B.tipDoor && M.rooms) for (let i = 0; i < M.rooms.length; i++) { const R = M.rooms[i]; if (Math.abs(R.dx - s.x) < 90 && Math.abs(R.dy - s.y) < 70) { B.tipDoor = true; brTip(B, (B.touch ? 'Push the stick into a door' : 'Walk into a door') + ' to go inside: every building has an item ball', true, 'room', 900); break; } }
   if (B.t % 30 === 20 && s.alive && !s.sky && !B.tipNone && !s.party.some(function (p) { return p.hp > 0; })) { B.tipNone = true; brTip(B, 'No Pokémon left? Throw a ball at a wild one (a sleeping one is easiest), or heal at a Pokémon Center', true); }
   if (B.t % 30 === 15 && s.alive && !s.sky && !B.tipRide) { const R = s.party.find(function (p) { return brRideKind(p) && p.hp > 0; }); if (R) { B.tipRide = true; const RK = brRideKind(R); brTip(B, R.m.name + ' can carry you: ' + brKey(B, 'press M', 'press left on the D-pad', 'tap RIDE') + (RK === 'fly' ? ' to fly over anything' : RK === 'surf' ? ' to surf across water' : ' to ride at speed') + '. A hit knocks you off', true, 'ride'); } }

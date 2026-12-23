@@ -33,7 +33,7 @@ function brPickup(B, t) { // walk over an item ball, or a fallen trainer's bag, 
     for (const id in L.items) { const n = (t.bag[id] || 0) - (had[id] || 0); if (n > 0) got.push([id, n]); }
     if (t.self && left && !(t.fullT > B.t)) { t.fullT = B.t + 120; brTxt(B, t.x, t.y - 62 - (got.length ? Math.min(4, got.length) * 13 : 0), (got.length ? 'No room for ' : 'Bag full: ') + brFullList(t, left), '#c5cde4', false, t.y); } // (since 1.49.0) what is full, and how full
     if (t.self) for (let k = 0; k < got.length; k++) if (!(had[got[k][0]] > 0)) { t.bagNew = t.bagNew || {}; t.bagNew[got[k][0]] = B.t + k * 0.01; } // NEW in the bag until you look (since 1.49.0; since 1.50.0 only a kind you had none of, not a restock)
-    if (!got.length) continue;
+    if (!got.length) continue; if (t.self) t.nGot = (t.nGot || 0) + 1;
     if (left) L.items = left; else B.loot.splice(i, 1); if (RN) rnEmit(left ? ['l=', L.id, left] : ['l-', L.id]);
     if (brNear(B, t.x, t.y)) { sfx(t.self ? 'item' : 'pick'); if (!pfxPlay('pickups/collect-burst', L.x, L.y - 6)) emit('spark', L.x, L.y - 6, 4, 8, { spd: 2, up: 1, life: 14 }); for (let k = 0; k < got.length && k < 4; k++) brTxt(B, t.x, t.y - 64 - k * 13, '+' + got[k][1] + ' ' + BR_IT[got[k][0]][0], '#bff0ff', false, t.y); }
     if (t.self) for (let k = 0; k < got.length; k++) if (BR_IT[got[k][0]][2] === 'held' && t.poke && !t.poke.held && !t.poke.evo) brHold(B, t, t.poke, got[k][0]); // free hands: it takes it at once

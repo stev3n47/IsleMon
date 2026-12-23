@@ -268,6 +268,7 @@ function brRender(B) {
     ctx.strokeText(label, stX + 12, stY + 24); ctx.fillStyle = closing ? '#f3d0ff' : '#f0f3ff'; ctx.fillText(label, stX + 12, stY + 24); }
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!(stormMe && touch) && B.ph === 'play') glHud(B, 16, B.hudBt / (hs * brK) + 7, 300, hs, fz); glMark(B, touch); // the goal, under your party; in the storm a phone's own warning says it
   // Kill feed with portraits: top right on desktop; on phones beside or under the minimap, or under the card when narrow
   ctx.textAlign = 'left';
   const turnRow = st.stk && !B.vr; // (the stacked view's compass and turn buttons go by the map)
@@ -331,7 +332,7 @@ function brRender(B) {
     if (B.ship && B.ship.t < B.ship.T) { const S = B.ship; ctx.strokeStyle = 'rgba(159,224,255,.85)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(mX + S.x * ks, mY + S.y * ks); ctx.lineTo(mX + S.x1 * ks, mY + S.y1 * ks); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(mX + S.x * ks, mY + S.y * ks, 3.5, 0, 6.2832); ctx.fill(); ctx.fillStyle = '#e8453c'; ctx.beginPath(); ctx.arc(mX + S.x * ks, mY + S.y * ks, 3.5, 3.1416, 6.2832); ctx.fill(); }
     if (B.raid && B.raid.alive) { const R = B.raid.poke; brRaidMark(B, mX + R.x * ks, mY + R.y * ks, 6, B.t); }
-    if (B.wp) brPin(ctx, mX + B.wp.x * ks, mY + B.wp.y * ks, touch ? 3.4 : 4); // your waypoint (since 1.49.0)
+    glDot(B, mX, mY, ks); if (B.wp) brPin(ctx, mX + B.wp.x * ks, mY + B.wp.y * ks, touch ? 3.4 : 4); // your waypoint (since 1.49.0)
     if (me.alive && me.sky !== 1) { const sx = mX + (me.room ? me.room.dx : me.x) * ks, sy = mY + (me.room ? me.room.dy : me.y) * ks, k = (B.t % 50) / 50; ctx.strokeStyle = 'rgba(255,255,255,' + (0.85 - k * 0.85).toFixed(2) + ')'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sx, sy, 5 + k * 7, 0, 6.2832); ctx.stroke(); brMeMark(ctx, sx, sy, mmW < 120 ? 4.2 : 5, me); } // you: a white arrow the way you face, with a ring that grows from it (since 1.59.0 it is not the yellow of the item balls)
     ctx.restore();
     ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1; hudRound(ctx, mmX, mmY, mmW, mmW, 6); ctx.stroke(); wxHud(B, mmX + (touch ? 5 : 3), mmY + (touch ? mmW - 5 : 3), touch ? 27 : 34); brUi(B, mmX - 4, mmY - 4, mmW + 8, mmW + 8, function () { const S0 = BR; if (S0) brMgrOpen(S0, 'map'); }); // a tap or click opens the big map (since 1.49.0)
@@ -377,7 +378,7 @@ function brRender(B) {
   if (B.tips) while (B.tips.length && brTipGone(B, B.tips[0])) { B.tips.shift(); B.tipE = 0; }
   brLcY = -1; if (B.learn && B.learn.length && me.alive && !me.sky && !B.won) { brLearnCard(B, touch, narrow, !!st.left); B.tipE = 0; tipTop = -1; } // a move on offer takes the tip spot (the tip waits)
   else if (B.tips && B.tips.length && me.alive && !me.sky && !B.won && B.uaT > B.t - 100) { } // UNDER ATTACK has the tip spot: the tip waits
-  else if (B.tips && B.tips.length && me.alive && !me.sky && !B.won) { const k = Math.min(1, ((B.tipE || 0) + tdt) / 330); // tips: one at a time, about five seconds each
+  else if (B.tips && B.tips.length && !(glShow(B) && B.tips[0].now !== true && B.tips[0].now !== 2) && me.alive && !me.sky && !B.won) { const k = Math.min(1, ((B.tipE || 0) + tdt) / 330); // tips: one at a time, about five seconds each
     if (k >= 1) { B.tips.shift(); B.tipE = 0; } else { const msg = B.tips[0].m, a = Math.max(0, Math.min(1, k * 8, (1 - k) * 6)); ctx.textAlign = 'center';
       const side = touch && !narrow, lefty = !!st.left, bw0 = vw >= 760 ? 282 : 232, sk1 = touch && narrow ? brStickBox() : null, pzb = touch && narrow ? brPzBox() : null, rowB = touch && narrow ? Math.min(vh - 14 - 132, sk1 ? sk1.t : vh) - 24 - 2 * BR_NBS - 4 - 14 : 0, pzIn = !!(pzb && pzb.t < rowB && pzb.b > rowB - 64); // pzIn: on a narrow phone the pause button is beside the tips' row (since 1.63.0)
       let lo = !side ? 12 : lefty ? bw0 : 160, hi = !side ? vw - 12 : lefty ? vw - 160 : vw - bw0; let spTop = 0; if (side) { const sp = brSideSpan(lefty); lo = sp.lo; hi = sp.hi; spTop = sp.top; } if (pzIn) { if (pzb.l > vw / 2) hi = Math.min(hi, pzb.l - 8); else lo = Math.max(lo, pzb.r + 8); } if (!touch && mmX - 8 < hi) { const h2 = Math.max(120, Math.min(vw / 2 - 12, mmX - 8 - vw / 2)); lo = vw / 2 - h2; hi = vw / 2 + h2; } const tcx = (lo + hi) / 2, room = hi - lo - 34; /* (since 1.69.0 a computer's tip is centred clear of the minimap) */ // landscape touch: between the stick and the buttons
