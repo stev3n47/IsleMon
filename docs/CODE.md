@@ -140,7 +140,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 | `release.js` | A release: the version number everywhere it stands |
 | `sync_core.js` | Brings the shared code over from Pokémon Arena |
 | `eslint.config.mjs` | The layer check |
-| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other, a walk past wild Pokémon. Each script says how to start it |
+| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute), a walk past wild Pokémon. Each script says how to start it |
 | `lobby_pictures.js`, `make_icons.py` | The start screen's pictures and clips, taken from the game itself, and the app icon |
 | `build_br_moves.py`, `build_br_items.py` | The learnsets and TMs, and the item icons |
 | `import_gen4_trainers.py` (with `gen4_manifest.json`), `hgss/`, `ground/`, `town/`, `sfx/`, `pmdfx/`, `efk_export.py`, `pixelfx_bundle.mjs` | Trainers, scenery, sounds and effects from their sources. [ASSETS.md](ASSETS.md) says which makes what |
@@ -151,7 +151,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 ## Releasing a version
 
 1. Write what changed at the top of [CHANGELOG.md](CHANGELOG.md), for the people who play. If the game works differently now, change [GAME.md](GAME.md) and the game's own How to play (in `index.html`) with it; [ONLINE.md](ONLINE.md) for what travels between browsers, and [ASSETS.md](ASSETS.md) for a new picture or sound.
-2. `node tools/release.js 2.4.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
+2. `node tools/release.js 2.5.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
 3. `node tests/run.js`.
 4. Commit and push to `main`. GitHub Pages has it online a minute or two later, and an open page offers to update.
 

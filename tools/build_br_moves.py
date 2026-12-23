@@ -14,10 +14,17 @@ by Lv 35 of the Royale: Nidoqueen had only Poison Sting, Pinsir and Clefairy non
 Kangaskhan's lines stay at 70: no main game teaches them a stronger one.) Each entry is checked
 against PokeAPI: that Pokemon really learns that move at that level in one of those games.
 
+The newer Pokemon (from number 152 up, since 2.5.0) are the ones js/royale/items.js names in BR_EVO and
+BR_HAB. Each takes the level-up moves of one later main game: of those it is in, the one that teaches it
+the most moves this game has. What an evolved form can only relearn (level 1) is left out, so that
+evolving does not offer a pile of moves at once; what it learns by evolving (level 0) comes at the level it
+evolves at. NEWER fills the longest waits, checked as LATER is. They learn a TM's move if any later game
+teaches them that move by machine or tutor. Their weights (BR_KG_N) come from there too.
+
 Usage:
   python3 tools/build_br_moves.py [--csv DIR]
 
-DIR holds PokeAPI's pokemon_moves.csv, moves.csv and machines.csv (data/v2/csv in
+DIR holds PokeAPI's pokemon_moves.csv, moves.csv, machines.csv and pokemon.csv (data/v2/csv in
 github.com/PokeAPI/pokeapi). Without --csv they are downloaded to a temporary folder.
 The tables are written into js/royale/items.js between the BR_MOVES markers.
 """
@@ -27,17 +34,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_JS = os.path.join(ROOT, 'js', 'core', 'data.js')
 OUT_JS = os.path.join(ROOT, 'js', 'royale', 'items.js')
 SRC = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/'
-FILES = ['pokemon_moves.csv', 'moves.csv', 'machines.csv']
+FILES = ['pokemon_moves.csv', 'moves.csv', 'machines.csv', 'pokemon.csv']
 FRLG = '7'          # PokeAPI version group: FireRed / LeafGreen
-LEVEL_UP, MACHINE = '1', '4'
-LAST_DEX = 151      # the Royale's island is Kanto
+LEVEL_UP, TUTOR, MACHINE = '1', '3', '4'
+LAST_DEX = 151      # Kanto, by FireRed/LeafGreen
 # Diamond/Pearl to Scarlet/Violet, Let's Go among them: the main games after FireRed/LeafGreen (not Colosseum, XD or Legends)
 LATER_GAMES = set('8 9 10 11 14 15 16 17 18 19 20 21 22 23 25 26 27'.split())
 # Pokemon: 'level move' in one of those games. The Royale plays every level at 70%, and an evolved form
 # learns what the forms before it do. A move it has already comes earlier. The five legendaries are left
 # as they are: they are raid bosses, and their four moves are what makes each fight.
 LATER = {
-    'Ivysaur': '25 Take Down', 'Charmander': '27 Fire Spin, 46 Inferno', 'Charmeleon': '19 Fire Fang, 24 Slash', 'Butterfree': '24 Air Slash',
+    'Bulbasaur': '18 Seed Bomb', 'Ivysaur': '25 Take Down', 'Charmander': '27 Fire Spin, 46 Inferno', 'Charmeleon': '19 Fire Fang, 24 Slash', 'Butterfree': '24 Air Slash',
     'Beedrill': '11 Fury Cutter, 23 Venoshock', 'Pidgey': '49 Air Slash', 'Raticate': '39 Double-Edge', 'Ekans': '28 Mud Bomb, 41 Gunk Shot', 'Pikachu': '9 Double Kick, 28 Iron Tail',
     'Sandshrew': '11 Swift, 14 Magnitude, 25 Fury Cutter, 27 Sand Tomb, 30 Dig, 45 Earthquake', 'Nidoqueen': '43 Earth Power', 'Nidoran♂': '37 Poison Jab',
     'Clefairy': '13 Defense Curl, 22 Wake-Up Slap, 28 Moonblast, 40 Body Slam',
@@ -60,11 +67,30 @@ LATER = {
     'Jolteon': '17 Double Kick, 20 Thunder Wave, 25 Pin Missile', 'Flareon': '17 Bite, 21 Fire Fang, 37 Lava Plume', 'Porygon': '15 Thunder Shock, 29 Signal Beam', 'Omanyte': '30 Ancient Power, 46 Rock Blast',
     'Kabuto': '30 Ancient Power, 35 Brine, 50 Liquidation, 60 Stone Edge', 'Aerodactyl': '45 Stone Edge', 'Snorlax': '16 Bite, 24 Crunch, 50 Heavy Slam', 'Dratini': '21 Slam',
 }
+# the newer ones: {move they lack: level}, from any later game
+NEWER = {
+}
+NEW_GAMES = '25 20 23 18 16 14'.split()  # Scarlet/Violet, Sword/Shield, Diamond/Pearl anew, Ultra Sun/Moon, Omega Ruby/Alpha Sapphire, HeartGold/SoulSilver
+EVO_FB = {'cable': 38}  # the level an item's evolution comes at without it (BR_EVO_FB in js/royale/growth.js; 34 for the stones)
 BEGIN, END = '/* BR_MOVES:BEGIN */', '/* BR_MOVES:END */'
 
 
 def norm(name):
     return re.sub(r'[^a-z0-9]', '', name.lower())
+
+
+def newer(src):
+    """The Pokemon from number 152 up that the tables in items.js name, and what each evolves from: {number: (number, level)}."""
+    evo = re.search(r'const BR_EVO = \{(.*?)\};', src, re.S).group(1)
+    pre = {}
+    for m in re.finditer(r'(\d+): \[((?:\[[^\]]*\](?:, )?)+)\]', evo):
+        for e in re.findall(r'\[([^\]]*)\]', m.group(2)):
+            a = [x.strip().strip("'") for x in e.split(',')]
+            lv = int(a[1]) if a[1].isdigit() else int(a[2]) if len(a) > 2 else EVO_FB.get(a[1], 34)
+            pre[int(a[0])] = (int(m.group(1)), lv)
+    hab = re.search(r'const BR_HAB = \{(.*?)\};', src, re.S).group(1)
+    kinds = {int(x) for x in re.findall(r'\[(\d+), [\d.]+\]', hab)} | set(pre) | {p for p, _ in pre.values()}
+    return {d for d in kinds if d > LAST_DEX}, pre
 
 
 def main():
@@ -84,8 +110,12 @@ def main():
     index = {norm(mv[0]): i for i, mv in enumerate(game['moves'])}
 
     dex_of = {m[1]: m[0] for m in game['mons']}
+    new, pre = newer(src)
+    lost = sorted(new - set(dex_of.values()))
+    if lost:
+        sys.exit('not in the shared list: %s' % lost)
     later = {}  # (dex, move) -> its levels there
-    for name, moves in LATER.items():
+    for name, moves in list(LATER.items()) + list(NEWER.items()):
         for e in moves.split(', '):
             lv, mv = e.split(' ', 1)
             later[(dex_of[name], index[norm(mv)])] = int(lv)
@@ -98,16 +128,23 @@ def main():
     def ours(move_id):
         return index.get(norm(names[move_id]))
 
-    learn, tm_ok = {}, {}
+    learn, tm_ok, by = {}, {}, {}
     for r in csv.DictReader(open(os.path.join(d, 'pokemon_moves.csv'), encoding='utf-8')):
         dex = int(r['pokemon_id'])
-        if dex > LAST_DEX:
+        if dex > LAST_DEX and dex not in new:
             continue
         i = ours(int(r['move_id']))
         if i is None:
             continue
         if r['version_group_id'] in LATER_GAMES and r['pokemon_move_method_id'] == LEVEL_UP and later.get((dex, i)) == int(r['level']):
             seen.add((dex, i))
+        if dex > LAST_DEX:
+            if r['pokemon_move_method_id'] == LEVEL_UP:
+                if r['version_group_id'] in NEW_GAMES:
+                    by.setdefault(dex, {}).setdefault(r['version_group_id'], []).append((int(r['level']), i))
+            elif r['pokemon_move_method_id'] in (TUTOR, MACHINE):
+                tm_ok.setdefault(i, set()).add(dex)
+            continue
         if r['version_group_id'] != FRLG:
             continue
         if r['pokemon_move_method_id'] == LEVEL_UP:
@@ -116,6 +153,17 @@ def main():
                 learn.setdefault(dex, set()).add((lv, i))
         elif r['pokemon_move_method_id'] == MACHINE:
             tm_ok.setdefault(i, set()).add(dex)
+
+    for dex, games in by.items():
+        v = max(NEW_GAMES, key=lambda g: (len({i for _, i in games.get(g, [])}), -NEW_GAMES.index(g)))
+        for lv, i in games[v]:
+            if lv == 0:
+                lv = pre[dex][1]
+            elif lv == 1 and dex in pre:
+                continue
+            learn.setdefault(dex, set()).add((lv, i))
+    for dex in new:
+        learn.setdefault(dex, set())
 
     wrong = ['%s %d %s' % (next(n for n, x in dex_of.items() if x == d), lv, game['moves'][i][0]) for (d, i), lv in later.items() if (d, i) not in seen]
     if wrong:
@@ -145,11 +193,17 @@ def main():
             mask |= 1 << (dex - 1)
         T.append([label, i, format(mask, 'x')])
 
+    # what the newer ones weigh, in kg
+    kg = {int(r['id']): int(r['weight']) / 10 for r in csv.DictReader(open(os.path.join(d, 'pokemon.csv'), encoding='utf-8')) if int(r['id']) in new or int(r['id']) in (243, 244, 245)}
+    K = {x: int(kg[x]) if kg[x] == int(kg[x]) else kg[x] for x in sorted(kg)}
+
     block = (BEGIN + '\n'
              '// FireRed/LeafGreen level-up moves and TMs (PokeAPI data, matched to this game\'s moves by name; built by tools/build_br_moves.py),\n'
-             '// with level-up moves from later games where a line went long without learning anything (since 1.116.0: LATER in that script)\n'
+             '// with level-up moves from later games where a line went long without learning anything (since 1.116.0: LATER in that script);\n'
+             '// and the newer Pokemon (since 2.5.0) by the later game that suits each best\n'
              'const BR_LEARN = ' + json.dumps(L, separators=(',', ':')) + ';\n'
              'const BR_TMS = ' + json.dumps(T, separators=(',', ':')) + ';\n'
+             'const BR_KG_N = ' + json.dumps(K, separators=(',', ':')) + '; // what the newer ones weigh, in kg (the first 151: BR_KG)\n'
              + END)
     if BEGIN in src:
         src = re.sub(re.escape(BEGIN) + r'.*?' + re.escape(END), lambda _: block, src, flags=re.S)

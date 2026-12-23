@@ -3,7 +3,8 @@
 // ---- riders ---- (since 1.121.0) you sit in the saddle: your legs are hidden, its head is in front of you when it faces the camera, and you rise and fall with its stride
 const BR_SEAT = { // where a rider sits on each, in the sprite's own pixels: back from its middle and up from its feet seen from the side, then up seen from the front and from behind
   78: [2, 15, 24, 13], 85: [4, 15, 21, 14], 59: [3.5, 14, 24, 12], 128: [3, 15, 21, 14], 95: [-4, 38, 40, 34], 112: [3.5, 15, 23, 14], 18: [3, 12.5, 17, 11.5], 149: [5.5, 17, 23, 16], 6: [4, 14.5, 20, 13.5], 142: [4, 13.5, 19, 13.5],
-  22: [2, 13.5, 17, 14], 144: [3, 12, 17.5, 11.5], 146: [3.5, 16.5, 21, 15.5], 147: [2, 9, 14.5, 9], 148: [3, 12, 20, 13] }; // (the second line: Pokemon of your own whose raised wings or long coils put the usual place, a share of the height, in the air above them)
+  22: [2, 13.5, 17, 14], 144: [3, 12, 17.5, 11.5], 146: [3.5, 16.5, 21, 15.5], 147: [2, 9, 14.5, 9], 148: [3, 12, 20, 13],
+  208: [-13, 43, 42, 41], 376: [1, 21, 24, 20], 426: [1, 25, 25, 24], 637: [5, 19, 25, 17], 887: [4, 20, 27, 19] }; // (the second line: Pokemon of your own whose raised wings or long coils put the usual place, a share of the height, in the air above them)
 const BR_FLYA = { 18: ['FlapAround', [0, 1], 9, [1, 5, 7, 4]], 149: ['Special0', [0, 1, 2, 3, 4, 5], 5, [2, 6, 8, 6]], 142: ['Hover', [0, 1, 2, 3], 7, [1, 6, 6, 6]], 6: ['Strike', [7], 60, [2, 5, 8.5, 6], [0, 1, 4, 7]] }; // the four that fly passengers: the sheet with their wings beating, which of its frames, ticks a frame, the seat from the body's middle (as above), and the facings where the walk looks more like flight
 const brST = { x: 0, h: 0, back: false };
 function brSeatAt(q, s, row) { const r = row & 7, sd = r === 0 || r === 4 ? 0 : r < 4 ? -1 : 1, dg = r & 1, f = r === 0 || r === 1 || r === 7; // for this facing: how far sideways and how high (drawn pixels), and whether its head hides part of the rider

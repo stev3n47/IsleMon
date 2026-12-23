@@ -7,34 +7,34 @@ function brPk(P, urgent) { return (P.m.base && brShi(P.m.dex, P.shiny, urgent)) 
 function brOw(dex) { if (BR_OW) owGet(dex); } // fetch its walker ahead of time, when the walkers are on
 Object.assign(TRAINER, {30001:{name:'Youngster',tone:'#7fd1b9'},30002:{name:'Lass',tone:'#ffb3d9'},30003:{name:'Bug Catcher',tone:'#9bd36b'},30004:{name:'Hiker',tone:'#c99a66'},30005:{name:'Fisherman',tone:'#6bb9ff'},30006:{name:'Camper',tone:'#f0a060'},30007:{name:'Picnicker',tone:'#ffd080'},30008:{name:'Black Belt',tone:'#d87878'},30009:{name:'Swimmer ♂',tone:'#6bb9ff'},30010:{name:'Swimmer ♀',tone:'#8fd0ff'},30011:{name:'Beauty',tone:'#ff9fbf'},30012:{name:'Gentleman',tone:'#d4b36b'},30013:{name:'Hex Maniac',tone:'#a080d8'},30014:{name:'Expert ♂',tone:'#7bc8f0'},30015:{name:'Expert ♀',tone:'#f09acc'},30016:{name:'Psychic',tone:'#d882f0'},30017:{name:'Sailor',tone:'#6bb9ff'},30018:{name:'Rich Boy',tone:'#ffd05c'},30019:{name:'Pokéfan ♂',tone:'#f09c9c'},30020:{name:'Pokéfan ♀',tone:'#f0a0c0'},30021:{name:'Ruin Maniac',tone:'#bfa070'},30022:{name:'School Kid',tone:'#80c8f0'},30023:{name:'Ninja Boy',tone:'#808080'},30024:{name:'Tuber',tone:'#90d8ff'},30025:{name:'Artist',tone:'#d8a0f0'},30026:{name:'Cameraman',tone:'#c0c0c0'}});
 const TRAINER_IDS = Object.keys(TRAINER).map(Number);
-// Themed Pokemon per trainer class — each trainer uses one of their canonical Gen-1 species
+// Themed Pokemon per trainer class — each trainer uses one of their usual Gen-1 species, or since 2.5.0 a newer one of the same sort (they all start on its first stage)
 const TRAINER_POKE = {
-  30001: [19, 23, 32, 27],          // Youngster — small vermin
-  30002: [35, 39, 43, 29],          // Lass — cute
-  30003: [10, 13, 11, 46, 48],      // Bug Catcher — bug types
-  30004: [74, 95, 41, 50, 66],      // Hiker — rock / ground
-  30005: [129, 118, 60, 98, 116],   // Fisherman — water (lots of Magikarp)
-  30006: [27, 56, 58, 19],          // Camper — scrappy outdoor types
-  30007: [35, 43, 69, 39],          // Picnicker — cute / grass
-  30008: [66, 56, 106, 107, 57],    // Black Belt — fighters
-  30009: [60, 72, 116, 118, 90],    // Swimmer A — water
-  30010: [86, 60, 72, 98, 120],     // Swimmer B — water
-  30011: [37, 39, 113, 77],         // Beauty — elegant
-  30012: [25, 58, 33, 53],          // Gentleman — refined
-  30013: [92, 93, 96, 63],          // Hex Maniac — ghost / psychic
-  30014: [57, 67, 111, 55],         // Expert A — brawlers
-  30015: [85, 64, 55, 111],         // Expert B — birds / brains
-  30016: [63, 96, 102, 64, 97],     // Psychic — psychic
-  30017: [72, 98, 90, 120],         // Sailor — seafarers
-  30018: [58, 33, 37, 25],          // Rich Boy — fancy pets
-  30019: [35, 113, 25, 108],        // Pokefan A — cuddly
-  30020: [113, 35, 25, 108],        // Pokefan B — cuddly
-  30021: [74, 95, 111, 104, 27],    // Ruin Maniac — rock / ground
-  30022: [25, 43, 63, 69],          // School Kid — starter-adjacent
-  30023: [109, 41, 24, 48, 23],     // Ninja Boy — poison / stealth
-  30024: [86, 90, 120, 98, 116],    // Tuber — beach water
-  30025: [37, 39, 113, 102],        // Artist — soft colors
-  30026: [25, 100, 81],             // Cameraman — flashy electrics
+  30001: [19, 23, 32, 27, 396, 403, 661, 835],          // Youngster — small vermin
+  30002: [35, 39, 43, 29, 175, 183, 280, 921],          // Lass — cute
+  30003: [10, 13, 11, 46, 48, 736, 595, 767, 214],      // Bug Catcher — bug types
+  30004: [74, 95, 41, 50, 66, 304, 231, 529, 744],      // Hiker — rock / ground
+  30005: [129, 118, 60, 98, 116, 349, 318, 194, 158],   // Fisherman — water (lots of Magikarp)
+  30006: [27, 56, 58, 19, 228, 744, 554, 403],          // Camper — scrappy outdoor types
+  30007: [35, 43, 69, 39, 179, 285, 921, 152],          // Picnicker — cute / grass
+  30008: [66, 56, 106, 107, 57, 447, 214, 447],    // Black Belt — fighters
+  30009: [60, 72, 116, 118, 90, 278, 363, 183, 258],    // Swimmer A — water
+  30010: [86, 60, 72, 98, 120, 183, 728, 363, 393],     // Swimmer B — water
+  30011: [37, 39, 113, 77, 333, 280, 653, 175],         // Beauty — elegant
+  30012: [25, 58, 33, 53, 309, 228, 835, 570],          // Gentleman — refined
+  30013: [92, 93, 96, 63, 200, 355, 607, 856, 778],          // Hex Maniac — ghost / psychic
+  30014: [57, 67, 111, 55, 447, 782, 215, 610],         // Expert A — brawlers
+  30015: [85, 64, 55, 111, 333, 198, 821, 701],         // Expert B — birds / brains
+  30016: [63, 96, 102, 64, 97, 280, 856, 374, 280],     // Psychic — psychic
+  30017: [72, 98, 90, 120, 318, 278, 501, 816],         // Sailor — seafarers
+  30018: [58, 33, 37, 25, 309, 570, 133, 443],          // Rich Boy — fancy pets
+  30019: [35, 113, 25, 108, 175, 179, 921, 403],        // Pokefan A — cuddly
+  30020: [113, 35, 25, 108, 183, 179, 175, 722],        // Pokefan B — cuddly
+  30021: [74, 95, 111, 104, 27, 328, 246, 679, 551, 220],    // Ruin Maniac — rock / ground
+  30022: [25, 43, 63, 69, 155, 252, 255, 387, 390, 495, 498, 650, 725, 810, 813, 906, 909, 912],          // School Kid — starter-adjacent
+  30023: [109, 41, 24, 48, 23, 570, 656, 355, 198, 624],     // Ninja Boy — poison / stealth
+  30024: [86, 90, 120, 98, 116, 183, 194, 363, 767],    // Tuber — beach water
+  30025: [37, 39, 113, 102, 333, 570, 425, 280],        // Artist — soft colors
+  30026: [25, 100, 81, 179, 403, 921, 848],             // Cameraman — flashy electrics
 };
 const BR_POKE_FALLBACK = [25, 19, 16, 23, 60, 74]; // in case a trainer id ever has no entry
 function brPickPoke(trainerDex) {

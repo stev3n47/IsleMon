@@ -34,6 +34,8 @@ NAMES = [
     'fresh-water', 'soda-pop', 'lemonade',
     # Mega Evolves the Pokemon that is out (cell 55, since 1.127.0)
     'key-stone',
+    # more evolution stones (cells 56-58, since 2.5.0)
+    'sun-stone', 'ice-stone', 'shiny-stone',
 ]
 
 

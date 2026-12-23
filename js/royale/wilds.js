@@ -14,8 +14,13 @@ function brHabitats(M) { // the cells each kind of wild Pokemon spawns on, gathe
   }
   return H;
 }
+// Each island has its own mix (since 2.5.0): a draw from the match's number decides which lines live there, about half of them. So no two islands are alike, what does live there
+// comes up often enough to be found again, and a phone has only so many sprites to fetch in one match.
+let brMix = null; // the island's own BR_HAB
+function brMixOf(seed) { const R = brRng(seed, 10), D = {}, C = {}; Object.keys(BR_HAB).forEach(function (h) { BR_HAB[h].forEach(function (e) { D[e[0]] = 1; }); }); Object.keys(D).forEach(function (d) { D[d] = R(); });
+  Object.keys(BR_HAB).forEach(function (h) { const L = BR_HAB[h].slice().sort(function (a, b) { return D[a[0]] - D[b[0]]; }), all = L.reduce(function (a, e) { return a + e[1]; }, 0); let w = 0; C[h] = L.filter(function (e) { const on = D[e[0]] < 0.5 || w < all * 0.35; if (on) w += e[1]; return on; }); }); return C; } // (each place keeps at least a third of what could live in it)
 function brWildPick(hab, tier) { // tier 0 rim / 1 mid / 2 core: the island's own difficulty gradient — stronger species nearer the heart, dragons deep inland
-  const L = BR_HAB[hab]; let tot = 0; const w = new Array(L.length);
+  const L = (brMix || BR_HAB)[hab]; let tot = 0; const w = new Array(L.length);
   for (let i = 0; i < L.length; i++) { const pk = BR_PACK[L[i][0]], s = BYDEX[L[i][0]] ? BYDEX[L[i][0]].bst : 300;
     const tw = tier === 2 ? (s >= 500 ? 2.4 : s >= 400 ? 1.4 : 0.55) : tier === 1 ? (s >= 400 ? 1.25 : 0.9) : (s >= 500 ? 0.35 : 1);
     w[i] = L[i][1] * tw / (pk ? (pk[0] + pk[1]) / 2 : 1); tot += w[i]; }
@@ -54,9 +59,9 @@ function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the
     let nearTr = false; for (let i = 0; i < B.all.length && !nearTr; i++) { const o = B.all[i]; nearTr = !o.wild && o.alive && !o.sky && !o.room && Math.abs(o.x - x) < gap && Math.abs(o.y - y) < gap; } if (nearTr) continue; // wild ones never pop up beside a trainer
     const lv = brWildBand(B), cap = brMedLv(B) + (brClock(B) > 240 * 60 * BR_CLOCK_K * B.sk ? 4 : 3), l1 = Math.max(BR_LV0, Math.min(lv[1], cap)), l0 = Math.max(BR_LV0, Math.min(lv[0], l1 - 4)); let L = nr ? Math.max(BR_LV0, nr.lv - 2 + Math.floor(Math.random() * 4)) : l1 <= l0 ? l1 : l0 + Math.floor(Math.random() * (l1 - l0 + 1)); // near you: 2 below your best to 1 above it (since 1.68.0); never far above the trainers still standing (from the drop on: the clock alone ran wilds 5-8 levels past them in minutes 2-4)
     const dc = Math.hypot(x - ISL_W / 2, y - ISL_W / 2) / (ISL_W / 2), tier = dc < 0.45 ? 2 : dc < 0.8 ? 1 : 0;
-    const base = brWildPick(hab, tier); let dex = brWildForm(base, L); const ag = brWildAgg(B, dex);
-    if (ag && L > brMedLv(B) - 1) { L = Math.max(2, brMedLv(B) - 1); dex = brWildForm(base, L); } // one that attacks on sight is a level below the middle trainer at most
-    if (ag) { const sk = Math.max(0, Math.round(((BYDEX[dex] ? BYDEX[dex].bst : 400) - 400) / 50)); if (sk) { L = Math.max(2, L - sk); dex = brWildForm(base, L); } } // (since 1.67.0) and a strong kind a level lower for each 50 its base stats run past 400: Aerodactyl, Scyther and Pinsir had beaten your Pokémon more often than not
+    const base = brWildPick(hab, tier); let dex = brWildKind(base, L); const ag = brWildAgg(B, dex);
+    if (ag && L > brMedLv(B) - 1) { L = Math.max(2, brMedLv(B) - 1); dex = brWildKind(base, L); } // one that attacks on sight is a level below the middle trainer at most
+    if (ag) { const sk = Math.max(0, Math.round(((BYDEX[dex] ? BYDEX[dex].bst : 400) - 400) / 50)); if (sk) { L = Math.max(2, L - sk); dex = brWildKind(base, L); } } // (since 1.67.0) and a strong kind a level lower for each 50 its base stats run past 400: Aerodactyl, Scyther and Pinsir had beaten your Pokémon more often than not
     const w0 = brWild(B, dex, L, x, y, false, ag && !BR_SHY.has(dex)), pk = BR_PACK[dex]; // (since 1.102.0 a Gyarados rolled red and moved down to a Magikarp is a shy Magikarp: it had hunted your Pokemon, then run when hit)
     if (hab === 'water') w0.aqua = 1; // swims in the water it spawned in; it never comes ashore
     if (B.zone.phase >= 4 && !w0.cocoon && Math.random() < 0.5) w0.poke.nap = Math.max(w0.poke.nap || 0, 1800 + Math.floor(Math.random() * 1800)); // late in a match half of them doze: a trainer whose team is down can still sneak up and catch one
@@ -161,9 +166,9 @@ function brWildSweep(B) { // those that are gone
   for (let i = B.all.length - 1; i >= 0; i--) { const o = B.all[i]; if (o.wild && !o.alive && !o.cap && o.poke.faintT <= 0) B.all.splice(i, 1); }
   for (let i = B.wilds.length - 1; i >= 0; i--) { const o = B.wilds[i]; if (!o.alive && !o.cap && o.poke.faintT <= 0) B.wilds.splice(i, 1); }
 }
-function brRaidSpawn(B) { // the raid lands inside the next circle: a legendary bird, or one that Mega Evolves
+function brRaidSpawn(B) { // the raid lands inside the next circle: a legendary, or one that Mega Evolves
   const Z = B.zone, M = B.map, Q = B.plan.raid, c = (Q && Math.hypot(Q.x - Z.tcx, Q.y - Z.tcy) < Z.targetR ? Q : null) || islLand(M, Math.random, Z.tcx, Z.tcy, Math.max(60, Z.targetR * 0.6), 120) || islLand(M, Math.random, Z.cx, Z.cy, Math.max(80, Z.r * 0.5), 120); if (!c) return;
-  const d = Q ? Q.d : 144 + Math.floor(Math.random() * 3), lv = Math.min(28, Math.max(15, brMedLv(B) + 5)) - (BR_MGLV[d - MGA] || 0), w = brWild(B, d > MGA ? d - MGA : d, lv, Math.round(c.x), Math.round(c.y), true); // a legendary 5 levels above the middle trainer (15 to 28): since 1.42.0, as a fixed Lv 30 it landed when trainers were Lv 11-12 and was never beaten in 8 test matches; since 1.67.0 5 above, not 8, as a lone player's three lost to it every time until the middle trainer was about Lv 18
+  const d = Q ? Q.d : BR_LEGEND[Math.floor(Math.random() * BR_LEGEND.length)], lv = Math.min(28, Math.max(15, brMedLv(B) + 5)) - (BR_MGLV[d - MGA] || 0), w = brWild(B, d > MGA ? d - MGA : d, lv, Math.round(c.x), Math.round(c.y), true); // a legendary 5 levels above the middle trainer (15 to 28): since 1.42.0, as a fixed Lv 30 it landed when trainers were Lv 11-12 and was never beaten in 8 test matches; since 1.67.0 5 above, not 8, as a lone player's three lost to it every time until the middle trainer was about Lv 18
   B.raid = w; w.calmT = B.t + 180; /* (since 1.110.0 3 s before it picks a fight on its own: it had landed beside a trainer and hit at once, with no warning; hitting it still starts the fight) */ scGet(w.dex, true); w.poke.mv = brRaidMv(B, w.poke); if (d > MGA) { w.mgW = 1; w.pref = brPref(w.poke); brMgFetch(w.dex, true); } // a legendary knows its big move (Ice Beam, Thunderbolt's kin, Flamethrower) whatever its level
   let where = -1, bd = 900 * 900; for (let i = 0; i < M.towns.length; i++) { const T = M.towns[i], d2 = (T.x - c.x) * (T.x - c.x) + (T.y - c.y) * (T.y - c.y); if (d2 < bd) { bd = d2; where = i; } }
   brRaidSay(B, d, lv, where); if (RN) rnEmit(['rd', 1, d, lv, where]);
@@ -172,7 +177,7 @@ function brRaidSay(B, dex, lv, ti) { // it has landed, near town ti (-1: nowhere
   const n = monOf(dex).name, T = B.map.towns[ti]; B.feed.push({ msg: 'Raid: ' + n + ' Lv ' + lv + (T ? ' near ' + T.name : '') + '! Prize: Master Ball' + (dex > MGA ? ' and Key Stone' : ''), col: '#ffd23f', life: 360 }); B.banner = { name: 'Raid: ' + n, t: B.t }; sfx('ult'); cry(dex % MGA, 0.9, 0.4);
 }
 function brRaidScr(B, dex) { // the roost is announced a moment before the bird lands (since 1.120.0 with the cry of the one that is coming)
-  cry(dex % MGA, 0.9, 0.5); if (dex > MGA) brMgFetch(dex - MGA); B.feed.push({ msg: dex > MGA ? 'Mega energy is gathering somewhere on the island…' : 'A legendary screech echoes across the island…', col: '#ffd23f', life: 300 });
+  cry(dex % MGA, 0.9, 0.5); if (dex > MGA) brMgFetch(dex - MGA); B.feed.push({ msg: dex > MGA ? 'Mega energy is gathering somewhere on the island…' : 'A legendary cry echoes across the island…', col: '#ffd23f', life: 300 });
 }
 function brRaidWon(B, dex, src, top) { // and it is beaten: by whom, and whose the prize is
   const n = monOf(dex).name, by = src && !src.wild; B.feed.push({ msg: (by ? brName(src) + ' defeated ' + n : n + ' fainted') + '! It dropped a Master Ball' + (dex > MGA ? ' and a Key Stone' : '') + (top ? (top.self ? ' for you' : ' for ' + brName(top)) : ''), col: '#ffd23f', life: 300, dex: by ? src.dex : null });

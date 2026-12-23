@@ -2,6 +2,18 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.5.0: Pokémon from all nine regions
+
+- **254 newer Pokémon live on the island.** Until now only the first 151 did. Now you meet Lucario, Garchomp, Luxray, Gardevoir, Salamence, Metagross, Greninja, Togekiss, Corviknight, Dragapult, Tinkaton, Baxcalibur and many more, with their own moves, evolutions, cries and shiny colours. They were picked because they grow into something worth having.
+- **Every island has its own mix.** About half of all the lines live on any one island, so the grass of one match is not the grass of the next.
+- **Old friends have new ways to grow.** Scizor, Steelix, Crobat, Kingdra, Electivire, Magmortar, Rhyperior, Mamoswine, Magnezone and others can be reached, and Eevee has all eight of its evolutions. Sun, Ice and Shiny Stones are among the items.
+- **Six partners that all work.** You now always choose from a Grass, a Fire and a Water starter of any region, from Bulbasaur to Quaxly, and three others such as Riolu, Shinx, Beldum, Gible or Ralts. No two share a type. All of them were let loose on each other in thousands of test fights, and those that kept losing, Pikachu among them, are not on offer. You can still catch them.
+- **Raikou, Entei and Suicune** can be the raid, as well as the three birds.
+- **38 more Pokémon carry you,** among them Salamence, Togekiss and Corviknight in the air, and Luxray, Mamoswine and Lycanroc on land.
+- **The Pokédex counts to 403.** It is sorted by region, with a count for each and a filter to jump to it. What you have caught stays.
+- Your rivals use the newer ones too.
+- A match's number now gives another island population and other partners than in 2.4.0. Everyone in a room needs this version.
+
 ## 2.4.0: a Pokédex to fill, and a match of the day
 
 - **Your Pokédex.** The field guide is a Pokédex now, and it fills in as you play. Every kind you catch, start with or evolve stays in it from match to match, with a little ball on its card. What is missing waits in grey, and there are filters for what you have caught and what is missing. There are 149 kinds to find: nobody has ever met Mew.

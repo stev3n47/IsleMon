@@ -1,29 +1,18 @@
 'use strict';
 // Royale: a match from its number: the six partners on offer, the rules it is played by, who starts where, the storm.
-// ---- the six partners on offer (since 1.44.0): drawn from the match's seed, and checked to be a fair set, else the classic six ----
-const BR_START_NO = [10, 13, 46, 100, 129, 133]; // Caterpie and Weedle (weak at the end), Paras and Voltorb (weak all match), Magikarp (Splash until Lv 14), Eevee (a stone decides what it becomes)
-const BR_START_LV = [5, 7, 8, 10, 12, 14, 16, 18, 21, 24, 29, 33, 40, 46, 50]; // the middle trainer's level each minute of a match (in tests), which the strength score averages over
-const BR_START_BAND = [380, 432]; // the strength a line needs to be offered: its average base stat total over a match (the classic six score 383-430)
-const BR_START_HIT = [35, 75]; // and it must learn an attack of its own type this strong by this level (since 1.116.0 all but Meowth's and Kangaskhan's lines do)
-function brStartHit(dex) { let best = 0; for (let L = BR_LV0; L <= BR_START_HIT[0]; L++) { const f = brWildForm(dex, L), m = BYDEX[f], E = BR_LEARN[f] || []; // the strongest same-type attack its line learns by then
-    for (let i = 0; i < E.length; i += 2) { const M = BRM[E[i + 1]]; if (E[i] <= L && M.p > best && m.ty.indexOf(M.t) >= 0) best = M.p; } } return best; }
-function brStartScore(dex) { let s = 0; for (let i = 0; i < BR_START_LV.length; i++) s += BYDEX[brWildForm(dex, BR_START_LV[i])].bst; return Math.round(s / BR_START_LV.length); }
-let brStartPool = null;
-function brStartPoolGet() { // first stages that evolve within a match, are about as strong as the others over one, and learn a strong attack of their own type
-  if (brStartPool) return brStartPool; const pre = {}; for (const f in BR_EVO) BR_EVO[f].forEach(function (e) { pre[e[0]] = 1; }); brStartPool = [];
-  for (let d = 1; d <= 151; d++) if (BYDEX[d] && !pre[d] && brEvoNext(d) && BR_LEARN[d] && BR_START_NO.indexOf(d) < 0) { const v = brStartScore(d); if (v >= BR_START_BAND[0] && v <= BR_START_BAND[1] && brStartHit(d) >= BR_START_HIT[1]) brStartPool.push(d); }
-  return brStartPool; }
-function brStartFair(L) { // no type shared by any two of the six, and at most two that carry you from the start (the bots bring their own Pokemon, so what matters is that each is as good a pick as the others)
-  const ty = {}; let ride = 0;
-  for (let i = 0; i < L.length; i++) { const m = BYDEX[L[i]]; for (let j = 0; j < m.ty.length; j++) { if (ty[m.ty[j]]) return false; ty[m.ty[j]] = 1; } if (brRideKind({ dex: L[i], m: m })) ride++; }
-  return ride <= 2; }
-function brStartOffer(seed) { // the same seed always offers the same six
-  const R = islRng((seed ^ 0x51a7e5) >>> 0), P = brStartPoolGet(), w = {};
-  P.forEach(function (d) { const n = P.filter(function (e) { return BYDEX[e].ty.some(function (t) { return BYDEX[d].ty.indexOf(t) >= 0; }); }).length; w[d] = n > 8 ? n * 10 : Math.sqrt(n); }); // n: how many of them share a type with it (itself too)
-  for (let k = 0; k < 400 && P.length >= 6; k++) { // a shuffle weighted by that: ten Water and ten Poison types go for one place each, so those two places are drawn first (since 1.116.0; each of the 33 is offered in 9 to 35% of matches)
-    const pool = P.map(function (d) { return [Math.pow(R(), 1 / w[d]), d]; }).sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; }).map(function (e) { return e[1]; });
-    const L = []; for (let i = 0; i < pool.length && L.length < 6; i++) if (brStartFair(L.concat([pool[i]]))) L.push(pool[i]); // take them in that order, skipping any that would break a rule
-    if (L.length === 6) return L.sort(function (a, b) { return a - b; }); }
+// ---- the six partners on offer (since 1.44.0; since 2.5.0 three true starters and three more that hold their own) ----
+// Drawn from the match's number: one Grass, one Fire and one Water starter, of any region, and three others. No type twice among the six, so each is another choice. All of them were measured, one
+// against one at six levels of a match with the best moves each knows by then (tools/humanbots/partners.js): these win 38 to 72 of 100 fights against each other. Before, whatever evolved and had fair base stats was
+// on offer, and Dratini, Gastly, Nidoran, Abra and Pikachu won about 30 against the same field. Left out for the same reason, but on the island all the same: Treecko, Cyndaquil and Snivy.
+const BR_START_3 = [[1, 152, 387, 650, 722, 810, 906], [4, 255, 390, 498, 653, 725, 813, 909], [7, 158, 258, 393, 501, 656, 728, 816, 912]]; // Grass, Fire, Water
+const BR_START_MORE = [66, 447, 81, 179, 403, 374, 304, 624, 679, 371, 443, 610, 782, 996, 231, 529, 74, 280, 175, 736, 396, 821]; // Machop, Riolu; Magnemite, Mareep, Shinx; Beldum, Aron, Pawniard, Honedge; Bagon, Gible, Axew, Jangmo-o, Frigibax; Phanpy, Drilbur, Geodude; Ralts, Togepi; Grubbin; Starly, Rookidee
+function brStartPoolGet() { return BR_START_3[0].concat(BR_START_3[1], BR_START_3[2], BR_START_MORE).sort(function (a, b) { return a - b; }); }
+function brStartFair(L) { const ty = {}; return L.every(function (d) { return BYDEX[d].ty.every(function (t) { return !ty[t] && (ty[t] = 1); }); }); } // no type shared by any two of them
+function brStartOffer(seed) { // the same number always offers the same six, the three starters first
+  const R = islRng((seed ^ 0x51a7e5) >>> 0), one = function (L) { return L[Math.floor(R() * L.length)]; };
+  for (let k = 0; k < 400; k++) { const L = BR_START_3.map(one), more = BR_START_MORE.map(function (d) { return [R(), d]; }).sort(function (a, b) { return a[0] - b[0]; });
+    for (let i = 0; i < more.length && L.length < 6; i++) if (brStartFair(L.concat([more[i][1]]))) L.push(more[i][1]);
+    if (L.length === 6 && brStartFair(L)) return L; }
   return BR_STARTERS.slice(); }
 function brStartLine(dex, L) { // the card's line: what it becomes and when, and when it starts carrying you ("→ Charizard at 25 · flies")
   let d = dex, lv = BR_LV0, ride = null, rLv = 0, ride2 = null, r2Lv = 0;
@@ -66,7 +55,7 @@ function brTeamAt(d, L, n, not) { // a team as it stands at level L: d, or what 
 function brPlan(M, seed, z0, rule) { // the storm's six circles, each inside the one before, and the raid (its number: a Mega's from MGA up) with its landing spot in the second (in a match that starts halfway, the third)
   const C = [], Z = { cx: z0.x, cy: z0.y, r: 6000 };
   brWith(brRng(seed, 5), function () { for (let i = 0; i < BR_STORM.length; i++) { const r = BR_STORM[i][2] * ISL_W, c = brZoneCenter(M, Z, r); C.push({ x: c.x, y: c.y, r: r }); Z.cx = c.x; Z.cy = c.y; Z.r = r; } });
-  const n = BR_AT[rule.at || ''][0], N = C[Math.max(1, n)], R = brRng(seed, 6), d = 144 + Math.floor(R() * 3), q = N && islLand(M, R, N.x, N.y, Math.max(60, N.r * 0.6), 120) || N, L = Object.keys(BR_MEGA), mg = R() < 0.5 ? MGA + +L[Math.floor(R() * L.length)] : 0; // (since 1.127.0 in about half the matches it is one that Mega Evolves; it lands where the bird would have)
+  const n = BR_AT[rule.at || ''][0], N = C[Math.max(1, n)], R = brRng(seed, 6), d = BR_LEGEND[Math.floor(R() * BR_LEGEND.length)], q = N && islLand(M, R, N.x, N.y, Math.max(60, N.r * 0.6), 120) || N, L = Object.keys(BR_MEGA), mg = R() < 0.5 ? MGA + +L[Math.floor(R() * L.length)] : 0; // (since 1.127.0 in about half the matches it is one that Mega Evolves; it lands where the legendary would have)
   return { z: C, raid: rule.wild === 'none' || n > 3 ? null : { d: mg || d, x: q.x, y: q.y } }; } // (the last circles are for trainers: none in a match that starts there)
 function brCircle(B, nr) { const Z = B.zone, c = B.plan.z[Z.phase - 1]; return c && Math.hypot(c.x - Z.cx, c.y - Z.cy) <= Z.r - nr + 1 ? c : brZoneCenter(B.map, Z, nr); } // the next circle, as the number has it
 function brSpots(B) { // a match without the airship: where everyone stands as it begins. On foot the rivals are where they would have landed and you are in a town; later in a match you are all spread out inside the circle

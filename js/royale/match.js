@@ -33,7 +33,7 @@ function brStart() {
   brAimReset();
   matchOn(brGame);
   efkLoad(); efkStop(); pfxLoad(); pfxStop(); artImg(BR_IT_URL); for (let i = 0; i < offer.length; i++) { scGet(offer[i], true); brOw(offer[i]); }
-  offer.concat([144, 145, 146]).forEach(function (d) { cryLoad(d); }); // the first cries a match needs: the pick card and the raid birds (since 1.74.0 asked after the cards' sprites, which come first)
+  brMix = brMixOf(seed); offer.forEach(function (d) { cryLoad(d); }); // the first cries a match needs: the pick card, and below the raid's (since 1.74.0 asked after the cards' sprites, which come first)
   const M = islBuild(seed), pool = TRAINER_IDS.slice(), others = [], nt = [], tMix = BR_TIER_MIX[brRuleV(rule, 'diff')] || BR_TIER_MIX.normal; let self = null, selfDex = 0;
   brWith(brRng(seed, 1), function () { for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
   const H = RN ? RN.H : 1, me = RN ? RN.me : 0; selfDex = pool[me % pool.length]; scGet(selfDex, true); // (online the first H seats are people's, and yours is number me)
@@ -44,7 +44,7 @@ function brStart() {
   const bag0 = BR_BAGS[rule.bag] || (late ? BR_BAGS.late : null); if (bag0) [self].concat(others).forEach(function (t) { t.bag = Object.assign({}, bag0); });
   // The storm: calm for 45 s, then six phases. Each picks a smaller circle inside the current one (centred on land), shows it while it
   // waits, then slides the storm in to it.
-  const zc = islLand(M, brRng(seed, 4), ISL_W / 2, ISL_W / 2, 840) || { x: ISL_W / 2, y: ISL_W / 2 }, plan = brPlan(M, seed, zc, rule);
+  const zc = islLand(M, brRng(seed, 4), ISL_W / 2, ISL_W / 2, 840) || { x: ISL_W / 2, y: ISL_W / 2 }, plan = brPlan(M, seed, zc, rule); if (plan.raid) cryLoad(plan.raid.d);
   const zone = { cx: zc.x, cy: zc.y, r: 6000, targetR: 6000, tcx: zc.x, tcy: zc.y, sr: 6000, scx: zc.x, scy: zc.y, phase: 0, maxPhase: BR_STORM.length, state: 'calm', left: BR_STORM_CALM * 60 * sk, len: BR_STORM_CALM * 60 * sk, closing: false, flow: null };
   let clock0 = 0; if (late) { clock0 = BR_STORM_CALM; for (let i = 0; i < late; i++) clock0 += BR_STORM[i][0] + BR_STORM[i][1]; clock0 = Math.round(clock0 * 60 * sk); } // how long the match has been going
   if (rule.storm === 'off') { zone.state = 'off'; zone.left = zone.len = 1e9; } else if (late) { const C = plan.z[late - 1]; zone.cx = zone.tcx = zone.scx = C.x; zone.cy = zone.tcy = zone.scy = C.y; zone.r = zone.sr = zone.targetR = C.r; zone.phase = late; zone.state = 'shrink'; zone.closing = true; zone.left = zone.len = 1; zone.flow = islFlow(M, C.x, C.y); } // (a circle has just closed: the next one is marked on the first tick)

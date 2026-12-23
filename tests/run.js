@@ -37,6 +37,10 @@ const PARTS = {
     const has = require('./load.js').load().run('brGame.efx'), used = {}; walk('js/royale').forEach(function (f) { for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/efkPlay\('(\w+)'/g)) used[m[1]] = f; }); // (one that is not on the list is not fetched, and never shows)
     const un = Object.keys(used).filter(function (k) { return has.indexOf(k) < 0; }).map(function (k) { return k + ', played in ' + used[k] + ', is not in efx (js/royale/game.js)'; }), idle = has.filter(function (k) { return !used[k]; }).map(function (k) { return k + ' is in efx (js/royale/game.js), but nothing plays it'; });
     say(!un.length && !idle.length, 'the big effects it plays are the ones it fetches', un.concat(idle).join('\n'));
+    const lost = require('./load.js').load().run('(' + function () { /* global brDexSet, BYDEX, BRM, BR_LEARN, BR_EVO, BR_TMS, BR_MEGA, BR_LEG_MV, brMovesAt */ const o = [], ck = function (d, L) { L.forEach(function (id) { if (!BRM[id]) o.push(BYDEX[d].name + ' has the move ' + id); }); };
+      brDexSet().forEach(function (d) { ck(d, (BR_LEARN[d] || []).filter(function (x, i) { return i % 2; })); [5, 20, 60].forEach(function (L) { const M = brMovesAt(BYDEX[d], L); ck(d, M); if (!M.length) o.push(BYDEX[d].name + ' has no move at Lv ' + L); }); (BR_EVO[d] || []).forEach(function (e) { if (!BYDEX[e[0]]) o.push(BYDEX[d].name + ' becomes ' + e[0]); }); });
+      [BR_MEGA, BR_LEG_MV].forEach(function (T) { for (const d in T) ck(d, T[d]); }); BR_TMS.forEach(function (T) { if (!BRM[T[1]]) o.push(T[0] + ' teaches ' + T[1]); }); return o; }.toString() + ')()');
+    say(!lost.length, 'every Pokémon on the island has moves that are there', lost.slice(0, 20).join('\n'));
     const es = [process.env.ESLINT, path.join(ROOT, 'node_modules', '.bin', 'eslint')].find(function (f) { return f && fs.existsSync(f); });
     if (!es) return skip('layer check', 'it needs ESLint 9 (npm install --no-save eslint@9)');
     const r = cp.spawnSync(es, ['-c', 'tools/eslint.config.mjs', 'js', 'sw.js'], { cwd: ROOT, encoding: 'utf8' }); say(r.status === 0 && !r.stdout.trim(), 'layer check', r.stdout + r.stderr);

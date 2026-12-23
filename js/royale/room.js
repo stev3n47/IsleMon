@@ -18,7 +18,7 @@ svIn({ stk: true, cam: 'close', hudz: 'auto', br: { n: 0, w: 0, best: 0, k: 0, c
   if (typeof s.brr === 'string' && s.brr.length < 200) st.brr = s.brr; // (since 1.120.0) the rules last played on Royale your way, as they are in a link
   if (typeof s.nick === 'string') st.nick = rmName(s.nick); if (typeof s.rmr === 'string' && s.rmr.length < 200) st.rmr = s.rmr; // (since 1.123.0) your name in a room, and the rules the last one you made had
   if (s.br && typeof s.br === 'object') ['n', 'w', 'best', 'k', 'c'].forEach(function (k) { st.br[k] = cnt(s.br[k]); }); // your record
-  const kinds = function (v) { return (Array.isArray(v) ? v : []).filter(function (d, i, L) { return Number.isInteger(d) && d > 0 && d < 152 && BYDEX[d] && L.indexOf(d) === i; }); }, b = s.br || {};
+  const kinds = function (v) { return (Array.isArray(v) ? v : []).filter(function (d, i, L) { return Number.isInteger(d) && d > 0 && d < 1026 && BYDEX[d] && L.indexOf(d) === i; }); }, b = s.br || {};
   st.br.sh = kinds(b.sh); // (since 1.124.0) your shiny collection: the kinds you have had, by number, the first first
   st.br.dx = kinds((Array.isArray(b.dx) ? b.dx : []).concat(st.br.sh)); // (since 2.4.0) your Pokédex: every kind you have had. A save from before knows only the shiny ones
   const D = b.day; if (D && cnt(D.d) && cnt(D.p)) st.br.day = { d: cnt(D.d), p: cnt(D.p), k: cnt(D.k), c: cnt(D.c), s: cnt(D.s), n: Math.max(1, cnt(D.n)) }; }); // (since 2.4.0) how your first try at the day's match went (brDayDone)

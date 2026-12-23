@@ -12,7 +12,7 @@ const BR_REST_T = 300, BR_REST_F = [0.01, 0.04], BR_ROUND_T = 2700; // a Pokemon
 function brRoundIn(t) { let b = 1e9; for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; if (p.hp <= 0 && !p.evo) b = Math.min(b, BR_ROUND_T - (p.ko || 0)); } return b < 1e9 ? Math.max(1, Math.ceil(b / 60)) : 0; } // seconds until the first fainted one in your party comes round (0: none will)
 const BR_WADE_SP = 0.72; // a trainer on foot in shallow water walks at 72% (deep water still needs a Pokemon to carry you)
 // Pokemon that fly or float stay above the water and are not slowed; Water types swim it at full speed; the rest wade at 75%
-const BR_HOVER = new Set([41, 42, 81, 82, 92, 93, 109, 110, 144, 145, 146, 150, 151]);
+const BR_HOVER = new Set([41, 42, 81, 82, 92, 93, 109, 110, 144, 145, 146, 150, 151, 200, 233, 329, 330, 355, 374, 375, 376, 429, 462, 474, 477, 608, 609, 635, 637, 679, 680, 681, 708, 738, 885, 886, 887]);
 function brHovers(P) { return (P.m.base || P.m).ty.indexOf(2) >= 0 || BR_HOVER.has(P.dex); }
 function brSwims(P) { return P.m.ty.indexOf(10) >= 0 || brHovers(P); }
 const BR_LV0 = 5, BR_LVMAX = 50, BR_ROLL_T = 11, BR_ROLL_SP = 5.6, BR_ROLL_CD = 90, BR_EXPOSE = 1, BR_PC_T = 120, BR_PC_CD = 2400, BR_SEEK = 520;
@@ -62,7 +62,7 @@ const BRM = MOVES.slice();
 function brKl(mv) { return mv.lab || KLABEL[mv.k]; } // its kind and its power, as the bar and the cards write them
 function brPl(mv) { return mv.pl || (mv.p > 0 ? String(mv.p) : ''); }
 const BR_KG = [6.9,13,100,8.5,19,90,9,22,86,2.9,9.9,32,3.2,10,30,1.8,30,40,3.5,18,2,38,6.9,65,6,30,12,30,7,20,60,9,20,62,7.5,40,9.9,20,5.5,12,7.5,55,5.4,8.6,19,5.4,30,30,12,0.8,33,4.2,32,20,77,28,32,19,155,12,20,54,20,56,48,20,70,130,4,6.4,16,46,55,20,105,300,30,95,36,78,6,60,15,39,85,90,120,30,30,4,132,0.1,0.1,40,210,32,76,6.5,60,10,67,2.5,120,6.5,45,50,50,66,1,9.5,115,120,35,35,80,8,25,15,39,34,80,54,56,41,30,44,55,88,10,235,220,4,6.5,29,24,25,36,7.5,35,12,40,59,460,55,53,60,3.3,16,210,122,4]; // what each of the 151 weighs, in kg
-function brKg(P) { return BR_KG[P.dex - 1] || 60; }
+function brKg(P) { return BR_KG[P.dex - 1] || BR_KG_N[P.dex] || 60; }
 function brPw(mv, A, D) { // a move's power, by weight where it goes by that (D null: a trainer, 60 kg)
   if (!mv.kg) return mv.p; const w = D ? brKg(D) : 60; if (mv.kg === 1) return w < 25 ? 40 : w < 50 ? 60 : w < 100 ? 80 : w < 200 ? 100 : 120;
   const r = brKg(A) / w; return r >= 5 ? 120 : r >= 4 ? 100 : r >= 3 ? 80 : r >= 2 ? 60 : 40; }

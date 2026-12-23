@@ -4,13 +4,13 @@
 // Evolutions and level-up moves come at 70% of the games' levels (Charmeleon at 11, Charizard at 25). A Pokemon that needs a
 // stone or a Link Cable in the games also evolves by level here, at what would be 34 or 38 in the games (the item still does it
 // at once); Eevee still needs a stone, to choose which.
-const BR_PACE = 0.7, BR_EVO_FB = { cable: 38, fire: 34, water: 34, thunder: 34, leaf: 34, moon: 34 };
+const BR_PACE = 0.7, BR_EVO_FB = { cable: 38, fire: 34, water: 34, thunder: 34, leaf: 34, moon: 34, sun: 34, ice: 34, shiny: 34 };
 function brPaceLv(L) { return L <= 1 ? 1 : Math.max(2, Math.round(L * BR_PACE)); }
-let brShCan = null; function brShinyCan(dex) { // (since 1.124.0) can you have a shiny one in the Royale: 1 yes, 2 yes, and by evolving one too, 0 no (the raid birds, and what never appears wild)
+let brShCan = null; function brShinyCan(dex) { // (since 1.124.0) can you have a shiny one in the Royale: 1 yes, 2 yes, and by evolving one too, 0 no (the legendaries, and what never appears wild)
   if (!brShCan) { brShCan = {}; const add = function (d, k) { if (!BYDEX[d] || (brShCan[d] && brShCan[d] <= k)) return; brShCan[d] = k; (BR_EVO[d] || []).forEach(function (e) { add(e[0], 2); }); }; for (const h in BR_HAB) BR_HAB[h].forEach(function (e) { add(e[0], 1); }); }
   return brShCan[dex] || 0; }
 function brEvoNext(dex) { const E = BR_EVO[dex]; if (!E) return null; // [what it becomes, the level it does at] by level, or null
-  for (let i = 0; i < E.length; i++) { const e = E[i][1], L = typeof e === 'number' ? e : E.length > 1 ? 0 : BR_EVO_FB[e] || 0; if (L && BYDEX[E[i][0]]) return [E[i][0], Math.max(BR_LV0 + 2, Math.round(L * BR_PACE))]; }
+  for (let i = 0; i < E.length; i++) { const e = E[i][1], L = typeof e === 'number' ? e : dex === 133 ? 0 : E[i][2] || BR_EVO_FB[e] || 0; if (L && BYDEX[E[i][0]]) return [E[i][0], Math.max(BR_LV0 + 2, Math.round(L * BR_PACE))]; }
   return null; }
 (function () { // a species learns each move at the earliest level any stage of its line does (Blastoise's Hydro Pump at Squirtle's 47, not 68), at the Royale's pace
   const pre = {}, src = {}; for (const f in BR_EVO) BR_EVO[f].forEach(function (e) { pre[e[0]] = +f; }); for (const d in BR_LEARN) src[d] = BR_LEARN[d];
@@ -32,6 +32,8 @@ function brGrows(dex) { // how a line grows over a match: its first form, what t
   return { first: first, mv0: mv0, ev: ev, last: d }; }
 function brEvoLv(P) { const e = brEvoNext(P.dex); return e && P.lv >= e[1] ? e[0] : 0; }
 function brEvoItem(P, id) { const E = BR_EVO[P.dex]; if (!E || P.evo) return 0; for (let i = 0; i < E.length; i++) if (E[i][1] === id && BYDEX[E[i][0]]) return E[i][0]; return 0; }
+function brWildKind(dex, L) { // (since 2.5.0) a wild one where its line parts: any of the ways, so there are Politoed as well as Poliwrath, and out here an Eevee of that level has found a stone of some kind
+  for (let k = 0; k < 3; k++) { const E = BR_EVO[dex], e = brEvoNext(dex) || (dex === 133 ? [0, brPaceLv(BR_EVO_FB.moon)] : null); if (!e || L < e[1]) break; dex = E.length > 1 ? E[Math.floor(Math.random() * E.length)][0] : e[0]; } return dex; }
 function brWildForm(dex, L) { for (let k = 0; k < 3; k++) { const e = brEvoNext(dex); if (!e || L < e[1]) break; dex = e[0]; } return dex; }
 // ---- experience, levels and evolution ----
 function brGain(B, t, P, n) { // n experience for one Pokemon; levels it up and starts an evolution it has earned

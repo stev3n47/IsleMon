@@ -122,8 +122,8 @@ function brShinyGot(B, s) { // whatever shiny one you hold, caught or evolved, i
 // ---- the Pokédex (since 2.4.0): every kind you have had, caught, chosen as a partner or evolved, kept from match to match (not from one with changed rules) ----
 let brDexS = null; function brDexSet() { // the kinds there are to get: all that live on the island, come as a partner or a raid, and what those become. (All the guide lists but Mew, whom nobody meets)
   if (brDexS) return brDexS; const S = brDexS = new Set(), add = function (d) { if (S.has(d) || !BYDEX[d]) return; S.add(d); (BR_EVO[d] || []).forEach(function (e) { add(e[0]); }); };
-  for (const h in BR_HAB) BR_HAB[h].forEach(function (e) { add(e[0]); }); brStartPoolGet().concat([144, 145, 146], Object.keys(BR_MEGA).map(Number)).forEach(add); return S; }
-function brDexNew(B, dex) { return dex < 152 && st.br.dx.indexOf(dex) < 0 && !brRuleAny(B.rule); } // would this kind be a new one?
+  for (const h in BR_HAB) BR_HAB[h].forEach(function (e) { add(e[0]); }); brStartPoolGet().concat(BR_LEGEND, Object.keys(BR_MEGA).map(Number)).forEach(add); return S; }
+function brDexNew(B, dex) { return brDexSet().has(dex) && st.br.dx.indexOf(dex) < 0 && !brRuleAny(B.rule); } // would this kind be a new one?
 function brDexGot(B, dex) { if (!brDexNew(B, dex)) return false; st.br.dx.push(dex); B.dexN = (B.dexN || 0) + 1; save(); PAGE.shiny(); return true; } // (dexN: how many new ones this match, for the result)
 function brDexSay() { return st.br.dx.length + ' of ' + brDexSet().size; }
 function brDexSeen(B) { // your partner once you have landed, and what your Pokemon evolve into (a catch says so itself: brCaught)

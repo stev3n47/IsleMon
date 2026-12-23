@@ -12,7 +12,8 @@ const BR_MEGA = {}, BR_MG_T = 5400, BR_MG_SEE = 300, BR_MGLV = { 115: 3, 150: 4 
   6: ['Flamethrower', 'Dragon Claw', 'Heat Wave', 'Fire Spin'], 65: ['Psychic', 'Shadow Ball', 'Future Sight', 'Psybeam'], 80: ['Surf', 'Psychic', 'Ice Beam', 'Zen Headbutt'], 94: ['Shadow Ball', 'Sludge Bomb', 'Shadow Punch', 'Confuse Ray'],
   115: ['Earthquake', 'Stomp', 'Crunch', 'Dizzy Punch'], 142: ['Stone Edge', 'Take Down', 'Wing Attack', 'Ancient Power'], 150: ['Psychic', 'Shadow Ball', 'Ice Beam', 'Swift'] });
 function brRaidN(B, w) { const d = B.plan.raid ? B.plan.raid.d : 0; return w.raid && d === MGA + w.dex ? d : w.dex; } // the raid's number: from MGA up for one that Mega Evolves
-function brRaidMv(B, P) { return B.plan.raid && B.plan.raid.d === MGA + P.dex ? BR_MEGA[P.dex].slice() : brMovesAt(BYDEX[P.dex], Math.max(P.lv + 10, 50)); } // what a raid fights with
+const BR_LEG_MV = {}; (function (o) { for (const d in o) BR_LEG_MV[d] = o[d].map(function (n) { return MOVES.indexOf(MBYN[n]); }); })({ 243: ['Thunder Shock', 'Spark', 'Bite', 'Thunderbolt'], 244: ['Ember', 'Fire Spin', 'Stomp', 'Flamethrower'], 245: ['Gust', 'Bubble Beam', 'Icy Wind', 'Surf'] }); // (since 2.5.0) Raikou, Entei and Suicune fight as the birds do: what they learn in the end is too much for one trainer
+function brRaidMv(B, P) { return BR_LEG_MV[P.dex] ? BR_LEG_MV[P.dex].slice() : B.plan.raid && B.plan.raid.d === MGA + P.dex ? BR_MEGA[P.dex].slice() : brMovesAt(BYDEX[P.dex], Math.max(P.lv + 10, 50)); } // what a raid fights with
 function brRaidDmg(w) { return w.poke.m.base ? BR_MGD[w.dex] : BR_RAID_DMG; } // how hard a raid hits: what its attacks are multiplied by
 function brFlies(P) { return (P.m.base || P.m).ty.indexOf(2) >= 0; }
 function brNm0(P) { return (P.m.base || P.m).name; } // its ordinary name, for the small cards: the sign says the rest

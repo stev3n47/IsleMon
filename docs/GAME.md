@@ -28,13 +28,16 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 **Today's match.** Every day has a number of its own (`brDaySeed`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty. It counts in the record like any other match. How the first try went (place, KOs, catches, time) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
 
-**Partners.** Each match offers six partners drawn from its number. They come from 33 first-stage Pokémon that
+**Partners.** Each match offers six partners drawn from its number: three true starters, one Grass, one Fire and one Water, of any region, and three more from a list of 22. No two of the six share a type, so each is another choice.
 
-- evolve within a match,
-- are about as strong over a match as the classic six (their average base stat total at the middle trainer's level, minute by minute, lies within the classic six's range),
-- learn an attack of their own type of power 75 or more by Lv 35.
+| | |
+|---|---|
+| Grass | Bulbasaur, Chikorita, Turtwig, Chespin, Rowlet, Grookey, Sprigatito |
+| Fire | Charmander, Torchic, Chimchar, Tepig, Fennekin, Litten, Scorbunny, Fuecoco |
+| Water | Squirtle, Totodile, Mudkip, Piplup, Oshawott, Froakie, Popplio, Sobble, Quaxly |
+| The others | Machop, Riolu, Magnemite, Mareep, Shinx, Beldum, Aron, Pawniard, Honedge, Bagon, Gible, Axew, Jangmo-o, Frigibax, Phanpy, Drilbur, Geodude, Ralts, Togepi, Grubbin, Starly, Rookidee |
 
-Left out all the same: Caterpie, Weedle, Paras and Voltorb, which are weak; Magikarp, which can only splash about until Lv 14; and Eevee, whose stone decides what it becomes. In a set no two share a type, at most two can carry you from the start, and only one of the ten Water types and one of the ten Poison types fits. In 2,000 numbers each Pokémon is offered in 9% to 34% of matches. A line on each card says what it becomes and when, and when it carries you: "→ Charizard at 25 · flies", "→ Machamp at 27 · rides at 20". If no fair set can be drawn, the classic six are offered: Bulbasaur, Charmander, Squirtle, Geodude, Abra and Dratini.
+All of them were measured by letting them fight: every first stage with a good line, one against one, both sides played alike, at six levels from 5 to 35, with the best moves each can know by then (`tools/humanbots/partners.js`). Those that kept losing (Pikachu won 29 of 100 fights) are not on offer: Pikachu, Abra, Gastly, Dratini, Nidoran, Zorua, Treecko, Cyndaquil, Snivy and others. They live on the island all the same. Those on the list win 38 to 72 of 100 against each other. In 5,000 numbers each Fire, Grass or Water starter is offered in 10% to 15% of matches, and each of the others in 11% to 16%. A line on each card says what it becomes and when, and when it carries you: "→ Charizard at 25 · flies", "→ Machamp at 27 · rides at 20".
 
 **The drop.** The airship crosses the island in about 35 seconds. Its line is on the minimap, and on the big map you can watch it fly, set a waypoint for your drop to glide to, and jump from there. Leave when you like, and steer up to about 960 pixels from where you jumped. Click or tap the spot to land on: a dashed line and a target ring show where you are heading, and a dashed ring how far you can still reach. WASD or the stick steer by hand instead.
 
@@ -69,7 +72,9 @@ For your first half minute on the ground no rival starts a fight with you, unles
 
 ## Wild Pokémon
 
-About 190 roam the island once it has filled up, in the long grass, woods, rocks, shore and open water: Kanto species by habitat, some in packs, none right beside a trainer.
+About 190 roam the island once it has filled up, in the long grass, woods, rocks, shore and open water, some in packs, none right beside a trainer.
+
+**The mix.** 403 kinds from nine regions live on the islands: the first 151 (but Ditto and Mew) and 254 newer ones, chosen line by line because they grow into something worth having. Each island has its own mix, drawn from the match's number (`brMixOf`): about half the lines, and at least a third of what usually lives in each habitat. So the grass of one match is full of Shinx and Mareep, and of the next one of Fletchling and Rockruff. Where a line parts, as Poliwhirl's or Kirlia's does, a wild one may have gone any of the ways. A wild Eevee from about Lv 24 has evolved into one of its eight.
 
 **Levels** keep pace with the trainers. About half of the new ones come out within 900 pixels of you, from 2 levels below your best Pokémon to 1 above it. While fewer than four fair fights are that close, all of them do, so there is always something to train on. The others are at most 3 levels above the median level of the trainers still standing (4 after about five minutes). Those left far below are cleared away out of sight, a fresh one coming in their place.
 
@@ -90,13 +95,13 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 
 **Shiny Pokémon.** About one in 300. It wears its real shiny colours and keeps them when it is caught, sent out, ridden and evolved. Stars circle it and a sound plays when you first see it. It is as strong as any other. Each kind you have had shiny joins your collection in the Pokédex.
 
-**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 149, all of the first 151 but Ditto, which the shared list has not got, and Mew, which never appears. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
+**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 403, in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 254 newer ones. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
 
 ## Your Pokémon
 
 **Party and pen.** Three stay with you, one of them out. With the party full, up to three more catches wait in your pen; with the pen full too, G says so instead of throwing. If the last party Pokémon that could fight faints, the pen's best takes its place by itself. You always keep one Pokémon, and can't let go of the last one that can fight.
 
-**Levels.** Experience follows Gen 5's scaled formula, plus 35%, with half to the bench. Kanto Pokémon evolve at 70% of the games' levels: Charmeleon at 11 and Charizard at 25, Dragonair at 21 and Dragonite at 35. One that needs a stone or a Link Cable in the games also evolves by level (24 for a stone, 27 for a cable), and the item still evolves it at once. Eevee needs a stone, to choose which. In tests the middle trainer is at about Lv 11 after four minutes, Lv 17 to 21 after eight, Lv 20 to 25 after ten and in the low 30s after twelve.
+**Levels.** Experience follows Gen 5's scaled formula, plus 35%, with half to the bench. Pokémon evolve at 70% of the games' levels: Charmeleon at 11 and Charizard at 25, Dragonair at 21 and Dragonite at 35. A few that the games make you wait past Lv 50 for, such as Hydreigon and Dragapult, come sooner, by about Lv 38. One that needs a stone or a Link Cable in the games also evolves by level (24 for a stone, 27 for a cable), and the item still evolves it at once. Where a stone and another way lead to different Pokémon, the level takes the first and the stone the other: a Gloom becomes Vileplume by itself and Bellossom with a Sun Stone. Eevee needs a stone, to choose which of eight. In tests the middle trainer is at about Lv 11 after four minutes, Lv 17 to 21 after eight, Lv 20 to 25 after ten and in the low 30s after twelve.
 
 **Catching up.** While your best Pokémon is below the middle trainer still standing, you get 10% more experience for each level between, up to double. A Lucky Egg adds half again.
 
@@ -124,7 +129,7 @@ About 220 item balls lie on an island: one in every building, some 45 in the str
 | Medicine | Potion, Super, Hyper and Max Potion, Full Restore, Full Heal, Revive, Max Revive |
 | Drinks, for you | Fresh Water (30 HP), Soda Pop (50), Lemonade (80) |
 | Boosts | X Attack, X Speed, Rare Candy, the six vitamins (10% on one stat, up to three of each; Carbos makes moves recharge faster) |
-| Evolution | Fire, Water, Thunder, Leaf and Moon Stone, Link Cable, Key Stone |
+| Evolution | Fire, Water, Thunder, Leaf, Moon, Sun, Ice and Shiny Stone, Link Cable, Key Stone |
 | The rest | TMs, held items |
 
 - **R heals** what needs it most: a drink first only when you are at 40% HP or less and in the storm; then a Revive for the Pokémon that is out, a status cure, a potion, a Full Heal for confusion or Leech Seed, a Revive for the bench, and a drink when your Pokémon need nothing you can give.
@@ -166,7 +171,7 @@ About 220 item balls lie on an island: one in every building, some 45 in the str
 
 ## Getting around
 
-**Riding your own.** M climbs onto a flier (Charizard, Pidgeotto, Pidgeot, Fearow, Aerodactyl, Dragonite and the three birds) to cross anything on the island, onto a Water type or the Dratini line to surf, or onto one of 13 land mounts (Venusaur, Nidoqueen, Nidoking, Rapidash, Arcanine, Machamp, Machoke, Onix, Dodrio, Rhyhorn, Rhydon, Tauros and Snorlax) to run faster. From the saddle you can't attack, throw balls or go indoors, and any hit knocks you off for five seconds.
+**Riding your own.** M climbs onto one of 24 fliers (such as Charizard, Pidgeot, Dragonite, Salamence, Togekiss, Talonflame or Corviknight) to cross anything on the island, onto a Water type or the Dratini line to surf, or onto one of 36 land mounts (such as Arcanine, Rapidash, Luxray, Garchomp, Mamoswine or Lycanroc) to run faster. The filter Rides in the Pokédex shows them all. From the saddle you can't attack, throw balls or go indoors, and any hit knocks you off for five seconds.
 
 **Rides for anyone.** 16 Pokémon stand about the island, one by the end of each town's main street and the rest in the open. Your own Pokémon rests in its ball meanwhile. A trainer's hit lands on the ride and costs nobody HP: a sturdy one shrugs off the first or the first two, and the next knocks you off. Speeds, with you on foot as 1:
 
@@ -197,8 +202,8 @@ There are fewer as the circles close: 16 rides and 6 taxis at first, then 12 and
 
 **The raid** is announced when the second circle is marked and lands inside it 15 seconds later, at about 5:50. It is on the map from then on.
 
-- **A legendary bird** in about half the matches: Articuno, Zapdos or Moltres, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health. Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. It leaves trainers five or more levels below it alone, and flies away once the last circles start.
-- **A Pokémon that Mega Evolves** in the others: Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl or Mewtwo. It does nothing until someone comes close or hits it, then changes in front of them. Nothing can hurt it while it does. How hard each move hits was set so that a stand-in player alone, with three Pokémon at the middle level, beats any of them in about six fights of ten; a bird in about three of four. Kangaskhan comes 3 levels lower than a bird would, Mewtwo 4. Caught, it turns back into itself and leaves a Key Stone.
+- **A legendary bird or beast** in about half the matches: Articuno, Zapdos, Moltres, Raikou, Entei or Suicune, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health. Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. It leaves trainers five or more levels below it alone, and flies away once the last circles start.
+- **A Pokémon that Mega Evolves** in the others: Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl or Mewtwo. It does nothing until someone comes close or hits it, then changes in front of them. Nothing can hurt it while it does. How hard each move hits was set so that a stand-in player alone, with three Pokémon at the middle level, beats any of them in about six fights of ten; a legendary in about three of four. Kangaskhan comes 3 levels lower than a legendary would, Mewtwo 4. Caught, it turns back into itself and leaves a Key Stone.
 - **The prize** for beating it: a Master Ball, 3 Ultra Balls, 2 Rare Candies and a Max Revive, and a Key Stone from one that Mega Evolved. It is kept 15 seconds for whoever did the most damage, who also gets double experience.
 - **A Key Stone** Mega Evolves your own Pokémon of those seven for 90 seconds: 100 more stat points, and sometimes a new type. The seconds stop while it is in its ball. Three or so also lie in the island's best item balls, and rivals use them too.
 
