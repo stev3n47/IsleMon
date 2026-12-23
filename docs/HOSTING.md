@@ -21,7 +21,7 @@ Where the game is served from, what it loads, and what to do if that has to chan
 ## Limits
 
 - **GitHub Pages** has a soft limit of about 100 GB a month. On a first visit the start screen takes 3.7 MB from it on a phone and 4.8 MB on a computer: 2.6 or 3.7 MB of that is the clip behind the title, which comes after everything else. A first match brings that to about 6 or 7 MB without sound and 9 to 11 MB with sound and music, so the limit is some 9,000 new players a month. Returning players fetch next to nothing.
-- **`raw.githubusercontent.com` limits each visitor**, not the site. Someone who opens the whole field guide quickly on a first visit can be slowed down: portraits then come late.
+- **`raw.githubusercontent.com` limits each visitor**, not the site. Someone who opens the whole Pokédex quickly on a first visit can be slowed down: portraits then come late.
 - **PeerJS's public server** is run by volunteers. If it is down, no new rooms can be made. `?peer=` points at a server of your own.
 
 ## Serving the archives' files yourself

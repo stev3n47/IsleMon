@@ -82,7 +82,7 @@ A script that writes into `js/core/` changes shared code: make that change in Po
 
 ## Where credits are shown
 
-Settings → Credits in the game names every source above. Each Pokémon's page in the field guide names the artists of its sprites.
+Settings → Credits in the game names every source above. Each Pokémon's page in the Pokédex names the artists of its sprites.
 
 ## Known gaps
 

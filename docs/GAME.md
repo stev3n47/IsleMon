@@ -26,6 +26,8 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 **The match's number.** One number decides everything that is settled before the first step: the island, the six partners, the 23 rivals with their skill, Pokémon and landing spots, the airship's path, every item ball and what is in it, the 130 or so wild Pokémon that are there from the start, the six storm circles, the supply drops, and the raid with its landing spot. Each of these is drawn from its own stream of random numbers (`brRng`), so changing one, such as fewer rivals, leaves the others as they were. What happens during the match is not repeated. The number is in the corner of the partner card and of the result. SAME MATCH on the result plays it again, and PLAY AGAIN draws a new one.
 
+**Today's match.** Every day has a number of its own (`brDaySeed`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty. It counts in the record like any other match. How the first try went (place, KOs, catches, time) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
+
 **Partners.** Each match offers six partners drawn from its number. They come from 33 first-stage Pokémon that
 
 - evolve within a match,
@@ -86,7 +88,9 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 - It never faints from the hit that would knock it out from above 1 HP. It holds on at 1 HP, and for three quarters of a second nothing takes it lower. Poison, burns and a confused one's own hits stop at 1 HP too.
 - A thrown ball curves toward the Pokémon it was thrown at. One that breaks free is dazed for 0.9 seconds, time for another throw.
 
-**Shiny Pokémon.** About one in 300. It wears its real shiny colours and keeps them when it is caught, sent out, ridden and evolved. Stars circle it and a sound plays when you first see it. It is as strong as any other. Each kind you have had shiny joins your collection in the field guide.
+**Shiny Pokémon.** About one in 300. It wears its real shiny colours and keeps them when it is caught, sent out, ridden and evolved. Stars circle it and a sound plays when you first see it. It is as strong as any other. Each kind you have had shiny joins your collection in the Pokédex.
+
+**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 149, all of the first 151 but Ditto, which the shared list has not got, and Mew, which never appears. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
 
 ## Your Pokémon
 
@@ -219,7 +223,7 @@ If nobody left has a Pokémon that can fight or a way to get one, sudden death s
 
 When you are out, the camera pulls back over the island and a card shows your place, who knocked you out, KOs, catches, best level and time. Watch the rest, play again, or play the same match again. A knockout names everyone who hurt the trainer in the 15 seconds before.
 
-Your best place, wins, matches, KOs, catches and shinies are kept in the browser. QUIT during a match asks first and counts as out; before you land it counts nothing. A save code (Settings → Save code) carries all of it to another device.
+Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in the browser. QUIT during a match asks first and counts as out; before you land it counts nothing. A save code (Settings → Save code) carries all of it to another device.
 
 ## Royale your way, and links
 

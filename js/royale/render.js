@@ -198,7 +198,7 @@ function brRender(B) {
       ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(bx + vx * 4.5, by + vy * 4.5); ctx.lineTo(bx - vx * 4.5, by - vy * 4.5); ctx.closePath(); ctx.fillStyle = '#ffd23f'; ctx.fill(); } }
   // damage numbers and call-outs
   ctx.textAlign = 'center';
-  for (let i = 0; i < B.txt.length; i++) { const f = B.txt[i], yy = f.y - 12; if (turned) up(f.x, f.y, f.h); else ctx.setTransform(zd, 0, 0, zd, ox, oy); if (lk !== 1) { ctx.translate(f.x, yy); ctx.scale(lk, lk); ctx.translate(-f.x, -yy); } pxPop(ctx, f); }
+  for (let i = 0; i < B.txt.length; i++) { const f = B.txt[i], yy = f.y - 12; if (turned) up(f.x, f.y, f.h); else ctx.setTransform(zd, 0, 0, zd, ox, oy); if (!/^\d+$/.test(f.s)) { const o = brTxtOff(B, f, (pxWide(ctx, f.s, f.big ? 15 : 12.5) / 2 + 2) * lk * z); if (o.x || o.y) ctx.translate(o.x / z, o.y / z); } /* (a number stays on whoever was hit) */ if (lk !== 1) { ctx.translate(f.x, yy); ctx.scale(lk, lk); ctx.translate(-f.x, -yy); } pxPop(ctx, f); }
   ctx.globalAlpha = 1; ctx.textAlign = 'left'; if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy);
   if (VR) { ctx.fillStyle = '#07090f'; ctx.beginPath(); ctx.rect(x0 - 100, y0 - 100, x1 - x0 + 200, y1 - y0 + 200); ctx.rect(VR.x - 28, VR.y - 40, VR.w + 56, VR.h + 56); ctx.fill('evenodd'); }
   // ===== HUD, screen space =====

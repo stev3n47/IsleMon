@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.4.0: a Pokédex to fill, and a match of the day
+
+- **Your Pokédex.** The field guide is a Pokédex now, and it fills in as you play. Every kind you catch, start with or evolve stays in it from match to match, with a little ball on its card. What is missing waits in grey, and there are filters for what you have caught and what is missing. There are 149 kinds to find: nobody has ever met Mew.
+- **NEW** stands beside the chance to catch a kind that you haven't had yet. The card at the end of a match says how many you have and how many of them are new.
+- Until now the game kept only how many Pokémon you had caught, not which. So your Pokédex starts with the shiny ones you have had, and everything else counts from here. A match with changed rules adds nothing to it.
+- **Today's match.** One match a day is the same for everyone: the island, the six partners, the rivals, the items and the storm, always with rivals of normal difficulty. Its card on the start screen shows the day's partners. Your first try is the one that is kept, and SHARE sends how far you got, with a link that opens the same match. You can play it as often as you like, and each match counts in your record. A new one comes at midnight.
+- Sharing any other match after it is over now says how you did, too.
+- **On a phone, words no longer hide behind the buttons.** What a rival picks up beside your thumbs, and other words there, move up to where you can read them, and none run off the edge of the screen.
+
 ## 2.3.0: the start screen moves
 
 - **The island behind the title is alive.** The airship flies over the town, trainers jump and glide down with their partners, Pikachu chases Eevee over the lawn, birds pass and a Lapras swims by, while the sea, the grass and the smoke from the chimneys move. It is a clip of the game itself, 14 seconds long, and it runs on without a break.

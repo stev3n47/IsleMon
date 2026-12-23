@@ -1,7 +1,7 @@
 // The game in a real browser, as people use it: with a mouse and keys, with a finger, with a friend, and without a connection.
 //
-//   node tests/browser.js                      all four, two at a time
-//   node tests/browser.js phone                only this one: desk, phone, room, offline
+//   node tests/browser.js                      all five, two at a time
+//   node tests/browser.js phone                only this one: desk, phone, room, offline, day
 //   node tests/browser.js phone --shots out    and a picture of every step in the folder out
 //
 // It needs Playwright, and says SKIP without it:  npm install --no-save playwright && npx playwright install chromium
@@ -88,9 +88,33 @@ const PARTS = {
     };
     await T.moves(p, 'the stick', stick); await p.tap('#dodge'); T.ok(await p.waitForFunction(function () { return BR.self.rollT > 0; }, null, { timeout: 5000, polling: 10 }).catch(function () { return null; }), 'DODGE does not roll');
     await sleep(600); await p.tap('#m0'); T.ok(await p.waitForFunction(function () { return BR.self.poke && BR.self.poke.cds[0] > 0; }, null, { timeout: 8000, polling: 20 }).catch(function () { return null; }), 'the first move does nothing'); await T.shot(p, 'attack');
+    const hid = await p.evaluate(function () { // words where a thumb is: they move to where they can be read
+      const B = BR, D = brHudDom(B), z = B.zoom, a = B.sa || 0, bad = []; if (D.length < 3) return 'only ' + D.length + ' controls'; D.forEach(function (q) { const sx = (q.left + q.right) / 2 - vw / 2, sy = q.bottom - vh / 2, c = Math.cos(a), s = Math.sin(a), f = { x: B.camX + (c * sx + s * sy) / z, y: B.camY + (c * sy - s * sx) / z - 64, h: 64, s: '+2 Ultra Ball' };
+        const o = brTxtOff(B, f, 50), S = brW2S(B, f.x, f.y + f.h), x = S.x + o.x, y = S.y - 64 * z + o.y; if (x < 50 || x > vw - 50) bad.push('off the edge at ' + Math.round(x)); D.forEach(function (r) { if (x + 50 > r.left && x - 50 < r.right && y > r.top && y - 12 * z < r.bottom) bad.push('behind ' + Math.round(r.left) + ', ' + Math.round(r.top)); }); }); return bad.join(); });
+    T.ok(!hid, 'a word is hidden: ' + hid);
     await T.press(p, "'bag'", true); await T.until(p, 'the bag', function () { return BR.mgr && BR.mgr.tab === 'bag'; }); await sleep(250); await T.shot(p, 'bag'); await p.evaluate(function () { brMgrClose(BR); });
     await p.setViewportSize({ width: 844, height: 390 }); await sleep(500); await T.moves(p, 'the stick, held sideways,', stick); await T.shot(p, 'sideways'); await p.setViewportSize({ width: 390, height: 844 }); await sleep(300);
     await p.tap('#pz'); await T.until(p, 'the pause card', function () { return paused; }); await T.shot(p, 'pause'); await p.tap('#quit'); await p.tap('#quit'); await T.until(p, 'the start screen again', function () { return !BR && !document.getElementById('menu').classList.contains('hid'); }); await T.fits(p, 'after a match');
+  },
+
+  // today's match and the Pokédex: the day's number, the first try that is kept, what is caught, and that all of it is still there after a reload
+  day: async function (T) {
+    const p = await T.open('phone', '&sw=0'), at = function (s) { return p.clock.setFixedTime(new Date(s)); }, card = function () { return p.evaluate(function () { return document.getElementById('today').innerText.replace(/\s+/g, ' '); }); }, show = function () { return p.evaluate(function () { document.dispatchEvent(new Event('visibilitychange')); }); };
+    await at('2026-12-23T12:00:00'); await show(); T.ok(await p.evaluate(function () { return brDaySeed(brDayNow()); }) === 1108050062, 'the 23rd of December 2026 has another match than it had'); T.ok(/December 23/.test(await card()) && !/of 24/.test(await card()), "today's card says " + await card());
+    T.ok(await p.evaluate(function () { return document.querySelectorAll('#todayp img').length === 6 && brDexSet().size === 149 && !document.querySelector('#grid.dex'); }), 'not six partners, 149 kinds and a guide in full colour');
+    // plays it, lands, and is out in the place that is asked for, with one wild Pokémon caught
+    const play = async function (place, dex) { await p.tap('#todaygo'); await T.until(p, 'the choice of a partner', function () { return BR && BR.ph === 'pick' && BR.t > 30; }); T.ok(await p.evaluate(function () { return BR.day === brDayNow() && BR.seed === brDaySeed(BR.day) && BR.offer.join() === brStartOffer(BR.seed).join(); }), "it is not the day's match"); await T.press(p, 'brPickStarter', true);
+      await T.until(p, 'the airship', function () { return BR.ph !== 'pick' && BR.self.party.length === 1; }); T.ok(await p.evaluate(function () { return st.br.dx.indexOf(BR.self.party[0].dex) < 0 || st.br.n > 0; }), 'a partner counts before it has landed');
+      await p.evaluate(function () { const s = BR.self, T = BR.map.towns[0]; s.sky = 0; s.z = 0; s.x = T.x; s.y = T.y; s.poke.x = T.x + 18; s.poke.y = T.y; }); await T.until(p, 'the partner in the Pokédex', function () { return st.br.dx.indexOf(BR.self.party[0].dex) >= 0; });
+      await p.evaluate(function (d) { const s = BR.self, w = brWild(BR, d, 5, s.x + 30, s.y, false, false); brCaught(BR, w, s); }, dex); await p.evaluate(function (n) { BR.others.slice(0, 24 - n).forEach(function (t) { t.alive = false; t.hp = 0; }); brGone(BR, BR.self, null); BR.self.alive = false; BR.self.hp = 0; }, place);
+      await sleep(1500); await T.shot(p, 'result' + place); await p.evaluate(function () { brQuit(); }); await T.until(p, 'the start screen again', function () { return !BR && !document.getElementById('menu').classList.contains('hid'); }); };
+    await play(3, 16); T.ok(/#3 of 24/.test(await card()) && /1 caught/.test(await card()), 'after a third place the card says ' + await card()); T.ok(await p.evaluate(function () { return st.br.dx.length === 2 && st.br.dx.indexOf(16) >= 0 && document.querySelectorAll('#grid.dex .card.has').length === 2 && /^2 of 149/.test(document.getElementById('dext').textContent); }), 'the Pokédex has not got both'); await T.fits(p, 'after the match of the day'); await T.shot(p, 'played');
+    await play(9, 16); T.ok(/#3 of 24/.test(await card()) && await p.evaluate(function () { return st.br.day.n === 2 && st.br.n === 2 && st.br.dx.length === 2; }), 'a second try has changed the first: ' + await card());
+    // sharing it: the words and the link, which opens the same match
+    const txt = await p.evaluate(function () { let got = null; navigator.share = function (o) { got = o; return Promise.resolve(); }; document.getElementById('todaysh').click(); return got && got.text + ' ' + got.url; }); T.ok(/#3 of 24 · 0 KOs · 1 caught/.test(txt) && /seed=1108050062&diff=normal/.test(txt), 'what is shared: ' + txt); T.ok(await p.evaluate(function () { return !BR; }), 'SHARE has started the match');
+    await p.tap('#guide .chip:has-text("Caught")'); T.ok(await p.locator('#grid > :not(.hid)').count() === 2, 'the filter Caught shows other than two'); await T.shot(p, 'caught');
+    await p.goto(p.url().split('?')[0] + '?sw=0&sc=stand-in/&cry=none/&mv=none/&mfx=none/&sd=none/&seed=1108050062&diff=normal'); await T.ready(p); await T.until(p, 'the sheet of a shared match', function () { return document.querySelector('#brset.open') && /today’s match/.test(document.getElementById('brsp').textContent); }); T.ok(await p.evaluate(function () { return st.br.dx.length === 2 && st.br.day.p === 3; }) && /#3 of 24/.test(await card()), 'it is gone after a reload'); await p.evaluate(function () { closeSheet('brset'); });
+    await at('2026-12-24T00:01:00'); await show(); T.ok(/December 24/.test(await card()) && !/of 24/.test(await card()), 'after midnight the card says ' + await card()); await T.fits(p, 'the next day');
   },
 
   // two people in one room: the code, the start, one island, one of them leaves

@@ -1,11 +1,18 @@
 'use strict';
-// The start screen: how a match goes or your record, the difficulty, and the field guide of the island's Pokemon. PLAY itself and the sheets for a room
+// The start screen: how a match goes or your record, today's match, the difficulty, and the Pokédex, a guide to the island's Pokemon that fills in. PLAY itself and the sheets for a room
 // and for changed rules are the game's (js/royale/).
 const DIFF_SAY = { easy: 'More than half of your rivals are beginners: slow to react, wide of the mark.', normal: 'A mix of beginners and good trainers, with a leader or two.', hard: 'Good trainers for the most part, and three or four who hardly miss.' };
 function lobbyDraw() { // after a match, and as the page opens
   const R = st.br, r = $('rec'), out = function (n, v, c) { const d = el('div', c || ''); d.appendChild(el('dt', '', n)); d.appendChild(el('dd', '', String(v))); r.appendChild(d); };
   $('steps').classList.toggle('hid', R.n > 0); r.classList.toggle('hid', !R.n); r.textContent = '';
-  if (R.n) { out('Best place', '#' + R.best, R.best === 1 ? 'w' : ''); out(R.w === 1 ? 'Win' : 'Wins', R.w, R.w ? 'w' : ''); out('Played', R.n); out('KOs', R.k); out('Caught', R.c); out('Shiny', R.sh.length, R.sh.length ? 'w' : ''); }
+  if (R.n) { out('Best place', '#' + R.best, R.best === 1 ? 'w' : ''); out(R.w === 1 ? 'Win' : 'Wins', R.w, R.w ? 'w' : ''); out('Played', R.n); out('KOs', R.k); out('Caught', R.c); out('Pokédex', R.dx.length); r.lastElementChild.querySelector('dd').appendChild(el('small', '', '/' + brDexSet().size)); }
+  dayDraw(); gdMark();
+}
+let dayOn = 0; function dayDraw() { // the card of today's match: its six partners, and how your first try went (since 2.4.0)
+  const n = brDayNow(), D = st.br.day, had = !!D && D.d === n; $('todayd').textContent = brDayName(n);
+  if (dayOn !== n) { dayOn = n; const p = $('todayp'); p.textContent = ''; brStartOffer(brDaySeed(n)).forEach(function (d) { const im = pimg(d); im.style.setProperty('--c', TCOL[BYDEX[d].ty[0]]); p.appendChild(im); }); }
+  $('todays').textContent = had ? 'Your first try is the one that counts. Play it again if you like: a new one comes at midnight.' : 'The same island for everyone, new every day. Pick one of these six and see how far you get.';
+  $('todayr').classList.toggle('hid', !had); if (had) { const t = brResTxt(D.p, BR_ROSTER, D.k, D.c, D.s), i = t.indexOf(' · '); $('todayn').textContent = t.slice(0, i); $('todayk').textContent = t.slice(i + 3); }
 }
 function diffDraw() {
   const d = $('diffrow'); d.textContent = '';
@@ -33,10 +40,12 @@ function filmStart() {
   document.addEventListener('visibilitychange', filmRun); im.addEventListener('load', filmGet); if (RMQ.addEventListener) RMQ.addEventListener('change', function () { filmGet(); filmRun(); });
   if (document.readyState === 'complete') go(); else addEventListener('load', go); }
 
-// ===== THE FIELD GUIDE: the island's Pokemon, what each is like there, and how it grows =====
+// ===== THE POKÉDEX: the island's Pokemon, what each is like there, and how it grows =====
 const GD_WHERE = { tall: 'long grass', forest: 'the woods', rock: 'rocky ground', shore: 'beaches and shallows', grass: 'open grass', water: 'the open sea' };
 const GD_RIDE = { fly: 'It carries you over anything on the island.', surf: 'It carries you across the water.', land: 'You can ride it, faster than on foot.' };
 const GD_SETS = [
+  { n: 'Caught', c: '#8fe0ff', dex: 1, has: function (m) { return st.br.dx.indexOf(m.dex) >= 0; } },
+  { n: 'Missing', c: '#c5cde4', dex: 1, has: function (m) { return brDexSet().has(m.dex) && st.br.dx.indexOf(m.dex) < 0; } },
   { n: 'Partners', c: '#9be36b', has: function (m) { return brStartPoolGet().indexOf(m.dex) >= 0; } },
   { n: 'Rides', c: '#5ab0ff', has: function (m) { return !!brRideKind({ dex: m.dex, m: m }); } },
   { n: 'Raids', c: '#d69cff', has: function (m) { return gdRaid(m.dex) > 0; } },
@@ -63,20 +72,24 @@ function gdFilter() {
   const q = $('q').value.trim().toLowerCase(), num = /^#?\d+$/.test(q) ? +q.replace('#', '') : 0; let n = 0; $('qx').classList.toggle('hid', !q);
   gdL.forEach(function (m) { const ok = (gdSet < 0 || GD_SETS[gdSet].has(m)) && (gdType < 0 || m.ty.indexOf(gdType) >= 0) && (!q || (num ? m.dex === num : gdText(m).indexOf(q) >= 0)); gdCards[m.dex].classList.toggle('hid', !ok); if (ok) n++; });
   gdStop(gdCur); const on = [gdSet >= 0 ? GD_SETS[gdSet].n : '', gdType >= 0 ? cap(TY[gdType]) : ''].filter(Boolean);
-  $('count').textContent = n === gdL.length ? n + ' Pokémon live on the island' : n ? n + ' of ' + gdL.length : on.length ? 'None with ' + on.join(' and ') + ' on. Turn ' + (on.length > 1 ? 'them' : 'it') + ' off, or try another name.' : 'None. Try a name, a type like fire, a move like surf, or a place like the woods.'; }
+  $('count').textContent = n === gdL.length ? brDexSet().size + ' kinds live on the island. Nobody has ever met Mew.' : n ? n + ' of ' + (gdSet >= 0 && GD_SETS[gdSet].dex ? brDexSet().size : gdL.length) : on.length ? 'None with ' + on.join(' and ') + ' on. Turn ' + (on.length > 1 ? 'them' : 'it') + ' off, or try another name.' : 'None. Try a name, a type like fire, a move like surf, or a place like the woods.'; }
 function gdStop(c) { if (!c || c.classList.contains('hid')) c = gdL.map(function (m) { return gdCards[m.dex]; }).find(function (x) { return !x.classList.contains('hid'); }) || null; if (gdCur && gdCur !== c) gdCur.tabIndex = -1; gdCur = c; if (c) c.tabIndex = 0; } // the grid is one Tab stop: the arrow keys move inside it
 function gdArrow(c, e) {
   const k = e.key; if (!/^(Arrow(Left|Right|Up|Down)|Home|End)$/.test(k) || e.altKey || e.ctrlKey || e.metaKey) return false;
   const L = gdL.map(function (m) { return gdCards[m.dex]; }).filter(function (x) { return !x.classList.contains('hid'); }), i = L.indexOf(c); if (i < 0) return false; let w = 1; while (w < L.length && L[w].offsetTop === L[0].offsetTop) w++;
   const j = k === 'Home' ? 0 : k === 'End' ? L.length - 1 : i + { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -w, ArrowDown: w }[k], n = L[clamp(j, 0, L.length - 1)]; e.preventDefault(); if (n !== c) { n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest' }); } return true; }
-function gdMark() { // a gold star on the ones you have had shiny, and how many on the chip
+function gdMark() { // what your Pokédex has: a ball on every kind you have had, the others in grey; a gold star on those you have had shiny; and how many
+  const X = st.br.dx, N = brDexSet().size, t = $('dext'); X.forEach(function (d) { const c = gdCards[d]; if (!c || c.classList.contains('has')) return; c.classList.add('has'); const s = el('i', 'got'); s.title = 'Caught'; s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'caught'); c.appendChild(s); });
+  $('grid').classList.toggle('dex', X.length > 0); $('dexb').style.width = X.length / N * 100 + '%'; t.textContent = ''; t.appendChild(el('b', '', String(X.length))); t.appendChild(document.createTextNode(' of ' + N + ' caught' + (X.length >= N ? '. Your Pokédex is complete!' : X.length ? '' : st.br.c ? '. Until now the game did not note which kinds you caught, so it starts from here.' : '. Every kind you catch or evolve in a match stays here.')));
+  if (st.br.sh.length) { t.appendChild(document.createTextNode(' · ')); t.appendChild(el('em', '', '★ ' + st.br.sh.length + ' shiny')); }
+  if (!$('gdshiny')) return; ['gdcaught', 'gdmissing'].forEach(function (id, i) { $(id).classList.toggle('hid', !X.length || (i && X.length >= N)); }); if (GD_SETS[gdSet] && GD_SETS[gdSet].dex) gdFilter(); // (not built yet as the page opens)
   const L = st.br.sh, b = $('gdshiny'); L.forEach(function (d) { const c = gdCards[d]; if (!c || c.querySelector('.shs')) return; const s = el('i', 'shs', '★'); s.title = 'You have had a shiny one'; s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'shiny one caught'); c.appendChild(s); });
   b.classList.toggle('hid', !L.length); b.textContent = '★ Shiny ' + L.length; if (GD_SETS[gdSet] && GD_SETS[gdSet].n === 'Shiny') gdFilter(); }
 function gdBuild() {
   const ch = $('chips'), chip = function (t, c, ink, f) { const b = el('button', 'chip', t); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); if (c) { b.style.setProperty('--c', c); b.style.setProperty('--ti', ink); } b.onclick = f; ch.appendChild(b); return b; };
   const show = function () { [].forEach.call(ch.querySelectorAll('.chip'), function (b) { const on = b === all ? gdSet < 0 && gdType < 0 : b === S1[gdSet] || b === T1[gdType]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); gdFilter(); }, S1 = {}, T1 = {};
   const all = chip('All', '', '', function () { gdSet = gdType = -1; show(); });
-  GD_SETS.forEach(function (s, i) { S1[i] = chip(s.n, s.c, '#16203a', function () { gdSet = gdSet === i ? -1 : i; show(); }); if (s.n === 'Shiny') S1[i].id = 'gdshiny'; }); ch.appendChild(el('i', 'sep'));
+  GD_SETS.forEach(function (s, i) { S1[i] = chip(s.n, s.c, '#16203a', function () { gdSet = gdSet === i ? -1 : i; show(); }); if (s.dex || s.n === 'Shiny') S1[i].id = 'gd' + s.n.toLowerCase(); }); ch.appendChild(el('i', 'sep'));
   TY.forEach(function (t, i) { if (gdL.some(function (m) { return m.ty.indexOf(i) >= 0; })) T1[i] = chip(t, TCOL[i], TINK[i], function () { gdType = gdType === i ? -1 : i; show(); }); });
   const g = $('grid'), F = document.createDocumentFragment();
   gdL.forEach(function (m) { const c = el('div', 'card'); c.setAttribute('role', 'button'); c.tabIndex = -1; c.dataset.dex = m.dex; c.style.setProperty('--c', TCOL[m.ty[0]]); c.appendChild(el('em', '', String(m.dex))); c.appendChild(pimg(m.dex)); c.appendChild(el('span', '', m.name)); c.appendChild(typeDots(m)); gdCards[m.dex] = c; F.appendChild(c); }); g.appendChild(F);
@@ -89,6 +102,7 @@ function gdOpen(m) {
   const box = $('dbox'), d = m.dex, X = function (h, t) { if (!t) return; F.appendChild(el('dt', '', h)); F.appendChild(el('dd', '', t)); }, F = el('dl', 'facts'); $('detail').setAttribute('aria-label', m.name); box.textContent = ''; box.scrollTop = 0; gdLive = [];
   box.appendChild(el('div', 'grab')); { const x = el('button', 'shx', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = function () { closeSheet('detail'); }; box.appendChild(x); }
   { const top = el('div', 'dtop'), im = pimg(d, true), t = el('div'), g = el('div'); im.width = im.height = 80; t.appendChild(el('h2', '', m.name)); t.appendChild(el('span', 'num', '#' + ('00' + d).slice(-3))); m.ty.forEach(function (k) { g.appendChild(tagEl(k)); }); t.appendChild(g); top.appendChild(im); top.appendChild(t); box.appendChild(top); }
+  X('Pokédex', st.br.dx.indexOf(d) >= 0 ? 'Caught.' : brDexSet().has(d) ? 'Not caught yet.' : 'Nobody has ever met it on the island.');
   const wk = [], rs = [], im0 = []; for (let t = 0; t < TY.length; t++) { const e = typeMul(t, m); if (e === 0) im0.push(cap(TY[t])); else if (e > 1) wk.push(cap(TY[t]) + (e >= 4 ? ' ×4' : '')); else if (e < 1) rs.push(cap(TY[t]) + (e <= 0.25 ? ' ×¼' : '')); }
   X('Weak to', wk.join(', ')); X('Resists', rs.join(', ')); X('Immune to', im0.join(', '));
   const H = gdHome(d), sum = H.reduce(function (a, h) { return a + h[1]; }, 0), R = gdRaid(d), names = H.filter(function (h) { return h[1] >= sum * 0.08; }).map(function (h) { return GD_WHERE[h[0]]; });
@@ -110,5 +124,6 @@ function gdLoop(now) { // the moving pictures on the open page; it stops when th
 function howNav() { // the sections of How to play, one tap each
   const n = $('howto'); [].forEach.call($('how').querySelectorAll('section'), function (s) { const b = el('button', '', s.querySelector('h3').textContent); b.type = 'button'; b.onclick = function () { s.scrollIntoView({ block: 'start', behavior: RMQ.matches ? 'auto' : 'smooth' }); }; n.appendChild(b); }); }
 
+$('todaygo').onclick = brDayGo; $('todaysh').onclick = function () { brDayShare(this); }; document.addEventListener('visibilitychange', function () { if (!document.hidden && !game()) dayDraw(); }); // (a page left open overnight shows the new day)
 PAGE.first = 'brgo'; PAGE.back = lobbyDraw; PAGE.shiny = gdMark;
 pageStart(function () { $('skipb').onclick = function () { $('brgo').focus(); }; lobbyDraw(); diffDraw(); howNav(); gdBuild(); filmStart(); music('town'); });

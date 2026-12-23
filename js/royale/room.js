@@ -11,14 +11,17 @@ const RM_ERR = { 'peer-unavailable': 'No answer from that room. Check the code, 
 let ROOM = null; // null: in no room. { host, code, in (open, or let in), peer, conn (a guest's line to the host), nx (a guest's next line, being tried), seats (the host's list), tk, names ([name, 0 here, 1 playing, 2 line gone]), me, rule, diff, sn (a match number to play, 0: a new one), play (a match is on), mid (its count), got (the one you are in), rec (the one already in your record: [its count, B.rec]), q (what comes in for it while the island is built) }
 function rmName(v) { return Array.from(String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>]/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 12).join('').trim(); } // a name as it is shown: up to 12 characters
 // ----- the Royale's part of the save -----
-svIn({ stk: true, cam: 'close', hudz: 'auto', br: { n: 0, w: 0, best: 0, k: 0, c: 0, sh: [] }, brr: '', nick: '', rmr: '' }, function (s) {
+svIn({ stk: true, cam: 'close', hudz: 'auto', br: { n: 0, w: 0, best: 0, k: 0, c: 0, sh: [], dx: [], day: null }, brr: '', nick: '', rmr: '' }, function (s) {
   svOn(s, ['stk']); if (s.hd === true) st.stk = true; delete s.hd; // (a save that had VIEW: 3D, taken out in 1.106.0: the Royale opens in the stacked view)
   if (s.hudz === 's' || s.hudz === 'm' || s.hudz === 'l') st.hudz = s.hudz; // (since 1.51.0) the size of its HUD; anything else is auto
   if (s.cam === 'close' || s.cam === 'mid' || s.cam === 'far') st.cam = s.cam; // (a save from before 1.38.0 has none: the camera starts close)
   if (typeof s.brr === 'string' && s.brr.length < 200) st.brr = s.brr; // (since 1.120.0) the rules last played on Royale your way, as they are in a link
   if (typeof s.nick === 'string') st.nick = rmName(s.nick); if (typeof s.rmr === 'string' && s.rmr.length < 200) st.rmr = s.rmr; // (since 1.123.0) your name in a room, and the rules the last one you made had
   if (s.br && typeof s.br === 'object') ['n', 'w', 'best', 'k', 'c'].forEach(function (k) { st.br[k] = cnt(s.br[k]); }); // your record
-  if (s.br && Array.isArray(s.br.sh)) st.br.sh = s.br.sh.filter(function (d, i, L) { return Number.isInteger(d) && d > 0 && d < 152 && BYDEX[d] && L.indexOf(d) === i; }); }); // (since 1.124.0) your shiny collection: the kinds you have had, by number, the first first
+  const kinds = function (v) { return (Array.isArray(v) ? v : []).filter(function (d, i, L) { return Number.isInteger(d) && d > 0 && d < 152 && BYDEX[d] && L.indexOf(d) === i; }); }, b = s.br || {};
+  st.br.sh = kinds(b.sh); // (since 1.124.0) your shiny collection: the kinds you have had, by number, the first first
+  st.br.dx = kinds((Array.isArray(b.dx) ? b.dx : []).concat(st.br.sh)); // (since 2.4.0) your Pokédex: every kind you have had. A save from before knows only the shiny ones
+  const D = b.day; if (D && cnt(D.d) && cnt(D.p)) st.br.day = { d: cnt(D.d), p: cnt(D.p), k: cnt(D.k), c: cnt(D.c), s: cnt(D.s), n: Math.max(1, cnt(D.n)) }; }); // (since 2.4.0) how your first try at the day's match went (brDayDone)
 function rmNick(n, i) { return n || 'Player ' + (i + 1); }
 function rmTx(c, m) { if (c && c.open) try { c.send(typeof m === 'string' ? m : JSON.stringify(m)); } catch (e) { } }
 function rmTxt(d) { return typeof d === 'string' ? d : new TextDecoder().decode(d); }

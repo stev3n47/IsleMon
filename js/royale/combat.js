@@ -407,12 +407,16 @@ function brMonTick(B, t) { // timers, status, wind-up and moves for one trainer'
   if (P.cast) { const C = P.cast; if (C.mv.chg) brChg(B, t, P, C); if (C.lx || C.ly) brMonMove(M, P, C.lx, C.ly); if (--C.t <= 0) { P.cast = null; brFire(B, t, C); } }
   if (P.act) { t.showT = B.t + BR_SM_SHOW; brAct(B, t); }
 }
+function brHudDom(B) { if (!(B.hudDomT > B.t - 60)) { B.hudDomT = B.t; B.hudDom = []; ['pz', 'stick', 'btns'].forEach(function (id) { const e = $(id), q = e && e.getBoundingClientRect(); if (q && q.width > 0 && q.height > 0) B.hudDom.push(q); }); } return B.hudDom; } // (a phone's stick and buttons, measured once a second)
+function brTxtOff(B, f, w) { // (since 2.4.0) how far a floating word moves, in screen px, so that it can be read: in from the edge of the screen, and up from behind a phone's stick and buttons and the panels above them. All words about one body move up by the same, so they stay in order (they stand 46 to 108 px over its feet). w: half its width
+  const S = brW2S(B, f.x, f.y + f.h), z = B.zoom, y0 = S.y - 46 * z, o = { x: 0, y: 0 }; if (S.x < 0 || S.x > vw || y0 < 0 || y0 - 18 * z > vh) return o; if (w * 2 < vw - 12) o.x = clamp(S.x, w + 6, vw - w - 6) - S.x; if (!B.touch) return o;
+  const X = S.x + o.x, W = Math.max(w, 60), L = brHudDom(B).map(function (q) { return [q.left, q.top, q.right, q.bottom]; }).concat((B.uiP || []).concat(B.covP || []).filter(function (u) { return u.y > vh / 2 && u.w < vw * 0.8; }).map(function (u) { return [u.x, u.y, u.x + u.w, u.y + u.h]; }));
+  let y = Math.min(y0, vh - 6); for (let k = 0; k < 6; k++) { const q = L.find(function (r) { return X + W > r[0] && X - W < r[2] && y > r[1] - 4 && y - 62 * z < r[3]; }); if (!q) break; y = q[1] - 5; } o.y = y - y0; return o; }
 function brUnderHud(B, x, y) { // (since 1.73.0) is this spot of the island under the HUD on your screen: a panel drawn last frame (B.uiP, the tap targets, and B.covP, the rest) or a touch control
   const S = brW2S(B, x, y), sx = S.x, sy = S.y;
   const L = (B.uiP || []).concat(B.covP || []); for (let i = 0; i < L.length; i++) { const u = L[i]; if (u.w >= vw * 0.8 || u.h >= vh * 0.8) continue; if (sx >= u.x && sx <= u.x + u.w && sy >= u.y && sy <= u.y + u.h) return true; } // (not a backdrop over the whole screen)
   if (!B.touch) return false;
-  if (!(B.hudDomT > B.t - 60)) { B.hudDomT = B.t; B.hudDom = []; ['pz', 'stick', 'btns'].forEach(function (id) { const e = $(id), q = e && e.getBoundingClientRect(); if (q && q.width > 0 && q.height > 0) B.hudDom.push(q); }); } // (the stick and the buttons, measured once a second)
-  for (let i = 0; i < B.hudDom.length; i++) { const q = B.hudDom[i]; if (sx >= q.left && sx <= q.right && sy >= q.top && sy <= q.bottom) return true; }
+  const D = brHudDom(B); for (let i = 0; i < D.length; i++) { const q = D[i]; if (sx >= q.left && sx <= q.right && sy >= q.top && sy <= q.bottom) return true; }
   return false;
 }
 function brBotFight(B, t, foe) { // pick the best move for the range and fire it, aimed with a little lead and a little error

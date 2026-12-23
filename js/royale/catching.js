@@ -106,7 +106,7 @@ function brCaught(B, w, t) {
   if (t.net) { rnCaught(B, w, t); return; } w.gone = -3;
   w.cap = null; w.alive = false; P.faintT = 0; P.hp = 0;
   const N = brMon(P.dex, P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid) N.mv = brRaidMv(B, P); if (P.shiny) N.shiny = 1; // (since 1.123.0: let go again, it still has its star; since 1.127.0 a raid keeps the moves it fought with)
-  t.caught = (t.caught || 0) + 1;
+  t.caught = (t.caught || 0) + 1; const fresh = t.self && brDexGot(B, N.dex); // (even one there is no room for: you did catch it)
   let pen = false;
   if (t.party.length < BR_PARTY) t.party.push(N);
   else if (t.self || rnKept(t)) { t.pen = t.pen || []; // you choose who goes: a catch with a full party waits in your pen (and one by the rival who plays on for a player who dropped out)
@@ -118,7 +118,7 @@ function brCaught(B, w, t) {
     t.party[t.party.indexOf(R)] = N;
     if (t.self) B.feed.push({ msg: 'Party full: ' + R.m.name + ' was released', col: '#c5cde4', life: 200, dex: t.dex }); }
   if (brNear(B, t.x, t.y)) cry(N.dex, 1, 0.28);
-  if (t.self) { B.feed.push({ msg: 'Gotcha! ' + (N.shiny ? 'A shiny ' : '') + N.m.name + ' was caught!' + (pen ? ' It waits in your pen (' + t.pen.length + '/' + BR_PEN + ')' : ''), col: '#ffd23f', life: 240, dex: t.dex }); if (N.shiny) brShinyGot(B, t); /* (before the EXP for the catch can make it evolve) */ brTxt(B, w.poke.x, w.poke.y - 50, 'GOTCHA!', '#ffd23f', true, w.poke.y);
+  if (t.self) { B.feed.push({ msg: 'Gotcha! ' + (N.shiny ? 'A shiny ' : '') + N.m.name + ' was caught!' + (fresh ? ' New in your Pokédex (' + brDexSay() + ')' : '') + (pen ? ' It waits in your pen (' + t.pen.length + '/' + BR_PEN + ')' : ''), col: '#ffd23f', life: 240, dex: t.dex }); if (N.shiny) brShinyGot(B, t); /* (before the EXP for the catch can make it evolve) */ brTxt(B, w.poke.x, w.poke.y - 50, 'GOTCHA!', '#ffd23f', true, w.poke.y); if (fresh) brTxt(B, w.poke.x, w.poke.y - 34, 'NEW IN YOUR POKÉDEX', '#8fe0ff', false, w.poke.y);
     if (pen && !B.tipPen) { B.tipPen = true; brTip(B, 'Your party is full, so ' + N.m.name + ' waits in your pen. ' + brKey(B, 'Press Tab', 'Press View', 'Tap POKÉMON under your party') + ' to see your Pokémon: SWAP it in for one of your party', true, 'mon'); } }
   if (w.raid || (N.shiny && !t.self)) B.feed.push({ msg: brName(t) + ' caught ' + (N.shiny ? 'a shiny ' : '') + N.m.name + '!', col: '#ffd23f', life: 300, dex: t.dex });
   scGet(N.dex, !!t.self); brOw(N.dex);

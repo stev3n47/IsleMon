@@ -114,7 +114,7 @@ const brGame = addGame({
   pausing: function () { if (RN && RN.over) return false; brHudPills(); quitArm = 0; held.brCmd = null; brAimReset(); $('pzshare').classList.toggle('hid', !!RN); return true; },
   away: function () { return !RN && BR.ph !== 'pick' && BR.self.alive && !BR.won; }, quit: brQuitAsk,
   back: function () { if (BR.mgr) brMgrClose(BR); else if (BR.ph === 'pick' || !BR.self.alive || BR.won || (RN && RN.over)) brQuit(); else togglePause(); },
-  saved: function (v) { return !!v.br && typeof v.br === 'object'; }, sum: function (v) { const r = v.br || {}; return plur(cnt(r.n), 'Royale match', 'Royale matches') + ' (' + plur(cnt(r.w), 'win') + ')'; }
+  saved: function (v) { return !!v.br && typeof v.br === 'object'; }, sum: function (v) { const r = v.br || {}; return plur(cnt(r.n), 'Royale match', 'Royale matches') + ' (' + plur(cnt(r.w), 'win') + ')' + (Array.isArray(r.dx) && r.dx.length ? ', ' + r.dx.length + ' in the Pokédex' : ''); }
 });
 ROOMS.royale = { open: function (v) { rmOpen(); $('rmcode').value = rmCodeIn(v); rmJoin(v); }, due: function () { return !!rmDue(); }, forget: rmForget };
 SHEET.rmset = { hold: rmHold }; SHEET.brset = { shut: rmRulesOff };

@@ -74,7 +74,7 @@ The game grew up as the Royale mode of Pokémon Arena, from 9 December 2026 to v
 
 This game stands on the work of many people. The full list is in the game (Settings → Credits) and in [docs/ASSETS.md](docs/ASSETS.md):
 
-- **Sprites and portraits:** the artists of the [PMD Sprite Collab](https://sprites.pmdcollab.org) (CC BY-NC 4.0), named on each Pokémon's page in the field guide.
+- **Sprites and portraits:** the artists of the [PMD Sprite Collab](https://sprites.pmdcollab.org) (CC BY-NC 4.0), named on each Pokémon's page in the Pokédex.
 - **Move effects and sounds:** Pokémon Mystery Dungeon's, as [PMD Origins](https://github.com/audinowho/PMDODump) assigns them.
 - **Data, cries and item icons:** [PokéAPI](https://pokeapi.co).
 - **Music:** Marllon Silva ([xDeviruchi](https://www.youtube.com/xdeviruchi)).
