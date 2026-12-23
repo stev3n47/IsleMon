@@ -10,7 +10,7 @@
 'use strict';
 const load = require('./load.js').load, player = require('./player.js');
 const MATCHES = { 3: {}, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
-const ORDER = [3, 12, 34, 14, 21, 5, 77, 11, 8, 'mates']; // (the long ones first: the first is a match as it usually is, the whole fifteen minutes)
+const ORDER = [3, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky']; // (the long ones first: the first is a match as it usually is, the whole fifteen minutes)
 const HUNTS = [5, 8, 21, 77], LONG = 20 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
@@ -67,7 +67,7 @@ function play(seed, hash) {
 
 // two partners and a rival in a row: every move there is goes at the partner, who must not feel it, and most reach the rival behind. Then the player
 // goes down, the partner wins, and it is a win for both
-const LINE = `globalThis.LINE = function (B, id) { const L = B.nt.slice(0, 3), s = L[0], m = L[1], f = L[2], P = s.poke, I = { mx: 0, my: 0, move: -1, roll: false, sneak: false, cmd: null, at: null }; let felt = '', reach = 0; B.proj.length = B.gz.length = B.loot.length = 0; for (const w of B.wilds) w.alive = false; B.nt[3].alive = false;
+const LINE = `rnXp = function () {}; /* (the two are held still by being 'another machine's', and there is none to send experience to) */ globalThis.LINE = function (B, id) { const L = B.nt.slice(0, 3), s = L[0], m = L[1], f = L[2], P = s.poke, I = { mx: 0, my: 0, move: -1, roll: false, sneak: false, cmd: null, at: null }; let felt = '', reach = 0; B.proj.length = B.gz.length = B.loot.length = 0; for (const w of B.wilds) w.alive = false; B.nt[3].alive = false;
   L.forEach(function (t, i) { t.sky = 0; t.alive = true; t.hp = t.mhp || 100; t.shieldT = 0; t.room = null; t.party.length = 1; const Q = t.poke = t.party[0]; Q.hp = Q.mhp; Q.st = Q.act = Q.cast = null; Q.conf = 0; Q.lv = 50; t.net = i > 0; });
   const row = function () { L.forEach(function (t, i) { if (!i && P.act) return; t.x = LAWN.x + [0, 60, 84][i]; t.y = LAWN.y; t.poke.x = t.x + (i ? 2 : 14); t.poke.y = t.y + 4; }); }, sore = function (t) { return t.hp < (t.mhp || 100) || t.poke.hp < t.poke.mhp || !!t.poke.st || t.poke.conf > 0; };
   row(); P.mv = [id]; P.own = [1]; P.cds = [0]; brCast(B, s, 0, m.x, m.y - 6); for (let i = 0; i < 150; i++) { row(); brStep(B, I); if (sore(m)) felt = id; if (sore(f)) reach = 1; } return [felt, reach]; };
@@ -80,7 +80,22 @@ function mates() {
   console.log((bad.length ? 'FAIL ' : 'PASS ') + 'partners: ' + ids.length + ' moves, ' + reach + ' reach a rival (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.slice(0, 12).forEach(function (w) { console.log('     ' + w); }); return !bad.length;
 }
 
+// the weather: the same for the same number, its spells in order and apart; what it does to moves, to a fire on the ground, to healing and to who comes out
+const SKY = `(function () { const B = BR, s = B.self, P = s.poke, D = B.wilds.find(function (w) { return w.alive && !w.raid; }).poke, by = function (n) { return BRM[Object.keys(BRM).find(function (k) { return BRM[k].n === n; })]; }, set = function (k) { B.plan.wx = k ? [[-1e9, 1e9, k]] : []; B.wxT = -1; }, o = {};
+  B.raid = null; ['Surf', 'Flamethrower', 'Thunderbolt', 'Solar Beam'].forEach(function (n) { o[n] = [0, 1, 2].map(function (k) { set(k); return +wxMul(by(n), P).toFixed(2); }); o[n + ' hurts'] = [0, 1, 2].map(function (k) { set(k); let sum = 0; for (let i = 0; i < 300; i++) sum += brDmg(P, by(n), 1, D).v; return sum; }).map(function (v, i, L) { return +(v / L[0]).toFixed(1); }); });
+  o.fire = [0, 1, 2].map(function (k) { set(k); B.gz.length = 0; const S = by('Fire Spin'); brGzNew(B, s, S, s.x + 60, s.y); let n = 0; while (B.gz.length && n < 3000) { B.t++; brGzTick(B); n++; } return n; }); o.heal = [0, 1, 2].map(function (k) { set(k); return +wxHeal(by('Synthesis'), P).toFixed(2); }); o.charge = [0, 1, 2].map(function (k) { set(k); return +wxChg(by('Solar Beam'), P).toFixed(2); });
+  o.indoors = (function () { set(1); const x = P.x; P.x = BR_MAP_W + 200; const v = wxMul(by('Surf'), P); P.x = x; return v; })(); o.out = [0, 1, 2].map(function (k) { set(k); return [wxWild(60), wxWild(37)].join(); }); set(0); o.raid = [382, 383, 384, 249].map(function (d) { B.raid = { dex: d, alive: true, poke: { hp: 1 } }; B.wxT = -1; return wxNow(B); }); B.raid = null; return JSON.stringify(o); })()`;
+function sky() {
+  const t0 = Date.now(), bad = [], eq = function (a, b, what) { if (JSON.stringify(a) !== JSON.stringify(b)) bad.push(what + ': ' + JSON.stringify(a) + ', not ' + JSON.stringify(b)); }, plan = function (g, n, r) { return JSON.parse(g.run('JSON.stringify(wxPlan(' + n + ', ' + JSON.stringify(r) + ', 0))')); }, g = start(7, { at: 'land', storm: 'off' }, 4242); g.run('brPickStarter(BR, 0); BR.zoom = brZoom(BR.zk); BR.ph = "play"; BR.self.sky = 0;'); const both = [0, 0, 0];
+  for (let n = 1; n < 200; n++) { const L = plan(g, n, {}), a = JSON.stringify(L); if (a !== JSON.stringify(plan(g, n, {}))) bad.push('match ' + n + ' has two kinds of weather'); L.forEach(function (w, i) { both[w[2]]++; if (!(w[1] - w[0] >= 74 * 60 && w[1] - w[0] <= 121 * 60) || (i && w[0] - L[i - 1][1] < 54 * 60)) bad.push('match ' + n + ': spell ' + w); }); if (!(L[0][0] >= 99 * 60 && L[0][0] <= 171 * 60)) bad.push('match ' + n + ' begins with ' + L[0]); }
+  if (both[1] < both[2] * 0.85 || both[2] < both[1] * 0.85) bad.push('rain and sun: ' + both.slice(1)); eq(plan(g, 7, { sky: 'off' }), [], 'always fair'); eq(plan(g, 7, { sky: 'rain' })[0][2], 1, 'always rain'); eq(plan(g, 7, { sky: 'sun' })[0][2], 2, 'always sun');
+  const o = JSON.parse(g.run(SKY)); eq(o.Surf, [1, 1.3, 0.7], 'Water moves'); eq(o.Flamethrower, [1, 0.7, 1.3], 'Fire moves'); eq(o.Thunderbolt, [1, 1, 1], 'other moves'); eq(o['Solar Beam'], [1, 0.7, 1], 'Solar Beam'); eq(o['Surf hurts'], [1, 1.3, 0.7], 'what Surf does'); eq(o['Flamethrower hurts'], [1, 0.7, 1.3], 'what Flamethrower does');
+  if (!(o.fire[1] < o.fire[0] * 0.45 && o.fire[2] > o.fire[0] * 1.3)) bad.push('a fire lasts ' + o.fire); eq(o.heal, [0.5, 0.33, 0.67], 'Synthesis'); eq(o.charge, [1, 1, 0.33], 'charging Solar Beam'); eq(o.indoors, 1, 'indoors'); eq(o.out, ['1,1', '2.5,1', '1,2.5'], 'who comes out'); eq(o.raid, [1, 2, 0, 0], 'what the raids bring');
+  console.log((bad.length ? 'FAIL ' : 'PASS ') + 'weather: ' + both[1] + ' showers and ' + both[2] + ' sunny spells in 199 matches, a fire lasts ' + o.fire.map(function (n) { return (n / 60).toFixed(1); }).join(', ') + ' s (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.slice(0, 12).forEach(function (w) { console.log('     ' + w); }); return !bad.length;
+}
+
 const args = process.argv.slice(2), hash = args.indexOf('--hash') >= 0, one = args.filter(function (a) { return /^\d+$/.test(a); })[0];
 if (args.indexOf('mates') >= 0) process.exit(mates() ? 0 : 1);
+else if (args.indexOf('sky') >= 0) process.exit(sky() ? 0 : 1);
 else if (one) process.exit(play(+one, hash) ? 0 : 1);
 else require('./many.js')(__filename, ORDER, hash ? ['--hash'] : []);

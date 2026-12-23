@@ -2,6 +2,18 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.10.0: weather that matters
+
+- **Rain and strong sun come over the island** four or five times in a full match, for about a minute and a half each. The match number decides when, so it is the same for everyone. You are told a few seconds before, and a small badge at the corner of your map shows what it is and how long it lasts.
+- **In rain** Water moves hit harder and Fire moves softer. Burning grass goes out quickly and burns heal sooner. Solar Beam is weaker.
+- **In strong sun** Fire moves hit harder and Water moves softer. Fires on the ground last longer, Solar Beam charges in a third of the time, and Synthesis, Moonlight and Morning Sun heal more.
+- **Your moves show it:** a green ▲ hits harder now, a red ▼ softer. Rivals know it too.
+- **It brings Pokémon out.** Rain draws Water, Electric and Bug types to you, sun Fire, Grass and Ground types.
+- **Kyogre brings the rain, Groudon the sun,** for as long as they stand. Rayquaza clears the sky.
+- **You see and hear it.** Clouds draw over, rain rings on the water and fills puddles that splash under your feet, street lamps come on, and there is thunder far off. In the sun light falls in shafts and glitters on the sea. After rain there is a rainbow.
+- **In changed rules** you can have it always rain, always be sunny, or stay fair. A link says `sky=rain`, `sun` or `off`.
+- Everyone in a room needs this version.
+
 ## 2.9.0: new raids, and each fights its own way
 
 - **Eight new raids:** Lugia, Ho-Oh, Kyogre, Groudon, Garchomp and Giratina, and Rayquaza and Lucario, which Mega Evolve in front of you. They come twice as often as the thirteen you know.

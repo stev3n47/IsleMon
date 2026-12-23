@@ -26,6 +26,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Moves that do what they are known for.** Solar Beam charges, Rollout builds up, Wrap holds, Fire Spin burns where it lies, Explosion is a last resort.
 - **Get around.** Fly on Charizard, surf on Lapras, gallop on Rapidash. Rides stand about for anyone, and sky taxis take you to any spot on the map.
 - **A raid in the middle.** One of 21 great Pokémon, from Articuno to Giratina and Mega Rayquaza. Each has a big attack of its own to dodge, and is wide open right after it.
+- **Weather that matters.** Rain makes Water moves stronger and puts out fires, strong sun helps Fire, and each brings out other Pokémon. After rain there is a rainbow.
 - **An island in slices.** Trees, houses and the airship are little voxel models, cut into slices and stacked up off the ground. Turn the camera and they turn with it.
 - **Water that answers.** Wade, swim, surf or shoot across it, and it makes waves.
 - **A meadow that answers too.** Every blade of grass bends out of your way and springs back. Fire burns it, slashing moves mow it, ice freezes it, and it grows again.

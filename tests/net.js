@@ -21,7 +21,7 @@ const GAMES = {
   cuts: { seed: 53, people: 4, rule: { at: 'half' }, secs: 120, hunt: 1, cut: [[1, 15, 16], [1, 40, 41], [2, 60, 61.5], [3, 80, 110]], leave: [[2, 100]] },
   end: { seed: 55, people: 2, rule: { at: 'final' }, secs: 300, hunt: 2, cut: [[1, 40, 55]] },
   pairs: { seed: 61, people: 4, rule: { at: 'quick', team: '2' }, secs: 110, hunt: 1, cut: [[1, 20, 32]], reload: [[2, 50, 53]], leave: [[3, 90]] },
-  raids: { seed: 67, people: 3, rule: { at: 'half' }, secs: 100, raid: [[249, 12], [40448, 34], [487, 56], [445, 78]], cut: [[1, 62, 66]] },
+  raids: { seed: 67, people: 3, rule: { at: 'half' }, secs: 100, raid: [[382, 12], [40448, 34], [487, 56], [445, 78]], cut: [[1, 62, 66]] },
   duo: { seed: 63, people: 3, rule: { at: 'final', team: '2', foes: 11 }, secs: 300, hunt: 1, cut: [[1, 30, 38]] }
 };
 const DELAY = 60, WOBBLE = 30; // (ms each way)
@@ -40,7 +40,7 @@ const KNOWS = `globalThis.KNOWS = function () { const B = BR, W = {}, L = {}, Z 
   const own = {}; RN.pc.forEach(function (c) { if (c.P) own[c.o.wid] = (own[c.o.wid] || 0) + c.v; });
   RN.W.forEach(function (w, id) { if (w.alive) W[id] = [w.x, w.y, w.poke.hp, w.poke.m.name, RN.host ? (w.hpL || []).map(function (q) { return q[1]; }) : own[id] || 0]; }); for (const l of B.loot) L[l.id] = 1;
   return JSON.stringify({ t: B.t - (RN.sk || 0), pick: B.ph === 'pick', R: R, W: W, L: L, Z: [Z.state, Z.phase, Z.r], M: B.mnts.map(function (m) { return [m.id, m.x, m.y, m.who ? m.who.ni : -1]; }), won: B.won ? 1 : 0, winner: B.winner ? B.winner.ni : -1, place: B.place, ws: !!B.wonSelf, ff: B.nt.some(function (t) { const m = brMate(B, t); return m && t.hurtBy && t.hurtBy[brIx(B, m)] > 0; }),
-    lost: !!RN.lost, errs: RN.errs || 0, ak: RN.host ? RN.peers.map(function (p) { return p ? p.ak : 0; }) : 0, open: RN.pc.length ? RN.pc[0].n : 0, future: B.nt.filter(function (t) { return t.fightT > B.t || t.nT > B.t; }).length, away: RN.host ? RN.peers.map(function (p) { return !!p && !!(p.away || p.off); }) : [], sg: (function () { const w = B.raid, A = w && sgNow(w); return [w && w.alive ? w.dex : 0, A ? A.s : '', w && w.openT > B.t ? 1 : 0, SEEN.join()]; })(), team: B.self.party.map(function (p) { return p.m.name + ' ' + p.lv; }) }); };`;
+    lost: !!RN.lost, errs: RN.errs || 0, ak: RN.host ? RN.peers.map(function (p) { return p ? p.ak : 0; }) : 0, open: RN.pc.length ? RN.pc[0].n : 0, future: B.nt.filter(function (t) { return t.fightT > B.t || t.nT > B.t; }).length, away: RN.host ? RN.peers.map(function (p) { return !!p && !!(p.away || p.off); }) : [], sg: (function () { const w = B.raid, A = w && sgNow(w); return [w && w.alive ? w.dex : 0, A ? A.s : '', w && w.openT > B.t ? 1 : 0, SEEN.join()]; })(), wx: wxNow(B), team: B.self.party.map(function (p) { return p.m.name + ' ' + p.lv; }) }); };`;
 
 function play(name, log) {
   const O = Object.assign({ rule: {}, cut: [], reload: [], freeze: [], leave: [], hunt: 0 }, GAMES[name]), n = O.people, t0 = Date.now(), G = [], lines = [], bad = {}, errs = [];
@@ -123,6 +123,7 @@ function play(name, log) {
     }
     Object.keys(Object.assign({}, H.L, d.L)).forEach(function (l) { if (stays(!H.L[l] !== !d.L[l], 'item' + k + '-' + l, 2)) say('an item on the ground', s, l + (d.L[l] ? ' only' : ' not') + ' for ' + k); }); // (each by itself: some item or other is on its way at every fifth look)
     if (O.raid && stays(H.sg[0] !== d.sg[0] || H.sg[1] !== d.sg[1], 'sg' + k, 3)) say("a raid's own attack", s, k + ': ' + d.sg.slice(0, 2).join(' ') + ', not ' + H.sg.slice(0, 2).join(' ')); if (O.raid && stays(H.sg[2] !== d.sg[2], 'open' + k, 3)) say('when a raid is open', s, k);
+    if (stays(H.wx !== d.wx, 'wx' + k, 3)) say('the weather', s, k + ': ' + d.wx + ', not ' + H.wx);
     if (stays(H.Z[0] !== d.Z[0] || H.Z[1] !== d.Z[1] || Math.abs(H.Z[2] - d.Z[2]) > 60, 'storm' + k, 2)) say('the storm', s, k);
     H.M.forEach(function (a) { const b = d.M.find(function (m) { return m[0] === a[0]; }); if (stays(!b || a[3] !== b[3] || (a[3] < 0 && Math.hypot(a[1] - b[1], a[2] - b[2]) > 40), 'ride' + k + '-' + a[0], 3)) say('a ride', s, a[0] + ' for ' + k); });
   }

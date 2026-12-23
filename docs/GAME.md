@@ -194,6 +194,24 @@ About 220 item balls lie on an island: one in every building, some 45 in the str
 
 There are fewer as the circles close: 16 rides and 6 taxis at first, then 12 and 5, 8 and 3, 5 and 2, and 3 rides once the fourth circle is marked. The last two circles are fought on foot.
 
+## The weather
+
+Rain and strong sun come and go. The match number decides when: the first 100 to 170 seconds after take-off, then for 75 to 120 seconds each with 55 to 120 between them, mostly in turns. In a quick match all of it is a third shorter. It is announced 15 seconds ahead. A badge at the corner of the small map shows it, with a ring for the time left. Indoors there is no weather.
+
+| | Rain | Strong sun |
+|---|---|---|
+| **Water moves** | 1.3 times | 0.7 times |
+| **Fire moves** | 0.7 times | 1.3 times |
+| **Solar Beam** | 0.7 times | charges in a third of the time |
+| **Synthesis, Moonlight, Morning Sun** | heal a third | heal two thirds (else half) |
+| **Fires on the ground** | over three times as fast | last half as long again |
+| **Conditions** | burns end twice as fast | freezing ends twice as fast |
+| **Brings out** | Water, Electric and Bug types | Fire, Grass and Ground types |
+
+- **On the keys** ▲ marks a move that does better now, ▼ one that does worse. Rivals weigh it when they choose a move.
+- **Who comes out.** While it lasts, up to five wild Pokémon that like it are kept near everyone who plays.
+- **Three raids bring their own** for as long as they stand: Kyogre rain, Groudon strong sun, and Rayquaza a clear sky.
+
 ## The storm, supply drops and the raid
 
 **The storm** closes in six circles. The white ring on the map is where the next one will be. Outside the circle the storm takes HP from you, in the saddle and indoors too, and from the Pokémon you have out, except while you ride. Times are from take-off:
@@ -260,9 +278,9 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Royale your way, and links
 
-Change the rules for everyone in the match: teams (everyone alone, or teams of two), the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none) and the difficulty. A fast storm halves every storm time and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty alone doesn't count as a change, and teams have a record of their own.
+Change the rules for everyone in the match: teams (everyone alone, or teams of two), the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none), the weather (changing, always rain, always sun, always fair) and the difficulty. A fast storm halves every storm time and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty alone doesn't count as a change, and teams have a record of their own.
 
-A link to a match has its number in `seed=`. The rest are optional: `start=land`, `half`, `final` or `quick`, `team=2`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
+A link to a match has its number in `seed=`. The rest are optional: `start=land`, `half`, `final` or `quick`, `team=2`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `sky=rain`, `sun` or `off`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
 
 ## Controls and screens
 
@@ -297,6 +315,8 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 **Weight.** Trainers and Pokémon squash and stretch as they start, stop, land and are hit, cast their own shadow in the stacked view, leave prints on sand and kick up what they walk on. A strong hit holds the picture for a few hundredths of a second and kicks the camera along the blow; in an online match only the camera moves, because the match cannot wait.
 
 **The time of day** follows the storm: morning before the first circle, dusk by the last. At dusk street lamps and doorways glow and fireflies come out. Sparrows and butterflies keep out of everyone's way, chimneys smoke, and trees shake and lose leaves when something hits beside them. None of these can be hit or give anyone away.
+
+**The weather** eases in and out. In rain the sky closes over, shadows fade and lamps come on; it falls in two depths, rings on water, fills puddles that splash and dry up slowly, steams off Fire types and drums on the roof while you are indoors. In strong sun shadows deepen, light falls in shafts and the sea glitters. A rainbow stands for about 18 seconds after rain.
 
 **The water** is a ripple simulation, a heightfield on a 4-pixel grid over the view, stepped once a game tick, only where the waves have reached. Anyone wading, swimming or surfing pushes a wake, shots leave a trail, hits make a ring that bounces off the banks. Waves that reach a bank break into foam. Lily pads, leaves, driftwood and seaweed rock on it. Out at sea short crests roll, and six-frame waves break along the beaches.
 

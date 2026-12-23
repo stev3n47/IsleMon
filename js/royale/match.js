@@ -47,7 +47,7 @@ function brStart() {
   // waits, then slides the storm in to it.
   const zc = islLand(M, brRng(seed, 4), ISL_W / 2, ISL_W / 2, 840) || { x: ISL_W / 2, y: ISL_W / 2 }, plan = brPlan(M, seed, zc, rule); if (plan.raid) cryLoad(plan.raid.d);
   const zone = { cx: zc.x, cy: zc.y, r: 6000, targetR: 6000, tcx: zc.x, tcy: zc.y, sr: 6000, scx: zc.x, scy: zc.y, phase: 0, maxPhase: BR_STORM.length, state: 'calm', left: BR_STORM_CALM * 60 * sk, len: BR_STORM_CALM * 60 * sk, closing: false, flow: null };
-  let clock0 = 0; if (late) { clock0 = BR_STORM_CALM; for (let i = 0; i < late; i++) clock0 += BR_STORM[i][0] + BR_STORM[i][1]; clock0 = Math.round(clock0 * 60 * sk); } // how long the match has been going
+  let clock0 = 0; if (late) { clock0 = BR_STORM_CALM; for (let i = 0; i < late; i++) clock0 += BR_STORM[i][0] + BR_STORM[i][1]; clock0 = Math.round(clock0 * 60 * sk); } plan.wx = wxPlan(seed, rule, clock0); /* (the weather: since 2.10.0) */ // how long the match has been going
   if (rule.storm === 'off') { zone.state = 'off'; zone.left = zone.len = 1e9; } else if (late) { const C = plan.z[late - 1]; zone.cx = zone.tcx = zone.scx = C.x; zone.cy = zone.tcy = zone.scy = C.y; zone.r = zone.sr = zone.targetR = C.r; zone.phase = late; zone.state = 'shrink'; zone.closing = true; zone.left = zone.len = 1; zone.flow = islFlow(M, C.x, C.y); } // (a circle has just closed: the next one is marked on the first tick)
   // Pokemon Centers heal: stand on the mat at the door for two seconds
   const centers = []; for (let i = 0; i < M.props.length; i++) { const p = M.props[i]; if (p.k !== 'bld' || p.kind !== 'center') continue; let y = p.y + 14; while (y < p.y + 40 && !islFree(M, p.x, y)) y += 4; centers.push({ x: p.x, y: y, town: p.town }); }
@@ -317,7 +317,7 @@ function brStep(B, inp) {
   }
   if (B.gz.length) brGzTick(B);
   brBallTick(B);
-  brStorm(B);
+  brStorm(B); wxStep(B);
   if (!B.raid && !B.raidAnnT && B.plan.raid && (!RN || RN.host) && (Z.phase >= 2 || (Z.state === 'off' && brClock(B) > 20100)) && B.ph === 'play' && !B.won) { B.raidAnnT = B.t + 900; brRaidScr(B, B.plan.raid.d); if (RN) rnEmit(['rd', 0, B.plan.raid.d]); } // (without a storm it comes when the second circle would have been marked)
   if (B.raidAnnT && B.t >= B.raidAnnT && !B.won) { B.raidAnnT = 0; brRaidSpawn(B); }
   if (B.t % 120 === 31 && B.self.bag && B.self.bag.key > 0 && B.self.party) B.self.party.forEach(function (P) { if (BR_MEGA[P.dex]) brMgFetch(P.dex); }); // (your Key Stone would work on it: its Mega form's sprites, cry and sounds, ahead of time)

@@ -30,7 +30,7 @@ function brTruce(B, src, o) { // a rival's patch, or its seed, lets you be while
   if (!o.hum || src.wild) return false; const h = src.hurtBy ? src.hurtBy[brIx(B, o)] : undefined;
   return brMercy(B, src, o) || (B.t - (o.landT || 0) < BR_FRESH && !(h > B.t - 900)); }
 function brGzTick(B) { // the patches, once a tick: who is in them, and what it does to them
-  const L = B.gz, M = B.map; for (let i = L.length - 1; i >= 0; i--) { const G = L[i]; if (++G.t >= G.T || (G.room && G.room.dead)) { L.splice(i, 1); continue; }
+  const L = B.gz, M = B.map; for (let i = L.length - 1; i >= 0; i--) { const G = L[i]; G.t += 1 + wxFire(B, G); if (G.t >= G.T || (G.room && G.room.dead)) { L.splice(i, 1); continue; }
     if (!G.own.alive) brGzOff(G); if (G.T - G.t <= BR_GZ_END) continue; // (it dies down once whoever laid it is out)
     const K = BR_GZ[G.k], src = G.own, near = brNear(B, G.x, G.y); if (near) brGzDust(B, G); if (G.k === 'fate') { brFate(B, G, near); continue; }
     for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (!o.alive || o.sky || o.cap || (o.wild && !o.awake) || (o.room || null) !== G.room) continue; const D = o.poke, up = !!D && D.hp > 0;

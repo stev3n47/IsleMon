@@ -26,10 +26,10 @@ function brRender(B) {
   islCrests(G, M, B.t, x0, y0, x1, y1); islWaves(G, M, B.t, x0, y0, x1, y1); // the sea's crests and the surf
   const wq = turned ? Math.max(vw, vh) / (2 * z) + 40 : 0, wvOn = turned ? brWater(B, VR, cx - wq, cy - wq, cx + wq, cy + wq) : brWater(B, VR, x0, y0, x1, y1); if (wvOn) wvDraw(G); // ripples and wakes
   if (wvOn && !turned) brDrawFloats(B); // lily pads, leaves and driftwood
-  if (!VR) feelPrints(G, B, x0, y0, x1, y1);
+  if (!VR) { wxGround(G, B, M, x0, y0, x1, y1); feelPrints(G, B, x0, y0, x1, y1); } // the wet ground and its puddles, and footprints
   if (!VR) mdDraw(G, B, M, x0, y0, x1, y1, performance.now() / 1000); // what grows, moving
   if (SO && !VR) STK.shadows(G, M, x0, y0, x1, y1); // the stacks' shadows
-  if (!VR) clDraw(G, x0, y0, x1, y1, performance.now() / 1000, 1); // cloud shadows drifting over
+  if (!VR) { const f = wxCloud(); if (f > 0.02) clDraw(G, x0, y0, x1, y1, performance.now() / 1000, f); } // cloud shadows drifting over
   if (turned) { STK.groundEnd(); ground(); if (wvOn) brDrawFloats(B); }
   if (VR) { ctx.fillStyle = '#07090f'; ctx.fillRect(x0 - 8, y0 - 8, x1 - x0 + 16, y1 - y0 + 16); const cv = islRoomCv(VR), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, VR.x, VR.y, VR.w, VR.h);
     if (VR.kind === 'center') { const f = VR.furn[0], set = brSet(113); if (set) { scDraw(ctx, set, 'Idle', B.t, 0, f.x + f.w / 2 + 8, f.y - 1, 1.5); ctx.drawImage(cv, f.cx - 1, f.cy - 4, f.cw + 2, f.ch + 5, f.x - 2, f.y - 8, f.w + 4, f.h + 10); } } // Nurse Chansey, behind her counter
@@ -145,6 +145,7 @@ function brRender(B) {
     ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,' + Math.min(0.85, dangerA * 1.9).toFixed(3) + ')'; ctx.beginPath(); ctx.rect(x0 - 100, y0 - 100, x1 - x0 + 200, y1 - y0 + 200); ctx.moveTo(Z.cx + Z.r, Z.cy); ctx.arc(Z.cx, Z.cy, Z.r, 0, 6.2832, true); ctx.fill('evenodd'); ctx.globalCompositeOperation = 'source-over'; // (the storm bleaches the colour out of whatever it takes)
     ctx.restore(); }
   }
+  if (!VR) { wxDraw(B); if (turned) ground(); else ctx.setTransform(zd, 0, 0, zd, ox, oy); } // rain and strong sun
   { const Z = B.zone, vw = x1 - x0, vh = y1 - y0; if (Z.phase > 0 && !VR) { // the storm's weather lens: rain, lightning at the wall, a dark vignette the deeper you are (the storm is weather, not just a line)
     const dEdge = Math.hypot(B.camX - Z.cx, B.camY - Z.cy) - Z.r, dep = clamp(1 + dEdge / 900, 0, 1) * (Z.phase >= 3 ? 1 : 0.75);
     ltStorm(B, dEdge, dep); if (dEdge > -140) {
@@ -333,7 +334,7 @@ function brRender(B) {
     if (B.wp) brPin(ctx, mX + B.wp.x * ks, mY + B.wp.y * ks, touch ? 3.4 : 4); // your waypoint (since 1.49.0)
     if (me.alive && me.sky !== 1) { const sx = mX + (me.room ? me.room.dx : me.x) * ks, sy = mY + (me.room ? me.room.dy : me.y) * ks, k = (B.t % 50) / 50; ctx.strokeStyle = 'rgba(255,255,255,' + (0.85 - k * 0.85).toFixed(2) + ')'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sx, sy, 5 + k * 7, 0, 6.2832); ctx.stroke(); brMeMark(ctx, sx, sy, mmW < 120 ? 4.2 : 5, me); } // you: a white arrow the way you face, with a ring that grows from it (since 1.59.0 it is not the yellow of the item balls)
     ctx.restore();
-    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1; hudRound(ctx, mmX, mmY, mmW, mmW, 6); ctx.stroke(); brUi(B, mmX - 4, mmY - 4, mmW + 8, mmW + 8, function () { const S0 = BR; if (S0) brMgrOpen(S0, 'map'); }); // a tap or click opens the big map (since 1.49.0)
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1; hudRound(ctx, mmX, mmY, mmW, mmW, 6); ctx.stroke(); wxHud(B, mmX + (touch ? 5 : 3), mmY + (touch ? mmW - 5 : 3), touch ? 27 : 34); brUi(B, mmX - 4, mmY - 4, mmW + 8, mmW + 8, function () { const S0 = BR; if (S0) brMgrOpen(S0, 'map'); }); // a tap or click opens the big map (since 1.49.0)
     if (turnRow) { const ca = Math.cos(B.sa || 0), sa = Math.sin(B.sa || 0), r = touch ? 15 : 17, row = touch, cx0 = land ? vw - 226 - r * 3 : mmX + mmW / 2, gx = row ? cx0 : mmX - r - 12, cY = !row ? mmY + r + 2 : land ? 36 : mmY + mmW + 16 + r; // the stacked view: which way is north, and the buttons that turn the camera (phones: a row under the map, or in landscape left of the pause button; computers: a column beside the map)
       const btn = function (y, d, lab) { const gx = row ? cx0 + d * (r * 2 + 8) : mmX - r - 12; if (row) y = cY; ctx.beginPath(); ctx.arc(gx, y, r, 0, 6.2832); ctx.fillStyle = 'rgba(14,20,40,.82)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.save(); ctx.translate(gx, y); ctx.strokeStyle = '#eaf2ff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, r * 0.48, d > 0 ? -2.6 : -0.54, d > 0 ? 0.54 : 2.6, d < 0); ctx.stroke(); const ex = d > 0 ? r * 0.48 * Math.cos(0.54) : -r * 0.48 * Math.cos(0.54), ey = r * 0.48 * Math.sin(0.54); ctx.fillStyle = '#eaf2ff'; ctx.beginPath(); ctx.moveTo(ex - 4.5, ey - 1); ctx.lineTo(ex + 4.5, ey - 1); ctx.lineTo(ex, ey + 5); ctx.fill(); ctx.restore();

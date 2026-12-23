@@ -316,7 +316,7 @@ const STK = (function () {
   function forget(M, x, y) { const all = SHC.get(M); if (!all) return; const ci = Math.floor(x / ISL_CH), cj = Math.floor(y / ISL_CH); for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) all.delete(j * ISL_NCH + i); } // (a building came down: its shadow goes)
   function shadows(g, M, x0, y0, x1, y1) {
     let all = SHC.get(M); if (!all) SHC.set(M, all = new Map());
-    g.globalAlpha = 0.3;
+    g.globalAlpha = Math.min(0.46, 0.3 * wxShade()); // (since 2.10.0 by the weather)
     for (let cj = Math.max(0, Math.floor(y0 / ISL_CH)); cj <= Math.min(ISL_NCH - 1, Math.floor(y1 / ISL_CH)); cj++) for (let ci = Math.max(0, Math.floor(x0 / ISL_CH)); ci <= Math.min(ISL_NCH - 1, Math.floor(x1 / ISL_CH)); ci++) {
       const key = cj * ISL_NCH + ci; let c = all.get(key);
       if (c === undefined) { c = null; const n = ISL_CH / V, X0 = ci * ISL_CH, Y0 = cj * ISL_CH; let sg = null;
