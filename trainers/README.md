@@ -1,6 +1,6 @@
 # Trainer sprites
 
-The 26 trainers of the Royale: overworld walk and idle sheets, one folder per trainer under `sprite/<dex>/`, shaped like a SpriteCollab Pokémon folder so the game's sprite loader reads them with no special cases. Ids run from 30001 (Pokémon are 1–963, crossover fighters 20001+). `trainers.json` maps each id to its class name, a short name (`slug`) and where on which sheet it came from (`src`); the game holds the same list as `TRAINER` in `js/royale/trainers.js`.
+The 26 trainers of the Royale: overworld walk and idle sheets, one folder per trainer under `sprite/<dex>/`, shaped like a SpriteCollab Pokémon folder so the game's sprite loader reads them with no special cases. Ids run from 30001, clear of the Pokémon's own numbers (1 to 1025) and of 20001 and up, which Pokémon Arena gives its crossover fighters. `trainers.json` maps each id to its class name, a short name (`slug`) and where on which sheet it came from (`src`); the game holds the same list as `TRAINER` in `js/royale/trainers.js`.
 
 ## Source: Gen 4
 

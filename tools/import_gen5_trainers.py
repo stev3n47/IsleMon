@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Slice Gen-5 (BW/B2W2) overworld trainer sprites from the Spriters Resource
+"""SUPERSEDED: the Royale now uses Gen 4 sprites (tools/import_gen4_trainers.py); this built the
+set before them and is kept for reference.
+
+Slice Gen-5 (BW/B2W2) overworld trainer sprites from the Spriters Resource
 sheet into the SpriteCollab-shape per-dex folders our engine already reads.
 
 Input: a single PNG sheet. Output: /trainers/sprite/300xx/{Walk,Idle}-Anim.png

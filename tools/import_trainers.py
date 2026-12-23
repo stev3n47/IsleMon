@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SUPERSEDED: the Royale now uses Gen 5 sprites (tools/import_gen5_trainers.py); this built the
+"""SUPERSEDED: the Royale now uses Gen 4 sprites (tools/import_gen4_trainers.py); this built the
 earlier Gen 3 set and is kept for reference.
 
 Import trainer overworld sprites from the pokeemerald disassembly into

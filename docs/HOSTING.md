@@ -4,7 +4,7 @@ Where the game is served from, what it loads, and what to do if that has to chan
 
 ## How it works
 
-- **This repository is the site.** `index.html`, `js/` and `css/` (about 1.3 MB, near 480 KB compressed), `sw.js`, `assets/` (14 MB, of which 8 MB are music) and `trainers/` (about 170 KB of pictures). There is no build step: GitHub Pages serves the `main` branch as it is (Settings → Pages → Deploy from a branch → `main`, `/ (root)`). `.nojekyll` tells it to leave the files alone.
+- **This repository is the site.** `index.html`, `js/` and `css/` (1.4 MB, about 500 KB compressed), `sw.js`, `assets/` (14 MB, of which 8 MB are music) and `trainers/` (about 170 KB of pictures). There is no build step: GitHub Pages serves the `main` branch as it is (Settings → Pages → Deploy from a branch → `main`, `/ (root)`). `.nojekyll` tells it to leave the files alone.
 - **Sprites, portraits, cries, move sounds and move effects** load live from public archives on `raw.githubusercontent.com`.
 - **Nothing runs on a server.** Friends' matches go from browser to browser ([ONLINE.md](ONLINE.md)); PeerJS's free public server only introduces them.
 
@@ -20,7 +20,7 @@ Where the game is served from, what it loads, and what to do if that has to chan
 
 ## Limits
 
-- **GitHub Pages** has a soft limit of about 100 GB a month. A first visit takes about 0.5 MB from it without music and 2 to 5 MB with it, so that is some 25,000 new players a month. Returning players fetch next to nothing.
+- **GitHub Pages** has a soft limit of about 100 GB a month. On a first visit the start screen takes 1.1 MB from it, more than half of that for its pictures. A first match brings that to about 4.5 MB without sound and 8 to 9 MB with sound and music, so the limit is some 12,000 new players a month. Returning players fetch next to nothing.
 - **`raw.githubusercontent.com` limits each visitor**, not the site. Someone who opens the whole field guide quickly on a first visit can be slowed down: portraits then come late.
 - **PeerJS's public server** is run by volunteers. If it is down, no new rooms can be made. `?peer=` points at a server of your own.
 
@@ -38,6 +38,7 @@ Each has to end in `/`, and the server must allow other sites to read the files 
 sc    credit_names.txt
       sprite/NNNN/AnimData.xml, credits.txt, {Walk,Idle,Attack,Shoot,Charge,Hurt,Sleep,Hop}-Anim.png
       sprite/NNNN/0000/0001/…   (shiny colours)      sprite/NNNN/FFFF/…   (Mega forms)
+      and for the sky taxis' wings: Strike (0006), FlapAround (0018), Hover (0142), Special0 (0149)
       portrait/NNNN/Normal.png
 cry   N.ogg
 mv    <name>.ogg                 every name in MSND_F, js/core/sound.js

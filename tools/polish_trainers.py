@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""SUPERSEDED: written for the Gen 3 trainer set and not used for the current Gen 5 sheets
-(tools/import_gen5_trainers.py). Kept for reference.
+"""SUPERSEDED: written for the Gen 3 trainer set and not used for the current Gen 4 sheets
+(tools/import_gen4_trainers.py). Kept for reference.
 
 Polish every trainer sprite sheet under trainers/sprite/300xx/ in place:
 

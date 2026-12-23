@@ -2,7 +2,7 @@
 
 Every picture, sound and table the game uses, with its source, its licence and what rebuilds it. [HOSTING.md](HOSTING.md) has the bandwidth side.
 
-The game is an unofficial, non-commercial fan project. Sprites, cries and move sounds load live from other people's public archives and stay in the browser for 30 days, so this repository itself holds only about 15 MB.
+The game is an unofficial, non-commercial fan project. Sprites, cries and move sounds load live from other people's public archives and stay in the browser for 30 days, so this repository itself holds only about 16 MB.
 
 ```
 index.html ──loads live──► PMD SpriteCollab (sprites, portraits)      raw.githubusercontent.com
@@ -32,9 +32,9 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `trainers/` | The 26 trainers' overworld sprites. The faces in the rings on the cards, name plates and news are cut from them by the game (`trFace` in `js/royale/trainers.js`) | Gen 4 sheets from The Spriters Resource: 7 classes from Pokémon HeartGold/SoulSilver (ripped by Dragoon), 19 from Pokémon Platinum (ripped by spaceemotion). [trainers/README.md](../trainers/README.md) | Official game sprites, no licence |
 | `assets/arena.png` | The island's trees and boulders (the `hg_` keys of `ATL` in `js/core/assets.js`), the towns' street furniture (`tw_`), our own grass tuft, and the barrels and crates in the towns. The rest of the sheet is Pokémon Arena's scenery, which this game does not draw | Trees and boulders: Pokémon HeartGold/SoulSilver's Route 29, New Bark Town and Olivine City textures, ripped by Kuramapika1 for [The Models Resource](https://www.models-resource.com). Street furniture: drawn for this game with [sprite-gen](https://github.com/aldegad/sprite-gen)'s pixel-draw, and fences and a hedge drawn by hand. Barrels, crates and the other scenery: [Serene Village](https://limezu.itch.io/serenevillagerevamped) by LimeZu and [Pixel Art Top Down Basic](https://cainos.itch.io/pixel-art-top-down-basic) by Cainos | Official game textures (HGSS); CC BY 4.0 (LimeZu); free use, no redistribution of the pack (Cainos) |
 | `assets/br_items.png` | The item icons: Poké Balls, potions, drinks, vitamins, stones, Rare Candy, Link Cable, Key Stone, TMs, held items | Official item sprites from [PokeAPI/sprites](https://github.com/PokeAPI/sprites) | Official art, Nintendo / Creatures / GAME FREAK |
-| `assets/music/` | Eight tracks: town, two battle, two decisive, final, victory, defeat (8 MB) | [16-Bit Fantasy & Adventure](https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack) by Marllon Silva (xDeviruchi), cut at his loop points and re-encoded | Free to use with credit; no redistribution of the pack as it is |
+| `assets/music/` | Eight tracks (8 MB): `town` on the start screen; `battle1` and `battle2` in turn for a match, on Hard `decisive1` and `decisive2`; `victory` and `defeat` at its end. `final` came along with Pokémon Arena's and is not played here | [16-Bit Fantasy & Adventure](https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack) by Marllon Silva (xDeviruchi), cut at his loop points and re-encoded | Free to use with credit; no redistribution of the pack as it is |
 | `assets/sfx/` | 38 short sound effects (1.1 MB): balls, hits by effectiveness, conditions, doors, level-ups, items, menus and the rest. `sfx.json` says which file plays for which sound | [Pokémon Emerald sound effects](https://sounds.spriters-resource.com/game_boy_advance/pokemonemerald/asset/397734/), ripped by iteachvader, and two [HeartGold/SoulSilver jingles](https://sounds.spriters-resource.com/ds_dsi/pokemonheartgoldsoulsilver/asset/393812/), ripped by spaceemotion. Which sound goes with what is Emerald's own choice, from pret/pokeemerald's code (`tools/sfx/map.json`) | Official game audio, no licence |
-| `assets/efk/` | GPU effects for heals, level-ups, Protect and the biggest moments | Sample effects from the [Effekseer](https://effekseer.github.io) editor by NextSoft, tktk, AndrewFM, Pierre and the Effekseer project. [assets/efk/README.md](../assets/efk/README.md) | CC0, credit asked |
+| `assets/efk/` | GPU effects. This game plays three: the heal mat's (`heal`), a knock-out's and an evolution's (`burst`), and a level-up's (`power`, where the pixel effect for it can't play). The rest are Pokémon Arena's, for its ultimates and Protect | Sample effects from the [Effekseer](https://effekseer.github.io) editor by NextSoft, tktk, AndrewFM, Pierre and the Effekseer project. [assets/efk/README.md](../assets/efk/README.md) | CC0, credit asked |
 | `assets/vendor/effekseer/` | The runtime that plays them (EffekseerForWebGL 1.80.8) | Effekseer | MIT |
 | `assets/vendor/pixelfx/` | Code-drawn pixel effects: conditions, speed, pick-ups, level-ups, heals, faints, confetti | [pixelfx](https://github.com/patch-gg/pixelfx) by Patch, parts adapted from Hugo Duprez's Sprite Fusion VFX | MIT. NOTICE.md sits beside it |
 | `assets/vendor/peerjs.min.js` | Rooms and connections between browsers | [PeerJS](https://peerjs.com) 1.5.5 | MIT |
@@ -46,7 +46,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | What | Source |
 |---|---|
 | Types, the type chart, base stats and moves (`DATA` in `js/core/data.js`) | [PokéAPI](https://pokeapi.co) |
-| Level-up learnsets, and the 40 TMs and HMs with who can learn them (`BR_LEARN`, `BR_TMS` in `js/royale/items.js`) | PokéAPI's FireRed/LeafGreen data, with 158 level-up moves from its data on later games |
+| Level-up learnsets, and the 40 TMs and HMs with who can learn them (`BR_LEARN`, `BR_TMS` in `js/royale/items.js`) | PokéAPI's FireRed/LeafGreen data, with 173 level-up moves for 75 Pokémon from its data on later games |
 | Mega forms (`MEGA_T` in `js/core/mega.js`) | PokéAPI, and Sprite Collab's list of forms |
 | Rules borrowed from the games | The Gen 3/4 catch formula with its wobbles, Gen 5's scaled experience formula |
 | The rest of the design | Ours: [GAME.md](GAME.md) |
@@ -88,6 +88,6 @@ Settings → Credits in the game names every source above. Each Pokémon's page 
 
 - The two trainer sheets can't be downloaded by script, so rebuilding `trainers/` needs them fetched by hand.
 - Gen 4 draws swimmers only in the water, so the two Swimmers are stand-ins, and it has no Hex Maniac: she is a hooded HGSS character with long dark hair.
-- Six newer moves are not in PMD Origins, and PMD has nothing for some parts of others (Aeroblast's beam, Earthquake's quake), so a drawn effect plays there.
+- 21 of the 220 moves on the island have no effect of their own in Mystery Dungeon. Plain blows such as Tackle, Headbutt and Peck show the hit spark alone. Powder Snow, Silver Wind, Extrasensory and Secret Power borrow from a move of the same type. Body Slam, Bulldoze, Bounce and Magnitude have a drawn effect, as have the parts of other moves that Mystery Dungeon leaves out, such as Earthquake's quake.
 - `js/core/` can draw the HeartGold/SoulSilver walking Pokémon in place of Sprite Collab's (`BR_OW` in `js/royale/trainers.js`), but their sheets are not in this repository. Pokémon Arena has them in `assets/ow/`.
 - The Cainos and xDeviruchi files are cropped or re-encoded for the game, but anyone can still copy them from a public repository; [HOSTING.md](HOSTING.md) lists the choices.

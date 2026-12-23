@@ -29,7 +29,7 @@ The match runs whole on one machine when you play alone: camera, sounds, tips, t
 | Your trainer, Pokémon, bag and pen, and every hit on them | your own machine: what you dodged on your screen, you dodged |
 | What your moves do to rivals and wild Pokémon | your machine works out the numbers and shows them at once, then tells the host (a *claim*); the host takes them off the real HP |
 | A fight between two people | the one being hit |
-| Whether a ball catches | the host. The ball closes on your screen at once and the host says how often it shakes. If someone else was first you get the ball back |
+| Whether a ball catches | the host. The ball closes on your screen at once, comes down where the host has the Pokémon, and the host says how often it shakes. If someone else was first you get the ball back |
 
 So you move, attack and dodge without any delay, however far away the host is. What you see of the others is late by the time the line takes.
 
@@ -43,7 +43,7 @@ Guests talk only to the host, which passes on what the others should see. A mess
 
 - **Trainers and wild Pokémon** travel as rows of numbers, and only the fields that changed (`rnDiff`, `rnPatch`). Whoever is on a player's screen or just off it is sent 15 times a second (wild ones 10), within about 1,500 px 5 times (wild ones 4), and the other trainers once a second. Wild Pokémon further away than that are not sent at all.
 - **Events** are what can't be a number in a row: a move starts, where a charging one is aimed and when it is called off, a roll, a hit, a grip, a faint, someone is out, items appear and go, a ball is thrown, a building falls, the storm moves on, experience. `RN_EV` lists them all, and `RN_UP` those a host accepts from a guest. A guest may only speak for its own trainer (`rnOwn`), numbers are held to sane limits (`rnN`), and one bad message is skipped, not fatal.
-- **The start.** All build the island from the match number. The host then sends its list of items, rides, landing spots and the airship's path (about 13 KB, `rnSetup`), so a last digit that differs between two browsers' maths can't matter. The island's own sums use `islHyp`, `islSin` and `islCos`, which give the same digits everywhere.
+- **The start.** All build the island from the match number. The host then sends its list of items, rides, landing spots and the airship's path (13 to 14 KB, `rnSetup`), so a last digit that differs between two browsers' maths can't matter. The island's own sums use `islHyp`, `islSin` and `islCos`, which give the same digits everywhere.
 - **The clock.** The host's tick comes with every message; a guest runs up to 10% faster or slower until it agrees, and jumps ahead when it is far behind. One that is far ahead (the host's machine is slow) is never set back, since things that began a moment ago would then lie in the future: it notes how far ahead it is (`RN.sk`, `rnClock`). Times are sent as what is left.
 
 Between messages a puppet walks on the way it was going, and glides to where it was last said to be; it jumps only when that is over 120 px off.
@@ -92,8 +92,8 @@ In node, with 60 to 90 ms each way, and a simple stand-in player each:
 | Match | Result |
 |---|---|
 | 8 people, one 15 s cut, one reload, one page frozen for 12 s, one leaves; played to the end (7 and a half minutes) | the same winner on all seven pages left, no errors |
-| Traffic with 8 people | 4.1 to 6.9 KB/s to each guest, 0.2 to 1.2 KB/s from each |
-| Biggest message | 16 KB (the start, or coming back) |
+| Traffic with 8 people | about 50 KB/s in all: 4 to 7 KB/s to each guest, 0.2 to 1.2 KB/s from each |
+| Biggest message | 18 KB (coming back into a match; the start is 13 to 14 KB) |
 | Work for one tick (1/60 s) | host 1.3 ms, guest 0.4 ms |
 | A host whose machine manages 60% speed | all agree; the guests play on at 90% speed |
 

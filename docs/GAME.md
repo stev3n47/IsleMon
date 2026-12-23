@@ -24,7 +24,7 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 24 trainers, about 15 minutes. You have 100 HP, and so has everyone. Your Pokémon fight for you; at 0 HP you are out, whatever Pokémon you have left.
 
-**The match's number.** One number decides everything that is settled before the first step: the island, the six partners, the 23 rivals with their skill, Pokémon and landing spots, the airship's path, every item ball and what is in it, the 120 or so wild Pokémon that are there from the start, the six storm circles, the supply drops, and the raid with its landing spot. Each of these is drawn from its own stream of random numbers (`brRng`), so changing one, such as fewer rivals, leaves the others as they were. What happens during the match is not repeated. The number is in the corner of the partner card and of the result. SAME MATCH on the result plays it again, and PLAY AGAIN draws a new one.
+**The match's number.** One number decides everything that is settled before the first step: the island, the six partners, the 23 rivals with their skill, Pokémon and landing spots, the airship's path, every item ball and what is in it, the 130 or so wild Pokémon that are there from the start, the six storm circles, the supply drops, and the raid with its landing spot. Each of these is drawn from its own stream of random numbers (`brRng`), so changing one, such as fewer rivals, leaves the others as they were. What happens during the match is not repeated. The number is in the corner of the partner card and of the result. SAME MATCH on the result plays it again, and PLAY AGAIN draws a new one.
 
 **Partners.** Each match offers six partners drawn from its number. They come from 33 first-stage Pokémon that
 
@@ -32,7 +32,7 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 - are about as strong over a match as the classic six (their average base stat total at the middle trainer's level, minute by minute, lies within the classic six's range),
 - learn an attack of their own type of power 75 or more by Lv 35.
 
-Left out all the same: Caterpie, Weedle, Paras and Voltorb, which are weak; Magikarp, which can only splash about until Lv 14; and Eevee, whose stone decides what it becomes. In a set no two share a type, at most two can carry you from the start, and only one of the ten Water types and one of the ten Poison types fits. In 2,000 numbers each Pokémon is offered in 9% to 35% of matches. A line on each card says what it becomes and when, and when it carries you: "→ Charizard at 25 · flies", "→ Machamp at 27 · rides at 20". If no fair set can be drawn, the classic six are offered: Bulbasaur, Charmander, Squirtle, Geodude, Abra and Dratini.
+Left out all the same: Caterpie, Weedle, Paras and Voltorb, which are weak; Magikarp, which can only splash about until Lv 14; and Eevee, whose stone decides what it becomes. In a set no two share a type, at most two can carry you from the start, and only one of the ten Water types and one of the ten Poison types fits. In 2,000 numbers each Pokémon is offered in 9% to 34% of matches. A line on each card says what it becomes and when, and when it carries you: "→ Charizard at 25 · flies", "→ Machamp at 27 · rides at 20". If no fair set can be drawn, the classic six are offered: Bulbasaur, Charmander, Squirtle, Geodude, Abra and Dratini.
 
 **The drop.** The airship crosses the island in about 35 seconds. Its line is on the minimap. Jump when you like, and steer up to about 960 pixels from where you jumped. Click or tap the spot to land on: a dashed line and a target ring show where you are heading, and a dashed ring how far you can still reach. WASD or the stick steer by hand instead.
 
@@ -63,13 +63,13 @@ For your first half minute on the ground no rival starts a fight with you, unles
 
 **Water.** The lighter blue between the beach and the drop-off is shallow. Trainers wade at 72% speed, deeper the further out; Pokémon at 75%, except Water types (full speed) and those that fly or float. In deep water you swim at 55% speed and can't sneak. Rivals cut through the shallows when that saves a good deal of walking.
 
-**Surprises.** About one outdoor item ball in 18 is a Voltorb or Electrode in disguise, which wakes up angry when you touch it.
+**Surprises.** Some four item balls on an island are a Voltorb or Electrode in disguise, which wakes up angry when you touch it. Nearly all of them lie in the open in towns and at landmarks, where about one ball in 17 is one. Indoors there are none.
 
 ## Wild Pokémon
 
 About 190 roam the island once it has filled up, in the long grass, woods, rocks, shore and open water: Kanto species by habitat, some in packs, none right beside a trainer.
 
-**Levels** keep pace with the trainers. A new one is at most 3 levels above the median level of the trainers still standing (4 after about five minutes), and those left far below are cleared away out of sight, a fresh one coming in their place. From the third circle new ones stay close to the trainers' level.
+**Levels** keep pace with the trainers. About half of the new ones come out within 900 pixels of you, from 2 levels below your best Pokémon to 1 above it. While fewer than four fair fights are that close, all of them do, so there is always something to train on. The others are at most 3 levels above the median level of the trainers still standing (4 after about five minutes). Those left far below are cleared away out of sight, a fresh one coming in their place.
 
 **Tempers.** The colour of the level says how one behaves.
 
@@ -92,25 +92,27 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 
 **Party and pen.** Three stay with you, one of them out. With the party full, up to three more catches wait in your pen; with the pen full too, G says so instead of throwing. If the last party Pokémon that could fight faints, the pen's best takes its place by itself. You always keep one Pokémon, and can't let go of the last one that can fight.
 
-**Levels.** Experience follows Gen 5's scaled formula, plus 35%, with half to the bench. Kanto Pokémon evolve at 70% of the games' levels: Charmeleon at 11 and Charizard at 25, Dragonair at 21 and Dragonite at 35. One that needs a stone or a Link Cable in the games also evolves by level (24 for a stone, 27 for a cable), and the item still evolves it at once. Eevee needs a stone, to choose which. In tests the middle trainer reaches Lv 11 to 12 by four minutes, Lv 19 to 22 by eight and Lv 26 to 31 by ten.
+**Levels.** Experience follows Gen 5's scaled formula, plus 35%, with half to the bench. Kanto Pokémon evolve at 70% of the games' levels: Charmeleon at 11 and Charizard at 25, Dragonair at 21 and Dragonite at 35. One that needs a stone or a Link Cable in the games also evolves by level (24 for a stone, 27 for a cable), and the item still evolves it at once. Eevee needs a stone, to choose which. In tests the middle trainer is at about Lv 11 after four minutes, Lv 17 to 21 after eight, Lv 20 to 25 after ten and in the low 30s after twelve.
 
-**Moves.** Every Pokémon starts with the latest four moves of its FireRed/LeafGreen learnset at its level. The learnsets are spaced for a match: each move comes at 70% of its level in the games, and an evolved Pokémon learns each at the earliest level any stage of its line does. 73 Pokémon that went a long time without anything new, or had no strong attack of their own type, also learn moves from later games. So Charizard gets Flamethrower at 22, Venusaur Solar Beam at 32, Golem Earthquake at 25 and Alakazam Psychic at 25. One with fewer than three attacks is topped up to three: a basic move of its own type, then Tackle or Quick Attack.
+**Catching up.** While your best Pokémon is below the middle trainer still standing, you get 10% more experience for each level between, up to double. A Lucky Egg adds half again.
+
+**Moves.** Every Pokémon starts with the latest four moves of its FireRed/LeafGreen learnset at its level. The learnsets are spaced for a match: each move comes at 70% of its level in the games, and an evolved Pokémon learns each at the earliest level any stage of its line does. 75 Pokémon that went a long time without anything new, or had no strong attack of their own type, also learn moves from later games. So Charizard gets Flamethrower at 22, Venusaur Solar Beam at 32, Golem Earthquake at 25 and Alakazam Psychic at 25. One with fewer than three attacks is topped up to three: a basic move of its own type, then Tackle or Quick Attack.
 
 **Learning.** A Pokémon with a free slot learns a level-up move at once. Otherwise a card offers it: choose the move to forget, or skip. It lapses after 15 seconds. Evolving keeps every move, and the new form offers what it knows by that level that the old one could not learn. The card in the corner always says what comes next ("Metal Claw at Lv 9", in gold when it is a new form).
 
-**TMs and HMs.** 40 of them lie in the loot, most often in Marts. Picking one up offers it to whoever in your party can learn it, by the FireRed/LeafGreen lists. It is used up only when a move is learned.
+**TMs and HMs.** There are 40 kinds. About 14 lie in an island's item balls, most often in Marts. Picking one up offers it to whoever in your party can learn it, by the FireRed/LeafGreen lists. It is used up only when a move is learned.
 
 **Held items.** Leftovers, Shell Bell, Quick Claw, Focus Band, Lucky Egg, Sitrus and Lum Berries, and the 18 type boosters. A Pokémon holds one at a time, and releasing it gives the item back.
 
 **Resting.** A Pokémon in its ball, in the party or the pen, heals all the time: 1% of its HP a second while you fight another trainer, 4% once no trainer has fought you for five seconds. A fainted one comes round at 15% after 45 seconds with no trainer fighting you, or with a Revive or at a Center. Wild fights don't count.
 
-**Pokémon Centers.** On the heal mat your party heals and you can't be hurt, for two and a half seconds after as well. Attacking ends it. The mat then needs 40 seconds.
+**Pokémon Centers.** Two seconds on the heal mat heal your party and your pen completely, fainted ones and conditions too, and give you 25 HP. You can't be hurt while it runs, nor for two and a half seconds after. Attacking ends that. After it, no heal mat works for you for 40 seconds.
 
 **You** get back 1 HP a second once you have been out of a fight with trainers for five seconds and are inside the circle. Drinks heal you faster.
 
 ## Items
 
-Item balls lie in towns (Marts lean to balls, Centers to medicine), at landmarks and in the long grass, in three tiers.
+About 220 item balls lie on an island: one in every building, some 45 in the streets and at landmarks, and the rest in the wild, most of them in long grass. Marts lean to balls, Centers to medicine. There are three tiers. Every Gym and every landmark has at least one ball of the best.
 
 | Kind | What there is |
 |---|---|
@@ -118,11 +120,11 @@ Item balls lie in towns (Marts lean to balls, Centers to medicine), at landmarks
 | Medicine | Potion, Super, Hyper and Max Potion, Full Restore, Full Heal, Revive, Max Revive |
 | Drinks, for you | Fresh Water (30 HP), Soda Pop (50), Lemonade (80) |
 | Boosts | X Attack, X Speed, Rare Candy, the six vitamins (10% on one stat, up to three of each; Carbos makes moves recharge faster) |
-| Evolution | four stones, Link Cable, Key Stone |
+| Evolution | Fire, Water, Thunder, Leaf and Moon Stone, Link Cable, Key Stone |
 | The rest | TMs, held items |
 
-- **R heals** what needs it most: a drink first only when you are at 40% HP or less and in the storm; then a Revive for the Pokémon that is out, a status cure, a potion, a Full Heal for confusion, a Revive for the bench, and a drink when your Pokémon need nothing you can give.
-- **X** uses the best item. A tap on any item in the bar uses it.
+- **R heals** what needs it most: a drink first only when you are at 40% HP or less and in the storm; then a Revive for the Pokémon that is out, a status cure, a potion, a Full Heal for confusion or Leech Seed, a Revive for the bench, and a drink when your Pokémon need nothing you can give.
+- **X** uses what helps most just then: a Key Stone with a trainer or the raid close by, an X item in a fight, otherwise a Rare Candy, a vitamin, an X item, or a TM someone can learn. Stones and the Link Cable wait in the bag until you choose who gets them. A tap on any item in the bar uses that one.
 - **Bag full.** When a ball holds something the bag has no room for, a medicine or drink at its limit is used where it really helps, so the new one fits. If nothing can be used, it says what is full and leaves that item for later.
 - **A beaten trainer** drops its whole bag, with a Potion added and, three times in ten, a Revive.
 
@@ -174,14 +176,26 @@ There are fewer as the circles close: 16 rides and 6 taxis at first, then 12 and
 
 ## The storm, supply drops and the raid
 
-**The storm** closes in six circles over about fourteen and a half minutes. The first is marked 65 seconds after take-off. The white ring on the map is where the next one will be. The storm hurts you and the Pokémon you have out, not while you ride.
+**The storm** closes in six circles. The white ring on the map is where the next one will be. Outside the circle the storm takes HP from you, in the saddle and indoors too, and from the Pokémon you have out, except while you ride. Times are from take-off:
+
+| Circle | Marked | Closes | Across | HP a second outside it |
+|---|---|---|---|---|
+| 1 | 1:05 | 4:20 to 5:35 | 7,370 pixels | 1 |
+| 2 | 5:35 | 6:55 to 7:50 | 4,590 | 2 |
+| 3 | 7:50 | 9:00 to 9:50 | 2,620 | 3 |
+| 4 | 9:50 | 10:40 to 11:25 | 1,310 | 5 |
+| 5 | 11:25 | 12:10 to 12:50 | 610 | 8 |
+| 6 | 12:50 | 13:30 to 14:25 | 410 | 12 |
+
+**Overtime** begins at 14:30: the last circle closes to nothing by 16:00, and the storm takes 20 HP a second.
 
 **Supply drops.** Each time circles 3 to 6 are marked, 4, 4, 3 and then 2 supply balls fall inside the next circle, each with a Revive on top of what a Center's ball holds. They show on the map.
 
-**The raid** lands inside the second circle, announced 15 seconds ahead.
+**The raid** is announced when the second circle is marked and lands inside it 15 seconds later, at about 5:50. It is on the map from then on.
 
-- **A legendary bird** in about half the matches: Articuno, Zapdos or Moltres, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health. Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. Beaten, it drops a Master Ball. It leaves trainers five or more levels below it alone, and flies away once the last circles start.
-- **A Pokémon that Mega Evolves** in the others: Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl or Mewtwo. It does nothing until someone comes close or hits it, then changes in front of them. Nothing can hurt it while it does. How hard each move hits was set so that a stand-in player alone, with three Pokémon at the middle level, beats any of them in about six fights of ten; a bird in about three of four. Beaten, it leaves a Master Ball and a Key Stone, kept 15 seconds for whoever did the most damage.
+- **A legendary bird** in about half the matches: Articuno, Zapdos or Moltres, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health. Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. It leaves trainers five or more levels below it alone, and flies away once the last circles start.
+- **A Pokémon that Mega Evolves** in the others: Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl or Mewtwo. It does nothing until someone comes close or hits it, then changes in front of them. Nothing can hurt it while it does. How hard each move hits was set so that a stand-in player alone, with three Pokémon at the middle level, beats any of them in about six fights of ten; a bird in about three of four. Kangaskhan comes 3 levels lower than a bird would, Mewtwo 4. Caught, it turns back into itself and leaves a Key Stone.
+- **The prize** for beating it: a Master Ball, 3 Ultra Balls, 2 Rare Candies and a Max Revive, and a Key Stone from one that Mega Evolved. It is kept 15 seconds for whoever did the most damage, who also gets double experience.
 - **A Key Stone** Mega Evolves your own Pokémon of those seven for 90 seconds: 100 more stat points, and sometimes a new type. The seconds stop while it is in its ball. Three or so also lie in the island's best item balls, and rivals use them too.
 
 ## Rivals
@@ -201,7 +215,7 @@ There are fewer as the circles close: 16 rides and 6 taxis at first, then 12 and
 
 ## The end, and your record
 
-If nobody left has a Pokémon that can fight or a way to get one, sudden death starts after 15 seconds and the storm closes over 30. The last circle is about 410 pixels across. In tests matches end at about 14 to 15 minutes.
+If nobody left has a Pokémon that can fight or a way to get one, sudden death starts after 15 seconds and the storm closes over 30. In tests matches end between 13 and a half and 16 minutes.
 
 When you are out, the camera pulls back over the island and a card shows your place, who knocked you out, KOs, catches, best level and time. Watch the rest, play again, or play the same match again. A knockout names everyone who hurt the trainer in the 15 seconds before.
 
@@ -217,7 +231,7 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **Phone.** The stick moves, a light push sneaks. Tap a move to use it on the nearest target, or drag from it to aim, and back onto it to cancel; two fingers can drag two moves. DODGE, HEAL and RIDE do what they say. Tap the party to switch, hold the one that is out to release it.
 
-**Computer.** WASD, mouse, left and right click or 1 to 4 for moves (hold to repeat), Space rolls, C sneaks, Q and E switch, G throws, R heals, X uses the best item, M rides, Shift locks on, V twice releases, T teaches or takes a move on offer. Tab or I, B and N open the three tabs, Esc pauses, [ and ] turn the camera, the wheel brings it closer.
+**Computer.** WASD, mouse, left and right click or 1 to 4 for moves (hold to repeat), Space rolls, C sneaks, Q and E switch, G throws, R heals, X uses the best item, M rides, Shift locks on, V twice releases, T teaches or takes a move on offer. Tab or I, B and N open the three tabs, Esc pauses, [ and ] turn the camera, the wheel or − and = move it closer and further out.
 
 **Controller.** Any button switches the hints to its own. Left stick moves, right stick aims, RT, LT, X and Y are the moves, A rolls and jumps, B heals, LB and RB switch. D-pad: up throws, down uses an item, left rides, right opens the map. View opens your Pokémon, the right stick locks on, the left stick held sneaks, Menu pauses. In the menus the D-pad moves a gold ring from button to button. It rumbles when you land, are hit, lose a Pokémon or go out.
 
@@ -225,11 +239,11 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **The bag (B).** Six pockets. Choose an item to read what it does and see on whom it would work; the best one is chosen for you. A ball shows the wild Pokémon in reach with the chance to catch each. New finds carry a red NEW tag.
 
-**The map (N).** The whole island on an A to H, 1 to 8 grid: the storm, the circle and the next one, the airship's line, towns, landmarks, Centers, item balls you have seen, rides, taxis, the raid, wild Pokémon close by, and the rivals the minimap would show. Click a spot or a name for a waypoint. Z puts it in the safe zone, H at the nearest Center, C clears it. The minimap shows rivals within about 900 pixels, and everyone once six trainers are left.
+**The map (N).** The whole island on an A to H, 1 to 8 grid: the storm, the circle and the next one, the airship's line, towns, landmarks, Centers, item balls you have seen, rides, taxis, the raid, wild Pokémon close by, and the rivals the minimap would show. Click a spot or a name for a waypoint. Z puts it in the safe zone, H at the nearest Center, C clears it. The minimap shows rivals within about 900 pixels, and everyone once six trainers are left. A fight further off shows for three seconds as a red ring.
 
 **The HUD** draws at 100% on a phone at least 375 pixels wide, smaller on a smaller one down to 80%, and bigger on a large screen up to 150%. HUD SIZE in Settings makes it smaller or larger. A green chip by your card says when R would help, and whom.
 
-**The camera** sits at a whole-pixel scale, CLOSE, MID or FAR.
+**The camera** has three distances, also as CAMERA in Settings. On a computer CLOSE shows about 600 by 340 pixels of the island, FAR about 1150 by 680, and MID lies between them. Each is a whole-pixel scale, so the pixels stay even.
 
 ## How it looks and sounds
 

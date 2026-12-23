@@ -29,7 +29,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Friends in the same match.** One of you makes a room and shares its code. If someone's line drops, a rival plays on for them until they are back.
 - **It plays offline** once you have opened it online.
 
-How all of it works, with the numbers: [docs/GAME.md](docs/GAME.md).
+How all of it works, with the numbers: [docs/GAME.md](docs/GAME.md). Playing with friends: [docs/ONLINE.md](docs/ONLINE.md).
 
 ## Controls
 
