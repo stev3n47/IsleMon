@@ -2,6 +2,17 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.9.0: new raids, and each fights its own way
+
+- **Eight new raids:** Lugia, Ho-Oh, Kyogre, Groudon, Garchomp and Giratina, and Rayquaza and Lucario, which Mega Evolve in front of you. They come twice as often as the thirteen you know.
+- **Every raid has a big attack of its own,** the old ones too. Lugia sends rings of wind across the ground, Kyogre walls of water. Groudon splits the earth in lines, and Ho-Oh rains fire where you stand. Garchomp dives and hunts you with only its fin showing. Rayquaza climbs out of sight and comes down on you. Giratina opens a hole that drags you in. Lucario waits for you to hit it, and strikes back from behind.
+- **You can dodge all of it.** What it is about to hit is marked on the ground first. Walk out of the mark, or roll through.
+- **Then hit back.** Right after its big attack a raid is **wide open:** it stands still for a moment and takes more damage.
+- **Its ordinary moves hurt less.** The big attack is what you need to watch.
+- **Catch one and ride it.** Lugia, Ho-Oh, Rayquaza and Giratina fly, Kyogre swims and Groudon runs. A Key Stone Mega Evolves your own Rayquaza or Lucario.
+- **The Pokédex counts to 409,** and a raid's page says what its big attack is and how to get out of it.
+- Everyone in a room needs this version.
+
 ## 2.8.0: choose who you are
 
 - **Choose your trainer** on the start screen, and see them walk the island there. Eight are yours from the start, and *Anyone* still gives you a new one every match.

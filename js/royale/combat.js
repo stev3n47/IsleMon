@@ -197,9 +197,9 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
   if (mon) {
     if (!out || (!H && (D.z > 6 || (D.act && D.act.k === 'burrow'))) || D.evo) return false;
     if (tgt.wild) { D.nap = 0; if (!src.wild) brWildRile(B, tgt, src, 600); }
-    if (D.guard > 0) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); return true; }
+    if (D.guard > 0) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); if (tgt.raid) sgBack(B, tgt, src); return true; }
     const r = H || brDmg(A, mv, frac, D); if (r.e === 0) { brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return true; }
-    const back = H ? H.back : brBack(D.x, D.y, D.fx, D.fy, ax, ay); let v = H ? H.v : Math.max(1, Math.round(r.v * (back ? 1.5 : 1) * (src.wild && !tgt.wild ? (src.raid ? brRaidDmg(src) : BR_WILD_DMG) : 1))); // a wild Pokemon hits a trainer's a little softer (a raid boss too, since 1.42.0)
+    const back = H ? H.back : !sgNow(src) && brBack(D.x, D.y, D.fx, D.fy, ax, ay); let v = H ? H.v : Math.max(1, Math.round(r.v * (back ? 1.5 : 1) * (src.wild && !tgt.wild ? (src.raid ? brRaidDmg(src) : BR_WILD_DMG) : 1) * sgHurt(tgt))); // a wild Pokemon hits a trainer's a little softer (a raid boss too, since 1.42.0); a raid that is open is hurt more (since 2.9.0)
     if (!tgt.wild && D.hp >= D.mhp * 0.9) v = Math.min(v, Math.max(1, Math.round(D.mhp * BR_ONE_HIT))); // since 1.42.0 nothing knocks a trainer's Pokemon out in one hit from (nearly) full HP: a 4x Water Gun or a raid boss's best did
     const hp0 = D.hp; D.hp = Math.max(0, D.hp - v); D.hit = 8; D.hurtT = 14; brKnock(tgt, D, A, mv, frac, ax, ay);
     if (!src.wild) { const si = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); if (tgt.wild) { tgt.dmg = tgt.dmg || {}; tgt.dmg[si] = (tgt.dmg[si] || 0) + v; tgt.dmgAll = (tgt.dmgAll || 0) + v; } else { tgt.hurtBy = tgt.hurtBy || {}; tgt.hurtBy[si] = B.t; } } // who has been hitting whom: raid catch-share and kill assists both read this
@@ -238,7 +238,7 @@ function brHex(B, src, mv, o, mon, A, H) { // a status shot landing on o's Pokem
 function brStatus(B, D, k, src) {
   if (!k || D.st || D.hp <= 0) return; const im = STIMM[k]; if (im && im.some(function (ty) { return D.m.ty.indexOf(ty) >= 0; })) return;
   D.st = { k: k, t: BR_STT[k], src: src }; brTxt(B, D.x, D.y - 56, STAT[k].n, STAT[k].c, true, D.y); if (brNear(B, D.x, D.y)) sfx('st' + k);
-  if (k === 2 || k === 3) { D.cast = null; if (D.act && D.act.k !== 'air' && D.act.k !== 'leap' && D.act.k !== 'burrow') D.act = null; } // asleep or frozen: a move it was winding up never comes
+  if (k === 2 || k === 3) { D.cast = null; if (D.act && D.act.k !== 'air' && D.act.k !== 'leap' && D.act.k !== 'burrow' && D.act.k !== 'sg') D.act = null; } // (a raid's own attack: sgAct sees it off) asleep or frozen: a move it was winding up never comes
 }
 function brConfuse(B, D, src) { // four seconds of confusion: its aim wanders and a third of its moves hurt itself instead; going back in its ball ends it. Then four seconds it can't be confused again
   if (D.hp <= 0 || D.conf > 0 || D.confNo > B.t) return; D.conf = BR_CONF_T; D.confNo = B.t + BR_CONF_T + BR_CONF_NO; brTxt(B, D.x, D.y - 56, 'CONFUSED', STAT_CNF.c, true, D.y); if (brNear(B, D.x, D.y)) sfx('conf');
@@ -364,7 +364,7 @@ function brFire(B, t, C) {
 }
 function brAct(B, t) { // a move that plays out over several ticks
   const P = t.poke, A = P.act, M = B.map, near = brNear(B, P.x, P.y);
-  if (A.k === 'hold') brHoldAct(B, t, P, A); else if (A.k === 'rage') brRageAct(B, t, P, A); else if (A.k === 'roll') brRlAct(B, t, P, A);
+  if (A.k === 'sg') { sgAct(B, t, P, A); return; } if (A.k === 'hold') brHoldAct(B, t, P, A); else if (A.k === 'rage') brRageAct(B, t, P, A); else if (A.k === 'roll') brRlAct(B, t, P, A);
   else if (A.k === 'flurry') { if (A.t % A.gap === 0) { brMonMove(M, P, P.fx * 5, P.fy * 5); brStrike(B, t, A.mv, 0.45); if (--A.n <= 0) P.act = null; } A.t++; }
   else if (A.k === 'dash') {
     let stop = false; for (let s = 0; s < 3 && !stop; s++) if (!brMonMove(M, P, A.ux * A.sp / 3, A.uy * A.sp / 3)) stop = true; if (B.gz.length) brGzDouse(B, t, A.mv.t, P.x, P.y, 14);
@@ -421,7 +421,7 @@ function brUnderHud(B, x, y) { // (since 1.73.0) is this spot of the island unde
 }
 function brBotFight(B, t, foe) { // pick the best move for the range and fire it, aimed with a little lead and a little error
   const P = t.poke; if (!P || P.hp <= 0 || P.cast || P.act || P.gcd > 0 || (P.st && (P.st.k === 2 || P.st.k === 3))) return;
-  if (foe.hum && !brSeen(B, foe, P.x, P.y - 12, 4)) return; // nothing, wild or trainer, opens fire on you from off your screen (since 1.68.0: on a phone, 1 hit in 11 had), nor since 1.73.0 from under the HUD, where its wind-up and mark are hidden (2-3% of the casts at you had been); since 1.103.0 indoors too, where a Gym is wider than a phone's view
+  if (foe.raid && !t.wild && sgHeld(B, t, foe)) return; if (foe.hum && !brSeen(B, foe, P.x, P.y - 12, 4)) return; // nothing, wild or trainer, opens fire on you from off your screen (since 1.68.0: on a phone, 1 hit in 11 had), nor since 1.73.0 from under the HUD, where its wind-up and mark are hidden (2-3% of the casts at you had been); since 1.103.0 indoors too, where a Gym is wider than a phone's view
   if (foe.hum && !t.wild) { if (!(B.t - (t.meT || -1e9) < 180)) t.meW = B.t + BR_TWARN; t.meT = B.t; if (t.meW > B.t) return; } // (since 1.69.0) a rival turning on you shows a red '!' first, as a wild one does: 1 first shot in 7 came within 0.5 s of it coming on screen
   const tp = brTgtPt(foe), D = foe.poke && foe.poke.hp > 0 ? foe.poke : null, dd = Math.hypot(tp.x - P.x, tp.y - (P.y - 12));
   let best = -1, bs = 0, los = -1; const far = !foe.hum && !brScrAny(B, P.x, P.y - 12, -40); // (since 1.103.0) off your screen, so not drawn, with no mark and a short wind-up

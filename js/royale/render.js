@@ -57,6 +57,7 @@ function brRender(B) {
     const P = o.poke; if (P && !(o.ride && o.alive) && (P.hp > 0 || P.faintT > 0) && Math.abs(P.x - cx) < halfW && Math.abs(P.y - cy) < halfH) ents.push({ e: 2, y: P.y, t: o }); }
   if (!VR) for (let i = 0; i < B.mnts.length; i++) { const W = B.mnts[i]; if (!W.who && !W.away && Math.abs(W.x - cx) < halfW && Math.abs(W.y - cy) < halfH) ents.push({ e: 2, y: W.y, t: W }); } // the rides nobody is on
   if (B.gz.length) { if (turned) ground(); brDrawGz(B, VR, cx, cy, halfW, halfH, ents); } // the patches: their ground here, their flames and puffs in the list
+  if (!VR && B.raid && B.raid.alive && (sgNow(B.raid) || B.raid.sgE) && Math.abs(B.raid.poke.x - cx) < halfW + 400 && Math.abs(B.raid.poke.y - cy) < halfH + 400) { if (turned) ground(); sgDraw(B, B.raid, ents); } // (since 2.9.0) a raid's own attack: its marks, and what comes of them
   if (SO) { for (let i = 0; i < ents.length; i++) { const e = ents[i]; let x, y, k = 0; // stacked: sorted by how far down the turned screen each stands (a model from where it stands)
       if (!e.e) { if (STK.model(e)) { x = STK.footX(e); y = STK.footY(e); } else { x = e.x; y = e.y; } } else if (e.e === 2) { x = e.t.poke.x; y = e.t.poke.y; } else { x = e.t.x; y = e.t.y; if (e.y > y + 5e4) k = 1e9; else if (e.zb) k = e.zb; }
       e._k = sn * (x - cx) + cs * (y - cy) + k; }
@@ -91,7 +92,7 @@ function brRender(B) {
       else if (peek.length && (e.tall || e.k === 'bld')) { const w = islPropW(e), h = islPropH(e); for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.y < e.y - 2 && q.y > e.y - h + 12 && Math.abs(q.x - e.x) < w * 0.5 + 12) { fade = true; break; } } }
       islDrawProp(ctx, e, B.t, fade); continue;
     }
-    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); gzPiece(e); continue; } // a flame or a puff of a patch
+    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
     if (e.e === 2) { const P = e.t.poke; if (turned) up(P.x, P.y); if (B.mntN && B.mntN === e.t) brMntRing(B, P);
       monRow(P, function () { if (e.t.cap) brDrawCap(B, e.t); else { const g = P && P.grip ? brGripped(P) : null; if (g) brGripFx(B, P, g, true); brDrawMon(B, e.t); if (g) brGripFx(B, P, g, false); if (P && P.hp > 0) { if (P.seed) brSeedFx(B, P); if (P.conf > 0) brConfFx(P, B.t); } } }); continue; }
     const t = e.t, set = scGet(t.dex); if (!set) continue; if (turned) up(t.x, t.y); const tdir = turned ? STK.rowFor(t.dir || 0, SA) : t.dir;

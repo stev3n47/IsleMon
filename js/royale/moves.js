@@ -73,8 +73,7 @@ function brGzOut(B, t) { // a rival caught in a patch: after a moment to notice 
 function brRunOut(B, t, G, why) { // it runs straight away from the middle of G (a patch, or a blast about to go off), maybe rolling once
   let dx = t.x - G.x, dy = t.y - G.y, d = Math.hypot(dx, dy); if (d < 8) { dx = t.destX - G.x; dy = t.destY - G.y; d = Math.hypot(dx, dy); if (d < 8) { dx = 1; dy = 0; d = 1; } } const ux = dx / d, uy = dy / d;
   if (!G.rl) G.rl = new Set(); if (!G.rl.has(t)) { G.rl.add(t); if (t.rollCd <= 0 && Math.random() < 0.2 + brTdf(t, 1)) { brRoll(t, ux, uy); return true; } }
-  const sp = 1.74 * brSpd(t), ox = t.x, oy = t.y; if (brTrMove(B.map, t, ux * sp, uy * sp)) brTrMove(B.map, t, -uy * sp, ux * sp); // (a wall in the way: along it)
-  t.vx = t.x - ox; t.vy = t.y - oy; const l = Math.hypot(t.vx, t.vy); if (l > 0.1) { t.fx = t.vx / l; t.fy = t.vy / l; } if (Math.abs(t.vx) > Math.abs(t.vy)) t.dir = t.vx > 0 ? 2 : 6; else t.dir = t.vy > 0 ? 0 : 4; t.step++; t.why = why; return true;
+  brWalkOut(B, t, ux, uy, why); return true;
 }
 function brGzSteer(B, t, ux, uy) { // on its way somewhere, a rival (but a Rookie) goes round a patch it isn't in, not through it
   if (t.tier === 0 || t.ride) return null; const L = B.gz;

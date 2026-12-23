@@ -137,6 +137,7 @@ function gdOpen(m) {
   { const k = brRideKind({ dex: d, m: m }); X('Ride', k ? GD_RIDE[k] : ''); }
   X('Partner', brStartPoolGet().indexOf(d) >= 0 ? 'Can be one of the six you choose from.' : '');
   X('Raid', R === 1 ? 'Lands in the middle of some matches. Beat it for a Master Ball.' : R === 2 ? 'Comes to the middle of some matches and Mega Evolves. With a Key Stone, yours does too, for 90 seconds.' : '');
+  if (R) { const S = SG[R === 2 ? MGA + d : d]; X('Big attack', sgName(S) + ' (as a raid). ' + SG_SAY[S.k] + '.'); }
   box.appendChild(F); GAMES.forEach(function (g) { g.mon(m, box, gdLive); });
   { const L = []; BR_TMS.forEach(function (T, i) { if (brTmOk(d, i)) L.push(BRM[T[1]].n); }); if (L.length) { const p = el('p', 'dwk'); p.appendChild(el('b', '', 'Learns from TMs ')); p.appendChild(document.createTextNode(L.sort().join(', ') + '.')); box.appendChild(p); } }
   { const s = el('div', 'stats2'); ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'].forEach(function (n, i) { const r = el('div', 'stat'), b = el('i'), u = el('u'); u.style.width = Math.min(100, m.st[i] / 1.8) + '%'; b.appendChild(u); r.appendChild(el('span', '', n)); r.appendChild(b); r.appendChild(el('b', '', String(m.st[i]))); s.appendChild(r); }); box.appendChild(s); }

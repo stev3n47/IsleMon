@@ -1,20 +1,24 @@
 'use strict';
 // Royale: Mega Evolution on the island: the Key Stone and the raid that changes in front of you.
 // ===== MEGA EVOLUTION ON THE ISLAND (since 1.127.0) =====
-// In about half the matches the raid is not a legendary bird but one of the seven below. It lands as itself, waits, and Mega Evolves in front of the
+// In about half the matches the raid is not a legendary but one of the nine below. It lands as itself, waits, and Mega Evolves in front of the
 // first person who comes near, or as soon as anyone hits it. Beaten, it leaves a Key Stone beside its Master Ball; caught, it turns back and leaves one
-// too. A Key Stone (a rare find in the best item balls as well) does the same for your own Pokemon of the seven while it is out, for BR_MG_T ticks.
+// too. A Key Stone (a rare find in the best item balls as well) does the same for your own Pokemon of the nine while it is out, for BR_MG_T ticks.
 // P.dex never changes, only P.m, its record: with the Mega's (its .base is the ordinary one) come its stats, types, name and sprites, while what it
 // learns, where it lives and how it carries you stay its own. P.mgT is the time left, counted only while it is out; a raid's is 0, for good. P.evo.mg:
 // it is changing just now, for MG_POP ticks, and nothing can touch it. P.mgB: when its shell burst.
-const BR_MEGA = {}, BR_MG_T = 5400, BR_MG_SEE = 300, BR_MGLV = { 115: 3, 150: 4 }, BR_MGD = { 6: 0.5, 65: 0.34, 80: 0.38, 94: 0.4, 115: 0.36, 142: 0.6, 150: 0.42 }; // each one's moves as a raid (it keeps them once caught); 90 s; how near you must be to see it happen; how many levels lower Kangaskhan and Mewtwo come; how hard each hits (the birds: BR_RAID_DMG): set so that a stand-in player alone, with three Pokemon at the middle level, beats each one in about 6 fights of 10 (a bird in 7 to 8)
+const BR_MEGA = {}, BR_MG_T = 5400, BR_MG_SEE = 300, BR_MGLV = { 115: 3, 150: 4, 384: 5 }, BR_MGD = { 6: 0.27, 65: 0.35, 80: 0.21, 94: 0.21, 115: 0.4, 142: 0.27, 150: 0.43, 384: 0.35, 448: 0.33 }; // each one's moves as a raid (it keeps them once caught); 90 s; how near you must be to see it happen; how many levels lower Kangaskhan and Mewtwo come; how hard each hits (the others: BR_LGD): set so that a stand-in player alone, with three Pokemon at the middle level, beats each one in about 6 fights of 10 (a bird in 7 to 8)
 (function (o) { for (const d in o) BR_MEGA[d] = o[d].map(function (n) { return MOVES.indexOf(MBYN[n]); }); })({
   6: ['Flamethrower', 'Dragon Claw', 'Heat Wave', 'Fire Spin'], 65: ['Psychic', 'Shadow Ball', 'Future Sight', 'Psybeam'], 80: ['Surf', 'Psychic', 'Ice Beam', 'Zen Headbutt'], 94: ['Shadow Ball', 'Sludge Bomb', 'Shadow Punch', 'Confuse Ray'],
-  115: ['Earthquake', 'Stomp', 'Crunch', 'Dizzy Punch'], 142: ['Stone Edge', 'Take Down', 'Wing Attack', 'Ancient Power'], 150: ['Psychic', 'Shadow Ball', 'Ice Beam', 'Swift'] });
+  115: ['Earthquake', 'Stomp', 'Crunch', 'Dizzy Punch'], 142: ['Stone Edge', 'Take Down', 'Wing Attack', 'Ancient Power'], 150: ['Psychic', 'Shadow Ball', 'Ice Beam', 'Swift'],
+  384: ['Dragon Pulse', 'Air Slash', 'Dragon Claw', 'Twister'], 448: ['Aura Sphere', 'Bullet Punch', 'Brick Break', 'Metal Claw'] });
 function brRaidN(B, w) { const d = B.plan.raid ? B.plan.raid.d : 0; return w.raid && d === MGA + w.dex ? d : w.dex; } // the raid's number: from MGA up for one that Mega Evolves
-const BR_LEG_MV = {}; (function (o) { for (const d in o) BR_LEG_MV[d] = o[d].map(function (n) { return MOVES.indexOf(MBYN[n]); }); })({ 243: ['Thunder Shock', 'Spark', 'Bite', 'Thunderbolt'], 244: ['Ember', 'Fire Spin', 'Stomp', 'Flamethrower'], 245: ['Gust', 'Bubble Beam', 'Icy Wind', 'Surf'] }); // (since 2.5.0) Raikou, Entei and Suicune fight as the birds do: what they learn in the end is too much for one trainer
+const BR_LEG_MV = {}; (function (o) { for (const d in o) BR_LEG_MV[d] = o[d].map(function (n) { return MOVES.indexOf(MBYN[n]); }); })({ 243: ['Thunder Shock', 'Spark', 'Bite', 'Thunderbolt'], 244: ['Ember', 'Fire Spin', 'Stomp', 'Flamethrower'], 245: ['Gust', 'Bubble Beam', 'Icy Wind', 'Surf'],
+  249: ['Gust', 'Air Slash', 'Extrasensory', 'Aeroblast'], 250: ['Ember', 'Air Slash', 'Fire Spin', 'Sacred Fire'], 382: ['Water Pulse', 'Bubble Beam', 'Icy Wind', 'Surf'], 383: ['Mud Shot', 'Rock Slide', 'Stomp', 'Earthquake'], 445: ['Dragon Claw', 'Mud Shot', 'Crunch', 'Dragon Rush'], 487: ['Shadow Claw', 'Ominous Wind', 'Dragon Breath', 'Shadow Ball'] }); // (since 2.5.0) Raikou, Entei and Suicune fight as the birds do: what they learn in the end is too much for one trainer
 function brRaidMv(B, P) { return BR_LEG_MV[P.dex] ? BR_LEG_MV[P.dex].slice() : B.plan.raid && B.plan.raid.d === MGA + P.dex ? BR_MEGA[P.dex].slice() : brMovesAt(BYDEX[P.dex], Math.max(P.lv + 10, 50)); } // what a raid fights with
-function brRaidDmg(w) { return w.poke.m.base ? BR_MGD[w.dex] : BR_RAID_DMG; } // how hard a raid hits: what its attacks are multiplied by
+const BR_RHP = { 249: 2.7, 250: 3, 382: 3.2, 383: 3.2, 487: 2.3 }; // a raid has 3.5 times its HP, those that are all HP and armour less, so that no fight drags on
+const BR_LGD = { 144: 0.29, 145: 0.19, 146: 0.2, 243: 0.37, 244: 0.22, 245: 0.23, 249: 0.23, 250: 0.15, 382: 0.16, 383: 0.2, 445: 0.15, 487: 0.18 }; // and how hard each of the others hits: like the numbers of BR_MGD found by letting a stand-in that dodges two of three marks fight each some 130 times (it beats these 3 times of 4, one that Mega Evolved 6 of 10). It is little, move for move: what hurts is the attack that is its own (raid.js)
+function brRaidDmg(w) { return (w.poke.m.base ? BR_MGD : BR_LGD)[w.dex]; } // how hard a raid hits: what its attacks are multiplied by
 function brFlies(P) { return (P.m.base || P.m).ty.indexOf(2) >= 0; }
 function brNm0(P) { return (P.m.base || P.m).name; } // its ordinary name, for the small cards: the sign says the rest
 function brVo(P) { const d = P.m.dex; if (d === P.dex || cries[d]) return d; cryLoad(d); return P.dex; } // whose cry it gives: its Mega form's, once that is in
@@ -25,7 +29,7 @@ function brMgWhy(t, P) { // why a Key Stone would do nothing for P ('' if it wou
   return P.hp <= 0 ? P.m.name + ' has fainted' : P.m.base ? P.m.name + ' has Mega Evolved already' : P.evo ? P.m.name + ' is evolving' : t.ride ? 'Not while it carries you' : ''; }
 function brKeyTip(B, t) { // for your first Key Stone
   const P = t.party.concat(t.pen || []).find(function (p) { return BR_MEGA[p.dex]; });
-  return P ? brKey(B, 'Press X in a fight', 'Use the Key Stone from your bag (View, then RB)', 'Tap the Key Stone in your item bar') + ' and your ' + brNm0(P) + ' Mega Evolves for ' + BR_MG_T / 60 + ' seconds' : 'A Key Stone! It Mega Evolves Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl or Mewtwo: catch one of them'; }
+  return P ? brKey(B, 'Press X in a fight', 'Use the Key Stone from your bag (View, then RB)', 'Tap the Key Stone in your item bar') + ' and your ' + brNm0(P) + ' Mega Evolves for ' + BR_MG_T / 60 + ' seconds' : 'A Key Stone! It Mega Evolves Lucario, Charizard, Alakazam, Gengar and five others: catch one of them'; }
 function brMgWake(B, w) { // the raid stands there as itself until a person close by has it on their screen, or someone hits it. Only once it has Mega Evolved does it pick a fight
   const P = w.poke; w.calmT = Math.max(w.calmT || 0, B.t + MG_POP + 60);
   if (P.hp >= P.mhp && !B.hum.some(function (t) { if (!t.alive || t.sky || t.room) return false; const d2 = (t.x - P.x) * (t.x - P.x) + (t.y - P.y) * (t.y - P.y); return d2 < 110 * 110 || (d2 < BR_MG_SEE * BR_MG_SEE && brSeen(B, t, P.x, P.y - 30, 30)); })) return; w.mgW = 0; brMegaGo(B, w, P); }
@@ -56,7 +60,7 @@ function brMgGlow(B, P, x, y, h) { // motes in the colours of the rainbow rise r
 function brMgWords(B, t, P, lab) { // over the new form: the Mega sign, and its name (a raid's name is on its plate, and the sign above that)
   const u = B.t - P.mgB - 3; if (!(u >= 0 && u < 84)) return; const s = brPk(P), h = ((s && s.h) || 34) * 1.3 * (P.big || 1), q = Math.min(1, u / 9) - 1, k = RMQ.matches ? 1 : 1 + 2.4 * q * q * q + 1.4 * q * q, y = P.y - Math.max(h, t.raid ? brRaidH(P) + 14 : 0) - 24, n = P.m.name.toUpperCase() + '!';
   lab(P.x, P.y, P.x, y); ctx.globalAlpha = u > 72 ? 1 - (u - 72) / 12 : Math.min(1, u / 4); mgSignAt(P.x, y - (t.raid ? 0 : 12), 1.1 * k); if (!t.raid) { ctx.font = '800 14px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#1a1236'; ctx.strokeText(n, P.x, y + 20); ctx.fillStyle = '#ffffff'; ctx.fillText(n, P.x, y + 20); ctx.lineJoin = 'miter'; ctx.textAlign = 'left'; } ctx.globalAlpha = 1; }
-function brRaidH(P) { return 30 * (P.big || 1) + 30; } // how high over its feet a raid's plate is
+function brRaidH(P) { const s = brPk(P); return clamp(((s && s.h) || 34) * 1.3 * (P.big || 1) + 14, 30 * (P.big || 1) + 30, 172); } // how high over its feet a raid's plate is (since 2.9.0 over its head: Lugia had stood in front of it)
 function brMgHue(T) { return RMQ.matches ? '#e6a0ff' : 'hsl(' + T * 2 % 360 + ',95%,70%)'; } // a slow rainbow: the Mega raid's star on the maps, and the Key Stone that would work now
 function brRaidCol(B, T) { return B.raid && brRaidN(B, B.raid) > MGA ? brMgHue(T) : '#ffd23f'; }
 function brRaidMark(B, x, y, r, T) { // the raid's star on the maps. The dark edge keeps it apart from the land and the sea, whatever its colour just then

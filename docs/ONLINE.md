@@ -30,6 +30,7 @@ The match runs whole on one machine when you play alone: camera, sounds, tips, t
 | Your trainer, Pokémon, bag and pen, and every hit on them | your own machine: what you dodged on your screen, you dodged |
 | What your moves do to rivals and wild Pokémon | your machine works out the numbers and shows them at once, then tells the host (a *claim*); the host takes them off the real HP |
 | A fight between two people | the one being hit |
+| A raid's big attack | the host says that it begins, at whom, with which dice, and where each rush, dive or hole is; every machine then plays it out and decides about its own trainer's Pokémon |
 | Whether a ball catches | the host. The ball closes on your screen at once, comes down where the host has the Pokémon, and the host says how often it shakes. If someone else was first you get the ball back |
 
 So you move, attack and dodge without any delay, however far away the host is. What you see of the others is late by the time the line takes.

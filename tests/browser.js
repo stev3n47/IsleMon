@@ -62,7 +62,7 @@ const PARTS = {
   // a computer: the start screen, then a match with keys and mouse
   desk: async function (T) {
     const p = await T.open('desk'), cards = function () { return p.locator('#grid > :not(.hid)').count(); }; await T.film(p, 'isle'); await T.fits(p, 'at 1280'); await T.shot(p, 'start');
-    T.ok(await p.evaluate(function () { return document.title === SITE.name; }), 'the title is not the name'); T.ok(await cards() === 404 + 9, 'the field guide shows ' + await cards() + ' Pokémon and regions'); // (403 on the island, and Mew)
+    T.ok(await p.evaluate(function () { return document.title === SITE.name; }), 'the title is not the name'); T.ok(await cards() === 410 + 9, 'the field guide shows ' + await cards() + ' Pokémon and regions'); // (409 on the island, and Mew)
     await p.fill('#q', 'charma'); T.ok(await cards() === 2, 'searching for charma finds ' + await cards()); await p.locator('#grid > .card:not(.hid)').first().click(); await T.until(p, "a Pokémon's page", function () { return document.querySelector('#detail.open') && /Charmander/.test(document.getElementById('dbox').textContent); }); await sleep(300); await T.shot(p, 'guide');
     await p.keyboard.press('Escape'); await T.until(p, 'its page closes', function () { return !document.querySelector('.sheet.open'); }); await p.fill('#q', '');
     await p.click('#guide .chip:has-text("Paldea")'); T.ok(await p.locator('#grid > .card:not(.hid)').count() === 25 && await p.locator('#grid > .reg:not(.hid)').count() === 1, 'the region Paldea shows ' + await cards()); await p.click('#guide .chip:has-text("All")');
@@ -102,7 +102,7 @@ const PARTS = {
   day: async function (T) {
     const p = await T.open('phone', '&sw=0'), at = function (s) { return p.clock.setFixedTime(new Date(s)); }, card = function () { return p.evaluate(function () { return document.getElementById('today').innerText.replace(/\s+/g, ' '); }); }, show = function () { return p.evaluate(function () { document.dispatchEvent(new Event('visibilitychange')); }); };
     await at('2026-12-23T12:00:00'); await show(); T.ok(await p.evaluate(function () { return brDaySeed(brDayNow()); }) === 1108050062, 'the 23rd of December 2026 has another match than it had'); T.ok(/December 23/.test(await card()) && !/of 24/.test(await card()), "today's card says " + await card());
-    T.ok(await p.evaluate(function () { return document.querySelectorAll('#todayp img').length === 6 && brDexSet().size === 403 && !document.querySelector('#grid.dex'); }), 'not six partners, 403 kinds and a guide in full colour');
+    T.ok(await p.evaluate(function () { return document.querySelectorAll('#todayp img').length === 6 && brDexSet().size === 409 && !document.querySelector('#grid.dex'); }), 'not six partners, 409 kinds and a guide in full colour');
     // plays it, lands, and is out in the place that is asked for, with one wild Pokémon caught
     const play = async function (place, dex) { await p.tap('#todaygo'); await T.until(p, 'the choice of a partner', function () { return BR && BR.ph === 'pick' && BR.t > 30; }); T.ok(await p.evaluate(function () { return BR.day === brDayNow() && BR.seed === brDaySeed(BR.day) && BR.offer.join() === brStartOffer(BR.seed).join(); }), "it is not the day's match"); await T.press(p, 'brPickStarter', true);
       await T.until(p, 'the airship', function () { return BR.ph !== 'pick' && BR.self.party.length === 1; }); T.ok(await p.evaluate(function () { return st.br.dx.indexOf(BR.self.party[0].dex) < 0 || st.br.n > 0; }), 'a partner counts before it has landed');

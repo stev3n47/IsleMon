@@ -83,7 +83,7 @@ For your first half minute on the ground no rival starts a fight with you, unles
 
 About 190 roam the island once it has filled up, in the long grass, woods, rocks, shore and open water, some in packs, none right beside a trainer.
 
-**The mix.** 403 kinds from nine regions live on the islands: the first 151 (but Ditto and Mew) and 254 newer ones, chosen line by line because they grow into something worth having. Each island has its own mix, drawn from the match's number (`brMixOf`): about half the lines, and at least a third of what usually lives in each habitat. So the grass of one match is full of Shinx and Mareep, and of the next one of Fletchling and Rockruff. Where a line parts, as Poliwhirl's or Kirlia's does, a wild one may have gone any of the ways. A wild Eevee from about Lv 24 has evolved into one of its eight.
+**The mix.** 409 kinds from nine regions live on the islands: the first 151 (but Ditto and Mew) and 260 newer ones, chosen line by line because they grow into something worth having. Each island has its own mix, drawn from the match's number (`brMixOf`): about half the lines, and at least a third of what usually lives in each habitat. So the grass of one match is full of Shinx and Mareep, and of the next one of Fletchling and Rockruff. Where a line parts, as Poliwhirl's or Kirlia's does, a wild one may have gone any of the ways. A wild Eevee from about Lv 24 has evolved into one of its eight.
 
 **Levels** keep pace with the trainers. About half of the new ones come out within 900 pixels of you, from 2 levels below your best Pokémon to 1 above it. While fewer than four fair fights are that close, all of them do, so there is always something to train on. The others are at most 3 levels above the median level of the trainers still standing (4 after about five minutes). Those left far below are cleared away out of sight, a fresh one coming in their place.
 
@@ -104,7 +104,7 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 
 **Shiny Pokémon.** About one in 300. It wears its real shiny colours and keeps them when it is caught, sent out, ridden and evolved. Stars circle it and a sound plays when you first see it. It is as strong as any other. Each kind you have had shiny joins your collection in the Pokédex.
 
-**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 403, in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 254 newer ones. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
+**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 409, in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 254 newer ones. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
 
 **Your trainer.** Eight of the 26 are there from the start; each of the others comes at a number of kinds in your Pokédex: 5, 10, 15, 20, 30, 40, 50, 65, 80, 100, 120, 145, 170, 200, 240, 290, 340 and all of them. Which comes when is `BR_WHO_AT` in `who.js`. It is only a look. A match number gives the same rivals with the same Pokémon whoever you are: if one of them looked like you, they take the face you would have had. *Anyone* is the trainer the match gives you, and that can be one you have not unlocked.
 
@@ -182,7 +182,7 @@ About 220 item balls lie on an island: one in every building, some 45 in the str
 
 ## Getting around
 
-**Riding your own.** M climbs onto one of 24 fliers (such as Charizard, Pidgeot, Dragonite, Salamence, Togekiss, Talonflame or Corviknight) to cross anything on the island, onto a Water type or the Dratini line to surf, or onto one of 36 land mounts (such as Arcanine, Rapidash, Luxray, Garchomp, Mamoswine or Lycanroc) to run faster. The filter Rides in the Pokédex shows them all. From the saddle you can't attack, throw balls or go indoors, and any hit knocks you off for five seconds.
+**Riding your own.** M climbs onto one of 28 fliers (such as Charizard, Pidgeot, Dragonite, Salamence, Togekiss, Talonflame or Corviknight) to cross anything on the island, onto a Water type or the Dratini line to surf, or onto one of 37 land mounts (such as Arcanine, Rapidash, Luxray, Garchomp, Mamoswine or Lycanroc) to run faster. The filter Rides in the Pokédex shows them all. From the saddle you can't attack, throw balls or go indoors, and any hit knocks you off for five seconds.
 
 **Rides for anyone.** 16 Pokémon stand about the island, one by the end of each town's main street and the rest in the open. Your own Pokémon rests in its ball meanwhile. A trainer's hit lands on the ride and costs nobody HP: a sturdy one shrugs off the first or the first two, and the next knocks you off. Speeds, with you on foot as 1:
 
@@ -213,10 +213,27 @@ There are fewer as the circles close: 16 rides and 6 taxis at first, then 12 and
 
 **The raid** is announced when the second circle is marked and lands inside it 15 seconds later, at about 5:50. It is on the map from then on.
 
-- **A legendary bird or beast** in about half the matches: Articuno, Zapdos, Moltres, Raikou, Entei or Suicune, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health. Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. It leaves trainers five or more levels below it alone, and flies away once the last circles start.
-- **A Pokémon that Mega Evolves** in the others: Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl or Mewtwo. It does nothing until someone comes close or hits it, then changes in front of them. Nothing can hurt it while it does. How hard each move hits was set so that a stand-in player alone, with three Pokémon at the middle level, beats any of them in about six fights of ten; a legendary in about three of four. Kangaskhan comes 3 levels lower than a legendary would, Mewtwo 4. Caught, it turns back into itself and leaves a Key Stone.
+- **A great Pokémon as it is** in about half the matches: Articuno, Zapdos, Moltres, Raikou, Entei, Suicune, Lugia, Ho-Oh, Kyogre, Groudon, Garchomp or Giratina, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health (the five toughest 2.3 to 3.2 times). Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. It leaves trainers five or more levels below it alone, and flies away once the last circles start.
+- **A Pokémon that Mega Evolves** in the others: Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl, Mewtwo, Rayquaza or Lucario. It does nothing until someone comes close or hits it, then changes in front of them. Nothing can hurt it while it does. Kangaskhan comes 3 levels lower than the others would, Mewtwo 4, Rayquaza 5. Caught, it turns back into itself and leaves a Key Stone.
+- **The eight newer ones** (Lugia, Ho-Oh, Kyogre, Groudon, Garchomp, Giratina, Rayquaza and Lucario) come twice as often as the first thirteen.
+- **How hard each hits** was set so that a stand-in player alone, with three Pokémon at the middle level, who gets out of two marks in three, beats any that Mega Evolves in about six fights of ten and any other in about three of four (`tools/humanbots/raids.js`).
 - **The prize** for beating it: a Master Ball, 3 Ultra Balls, 2 Rare Candies and a Max Revive, and a Key Stone from one that Mega Evolved. It is kept 15 seconds for whoever did the most damage, who also gets double experience.
-- **A Key Stone** Mega Evolves your own Pokémon of those seven for 90 seconds: 100 more stat points, and sometimes a new type. The seconds stop while it is in its ball. Three or so also lie in the island's best item balls, and rivals use them too.
+- **A Key Stone** Mega Evolves your own Pokémon of those nine for 90 seconds: 100 more stat points, and sometimes a new type. The seconds stop while it is in its ball. Three or so also lie in the island's best item balls, and rivals use them too.
+
+**Each raid's big attack.** About every ten seconds a raid that is fighting does the one thing that is its own. Its name comes up in red over its health, and everything it is about to hit is marked first. A mark can be walked out of, and a roll carries you through whatever lands. One that hits takes about a fifth of a full health bar, and never more than three quarters of one. Below 60% health the raid does more of it: another ring, two more lines, a second dive.
+
+| What happens | What to do | Who does it |
+|---|---|---|
+| **Rings** run out from it, each with a gap | Walk to the gap, or roll through | Lugia (Aeroblast), Moltres, Suicune, Kangaskhan |
+| **Walls** cross the ground, each with a gap somewhere else | Get to the gap, or roll through | Kyogre (Origin Pulse), Articuno, Slowbro |
+| **Strikes from above**, where you stand and where you are going | Keep walking, never stop on a mark | Ho-Oh (Sacred Fire), Zapdos, Alakazam |
+| **Lines** fan out and burst from near to far, twice | Stand between them, then move again | Groudon (Precipice Blades), Entei, Aerodactyl |
+| **Rushes** along a marked line, three or four times. Garchomp does it underground, with only its fin showing, and bursts out at the end | Step off the line each time | Garchomp (Dig), Raikou |
+| **A dive.** It rises out of sight, its shadow follows you, then a ring shows where it will land | Get out of the ring | Rayquaza (Dragon Ascent), Charizard |
+| **A hole** opens under you, drags everyone to its middle and bursts | Run outward and roll | Giratina (Shadow Force), Gengar, Mewtwo |
+| **A stance.** It waits, with three Aura Spheres circling it. Whoever hits it is struck from behind | Don't hit it. Wait until it has nothing left | Lucario |
+
+**Wide open.** When it is over, the raid stands still for nearly two seconds (Lucario for almost three if nobody fell for its stance), with stars over its head, and every hit does 35% more. Putting it to sleep or freezing it cuts the attack short and leaves it open too, unless it is out of reach just then. Rivals get out of the way as well as their rank lets them, and the better ones see through Lucario's stance. A Pokémon's page in the Pokédex says what its big attack is.
 
 ## Rivals
 

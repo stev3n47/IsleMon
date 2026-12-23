@@ -71,7 +71,7 @@ function brTell(B, t) { // a wild Pokémon's (since 1.73.0 any but your own) mov
 function brDrawMon(B, t) {
   const P = t.poke, set = brPk(P, t.self ? 2 : true); if (cries[P.m.dex] === undefined) cryLoad(P.m.dex);
   if (!set) { if (P.hp > 0 && !(P.act && P.act.k === 'burrow')) { ctx.globalAlpha = 0.26; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(P.x, P.y, 9, 3.5, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 0.6; ctx.fillStyle = TCOL[P.m.ty[0]] || '#c5cde4'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 12 - P.z, 9, 11, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; } return; } // (since 1.74.0) its sprite not in yet: a shadow and a pale body stand in, and brRender marks its wind-up, so nothing attacks unseen // on screen: fetch its sprite (and cry) ahead of the rest
-  const faintF = P.hp > 0 ? 1 : P.faintT / 30; if (faintF <= 0) return;
+  const faintF = P.hp > 0 ? 1 : P.faintT / 30, SA = t.raid ? sgNow(t) : null; if (faintF <= 0 || (SA && SA.hide)) return; // (since 2.9.0 a raid can be up in the sky or under the ground: sgDraw shows where)
   const bur = P.act && P.act.k === 'burrow', near = brNear(B, P.x, P.y);
   const rd = t.ride && t.alive && t.ride.P === P, sink = !bur && !P.evo && P.z < 3 ? (rd && t.ride.k !== 'land' ? (t.ride.k === 'surf' && islTerAt(B.map, P.x, P.y) <= TT.SHAL ? 7 : 0) : brHovers(P) ? 0 : islSinkPx(B.map, P.x, P.y, Math.min(10, (set.h || 30) * 1.3 * (P.big || 1) * 0.28))) : 0;
   const sy = sink; // in the water: sunk to the waterline
@@ -96,7 +96,7 @@ function brDrawMon(B, t) {
   if (sink) { ctx.globalAlpha = faintF; islWaterline(ctx, P.x, P.y + sy - sink, rd ? 17 : clamp((set.h || 30) * sc * 0.3, 6, 18)); }
   if (P.z < 4 && islTerAt(B.map, P.x, P.y) === TT.TALL) mdFront(ctx, P.x, P.y, 26 * Math.max(1, (P.big || 1) * 0.9));
   pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'front'); if (P.shiny && P.hp > 0) brShineFx(B, P, dX, dY - set.h * sc * 0.5); if (P.m.base && P.hp > 0) brMgGlow(B, P, dX, dY, set.h * sc); const pfx = pfxOn();
-  if (P.guard > 0 && !xGuard('xg' + pk, P.dex, P.x, P.y - P.z)) { const a = 0.35 + Math.sin(B.t * 0.4) * 0.12; ctx.globalAlpha = a * 0.5; ctx.fillStyle = '#bfe6fa'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 14 - P.z, 22, 24, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = a + 0.3; ctx.strokeStyle = '#e8f8ff'; ctx.lineWidth = 2; ctx.stroke(); }
+  if (P.guard > 0 && !SA && !xGuard('xg' + pk, P.dex, P.x, P.y - P.z)) { const a = 0.35 + Math.sin(B.t * 0.4) * 0.12; ctx.globalAlpha = a * 0.5; ctx.fillStyle = '#bfe6fa'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 14 - P.z, 22, 24, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = a + 0.3; ctx.strokeStyle = '#e8f8ff'; ctx.lineWidth = 2; ctx.stroke(); }
   ctx.globalAlpha = 1;
   if (near && P.hp > 0 && P.st && tkN(9) && !pfx) { const k = P.st.k; if (k === 4) emit('fire', P.x, P.y, 14, 1, { spd: 0.4, up: 1, life: 18, s: 4, jx: 14, ty: 9 }); else if (k === 5) emit('magic', P.x, P.y, 12, 1, { spd: 0.4, up: 0.8, life: 22, s: 4, jx: 14, ty: 3 }); else if (k === 1) emit('elec', P.x, P.y, 14, 1, { spd: 0.5, life: 7, jx: 18, jz: 14, s: 3 }); }
   if (near && P.haste > 0 && P.moving && tkN(3) && !pfx) emit('wind', P.x, P.y, 10, 1, { spd: 1, life: 10, jx: 10 });
@@ -178,8 +178,9 @@ function brWildHide(B, ents, lk, cs, sn) { // wild Pokemon standing close togeth
 function brWildTag(B, w, L, bare) { // a wild Pokemon's level under its feet; its health once it is hurt; Zzz while it naps; a raid boss gets a big bar. L(ax, ay) sets the label transform about an anchor. bare: another's label is in the way, so only the '!' and the Zzz
   const P = w.poke, by = P.y + 6; L = L || function () {};
   if (w.raid) { const W = 96, x = P.x - W / 2, y = P.y - brRaidH(P), f = P.hp / P.mhp; L(P.x, y);
-    const nm = P.m.name.toUpperCase(), sb = 'RAID · Lv ' + P.lv + (w.downed ? ' · CATCH IT!' : ''), T = vw < 500 ? [sb, nm] : [nm + ' · ' + sb], z = (B.zoom || 1) * brLabK(B), sx = brW2S(B, P.x, P.y).x; // (since 1.127.0 in two lines on an upright phone, and near the edge of the screen it moves in to stay whole)
-    for (let i = 0; i < T.length; i++) { const m = 6 + pxWide(ctx, T[i], 10) / 2 * z, tx = P.x + (sx > -30 && sx < vw + 30 && m < vw / 2 ? (clamp(sx, m, vw - m) - sx) / z : 0); pxSay(ctx, T[i], '#ffd23f', tx, y - 4 - i * 11, 1, 10); }
+    const nm = P.m.name.toUpperCase(), op = w.openT > B.t && !w.downed, SA = sgNow(w), sb = SA ? sgName(SA.S).toUpperCase() + '!' : 'RAID · Lv ' + P.lv + (w.downed ? ' · CATCH IT!' : op ? ' · HIT IT NOW!' : ''), T = vw < 500 ? [sb, nm] : [nm + ' · ' + sb], z = (B.zoom || 1) * brLabK(B), sx = brW2S(B, P.x, P.y).x; // (since 1.127.0 in two lines on an upright phone, and near the edge of the screen it moves in to stay whole)
+    for (let i = 0; i < T.length; i++) { const m = 6 + pxWide(ctx, T[i], 10) / 2 * z, tx = P.x + (sx > -30 && sx < vw + 30 && m < vw / 2 ? (clamp(sx, m, vw - m) - sx) / z : 0); pxSay(ctx, T[i], SA ? '#ff9a7c' : op ? '#a8f58c' : '#ffd23f', tx, y - 4 - i * 11, 1, 10); } // (its own attack by name, in red, while it is about it)
+    if (w.openT > B.t && P.hp > 0 && !w.downed) sgStars(B, w, P.x, y + 14);
     ctx.fillStyle = 'rgba(16,22,48,.9)'; ctx.fillRect(x - 1, y - 1, W + 2, 8); hpBar(ctx, P, x, y, W, 6, hpCol(f)); if (!w.downed) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + W * 0.3 - 1, y - 3, 2, 12); } // the gold mark: below it, it is down and a ball can catch it (since 1.67.0)
     if (P.conf > 0) { const cx = x + W + 4; ctx.fillStyle = STAT_CNF.c; ctx.fillRect(cx, y - 2, 20, 9); ctx.fillStyle = '#16203a'; ctx.font = '800 7px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(STAT_CNF.n, cx + 10, y + 5); ctx.textAlign = 'left'; } brTagsAt(P, x + W + 4 + (P.conf > 0 ? 22 : 0), y - 2); return; }
   L(P.x, by); ctx.font = '800 8px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(10,14,30,.85)';

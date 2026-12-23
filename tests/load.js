@@ -106,7 +106,7 @@ function load(page) {
     '\n;function* __run() { let r; for (;;) { const c = yield r; try { r = { v: eval(c) }; } catch (e) { r = { e: e, bad: true }; } } } const __g = __run(); __g.next(); return function (c) { return __g.next(c).value; }; })', ctx, { filename: 'game.js' });
   const ev = make.apply(b.w, names.map(function (n) { return b.w[n]; }));
   const run = function (code) { const r = ev(code); if (r.bad) throw r.e; return r.v; };
-  run('vw = 1280; vh = 720; dpr = 1;');
+  run('cv.clientWidth = 1280; cv.clientHeight = 720; resize();'); // (the canvas has a size: without one nothing is ever on the player's screen, and no wild Pokémon and no rival attacks what it cannot see on a screen)
   return { ctx: ctx, run: run, setNow: b.setNow };
 }
 module.exports = { load: load, PAGE: PAGE };

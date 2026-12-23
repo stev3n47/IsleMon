@@ -228,6 +228,7 @@ function brStep(B, inp) {
     if (t.rollT > 0) { t.rollT--; const ox = t.x, oy = t.y, rs = BR_ROLL_SP * (islTerAt(M, t.x, t.y) === TT.SHAL ? 0.8 : 1); islMove(M, t, t.rx * rs, t.ry * rs); t.vx = t.x - ox; t.vy = t.y - oy; t.step++; continue; }
     { const g = brGripped(t.poke); if (g && t.rollCd <= 0 && !t.ride && B.t >= g.rt) { brRoll(t, t.x - g.P.x || 1, t.y - g.P.y); continue; } } // (since 1.122.0) its Pokemon is held: it rolls, once it has had time to see it
     if (B.gz.length && !t.ride && brGzOut(B, t)) continue; // it stands in a patch: out of it first
+    if (B.raid && B.raid.alive && sgAway(B, t)) continue; // (since 2.9.0) a raid's own attack is coming its way
     if (B.boomT > B.t - 3 && !t.ride && brBoomOut(B, t)) continue; // (since 1.125.0) something close by is about to blow up
     if (t.zinT > 0) t.zinT--;
     t.goIn = false; if (t.room) { t.why = 'room'; brBotRoom(B, t); } else { // indoors: its own errand
