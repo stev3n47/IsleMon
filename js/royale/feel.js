@@ -53,7 +53,13 @@ function feelHit(B, A, mv, tgt, mon, v, e, back, ax, ay) { // a hit landed (from
   const o = mon ? tgt.poke : tgt; if (!brNear(B, o.x, o.y)) return; const k = mv.k, me = A === B.self.poke || !!tgt.self, dx = o.x - ax, dy = o.y - ay, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, s = feelOf(o); if (me) FEEL.me = B.t;
   const w = clamp(0.2 + v / Math.max(1, o.mhp) * 1.6 + (e > 1 ? 0.2 : 0) + (back ? 0.15 : 0) + (mv.p >= 90 ? 0.15 : 0), 0.2, 1.2) * (k === 'beam' ? 0.25 : k === 'multi' || k === 'flurry' || k === 'hold' || k === 'rage' ? 0.55 : 1);
   s.sv += 0.06 + 0.16 * w; s.jvx += ux * (1 + 3.4 * w); s.jvy += uy * (0.8 + 2.4 * w); s.jt = k === 'beam' ? 3 : Math.round(5 + 6 * w); mdPush(o.x, o.y, 30 + 22 * w, ux * 3 * w, uy * 2.2 * w, 0.2);
-  if (!me || k === 'beam') return; feelKick(ux, uy, tgt.self ? 2.5 + 4 * w : 1.5 + 4.5 * w); feelHold(24 + 56 * w, 0); }
+  if (!me || k === 'beam') return; feelKick(ux, uy, tgt.self ? 2.5 + 4 * w : 1.5 + 4.5 * w); if (!tgt.self && w > 0.55) buzz(Math.round(8 + 12 * w)); /* (yours went home) */ feelHold(24 + 56 * w, 0); }
+// A phone buzzes in your hand where a controller rumbles (since 2.8.0). It knows only how long, not how strong, so a blow is told by its length: a tap for
+// a light one, longer as it hurts more. Android only: an iPhone lets no page do it. BUZZ in Settings turns it off.
+let buzzT = 0; function buzzOk() { return !!navigator.vibrate && matchMedia('(pointer:coarse)').matches; }
+function buzz(p) { const now = performance.now(), n = Array.isArray(p) ? p.reduce(function (a, b) { return a + b; }, 0) : p; if (!st.buzz || padOn || !BR || !BR.touch || !buzzOk() || (now < buzzT && n < 60)) return; buzzT = now + n + 70; try { navigator.vibrate(p); } catch (e) { } } // (light ones never run into each other: a flurry would be one long hum)
+function brBuzz(ms, lo, hi) { padRumble(ms, lo, hi); buzz(Math.round(ms * (0.12 + 0.3 * lo))); }
+function brBuzzPill() { const b = el('button', 'pill'); b.type = 'button'; b.classList.add('buzzpill'); b.onclick = function () { st.buzz = !st.buzz; save(); brHudPills(); if (st.buzz && buzzOk()) try { navigator.vibrate(40); } catch (e) { } }; return b; }
 function feelKick(ux, uy, a) { if (!feelOn()) return; if (FEEL.kicks.length > 2) FEEL.kicks.shift(); FEEL.kicks.push([ux * a, uy * a, performance.now()]); }
 const FEEL_C = { x: 0, y: 0 };
 function feelCam() { // how far the camera is off its place, in world px: knocked along the blow at once, back in a fifth of a second (by the clock, so it still moves while the frame is held)

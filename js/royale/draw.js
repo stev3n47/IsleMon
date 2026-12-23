@@ -124,7 +124,7 @@ let brDexS = null; function brDexSet() { // the kinds there are to get: all that
   if (brDexS) return brDexS; const S = brDexS = new Set(), add = function (d) { if (S.has(d) || !BYDEX[d]) return; S.add(d); (BR_EVO[d] || []).forEach(function (e) { add(e[0]); }); };
   for (const h in BR_HAB) BR_HAB[h].forEach(function (e) { add(e[0]); }); brStartPoolGet().concat(BR_LEGEND, Object.keys(BR_MEGA).map(Number)).forEach(add); return S; }
 function brDexNew(B, dex) { return brDexSet().has(dex) && st.br.dx.indexOf(dex) < 0 && !brRuleAny(B.rule); } // would this kind be a new one?
-function brDexGot(B, dex) { if (!brDexNew(B, dex)) return false; st.br.dx.push(dex); B.dexN = (B.dexN || 0) + 1; save(); PAGE.shiny(); return true; } // (dexN: how many new ones this match, for the result)
+function brDexGot(B, dex) { if (!brDexNew(B, dex)) return false; st.br.dx.push(dex); B.dexN = (B.dexN || 0) + 1; brWhoGot(B); save(); PAGE.shiny(); return true; } // (dexN: how many new ones this match, for the result)
 function brDexSay() { return st.br.dx.length + ' of ' + brDexSet().size; }
 function brDexSeen(B) { // your partner once you have landed, and what your Pokemon evolve into (a catch says so itself: brCaught)
   const s = B.self; if (s.sky) return; const R = s.party.concat(s.pen || []); for (let i = 0; i < R.length; i++) { const P = R[i]; if (P.dxC === P.dex) continue; P.dxC = P.dex;

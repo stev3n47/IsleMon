@@ -84,7 +84,7 @@ function brLand(B, t) { // touch down on dry land (nudged off water and walls), 
   const H = t.hop; t.hop = null; if (H) t.shieldT = Math.max(t.shieldT || 0, B.t + 60); // off a sky taxi (since 1.121.0): a second's safety, and no new beginner's half minute
   t.sky = 0; t.z = 0; t.vx = t.vy = 0; t.destX = t.x; t.destY = t.y; t.holdT = 30; t.landT = H ? H.landT : B.t; B.all.push(t);
   const P = t.poke; if (P) { P.x = t.x + 18; P.y = t.y + 2; if (!islFree(M, P.x, P.y)) { P.x = t.x; P.y = t.y + 2; } if (brNear(B, P.x, P.y)) { if (H) brBallPuff(P); else pfxPlay('spawn/poof', P.x, P.y + 2); } }
-  if (brNear(B, t.x, t.y)) { feelLand(B, t); emit('dust', t.x, t.y, 2, 8, { spd: 1.2, life: 18, s: 4 }); gsAdd(t.x, t.y, 70, 3); if (t.self) { sfx('land'); B.shake = Math.min(12, B.shake + 5); padRumble(120, 0.5, 0.2); } }
+  if (brNear(B, t.x, t.y)) { feelLand(B, t); emit('dust', t.x, t.y, 2, 8, { spd: 1.2, life: 18, s: 4 }); gsAdd(t.x, t.y, 70, 3); if (t.self) { sfx('land'); B.shake = Math.min(12, B.shake + 5); brBuzz(120, 0.5, 0.2); } }
   if (t.self) { $('battle').classList.remove('brsky'); hc.brMon = -1; if (H) return; brTip(B, 'Walk over the glowing item balls to fill your bag'); brTip(B, brKey(B, 'Press N or click the minimap for the big map: click it to set a waypoint', 'Press right on the D-pad for the big map: X or Y sets a waypoint', 'Tap the minimap for the big map: tap it to set a waypoint'), false, 'map'); }
 }
 function brSkyStep(B, inp) { // the ship flies on; people jump (bots at their spot, you when you press), fall and steer

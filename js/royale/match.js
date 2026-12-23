@@ -34,12 +34,13 @@ function brStart() {
   matchOn(brGame);
   efkLoad(); efkStop(); pfxLoad(); pfxStop(); artImg(BR_IT_URL); for (let i = 0; i < offer.length; i++) { scGet(offer[i], true); brOw(offer[i]); }
   brMix = brMixOf(seed); offer.forEach(function (d) { cryLoad(d); }); // the first cries a match needs: the pick card, and below the raid's (since 1.74.0 asked after the cards' sprites, which come first)
-  const M = islBuild(seed), pool = TRAINER_IDS.slice(), others = [], nt = [], tMix = BR_TIER_MIX[brRuleV(rule, 'diff')] || BR_TIER_MIX.normal; let self = null, selfDex = 0;
+  const M = islBuild(seed), pool = TRAINER_IDS.slice(), others = [], nt = [], tMix = BR_TIER_MIX[brRuleV(rule, 'diff')] || BR_TIER_MIX.normal; let self = null;
   brWith(brRng(seed, 1), function () { for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
-  const H = RN ? RN.H : 1, me = RN ? RN.me : 0; selfDex = pool[me % pool.length]; scGet(selfDex, true); // (online the first H seats are people's, and yours is number me)
+  const H = RN ? RN.H : 1, me = RN ? RN.me : 0; // (online the first H seats are people's, and yours is number me)
   // everyone boards the airship; you choose your partner first (the bots bring their own), then jump when you like
   for (let i = 0, N = brSeats(rule, nf, H); i < N; i++) { const dex = pool[i % pool.length], o = brTrainer(dex, ISL_W / 2, ISL_W / 2); o.ni = i; o.tm = rule.team ? (i >> 1) + 1 : 0; nt.push(o); if (RN && (i < H ? i !== me : !RN.host)) o.net = true; if (i < H) { o.hum = true; o.poke = null; o.party = []; if (i === me) { self = o; o.self = true; } else { o.nick = RN.names[i] || ''; others.push(o); scGet(dex); } continue; }
     let tr = Math.random(); o.tier = 0; for (let k = 0; k < tMix.length; k++) { tr -= tMix[k]; if (tr <= 0) { o.tier = k; break; } } o.swims = o.tier >= 1; o.canRide = o.tier >= 1; others.push(o); scGet(dex); } }); // a mixed lobby: Rookies never swim or mount up
+  brWhoSit(nt, RN ? RN.who : [brWhoMe()]); scGet(self.dex, true); // (since 2.8.0) who you chose to be
   let mates = []; if (lv0 > BR_LV0 || late) { others.forEach(function (o) { if (o.hum) return; o.party = brWith(brRng(seed, 199 + o.ni), function () { return brTeamAt(o.poke.dex, lv0, AT[3]); }); o.poke = o.party[0]; o.pref = brPref(o.poke); }); mates = brWith(brRng(seed, self.ni ? 180 + self.ni : 199), function () { return brTeamAt(offer[0], lv0, AT[3], offer).slice(1); }); mates.concat(late ? others.map(function (o) { return o.poke; }).filter(Boolean) : []).forEach(function (P, i) { scGet(P.dex, i < mates.length); brOw(P.dex); }); } // (since 1.120.0) a match that starts later or higher: everyone's team is as far along, yours too (mates: who comes with the partner you choose)
   const bag0 = BR_BAGS[rule.bag] || (late ? BR_BAGS.late : null); if (bag0) [self].concat(others).forEach(function (t) { t.bag = Object.assign({}, bag0); });
   // The storm: calm for 45 s, then six phases. Each picks a smaller circle inside the current one (centred on land), shows it while it

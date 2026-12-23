@@ -216,9 +216,11 @@ function brRender(B) {
   const nud = brHealNudge(B); if (!!(nud && touch) !== brNudgeCls) { brNudgeCls = !!(nud && touch); $('basic').classList.toggle('nudge', brNudgeCls); } // (since 1.49.0) low on HP with a heal in the bag
   // Player card: you, then your Pokemon with its level, health and experience, and your party under it
   if (me.alive && B.ph !== 'pick') {
-    const tr = TRAINER[me.dex] || {}, hpf = me.hp / me.mhp, X = 16, Y = cardY, W = 300, H = 120;
+    const tr = TRAINER[me.dex] || {}, hpf = me.hp / me.mhp, X = 16, Y = cardY, hc = brHudC(B), W = Math.round(300 - 64 * hc), H = Math.round(120 - 70 * hc); // (hc, since 2.8.0: on a touch screen the card is small while you are under way: see brHudC)
     hudRound(ctx, X, Y, W, H, 12); ctx.fillStyle = 'rgba(14,20,40,.84)'; ctx.fill();
     hudRound(ctx, X, Y, W, 5, 12); ctx.fillStyle = tr.tone || '#ffd23f'; ctx.fill();
+    if (hc > 0) { ctx.save(); hudRound(ctx, X, Y, W, H, 12); ctx.clip(); ctx.globalAlpha = Math.abs(hc * 2 - 1); }
+    if (hc > 0.5) brCardSm(B, me, mp, X, Y, W, fz); else {
     drawPortraitCircle(ctx, me.dex, X + 24, Y + 26, 15);
     ctx.textAlign = 'left'; ctx.font = '800 13px "Trebuchet MS",system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)';
     const nm = 'YOU · ' + (tr.name || 'Trainer'); ctx.strokeText(nm, X + 46, Y + 22); ctx.fillStyle = '#ffd23f'; ctx.fillText(nm, X + 46, Y + 22);
@@ -236,7 +238,7 @@ function brRender(B) {
       if (mp.conf > 0) { const cx = tx + (mp.st ? 34 : 0); hudRound(ctx, cx, py + 19 - fz / 2, 30, 11 + fz, 4); ctx.fillStyle = STAT_CNF.c; ctx.fill(); ctx.fillStyle = '#16203a'; ctx.font = '800 ' + (8 + fz) + 'px system-ui,sans-serif'; ctx.fillText(STAT_CNF.n, cx + 6, py + 27.5 + fz / 4); } brTagsAt(mp, tx + (mp.st ? 34 : 0) + (mp.conf > 0 ? 34 : 0), py + 19 - fz / 2, 34, 11 + fz, 8 + fz);
       const pkf = mp.hp / mp.mhp, bw = W - 84;
       ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(X + 72, py + 35, bw, 11); hpBar(ctx, mp, X + 73, py + 36, bw - 2, 9, hpCol(pkf));
-      ctx.font = '800 ' + (9 + fz) + 'px system-ui,sans-serif'; const hpT = mp.hp > 0 ? 'HP ' + mp.hp + ' / ' + mp.mhp : brHas(me, 'revive') || brHas(me, 'maxrev') ? 'FAINTED · ' + brKey(B, 'press R', 'press B', 'tap HEAL') + ' to revive' : me.sendT > 0 ? 'FAINTED · the next one is coming' : me.party.some(function (p) { return p.hp > 0; }) ? 'FAINTED · ' + brKey(B, 'Q/E or click', 'LB/RB for', 'tap') + ' a Pokémon below' : brPenBest(me) ? 'FAINTED · swap one in: ' + brKey(B, 'Tab', 'View', 'POKÉMON') : brRoundIn(me) ? 'FAINTED · back ' + (B.t - (me.pvpT || -1e9) < BR_REST_T ? brRoundIn(me) + ' s after fights' : 'in ' + brRoundIn(me) + ' s') : 'FAINTED · catch one or find a Center';
+      ctx.font = '800 ' + (9 + fz) + 'px system-ui,sans-serif'; const hpT = brHpTxt(B, me, mp);
       ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(8,12,24,.85)'; ctx.strokeText(hpT, X + 77, py + 44, W - 87); ctx.fillStyle = '#ffffff'; ctx.fillText(hpT, X + 77, py + 44, W - 87); // (since 1.68.0 kept inside the card: on a phone the longest ran off it)
       const lo = mp.lv * mp.lv * mp.lv, hi = (mp.lv + 1) * (mp.lv + 1) * (mp.lv + 1), xf = mp.lv >= BR_LVMAX ? 1 : (mp.xp - lo) / (hi - lo);
       ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(X + 72, py + 51, bw, 5); ctx.fillStyle = '#5ab8ff'; ctx.fillRect(X + 73, py + 52, (bw - 2) * clamp(xf, 0, 1), 3);
@@ -244,7 +246,8 @@ function brRender(B) {
       { const n = brNext(mp), e = n.evo && (!n.mv || n.evo[1] <= n.mv[1]) ? n.evo : null; // (since 1.116.0) what the next levels bring, whichever comes first
         if (e || n.mv) { const x = X + 78 + ctx.measureText('EXP').width, boost = (mp.power > 0 ? 1 : 0) + (mp.haste > 0 ? 1 : 0) + (mp.guard > 0 ? 2 : 0), t = e && !e[1] ? 'Evolving now' : (e ? BYDEX[e[0]].name : BRM[n.mv[0]].n) + ' at Lv ' + (e ? e[1] : n.mv[1]); if (boost < 2) { ctx.fillStyle = e ? '#ffe08a' : '#d5def5'; ctx.fillText(t, x, py + 64); } } }
       if (mp.power > 0 || mp.haste > 0 || mp.guard > 0) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffd23f'; ctx.fillText((mp.power > 0 ? 'ATK↑ ' : '') + (mp.haste > 0 ? 'SPD↑ ' : '') + (mp.guard > 0 ? 'PROTECT' : ''), X + W - 12, py + 64); ctx.textAlign = 'left'; }
-    }
+    } }
+    if (hc > 0) ctx.restore();
     brUi(B, X * hs, Y * hs, W * hs, H * hs, function () {}); brUiBg(B);
     brPartyHud(B, X, Y + H + 6, W, hs);
     if (nud && !touch) { const lb = nud, a = 0.55 + (RMQ.matches ? 0.3 : Math.sin(B.t * 0.22) * 0.45); ctx.font = '900 11px system-ui,sans-serif'; const tw = ctx.measureText(lb).width, cw = tw + 44, cx = X + W + 8, cy = Y + (nud === 'HEAL YOURSELF' ? 14 : 54); // (on a computer a chip says press R; on a phone the HEAL button pulses)
@@ -253,7 +256,7 @@ function brRender(B) {
       brUi(B, cx * hs, cy * hs, cw * hs, 26 * hs, function () { held.brCmd = 'heal'; }); }
   }
   brUi(B, 16 * hs, 18 * hs, alW * hs, 38 * hs, function () {}); brUiBg(B); brUi(B, stX * hs, stY * hs, stW * hs, 38 * hs, function () {}); brUiBg(B);
-  const stZ = B.zone, stormMe = me.alive && !me.sky && B.ph === 'play' && !B.won && stZ.phase > 0 && Math.hypot(stZ.cx - (me.room ? me.room.dx : me.x), stZ.cy - (me.room ? me.room.dy : me.y)) > stZ.r, stormTop = stormMe && touch && narrow && (cardY + 176 + brPtyH(B, hs)) * hs + 34 > vh * 0.5 - 78; // you are in the storm (since 1.69.0); stormTop: a short phone, where the storm warning would sit on your name, so the storm chip says it
+  const stZ = B.zone, stormMe = me.alive && !me.sky && B.ph === 'play' && !B.won && stZ.phase > 0 && Math.hypot(stZ.cx - (me.room ? me.room.dx : me.x), stZ.cy - (me.room ? me.room.dy : me.y)) > stZ.r, stormTop = stormMe && touch && narrow && (cardY + 176 - 110 * (B.hc || 0) + brPtyH(B, hs)) * hs + 34 > vh * 0.5 - 78; // you are in the storm (since 1.69.0); stormTop: a short phone, where the storm warning would sit on your name, so the storm chip says it
   // Storm timer chip, beside the ALIVE chip (under it on narrow screens)
   { const Z = B.zone, sec = Math.max(0, Math.ceil(Z.left / 60)), closing = Z.state === 'shrink' || Z.state === 'over';
     const label = stormTop && Math.floor(B.t / 80) % 2 === 0 ? (Z.state === 'done' || (Z.state === 'over' && Z.r < 30) ? 'NO SAFE ZONE!' : 'IN THE STORM!') : brStormLabel(B); // (a short phone: by turns with the time)
@@ -266,7 +269,7 @@ function brRender(B) {
   // Kill feed with portraits: top right on desktop; on phones beside or under the minimap, or under the card when narrow
   ctx.textAlign = 'left';
   const turnRow = st.stk && !B.vr; // (the stacked view's compass and turn buttons go by the map)
-  const land = touch && !narrow && vh < 500, fX = !touch ? vw - 316 : narrow ? 16 : land ? 316 * hs + 12 : vw - 316, fW = Math.min(300, vw - 32, land ? mmX - 12 - fX : 300), fN = land ? (stormMe ? 1 : 2) : touch ? 3 : 5, fY = !touch ? 24 : narrow ? (cardY + 136 + brPtyH(B, hs) + (me.alive && !me.sky && ((B.ph === 'play' && !B.won) || me.ride || me.party.some(function (p) { return brRideKind(p) && p.hp > 0; })) ? 40 : 0)) * hs : land ? 66 : mmW + 32 + (turnRow && touch ? 48 : 0); /* (under the RIDE button when there is one; under the turn buttons) */
+  const land = touch && !narrow && vh < 500, fX = !touch ? vw - 316 : narrow ? 16 : land ? 316 * hs + 12 : vw - 316, fW = Math.min(300, vw - 32, land ? mmX - 12 - fX : 300), fN = land ? (stormMe ? 1 : 2) : touch ? 3 : 5, fY = !touch ? 24 : narrow ? (cardY + 136 - 70 * (B.hc || 0) + brPtyH(B, hs) + (me.alive && !me.sky && ((B.ph === 'play' && !B.won) || me.ride || me.party.some(function (p) { return brRideKind(p) && p.hp > 0; })) ? 40 * (1 - (B.hc || 0)) : 0)) * hs : land ? 66 : mmW + 32 + (turnRow && touch ? 48 : 0); /* (under the RIDE button when there is one; under the turn buttons) */
   const feedLn = function (f, w) { // a line that does not fit even in small print is broken in two (since 1.127.0: it had been cut short, so where a raid landed was there, but not its prize)
     if (f.lnW === w) return f.ln; const m = f.msg, room = w - 8 - (f.dex ? 32 : 10), wd = function (l) { return ctx.measureText(l).width; }, fit = function (s, L) { ctx.font = '700 ' + s + 'px "Trebuchet MS",system-ui,sans-serif'; return L.every(function (l) { return wd(l) <= room; }); };
     let L = [m], s = fit(12, L) ? 12 : fit(10, L) ? 10 : 0; if (!s) { let cut = 0, bc = 1e9; for (let i = 1; i < m.length; i++) if (m[i] === ' ') { const c = Math.abs(i - m.length / 2) - ('!.:,'.indexOf(m[i - 1]) >= 0 ? 12 : 0); if (c < bc) { bc = c; cut = i; } }

@@ -31,13 +31,13 @@ function brMgWake(B, w) { // the raid stands there as itself until a person clos
   if (P.hp >= P.mhp && !B.hum.some(function (t) { if (!t.alive || t.sky || t.room) return false; const d2 = (t.x - P.x) * (t.x - P.x) + (t.y - P.y) * (t.y - P.y); return d2 < 110 * 110 || (d2 < BR_MG_SEE * BR_MG_SEE && brSeen(B, t, P.x, P.y - 30, 30)); })) return; w.mgW = 0; brMegaGo(B, w, P); }
 function brMegaGo(B, t, P) { // it begins: light is drawn in, and a shell of it closes round the Pokemon
   P.evo = { t: 0, T: MG_POP, to: MGA + P.dex, mg: 1 }; P.cast = P.act = null; P.z = 0; if (t.wild) t.nUp = B.t; brMgFetch(P.dex, !!t.self); if (P.shiny) scGet(MGA + SHI + P.dex, !!t.self);
-  if (brNear(B, P.x, P.y)) { if (!msndPlay('#mega', 'cast')) sfx('charge'); if (t.self) padRumble(600, 0.15, 0.35); }
+  if (brNear(B, P.x, P.y)) { if (!msndPlay('#mega', 'cast')) sfx('charge'); if (t.self) brBuzz(600, 0.15, 0.35); }
   if (t.self) B.feed.push({ msg: P.m.name + ' is reacting to your Key Stone!', col: '#ffe08a', life: 160, dex: t.dex }); }
 function brMgDone(B, t, P) { P.evo = null; brForm(P, true); P.mgT = t.wild ? 0 : BR_MG_T; if (t.wild) t.nUp = B.t; if (P === t.poke) { t.pref = brPref(P); brMgFx(B, t, P); } } // the shell bursts: there it stands
 function brMgFx(B, t, P) { // and what every screen that shows it makes of that
   const G = P.m, c = G.c, x = P.x, y = P.y, near = brNear(B, x, y), s = scGet(G.dex), h = ((s && s.h) || 34) * 1.3 * (P.big || 1); P.mgB = B.t;
   if (near || t.self) B.feed.push({ msg: (t.self || t.wild ? '' : brName(t) + "'s ") + G.base.name + ' Mega Evolved into ' + G.name + '!', col: '#ffe08a', life: 260, dex: t.wild ? null : t.dex });
-  if (!near) return; if (!msndPlay('#mega', 'boom')) sfx('ult'); cry(brVo(P), 1, t.self || t.raid ? 0.5 : 0.3); if (t.self || t.raid) { B.shake = Math.max(B.shake, 12); padRumble(320, 0.9, 0.7); } gsAdd(x, y, 110, 3.5);
+  if (!near) return; if (!msndPlay('#mega', 'boom')) sfx('ult'); cry(brVo(P), 1, t.self || t.raid ? 0.5 : 0.3); if (t.self || t.raid) { B.shake = Math.max(B.shake, 12); brBuzz(320, 0.9, 0.7); } gsAdd(x, y, 110, 3.5);
   vfx.push({ k: 'shock', x: x, y: y, r: 60 + h, life: 22, max: 22, c: c[0], rgb: mgRgb(c[0]) }, { k: 'shock', x: x, y: y, r: 36 + h * 0.7, life: 15, max: 15, c: '#ffffff', rgb: '255,255,255' });
   if (RMQ.matches) return; for (let q = 0; q < 26; q++) { const a = q * 0.2417 + Math.random() * 0.1, w = 1.5 + Math.random() * 2.4, L = 24 + Math.random() * 16; P2({ k: 'debris', x: x + Math.cos(a) * h * 0.4, y: y + Math.sin(a) * h * 0.2, z: h * (0.15 + Math.random() * 0.8), vx: Math.cos(a) * w, vy: Math.sin(a) * w * 0.6, vz: 1.4 + Math.random() * 3, life: L, max: L, s: 2.6 + Math.random() * 2.6, c: q % 3 ? c[q % 2] : MG_RB[q % 6], d: 0 }); } emit('spark', x, y, h * 0.5, 14, { spd: 5, up: 3, life: 16 }); } // (the shell's pieces)
 function brMgEnd(B, t, P) { const n = P.m.name; brForm(P, false); if (t.poke === P) t.pref = brPref(P); brMgOff(B, t, P); if (t.self) B.feed.push({ msg: n + ' turned back into ' + P.m.name, col: '#c5cde4', life: 200, dex: t.dex }); } // its time is up

@@ -213,7 +213,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     if (!H && !(RN && src.net)) brDrain(A, mv, hp0 - D.hp); // (online its own machine does that: rnClaim, rnHitSeen)
     if (mv.ail && D.hp > 0 && Math.random() < mv.ch / 100) brStatus(B, D, mv.ail === 5 && mv.n === 'Toxic' ? 6 : mv.ail, src);
     if (mv.cf && D.hp > 0 && Math.random() * 100 < mv.cf) brConfuse(B, D, src);
-    if (tgt.self) { B.shake = Math.min(14, B.shake + 3); padRumble(70, 0.15, 0.45); if (!src.wild || tgt.room || !brOnScr(B, A.x, A.y, 8)) brUnderAttack(B, A, src); } /* a wild one too when you can't see it (since 1.68.0): an arrow shows where it is */
+    if (tgt.self) { B.shake = Math.min(14, B.shake + 3); brBuzz(70, 0.15, 0.45); if (!src.wild || tgt.room || !brOnScr(B, A.x, A.y, 8)) brUnderAttack(B, A, src); } /* a wild one too when you can't see it (since 1.68.0): an arrow shows where it is */
     if (tgt.self && !src.wild && !B.tipOut && A.lv >= D.lv + 3 && D.hp > 0) { B.tipOut = 1; brTip(B, brName(src) + "'s " + A.m.name + ' is Lv ' + A.lv + ', well above yours. Run! ' + brKey(B, 'Space', 'A', 'DODGE') + ' rolls you out of its shots', 2, '', 240); } // (since 1.69.0) running at once got away 23 of 24 times; standing to fight, 5
     if (D.hp <= 0) brFaint(B, tgt, src);
     const qb = brBldAt(B.map, tgt.x, tgt.y, 26); if (qb) brBldHit(B, qb, Math.round(v * 0.5)); // collateral: walls catch half of what lands beside them
@@ -224,7 +224,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
   const r = H || brDmg(A, mv, frac, null), back = H ? H.back : brBack(tgt.x, tgt.y, tgt.fx, tgt.fy, ax, ay), v = H ? H.v : Math.min(BR_TR_ONE, Math.max(1, Math.round(r.v * (back ? 1.5 : 1))));
   tgt.hp = Math.max(0, tgt.hp - v); tgt.hit = 10; tgt.stagT = 14; brHitFx(B, A, mv, tgt, false, v, 1, back, ax, ay); if (RN) rnHitOut(B, src, A, mv, tgt, false, v, 1, back, ax, ay);
   if (!src.wild) { const si = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); tgt.hurtBy = tgt.hurtBy || {}; tgt.hurtBy[si] = B.t; }
-  if (tgt.self) { B.shake = Math.min(16, B.shake + 7); padRumble(130, 0.55, 0.5); }
+  if (tgt.self) { B.shake = Math.min(16, B.shake + 7); brBuzz(130, 0.55, 0.5); }
   if (tgt.hp <= 0) brElim(B, tgt, src);
   return true;
 }
@@ -261,7 +261,7 @@ function brFaint(B, t, src, boom) {
   brFaintSay(B, t, src, next);
   if (src && src !== t && src.poke) { const n = brXpFor(D.lv, src.poke.lv); brXp(B, src, n); brTeamXp(B, src, n); } // (since 1.68.0 as for a wild one, not half again: the bots took 37-55% of their EXP from each other's Pokémon, and a player who trained on wild ones fell 15 levels behind by 11:00)
   brFaintFx(B, D); if (RN) rnFaint(B, t, src, boom); if (D.m.base) brForm(D, false); // (a Mega form ends as it faints)
-  if (t.self) { B.shake = 14; padRumble(280, 0.8, 0.4); }
+  if (t.self) { B.shake = 14; brBuzz(280, 0.8, 0.4); }
   if (t.hum && src && src !== t && !src.wild) { brMercyGo(B, t, src);
     if (t.self && (B.tipMercy || 0) < 2) { B.tipMercy = (B.tipMercy || 0) + 1; brTip(B, 'Rivals hold fire for a few seconds after beating your Pokémon: run, and ' + brKey(B, 'roll (Space)', 'roll (A)', 'tap DODGE') + ' to get away', 2, '', 240); }
   }
@@ -281,7 +281,7 @@ function brOutSay(B, t, src, storm, L) { // that t is out, and by whom, in the f
   B.feed.push({ msg: storm ? (t.self ? 'The storm got you' : brName(t) + ' lost to the storm') + asN : t.self ? (who ? who + ' eliminated you' : 'You were eliminated') + asN : (who ? who + ' eliminated ' + brName(t) : brName(t) + ' was eliminated') + asN, col: t.self ? '#ff6060' : storm ? '#c98fff' : src && src.self ? '#ffd23f' : '#8fd0ff', life: 240, dex: t.dex }); if (t.tm) brTeamSay(B, t);
 }
 function brElim(B, t, src, storm) { // storm: lost to the storm (since 1.99.0 that comes here too)
-  if (t.self) { B.wp = null; padRumble(450, 1, 0.7); } // (since 1.50.0) your waypoint goes when you are out
+  if (t.self) { B.wp = null; brBuzz(450, 1, 0.7); } // (since 1.50.0) your waypoint goes when you are out
   t.hp = 0; t.alive = false; t.elimT = 45; t.rollT = 0; t.ride = null; if (t.poke) { t.poke.cast = null; t.poke.act = null; t.poke.z = 0; }
   const L = [];
   if (t.hurtBy || t.dotBy) { const HB = Object.assign({}, t.dotBy || {}); if (t.hurtBy) for (const k in t.hurtBy) HB[k] = Math.max(HB[k] === undefined ? -1e9 : HB[k], t.hurtBy[k]); for (const k in HB) { const o = B.tr[+k]; if (o && o !== src && o.alive && B.t - HB[k] < 900) L.push(o); } } // anyone who hurt them in the last 15 s, a hit or their poison, shares the credit
@@ -311,7 +311,7 @@ const BR_CUT_T = 10; // how long after the dart in a close blow still meets a sh
 function brCut(B, p) { // (since 1.113.0) has your Pokemon's close blow met this shot? Any but your own. Only yours cuts: rivals', which swing at you and not at shots, had knocked down one of yours every 50 s or so by luck
   const t = B.self, P = t.poke; if (!t.alive || t === p.own || !P || !(P.cutT > 0) || P.hp <= 0) return false; const dx = p.x - P.x, dy = p.y - (P.y - 12), d = Math.hypot(dx, dy); if (d > P.cutR + p.r) return false;
   let da = Math.abs(Math.atan2(dy, dx) - P.cutA) % 6.2832; if (da > Math.PI) da = 6.2832 - da; if (da > 1.3 && d > 22) return false; // (in front of it, or right on top of it)
-  B.fx.push({ k: 'cut', x: p.x, y: p.y, a: Math.atan2(p.vy, p.vx) + 1.57, c: p.c, life: 12, max: 12 }); emit('spark', p.x, p.y, 2, 7, { spd: 2.6, up: 1.4, life: 16, s: 3, c: p.c }); if (!(P.cutTx > B.t)) { P.cutTx = B.t + 20; brTxt(B, p.x, p.y - 14, 'CUT!', '#ffe08a', true, p.y); } brHitSnd(B, P, null, 'block', 6); padRumble(50, 0.2, 0.3); return true; }
+  B.fx.push({ k: 'cut', x: p.x, y: p.y, a: Math.atan2(p.vy, p.vx) + 1.57, c: p.c, life: 12, max: 12 }); emit('spark', p.x, p.y, 2, 7, { spd: 2.6, up: 1.4, life: 16, s: 3, c: p.c }); if (!(P.cutTx > B.t)) { P.cutTx = B.t + 20; brTxt(B, p.x, p.y - 14, 'CUT!', '#ffe08a', true, p.y); } brHitSnd(B, P, null, 'block', 6); brBuzz(50, 0.2, 0.3); return true; }
 function brStrike(B, t, mv, frac) { // a close blow in an arc in front of the Pokemon
   const P = t.poke, a = Math.atan2(P.fy, P.fx), r = mv.q.range || 58;
   const n = brArea(B, t, mv, frac, P.x + P.fx * 8, P.y + P.fy * 8, r, a, 1.15); if (n && mv.p >= 80) brScar(B, 'crack', P.x + P.fx * r * 0.7, P.y + P.fy * r * 0.7, 22); // (a hard blow that lands cracks the ground: since 1.112.0)

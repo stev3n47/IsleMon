@@ -122,7 +122,7 @@ function brMntTick(B, t) { // on one: it goes where you steer, and your own Poke
 }
 function brMntHit(B, t, src, A, mv) { // a blow at someone on a ride: the ride takes it, and nobody loses HP. A sturdy one shrugs off the first or two; the next knocks you off
   const R = t.ride, P = R.P; src.fightT = src.pvpT = t.fightT = t.pvpT = B.t; brHurtBy(B, t, src, A); if (R.hitT > B.t) return true; R.hitT = B.t + 20; P.hit = 8; P.hurtT = 10; brHitSnd(B, P, mv, 'hit', 6); // (a flurry or a beam counts once every third of a second)
-  if (t.self) { B.shake = Math.min(14, B.shake + 3); padRumble(70, 0.15, 0.45); } if (R.grit > 0) { R.grit--; brTxt(B, t.x, t.y - 58 - brRideLift(t), 'SHRUGS IT OFF', '#ffe08a', true, t.y); } else brDismount(B, t, 1);
+  if (t.self) { B.shake = Math.min(14, B.shake + 3); brBuzz(70, 0.15, 0.45); } if (R.grit > 0) { R.grit--; brTxt(B, t.x, t.y - 58 - brRideLift(t), 'SHRUGS IT OFF', '#ffe08a', true, t.y); } else brDismount(B, t, 1);
   return true;
 }
 // ---- the sky taxis: the big map picks where, then you are up there (t.sky 3) until it sets you down or you jump ----

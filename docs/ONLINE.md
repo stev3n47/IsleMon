@@ -68,12 +68,12 @@ A room is separate from its matches (`ROOM`, functions `rm…` in `js/royale/roo
 
 | From | Message | Meaning |
 |---|---|---|
-| guest | `hi` | version, name, and the pass of a seat if it has one |
+| guest | `hi` | version, name, trainer, and the pass of a seat if it has one |
 | guest | `on` / `out` | in the match that began / back in the room |
-| guest | `name`, `gone`, `bye`, `ping` | a new name; the page is closing or reloading; leaving for good; still here |
+| guest | `name`, `gone`, `bye`, `ping` | a new name or trainer; the page is closing or reloading; leaving for good; still here |
 | host | `no` | `full`, `version` (both must run the same), or `moved` (another tab has the seat) |
 | host | `room` | who is there, the rules, whether a match is on |
-| host | `go` | a match begins (or you are let back in): its number, rules, names |
+| host | `go` | a match begins (or you are let back in): its number, rules, names, trainers |
 | host | `bye`, `ping` | the room is closed; still here |
 
 A guest who hears nothing for 5 seconds in a match (12 in the room) tries a new line and keeps the old one until the new one answers. It gives up after a minute. The host drops a guest who has been silent for 15 seconds.

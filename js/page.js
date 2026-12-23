@@ -7,7 +7,7 @@ function lobbyDraw() { // after a match, and as the page opens
   $('steps').classList.toggle('hid', R.n > 0); r.classList.toggle('hid', !R.n); r.textContent = '';
   if (R.n) { out('Best place', '#' + R.best, R.best === 1 ? 'w' : ''); out(R.w === 1 ? 'Win' : 'Wins', R.w, R.w ? 'w' : ''); out('Played', R.n); out('KOs', R.k); out('Caught', R.c); out('Pokédex', R.dx.length); r.lastElementChild.querySelector('dd').appendChild(el('small', '', '/' + brDexSet().size)); }
   { const Q = R.q; $('brqks').textContent = '12 trainers in one circle, about 6 minutes.' + (Q.n ? ' Best #' + Q.best + (Q.w ? ', ' + plur(Q.w, 'win') : '') + ' in ' + plur(Q.n, 'match', 'matches') + '.' : ''); }
-  dayDraw(); gdMark();
+  dayDraw(); gdMark(); whoCard();
 }
 let dayOn = 0; function dayDraw() { // the card of today's match: its six partners, and how your first try went (since 2.4.0)
   const n = brDayNow(), D = st.br.day, had = !!D && D.d === n; $('todayd').textContent = brDayName(n);
@@ -15,6 +15,27 @@ let dayOn = 0; function dayDraw() { // the card of today's match: its six partne
   $('todays').textContent = had ? 'Your first try is the one that counts. Play it again if you like: a new one comes at midnight.' : 'The same island for everyone, new every day. Pick one of these six and see how far you get.';
   $('todayr').classList.toggle('hid', !had); if (had) { const t = brResTxt(D.p, BR_ROSTER, D.k, D.c, D.s), i = t.indexOf(' · '); $('todayn').textContent = t.slice(0, i); $('todayk').textContent = t.slice(i + 3); }
 }
+// ===== WHO YOU ARE (since 2.8.0): your trainer walks the island on their card; the sheet behind it is the game's (js/royale/who.js) =====
+function whoCard() {
+  const w = brWhoMe(), nx = brWhoNext(), N = brWhoNew(), n = st.br.dx.length; $('whon').textContent = w ? TRAINER[w].name : 'Anyone'; $('who').style.setProperty('--c', w ? TRAINER[w].tone : '#8fd0a0'); $('who').classList.toggle('new', N.length > 0);
+  $('whos').textContent = N.length ? 'New: ' + N.slice(0, 2).map(function (d) { return TRAINER[d].name; }).join(' and ') + (N.length > 2 ? ' and ' + (N.length - 2) + ' more' : '') + '!' : nx ? TRAINER[nx[1]].name + ' comes at ' + plur(brWhoAt(nx[1]), 'kind') + ' in your Pokédex. You have ' + n + '.' : 'All 26 are here.'; whoStage.w = w; whoRun(); }
+const whoStage = { w: 0, on: false, raf: 0, f: -1 }; // who walks there (0: one after another), whether it can be seen, the last picture drawn
+function whoRun() { { const c = $('whoc'), w = innerWidth >= 700 ? 240 : 96; if (c.width !== w) c.width = w; } if (!whoStage.raf && whoStage.on) whoStage.raf = requestAnimationFrame(whoStep); whoStage.f = -1; }
+function whoStep(now) { const S = whoStage, f = Math.floor(now / 83); S.raf = S.on && !game() && !document.hidden ? requestAnimationFrame(whoStep) : 0; if (f === S.f || !S.raf) return; if (RMQ.matches && S.f >= 0 && S.still) return; S.f = f; S.still = whoScene($('whoc').getContext('2d'), RMQ.matches ? 40 : f, S.w); } // (12 pictures a second, as pixel art moves; one, and then it rests, for who asked for less motion)
+function whoScene(g, f, w) { // sky, sea, hills, trees and grass go by at their own pace while they walk
+  const W = g.canvas.width, H = 60, sp = W / 96, px = function (c, x, y, a, b) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); }, md = function (v, m) { return ((v % m) + m) % m; };
+  px('#8fd3f5', 0, 0, W, 14); px('#a9e0f7', 0, 14, W, 8); px('#c8eefa', 0, 22, W, 6);
+  for (let i = 0; i < 3 * sp; i++) { const x = md(i * 47 - f * 0.12, 47 * Math.ceil(3 * sp)) - 24, y = 5 + i * 5 % 9; px('#ffffff', x, y + 2, 18, 3); px('#ffffff', x + 4, y, 8, 3); px('#dff4fc', x + 1, y + 5, 14, 1); }
+  px('#3f8fd0', 0, 28, W, 5); for (let i = 0; i < 6 * sp; i++) px('#9fd8f5', md(i * 19 - f * 0.3, 19 * Math.ceil(6 * sp)) - 6, 29 + i % 3, 5, 1);
+  for (let x = 0; x < W; x++) { const u = x + f * 0.4, h = 5 + Math.sin(u * 0.07) * 4 + Math.sin(u * 0.19 + 1) * 1.6; px('#5fae6a', x, 34 - h, 1, h + 6); px('#7cc77e', x, 34 - h, 1, 1); }
+  for (let i = 0; i < Math.ceil(5 * sp); i++) { const x = md(i * 29 - f * 0.9, 29 * Math.ceil(5 * sp)) - 20, k = i % 2; px('#5a3b28', x + 5, 33, 3, 8); for (let r = 0; r < 6; r++) { const a = [5, 9, 11, 13, 13, 9][r]; px(['#7fd06a', '#5cb457', '#479c4e', '#3b8746', '#2f7340', '#276338'][r], x + 6.5 - a / 2, 20 + k * 2 + r * 2.4, a, 3); } }
+  px('#66b552', 0, 40, W, 20); px('#79c75f', 0, 40, W, 2); px('#d9bd84', 0, 49, W, 7); px('#c7a66d', 0, 55, W, 1); px('#e8d09c', 0, 49, W, 1);
+  for (let i = 0; i < 9 * sp; i++) { const x = md(i * 13.7 - f * 1.5, 13.7 * Math.ceil(9 * sp)) - 5, y = 43 + i * 7 % 5; px('#3f9145', x, y, 1, 3); px('#4fa24d', x + 2, y - 1, 1, 4); px('#3f9145', x + 4, y, 1, 3); if (i % 3 === 0) { px(['#ffd23f', '#ff8ab0', '#ffffff'][i / 3 % 3], x + 2, y - 2, 2, 2); } px('#c2a067', md(i * 23 - f * 1.5, 23 * Math.ceil(9 * sp)), 51 + i % 4, 2, 1); }
+  const one = function (d, x) { const set = scGet(d, true); if (!set) return false; px('rgba(40,50,30,.28)', x - 7, 53, 14, 2); px('rgba(40,50,30,.28)', x - 5, 52, 10, 4); const n = set.an.Walk ? 'Walk' : 'Idle'; g.imageSmoothingEnabled = false; scDraw(g, set, n, f * 5, 2, Math.round(x), 54, 1); if (f % 5 === 0) S0.push([x - 5, 54, f]); return true; }, S0 = whoStage.dust || (whoStage.dust = []);
+  let ok = true; if (w) ok = one(w, W / 2); else for (let i = 0, m = Math.ceil(2 * sp), T = 64 * m; i < m; i++) { const q = f * 0.9 + i * 64, n = Math.floor(q / T), L = TRAINER_IDS; ok = one(L[(n * 7 + i * 5) % L.length], md(q, T) - 16) && ok; } /* (anyone: they pass one after another) */
+  while (S0.length && f - S0[0][2] > 5) S0.shift(); S0.forEach(function (s) { const a = f - s[2]; if (a >= 0) px('rgba(240,222,180,' + (0.8 - a * 0.14).toFixed(2) + ')', s[0] - a * 1.6, s[1] - a * 0.6, 2, 2); });
+  for (let i = 0; i < 6 * sp; i++) { const x = md(i * 21 - f * 2.4, 21 * Math.ceil(6 * sp)) - 6; px('#2f7d3c', x, 57, 1, 3); px('#3f9145', x + 1, 55, 1, 5); px('#58ad4f', x + 3, 56, 1, 4); px('#2f7d3c', x + 5, 57, 1, 3); }
+  return ok; }
 function diffDraw() {
   const d = $('diffrow'); d.textContent = '';
   ['easy', 'normal', 'hard'].forEach(function (k) { const b = el('button', st.diff === k ? 'on' : '', cap(k)); b.type = 'button'; b.setAttribute('aria-pressed', st.diff === k ? 'true' : 'false'); b.onclick = function () { st.diff = k; save(); diffDraw(); $('diffrow').children[['easy', 'normal', 'hard'].indexOf(k)].focus({ preventScroll: true }); }; d.appendChild(b); });
@@ -129,6 +150,6 @@ function gdLoop(now) { // the moving pictures on the open page; it stops when th
 function howNav() { // the sections of How to play, one tap each
   const n = $('howto'); [].forEach.call($('how').querySelectorAll('section'), function (s) { const b = el('button', '', s.querySelector('h3').textContent); b.type = 'button'; b.onclick = function () { s.scrollIntoView({ block: 'start', behavior: RMQ.matches ? 'auto' : 'smooth' }); }; n.appendChild(b); }); }
 
-$('todaygo').onclick = brDayGo; $('brqk').onclick = brQuickGo; $('todaysh').onclick = function () { brDayShare(this); }; document.addEventListener('visibilitychange', function () { if (!document.hidden && !game()) dayDraw(); }); // (a page left open overnight shows the new day)
-PAGE.first = 'brgo'; PAGE.back = lobbyDraw; PAGE.shiny = gdMark;
-pageStart(function () { $('skipb').onclick = function () { $('brgo').focus(); }; lobbyDraw(); diffDraw(); howNav(); gdBuild(); filmStart(); music('town'); });
+$('whogo').onclick = whoOpen; $('todaygo').onclick = brDayGo; $('brqk').onclick = brQuickGo; $('todaysh').onclick = function () { brDayShare(this); }; document.addEventListener('visibilitychange', function () { if (!document.hidden && !game()) { dayDraw(); whoRun(); } }); // (a page left open overnight shows the new day)
+PAGE.first = 'brgo'; PAGE.back = lobbyDraw; PAGE.shiny = function () { gdMark(); if (!game()) whoCard(); };
+pageStart(function () { $('skipb').onclick = function () { $('brgo').focus(); }; lobbyDraw(); diffDraw(); howNav(); gdBuild(); filmStart(); if (window.IntersectionObserver) new IntersectionObserver(function (es) { whoStage.on = es[es.length - 1].isIntersecting; whoRun(); }).observe($('who')); else { whoStage.on = true; whoRun(); } music('town'); });

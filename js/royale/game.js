@@ -83,7 +83,7 @@ function brBind() {
   { let wAcc = 0, wT = 0, wLock = 0; cv.addEventListener('wheel', function (e) { if (!BR || paused || BR.mgr) return; e.preventDefault(); const now = performance.now(); if (now < wLock) return; if (now - wT > 300) wAcc = 0; wT = now; wAcc += e.deltaY * (e.deltaMode === 1 ? 40 : 1); // the wheel: one camera step per notch (a trackpad's flick adds up to one)
     if (Math.abs(wAcc) >= 60) { brCamStep(BR, wAcc < 0 ? 1 : -1); wAcc = 0; wLock = now + 280; } }, { passive: false }); }
   window.addEventListener('gamepadconnected', function () { if (BR && BR.ph === 'play') brTip(BR, 'Controller ready: left stick moves, right stick aims, RT LT X Y are your moves, A rolls, B heals', true); });
-  const sr = $('setrow'); if (GAMES.length > 1) sr.appendChild(el('h3', 'setsub', 'ROYALE')); sr.appendChild(brViewPill()); sr.appendChild(brCamPill()); sr.appendChild(brHudPill()); // Settings: the view (stacked, since 1.37.0, or flat), the camera's distance, the size of the HUD (since 1.51.0)
+  const sr = $('setrow'); if (GAMES.length > 1) sr.appendChild(el('h3', 'setsub', 'ROYALE')); sr.appendChild(brViewPill()); sr.appendChild(brCamPill()); sr.appendChild(brHudPill()); if (buzzOk()) sr.appendChild(brBuzzPill()); // Settings: the view (stacked, since 1.37.0, or flat), the camera's distance, the size of the HUD (since 1.51.0)
   { const row = $('pzset'), b = brHudPill(), v = brViewPill(), c = brCamPill(), s = el('button', 'pill on', 'SHARE THIS MATCH'); b.id = 'pzhud'; v.id = 'pzview'; c.id = 'pzcam'; s.id = 'pzshare'; s.type = 'button'; s.onclick = function () { brShOpen(true); }; [b, v, c, s].forEach(function (q) { q.classList.add('inbr'); row.appendChild(q); }); brHudPills(); } // and on its pause card (VIEW and CAMERA too since 1.62.0: Settings cannot be opened mid-match)
   $('brgo').onclick = function () { brLaunch(); }; bindBrSheet(); bindRoom(); brgoSub(); }
 let quitArm = 0;
@@ -117,7 +117,7 @@ const brGame = addGame({
   saved: function (v) { return !!v.br && typeof v.br === 'object'; }, sum: function (v) { const r = v.br || {}; return plur(cnt(r.n), 'Royale match', 'Royale matches') + ' (' + plur(cnt(r.w), 'win') + ')' + (Array.isArray(r.dx) && r.dx.length ? ', ' + r.dx.length + ' in the Pokédex' : ''); }
 });
 ROOMS.royale = { open: function (v) { rmOpen(); $('rmcode').value = rmCodeIn(v); rmJoin(v); }, due: function () { return !!rmDue(); }, forget: rmForget };
-SHEET.rmset = { hold: rmHold }; SHEET.brset = { shut: rmRulesOff };
+SHEET.rmset = { hold: rmHold }; SHEET.brset = { shut: rmRulesOff }; SHEET.whoset = { shut: function () { PAGE.shiny(); } };
 function brMark(B) { // before a step: where everything that moves stands
   B._pcx = B.camX; B._pcy = B.camY; const A = B.all, P = B.proj, L = B.balls;
   for (let i = 0; i < A.length; i++) { const o = A[i], q = o.poke; o._px = o.x; o._py = o.y; if (q) { q._px = q.x; q._py = q.y; } }

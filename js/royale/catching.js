@@ -104,6 +104,7 @@ function brCaught(B, w, t) {
   if (!t || !t.alive || t.wild) { if (RN) rnEmit(['cf', w.wid]); w.cap = null; P.nap = 0; P.hit = 8; w.foe = null; w.awake = true; brTxt(B, P.x, P.y - 48, 'It broke free!', '#ffb060', true, P.y); return; } // the thrower is out: nobody to keep it
   if (brRaidN(B, w) > MGA && (!RN || RN.host)) { brDrop(B, { x: P.x, y: P.y, tier: 2, kind: 'drop', items: { key: 1 }, drop: true, ph: 0, res: t, resT: B.t + 900 }); rnSay(B, P.m.name + ' left a Key Stone behind', '#ffd23f', 260); } // (since 1.127.0; kept for them for 15 s, as a beaten one's prize)
   if (t.net) { rnCaught(B, w, t); return; } w.gone = -3;
+  if (t.self) { padRumble(160, 0.4, 0.4); buzz([24, 60, 45]); } // (it is yours: since 2.8.0 you feel it too)
   w.cap = null; w.alive = false; P.faintT = 0; P.hp = 0;
   const N = brMon(P.dex, P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid) N.mv = brRaidMv(B, P); if (P.shiny) N.shiny = 1; // (since 1.123.0: let go again, it still has its star; since 1.127.0 a raid keeps the moves it fought with)
   t.caught = (t.caught || 0) + 1; const fresh = t.self && brDexGot(B, N.dex); // (even one there is no room for: you did catch it)

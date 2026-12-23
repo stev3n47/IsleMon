@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.8.0: choose who you are
+
+- **Choose your trainer** on the start screen, and see them walk the island there. Eight are yours from the start, and *Anyone* still gives you a new one every match.
+- **Your Pokédex brings the other 18.** The Hiker comes at 5 kinds, the Beauty at 50, the Ninja Boy at 200, and the last one when you have caught every kind there is. The kinds you already have count.
+- **Friends see it.** In a room everyone's face stands beside their name, and on the island you look the way you chose. It is only a look: no trainer is stronger than another.
+- **More room on a phone.** The cards at the top left took up more than a quarter of the screen. They now draw in to about half of that while you walk or fight, and come back in full when you stand still. You still see your Pokémon's health and your own, and can still tap your party, RIDE and POKÉMON.
+- **Your phone buzzes** when you are hit, when a hard blow of yours lands, and when you catch something. It works on Android; an iPhone lets no page do this. BUZZ in Settings turns it off.
+- Everyone in a room needs this version.
+
 ## 2.7.0: teams of two
 
 - **Play in pairs with your friends.** In a room, the host picks **Teams of two**. The list shows who is with whom, and **Mix the teams** makes other pairs. If one of you is left over, a rival plays beside them.

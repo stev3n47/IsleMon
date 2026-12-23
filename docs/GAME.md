@@ -106,6 +106,8 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 
 **The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 403, in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 254 newer ones. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
 
+**Your trainer.** Eight of the 26 are there from the start; each of the others comes at a number of kinds in your Pokédex: 5, 10, 15, 20, 30, 40, 50, 65, 80, 100, 120, 145, 170, 200, 240, 290, 340 and all of them. Which comes when is `BR_WHO_AT` in `who.js`. It is only a look. A match number gives the same rivals with the same Pokémon whoever you are: if one of them looked like you, they take the face you would have had. *Anyone* is the trainer the match gives you, and that can be one you have not unlocked.
+
 ## Your Pokémon
 
 **Party and pen.** Three stay with you, one of them out. With the party full, up to three more catches wait in your pen; with the pen full too, G says so instead of throwing. If the last party Pokémon that could fight faints, the pen's best takes its place by itself. You always keep one Pokémon, and can't let go of the last one that can fight.
@@ -261,6 +263,8 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **The HUD** draws at 100% on a phone at least 375 pixels wide, smaller on a smaller one down to 80%, and bigger on a large screen up to 150%. HUD SIZE in Settings makes it smaller or larger. A green chip by your card says when R would help, and whom.
 
+**The small cards.** On a touch screen the cards at the top left draw in once you have walked for 0.4 seconds or a fight has begun, and open again after 3 seconds at rest with no fight. On an upright phone they then reach down to 15% of the screen, not 27%. The two buttons move beside them.
+
 **The camera** has three distances, also as CAMERA in Settings. On a computer CLOSE shows about 600 by 340 pixels of the island, FAR about 1150 by 680, and MID lies between them. Each is a whole-pixel scale, so the pixels stay even.
 
 ## How it looks and sounds
@@ -282,6 +286,8 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 **Big hits shake the ground:** a ridge runs out through the floor and lifts what stands on it. Cloud shadows drift with the wind. The storm's edge is a wall of violet flame, and the next circle a ring of white dashes. In and near the storm the picture greys over, rain falls and lightning strikes along the wall.
 
 **Motion.** The rules run 60 times a second and the picture is drawn part way between the last two steps, so it glides on any screen rate. SHAKE OFF turns off the camera shake and kick, the held frames, the ridges and the rumble. With reduced motion in the system's settings the grass, trees and bodies keep still too. Where pictures come slower than about 37 a second, the game leaves out the small extras (smoke, wings, the shadows of bodies).
+
+**The buzz.** On Android the phone buzzes where a controller rumbles. A phone knows only how long, not how strong: about 12 ms for a light hit on you, 37 for a hard one, 100 when your Pokémon faints and 190 when you are out. A hard blow of yours is 15 to 20 ms, a catch is two short ones. Light ones never run together. BUZZ in Settings shows only where the phone can do it.
 
 **Pokémon and moves.** Sprite Collab's sprites, with their own walk, attack, shoot, hurt and sleep animations. Moves look and sound as they do in Pokémon Mystery Dungeon (MOVE ART: MYSTERY DUNGEON); CLASSIC draws them another way.
 
