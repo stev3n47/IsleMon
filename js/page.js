@@ -6,6 +6,7 @@ function lobbyDraw() { // after a match, and as the page opens
   const R = st.br, r = $('rec'), out = function (n, v, c) { const d = el('div', c || ''); d.appendChild(el('dt', '', n)); d.appendChild(el('dd', '', String(v))); r.appendChild(d); };
   $('steps').classList.toggle('hid', R.n > 0); r.classList.toggle('hid', !R.n); r.textContent = '';
   if (R.n) { out('Best place', '#' + R.best, R.best === 1 ? 'w' : ''); out(R.w === 1 ? 'Win' : 'Wins', R.w, R.w ? 'w' : ''); out('Played', R.n); out('KOs', R.k); out('Caught', R.c); out('Pokédex', R.dx.length); r.lastElementChild.querySelector('dd').appendChild(el('small', '', '/' + brDexSet().size)); }
+  { const Q = R.q; $('brqks').textContent = '12 trainers in one circle, about 6 minutes.' + (Q.n ? ' Best #' + Q.best + (Q.w ? ', ' + plur(Q.w, 'win') : '') + ' in ' + plur(Q.n, 'match', 'matches') + '.' : ''); }
   dayDraw(); gdMark();
 }
 let dayOn = 0; function dayDraw() { // the card of today's match: its six partners, and how your first try went (since 2.4.0)
@@ -128,6 +129,6 @@ function gdLoop(now) { // the moving pictures on the open page; it stops when th
 function howNav() { // the sections of How to play, one tap each
   const n = $('howto'); [].forEach.call($('how').querySelectorAll('section'), function (s) { const b = el('button', '', s.querySelector('h3').textContent); b.type = 'button'; b.onclick = function () { s.scrollIntoView({ block: 'start', behavior: RMQ.matches ? 'auto' : 'smooth' }); }; n.appendChild(b); }); }
 
-$('todaygo').onclick = brDayGo; $('todaysh').onclick = function () { brDayShare(this); }; document.addEventListener('visibilitychange', function () { if (!document.hidden && !game()) dayDraw(); }); // (a page left open overnight shows the new day)
+$('todaygo').onclick = brDayGo; $('brqk').onclick = brQuickGo; $('todaysh').onclick = function () { brDayShare(this); }; document.addEventListener('visibilitychange', function () { if (!document.hidden && !game()) dayDraw(); }); // (a page left open overnight shows the new day)
 PAGE.first = 'brgo'; PAGE.back = lobbyDraw; PAGE.shiny = gdMark;
 pageStart(function () { $('skipb').onclick = function () { $('brgo').focus(); }; lobbyDraw(); diffDraw(); howNav(); gdBuild(); filmStart(); music('town'); });

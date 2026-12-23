@@ -28,6 +28,8 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 **Today's match.** Every day has a number of its own (`brDaySeed`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty. It counts in the record like any other match. How the first try went (place, KOs, catches, time) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
 
+**Quick match.** A short match on the start screen: 12 trainers on the ground inside the first circle, at Lv 12 with two Pokémon each and the bag of a late start, and a storm that takes 0.6 of its usual time. In tests between rivals it took 5 to 6½ minutes, with half of the knockouts by about 4½. The raid is announced as it begins. It has a record of its own (`st.br.q`), and what you catch counts in your Pokédex.
+
 **Partners.** Each match offers six partners drawn from its number: three true starters, one Grass, one Fire and one Water, of any region, and three more from a list of 22. No two of the six share a type, so each is another choice.
 
 | | |
@@ -232,7 +234,7 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Royale your way, and links
 
-Change the rules for everyone in the match: the start (airship; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none) and the difficulty. A fast storm halves every storm time and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty alone doesn't count as a change.
+Change the rules for everyone in the match: the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none) and the difficulty. A fast storm halves every storm time and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty alone doesn't count as a change.
 
 A link to a match has its number in `seed=`. The rest are optional: `start=land`, `half` or `final`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
 

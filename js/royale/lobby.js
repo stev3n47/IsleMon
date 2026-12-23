@@ -5,8 +5,9 @@ const BR_DAY_RULE = { diff: 'normal' }; // (and the same rivals for everyone, wh
 function brDayNow() { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; } // the day it is where you are, as a number
 function brDaySeed(n) { let h = Math.imul(n + 1, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) % 2147483646 + 1; } // its match (never change this: everyone has to get the same)
 function brDayName(n) { const l = navigator.language || ''; return new Date(n * 864e5).toLocaleDateString(/^en/.test(l) ? l : 'en-US', { day: 'numeric', month: 'long', timeZone: 'UTC' }); }
-function brDayOf(seed, rule) { const n = brDayNow(); return brRuleAny(rule) || brRuleV(rule, 'diff') !== 'normal' ? 0 : seed === brDaySeed(n) ? n : seed === brDaySeed(n - 1) ? n - 1 : 0; } // the day a match belongs to, 0 for any other match (yesterday's still counts as such: midnight can pass while you play)
+function brDayOf(seed, rule) { const n = brDayNow(); return rule.at || brRuleAny(rule) || brRuleV(rule, 'diff') !== 'normal' ? 0 : seed === brDaySeed(n) ? n : seed === brDaySeed(n - 1) ? n - 1 : 0; } // the day a match belongs to, 0 for any other match (yesterday's still counts as such: midnight can pass while you play)
 function brDayGo() { brSeedQ = brDaySeed(brDayNow()); brRuleQ = Object.assign({}, BR_DAY_RULE); brLaunch(); }
+function brQuickGo() { brRuleQ = { at: 'quick' }; brLaunch(); } // (since 2.6.0)
 function brDayDone(B) { // a match has gone into your record: was it the day's?
   const D = st.br.day, me = B.self; if (!B.day || (D && D.d > B.day)) return; if (B.dayN > 1) return; if (!B.dayN && D && D.d === B.day) { B.dayN = ++D.n; return; }
   B.dayN = 1; st.br.day = { d: B.day, p: B.place, k: me.kills || 0, c: me.caught || 0, s: brSurv(B), n: 1 }; }
@@ -20,7 +21,7 @@ function brOwnTxt() { // about the match on screen: how it went once you are out
   const B = BR, D = st.br.day, t = brRuleTxt(B.rule), me = B.self, p = B.won && B.wonSelf ? 1 : B.place; if (B.day && D && D.d === B.day) return brDayTxt(D);
   return SITE.name + ', ' + (B.day ? 'today’s match' : 'match ' + B.seed + (t ? ': ' + t : '')) + (p ? '\n' + brResTxt(p, B.tr.length, me.kills || 0, me.caught || 0, brSurv(B)) : '') + '\nHow far do you get?'; }
 // ----- Royale your way (since 1.120.0): where a match starts and by what rules, a match by its number, and a link to one -----
-const BR_ATS = { '': 'The whole match, about 15 minutes', land: 'No flight: you start in a town', half: 'Third circle next, about 7 minutes', final: 'Last circle next, about 3 minutes' };
+const BR_ATS = { '': 'The whole match, about 15 minutes', quick: '12 trainers in one circle, about 6 minutes', land: 'No flight: you start in a town', half: 'Third circle next, about 7 minutes', final: 'Last circle next, about 3 minutes' };
 const brSh = { r: {}, n: 0, own: false }; // the rules and the number on the sheet (0: a new one); own: it is about the match being played, to share it
 function brShOpen(own) { if (own && !BR) return; brSh.own = !!own; brShDraw(); $('brsst').textContent = ''; $('brsst').className = 'onstat'; $('brsshare').classList.toggle('hid', !navigator.share || !!brSh.room); ['brscopy', 'brsx'].forEach(function (id) { $(id).classList.toggle('hid', !!brSh.room); }); $('brsgo').textContent = brSh.room ? 'Done' : 'Start'; openSheet('brset'); } // (room: the rules of a room's matches, for its host: since 1.123.0)
 function brShDraw() { const own = brSh.own, r = own ? BR.rule : brSh.r, t = brRuleTxt(r), prac = brRuleAny(r);

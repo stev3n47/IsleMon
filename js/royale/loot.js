@@ -44,7 +44,7 @@ function brPickup(B, t) { // walk over an item ball, or a fallen trainer's bag, 
   }
 }
 function brRecord(B) { // your Royale record, kept in this browser: played, wins, best place, KOs, catches
-  if (!B.place || brRuleAny(B.rule)) return; /* (since 1.120.0 not a match with changed rules) */ const R = st.br, me = B.self;
+  if (!B.place || brRuleAny(B.rule)) return; /* (since 1.120.0 not a match with changed rules) */ const R = brQuick(B) ? st.br.q : st.br, me = B.self; // (since 2.6.0 quick matches have a record of their own)
   if (RN && ROOM && !B.rec && ROOM.rec && ROOM.rec[0] === ROOM.got) B.rec = ROOM.rec[1]; // (since 1.123.0: your page was loaded again after this match had been counted)
   if (B.rec) { if (B.place < B.rec.place) { if (B.place === 1) R.w++; if (B.place < R.best) { R.best = B.place; B.rec.best = true; } B.rec.place = B.place; brDayDone(B); save(); brgoSub(); } return; } // (since 1.102.0) the crown on KOs after you and the last rival went out on the same tick: the match had stayed saved as 2nd place, with no win
   B.rec = { best: !R.n || B.place < R.best, first: !R.n, place: B.place };

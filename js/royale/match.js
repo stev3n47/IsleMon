@@ -29,7 +29,7 @@ function brLaunch(f) { // (since 1.75.0) building the island takes about a secon
 function brStart() {
   if (BR) return; // guard against double-enter from a stuck click
   const seed = brSeedQ > 0 ? brSeedQ % 2147483647 || 1 : Math.floor(Math.random() * 2147483646) + 1, rule = brRuleQ || {}; brSeedQ = 0; brRuleQ = null; // one number decides the match (see brRng); rule: what is not as usual
-  const AT = BR_AT[rule.at || ''], late = AT[0], lv0 = brRuleV(rule, 'lv'), nf = brRuleV(rule, 'foes'), sk = rule.storm === 'fast' ? 0.5 : 1, offer = brStartOffer(seed).map(function (d) { return brWildForm(d, lv0); }); // (at a higher level the partners on offer are what they have become by then)
+  const AT = BR_AT[rule.at || ''], late = AT[0], lv0 = brRuleV(rule, 'lv'), nf = brRuleV(rule, 'foes'), sk = rule.storm === 'fast' ? 0.5 : rule.at === 'quick' ? BR_QUICK : 1, offer = brStartOffer(seed).map(function (d) { return brWildForm(d, lv0); }); // (at a higher level the partners on offer are what they have become by then)
   brAimReset();
   matchOn(brGame);
   efkLoad(); efkStop(); pfxLoad(); pfxStop(); artImg(BR_IT_URL); for (let i = 0; i < offer.length; i++) { scGet(offer[i], true); brOw(offer[i]); }

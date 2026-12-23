@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.6.0: a quick match
+
+- **Quick match,** on the start screen: 12 trainers, about 6 minutes. There is no flight. You all stand on the ground inside the first circle, each with two Pokémon at about level 12, and the storm closes in faster. You still catch, evolve and look for items, and the raid comes right at the start.
+- It has a record of its own, so your best place in a whole match stays what it was. What you catch goes into your Pokédex.
+- Friends can play it in a room, too: it is one of the starts under Rules.
+
 ## 2.5.0: Pokémon from all nine regions
 
 - **254 newer Pokémon live on the island.** Until now only the first 151 did. Now you meet Lucario, Garchomp, Luxray, Gardevoir, Salamence, Metagross, Greninja, Togekiss, Corviknight, Dragapult, Tinkaton, Baxcalibur and many more, with their own moves, evolutions, cries and shiny colours. They were picked because they grow into something worth having.

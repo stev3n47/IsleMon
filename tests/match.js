@@ -9,9 +9,9 @@
 // match has changed. PAGE=<index.html> picks the other version.
 'use strict';
 const load = require('./load.js').load, player = require('./player.js');
-const MATCHES = { 3: {}, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' } };
-const ORDER = [3, 12, 34, 21, 5, 11, 8]; // (the long ones first: the first is a match as it usually is, the whole fifteen minutes)
-const HUNTS = [5, 8, 21], LONG = 20 * 60; // (seconds: no match may take longer)
+const MATCHES = { 3: {}, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' } };
+const ORDER = [3, 12, 34, 21, 5, 77, 11, 8]; // (the long ones first: the first is a match as it usually is, the whole fifteen minutes)
+const HUNTS = [5, 8, 21, 77], LONG = 20 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
 // a match as it stands before the first step: the same for the same number
