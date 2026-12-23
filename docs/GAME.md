@@ -34,7 +34,7 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 Left out all the same: Caterpie, Weedle, Paras and Voltorb, which are weak; Magikarp, which can only splash about until Lv 14; and Eevee, whose stone decides what it becomes. In a set no two share a type, at most two can carry you from the start, and only one of the ten Water types and one of the ten Poison types fits. In 2,000 numbers each Pokémon is offered in 9% to 34% of matches. A line on each card says what it becomes and when, and when it carries you: "→ Charizard at 25 · flies", "→ Machamp at 27 · rides at 20". If no fair set can be drawn, the classic six are offered: Bulbasaur, Charmander, Squirtle, Geodude, Abra and Dratini.
 
-**The drop.** The airship crosses the island in about 35 seconds. Its line is on the minimap. Jump when you like, and steer up to about 960 pixels from where you jumped. Click or tap the spot to land on: a dashed line and a target ring show where you are heading, and a dashed ring how far you can still reach. WASD or the stick steer by hand instead.
+**The drop.** The airship crosses the island in about 35 seconds. Its line is on the minimap, and on the big map you can watch it fly, set a waypoint for your drop to glide to, and jump from there. Leave when you like, and steer up to about 960 pixels from where you jumped. Click or tap the spot to land on: a dashed line and a target ring show where you are heading, and a dashed ring how far you can still reach. WASD or the stick steer by hand instead.
 
 For your first half minute on the ground no rival starts a fight with you, unless you hit it first.
 
@@ -239,7 +239,7 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **The bag (B).** Six pockets. Choose an item to read what it does and see on whom it would work; the best one is chosen for you. A ball shows the wild Pokémon in reach with the chance to catch each. New finds carry a red NEW tag.
 
-**The map (N).** The whole island on an A to H, 1 to 8 grid: the storm, the circle and the next one, the airship's line, towns, landmarks, Centers, item balls you have seen, rides, taxis, the raid, wild Pokémon close by, and the rivals the minimap would show. Click a spot or a name for a waypoint. Z puts it in the safe zone, H at the nearest Center, C clears it. The minimap shows rivals within about 900 pixels, and everyone once six trainers are left. A fight further off shows for three seconds as a red ring.
+**The map (N).** The whole island on an A to H, 1 to 8 grid: the storm, the circle and the next one, the airship's line, towns, landmarks, Centers, item balls you have seen, rides, taxis, the raid, wild Pokémon close by, and the rivals the minimap would show. Click a spot or a name for a waypoint. Z puts it in the safe zone, H at the nearest Center, C clears it. The minimap shows rivals within about 900 pixels, and everyone once six trainers are left. A fight further off shows for three seconds as a red ring. When you play alone, the match waits while the map, your bag or your Pokémon are open; only the airship flies on under the map, and JUMP (Space, Enter, or A on a controller) takes you off it from there.
 
 **The HUD** draws at 100% on a phone at least 375 pixels wide, smaller on a smaller one down to 80%, and bigger on a large screen up to 150%. HUD SIZE in Settings makes it smaller or larger. A green chip by your card says when R would help, and whom.
 

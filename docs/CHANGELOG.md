@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.1.0: watch the airship on the map
+
+- **The map is live on the airship.** Open it before you jump (tap or click the minimap, or N) and you see the airship fly along its line. Playing alone, the flight used to stop while the map was open.
+- **Jump from the map.** A JUMP button counts down the seconds you have left; Space, Enter or A on a controller does it too. Tap a town first and you glide toward it.
+- The map says which town or square you are over, and its list of marks shows the airship. If the line ends while the map is open, you jump and the map closes, so you can steer.
+- On the ground nothing changes: when you play alone, the match waits while the map is open.
+
 ## 2.0.1: a smaller first download
 
 - **The first match downloads 1.5 MB less:** 3 MB instead of 4.5 without sound, 6.5 instead of 8 with it. The game used to fetch twelve big effects that only Pokémon Arena's Battle plays. Everything you see in a match is as it was.
