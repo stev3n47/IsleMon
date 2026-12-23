@@ -35,6 +35,7 @@ async function test(name, shots) {
     const d = await p.evaluate(function () { return [document.documentElement.scrollWidth - innerWidth].concat([].filter.call(document.querySelectorAll('#menu, #menu *'), function (e) { return e.scrollLeft && getComputedStyle(e).overflowX === 'hidden'; }).map(function (e) { return e.id || e.className || e.tagName; })); });
     T.ok(d[0] <= 0, what + ': the page is ' + d[0] + ' px too wide'); T.ok(d.length === 1, what + ': pushed sideways: ' + d.slice(1).join());
   };
+  T.film = function (p, name) { return T.until(p, 'the moving picture ' + name, function (n) { const v = document.querySelector('#art video'); return v && v.classList.contains('on') && !v.paused && v.currentTime > 0.2 && FILM.src.split('/').pop() === n; }, name + '.mp4'); }; // the island behind the title moves
   T.match = function (p, n) { return p.evaluate(function (k) { brSeedQ = k; }, n); }; // the next match is this one, so that every run is the same
   // from the choice of a partner to the ground
   T.land = async function (p, touch, map) { // map: jump from the big map, which shows the flight as it goes on
@@ -60,23 +61,24 @@ async function test(name, shots) {
 const PARTS = {
   // a computer: the start screen, then a match with keys and mouse
   desk: async function (T) {
-    const p = await T.open('desk'), cards = function () { return p.locator('#grid > :not(.hid)').count(); }; await T.fits(p, 'at 1280'); await T.shot(p, 'start');
+    const p = await T.open('desk'), cards = function () { return p.locator('#grid > :not(.hid)').count(); }; await T.film(p, 'isle'); await T.fits(p, 'at 1280'); await T.shot(p, 'start');
     T.ok(await p.evaluate(function () { return document.title === SITE.name; }), 'the title is not the name'); T.ok(await cards() === 150, 'the field guide shows ' + await cards() + ' Pokémon'); // (all of the first 151 but Ditto)
     await p.fill('#q', 'charma'); T.ok(await cards() === 1, 'searching for charma finds ' + await cards()); await p.locator('#grid > :not(.hid)').first().click(); await T.until(p, "a Pokémon's page", function () { return document.querySelector('#detail.open') && /Charmander/.test(document.getElementById('dbox').textContent); }); await sleep(300); await T.shot(p, 'guide');
     await p.keyboard.press('Escape'); await T.until(p, 'its page closes', function () { return !document.querySelector('.sheet.open'); }); await p.fill('#q', '');
     for (const b of [['gear', 'settings'], ['helpq', 'how']]) { await p.click('#' + b[0]); await T.until(p, 'the sheet ' + b[1], function (id) { return document.getElementById(id).classList.contains('open'); }, b[1]); await sleep(300); await T.fits(p, b[1]); await T.shot(p, b[1]); await p.keyboard.press('Escape'); await T.until(p, 'it closes', function () { return !document.querySelector('.sheet.open'); }); }
-    await T.pictures(p); await T.match(p, 151); await p.click('#brgo'); await T.land(p, false, true); await T.shot(p, 'landed');
+    await T.pictures(p); await T.match(p, 151); await p.click('#brgo'); await T.land(p, false, true); await T.shot(p, 'landed'); T.ok(await p.evaluate(function () { return FILM.v.paused; }), 'the picture on the start screen plays on behind the match');
     await T.moves(p, 'a key', async function (k) { const key = 'dsaw'.charAt(k); await p.keyboard.down(key); await sleep(900); await p.keyboard.up(key); });
     await p.mouse.move(900, 300); await p.mouse.down(); const hit = await p.waitForFunction(function () { return BR.self.poke && BR.self.poke.cds.some(function (c) { return c > 0; }); }, null, { timeout: 10000, polling: 20 }).catch(function () { return null; }); await p.mouse.up(); T.ok(hit, 'a click does not attack'); await T.shot(p, 'attack');
     for (const s of [['b', 'bag'], ['n', 'map'], ['Tab', 'mon']]) { await p.keyboard.press(s[0]); await T.until(p, 'the screen that ' + s[0] + ' opens', function (t) { return BR.mgr && BR.mgr.tab === t; }, s[1]); await sleep(250); await T.shot(p, s[1]); await p.keyboard.press('Escape'); await T.until(p, 'it closes', function () { return !BR.mgr; }); }
     await p.keyboard.press('Escape'); await T.until(p, 'the pause card', function () { return paused; }); const t = await p.evaluate(function () { return BR.t; }); await sleep(400); T.ok(await p.evaluate(function () { return BR.t; }) === t, 'the match goes on while it is paused'); await T.shot(p, 'pause');
     await p.click('#quit'); await p.click('#quit'); await T.until(p, 'the start screen again', function () { return !BR && !document.getElementById('menu').classList.contains('hid'); });
-    T.ok(await p.evaluate(function () { return st.br.n === 1 && !document.getElementById('rec').classList.contains('hid'); }), 'the match is not in the record'); await T.shot(p, 'after');
+    T.ok(await p.evaluate(function () { return st.br.n === 1 && !document.getElementById('rec').classList.contains('hid'); }), 'the match is not in the record'); await T.film(p, 'isle'); await T.shot(p, 'after');
+    await p.emulateMedia({ reducedMotion: 'reduce' }); await T.until(p, 'the picture stands still for who asks for less motion', function () { return FILM.v.paused && getComputedStyle(FILM.v).opacity === '0'; });
   },
 
   // a phone: every width without a sideways scroll, then a match with a finger, held upright and then sideways
   phone: async function (T) {
-    const p = await T.open('phone'); await T.shot(p, 'start'); for (const w of [320, 360, 390, 430]) { await p.setViewportSize({ width: w, height: 700 }); await sleep(120); await T.fits(p, 'at ' + w); } await p.setViewportSize({ width: 390, height: 844 });
+    const p = await T.open('phone'); await T.film(p, 'isle-tall'); await T.shot(p, 'start'); for (const w of [320, 360, 390, 430]) { await p.setViewportSize({ width: w, height: 700 }); await sleep(120); await T.fits(p, 'at ' + w); } await p.setViewportSize({ width: 390, height: 844 });
     T.ok(await p.evaluate(function () { const r = document.getElementById('brgo').getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight; }), 'PLAY is not on the first screen'); await T.pictures(p);
     await p.locator('#grid > :not(.hid)').nth(24).tap(); await T.until(p, "a Pokémon's page", function () { return document.querySelector('#detail.open'); }); await sleep(300); await T.fits(p, "a Pokémon's page"); await T.shot(p, 'guide'); await p.goBack(); await T.until(p, 'Back closes it', function () { return !document.querySelector('.sheet.open'); });
     await T.match(p, 152); await p.tap('#brgo'); await T.land(p, true, true); await T.shot(p, 'landed'); const cdp = await p.context().newCDPSession(p);

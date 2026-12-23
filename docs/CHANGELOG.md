@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.3.0: the start screen moves
+
+- **The island behind the title is alive.** The airship flies over the town, trainers jump and glide down with their partners, Pikachu chases Eevee over the lawn, birds pass and a Lapras swims by, while the sea, the grass and the smoke from the chimneys move. It is a clip of the game itself, 14 seconds long, and it runs on without a break.
+- It starts once the game has loaded, so PLAY is there as fast as before. It stops while you play. If your device asks for less motion or less data, or the line is slow, the picture stands still as it did.
+
 ## 2.2.1: health bars keep up online
 
 - **In a match with friends, a Pokémon's health bar drops together with the damage number.** When someone else hit a wild Pokémon or a rival's, the number came up at once but the bar could follow up to a tenth of a second later.

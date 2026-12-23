@@ -10,7 +10,7 @@
 // is gone; missing is the list of files asked for that are not there.
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', xml: 'text/xml', txt: 'text/plain', md: 'text/plain; charset=utf-8', ogg: 'audio/ogg', mp3: 'audio/mpeg', wasm: 'application/wasm' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', xml: 'text/xml', txt: 'text/plain', md: 'text/plain; charset=utf-8', ogg: 'audio/ogg', mp3: 'audio/mpeg', mp4: 'video/mp4', wasm: 'application/wasm' };
 
 // ----- stand-ins for the Pokémon: a round body with eyes that look the way it faces, in a colour of its own -----
 const ANIMS = { Walk: 4, Idle: 2, Attack: 4, Shoot: 4, Charge: 4, Hurt: 2, Sleep: 2, Hop: 4 }, CELL = 32; // (frames a direction; eight directions, Sleep has one)

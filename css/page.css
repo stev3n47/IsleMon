@@ -6,7 +6,7 @@ html{scroll-padding-top:16px;scroll-padding-bottom:96px}
 h2{letter-spacing:-.02em}
 /* the island */
 #hero{position:relative;height:clamp(300px,58vh,620px);background:#2b6fa6}
-#art{position:absolute;inset:0;overflow:hidden}/* (here and not on #hero: a box that hides what sticks out can still be scrolled by the focus of a button in it) */#art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;image-rendering:pixelated;transform-origin:60% 40%;animation:drift 26s cubic-bezier(.2,.6,.3,1) both}
+#art{position:absolute;inset:0;overflow:hidden}/* (here and not on #hero: a box that hides what sticks out can still be scrolled by the focus of a button in it) */#art>div{position:absolute;inset:0;transform-origin:60% 40%;animation:drift 26s cubic-bezier(.2,.6,.3,1) both}#art img,#art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;image-rendering:pixelated}#art video{opacity:0}#art video.on{opacity:1}/* (the clip of the same view, once it plays: js/page.js) */
 @keyframes drift{from{transform:scale(1.12) translate3d(1.6%,-1%,0)}to{transform:none}}
 #hero::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(15,20,36,.38) 0,rgba(15,20,36,0) 26%,rgba(15,20,36,0) 46%,rgba(15,20,36,.72) 80%,var(--bg) 100%)}
 #top{position:absolute;right:0;left:0;top:0;z-index:2;justify-content:flex-end;gap:8px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 12px;background:none}
@@ -78,4 +78,4 @@ body.boot #brgo::after{content:'';position:absolute;left:0;bottom:0;width:40%;he
 @media (max-height:500px) and (orientation:landscape){#hero{height:78vh}#name h1{font-size:54px}#name p{margin-top:10px;font-size:14px}#bar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}#bar #brgo{min-height:46px;flex-direction:row;gap:12px}}
 @media (max-width:359px){#name h1{font-size:42px}#name p{font-size:14px}#steps b{font-size:14px}}
 html.ts1 #name h1,html.ts2 #name h1{font-size:clamp(40px,11vw,84px)}html.ts2 #steps{grid-template-columns:1fr}
-@media (prefers-reduced-motion:reduce){#art img{animation:none}body.boot #brgo::after{animation:none;width:100%}}
+@media (prefers-reduced-motion:reduce){#art>div{animation:none}body.boot #brgo::after{animation:none;width:100%}}

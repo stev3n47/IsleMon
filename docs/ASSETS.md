@@ -38,7 +38,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `assets/vendor/effekseer/` | The runtime that plays them (EffekseerForWebGL 1.80.8) | Effekseer | MIT |
 | `assets/vendor/pixelfx/` | Code-drawn pixel effects: conditions, speed, pick-ups, level-ups, heals, faints, confetti | [pixelfx](https://github.com/patch-gg/pixelfx) by Patch, parts adapted from Hugo Duprez's Sprite Fusion VFX | MIT. NOTICE.md sits beside it |
 | `assets/vendor/peerjs.min.js` | Rooms and connections between browsers | [PeerJS](https://peerjs.com) 1.5.5 | MIT |
-| `assets/lobby/` | The pictures on the start screen and the one shown with a shared link | Screenshots of the game (`tools/lobby_pictures.js`). They show the sprites, trainers and trees credited above | As those |
+| `assets/lobby/` | The pictures and the two clips on the start screen, and the picture shown with a shared link | Screenshots and recordings of the game (`tools/lobby_pictures.js`). They show the sprites, trainers and trees credited above | As those |
 | `assets/icons/` | The app icon | Drawn by `tools/make_icons.py` for this game | Ours |
 
 ## Data in the code

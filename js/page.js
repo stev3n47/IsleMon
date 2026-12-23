@@ -13,6 +13,26 @@ function diffDraw() {
   $('diffsub').textContent = DIFF_SAY[st.diff];
 }
 
+// ===== THE ISLAND BEHIND THE TITLE MOVES (since 2.3.0) =====
+// A clip of the game (tools/lobby_pictures.js) over the picture, which is its first frame: so the picture is there at once, nothing jumps when the clip
+// starts, and where it can't play (no connection, a phone saving power) the picture just stays. It is fetched whole, after the game itself, because
+// Safari plays a clip only from a server or a blob that hands it out in parts, and a loop then never waits for the network.
+const FILM = { v: null, src: '', url: '', see: true, due: false }; // the clip, where it is from and its blob; see: the top of the page can be seen; due: the game has loaded
+function filmOk() { const c = navigator.connection; return !RMQ.matches && !(c && (c.saveData || (c.effectiveType && c.effectiveType !== '4g'))); } // not for who asked for less motion or less data, nor on a slow line
+function filmGet() { // the clip that belongs to the picture on show (an upright phone has its own)
+  const im = $('art').querySelector('img'), src = (im.currentSrc || '').replace(/\.webp$/, '.mp4'); if (!FILM.due || !FILM.see || !filmOk() || !/\.mp4$/.test(src) || src === FILM.src) return; FILM.src = src;
+  fetch(src).then(function (r) { if (!r.ok) throw r; return r.blob(); }).then(function (b) { if (FILM.src !== src) return; // (turned the other way meanwhile)
+    if (FILM.v) FILM.v.remove(); if (FILM.url) URL.revokeObjectURL(FILM.url); const v = FILM.v = el('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.disablePictureInPicture = true; v.disableRemotePlayback = true;
+    const on = function () { if (!RMQ.matches) v.classList.add('on'); }; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(on); v.addEventListener('timeupdate', function () { if (v.currentTime > 0) on(); }); /* (its first frame is up) */ v.src = FILM.url = URL.createObjectURL(b); im.parentNode.parentNode.appendChild(v); filmRun(); }).catch(function () { if (FILM.src === src) FILM.src = ''; }); }
+function filmRun() { // it plays while it can be seen, and never behind a match
+  const v = FILM.v; if (!v) return; if (RMQ.matches) v.classList.remove('on'); if (!FILM.see || document.hidden || RMQ.matches) { v.pause(); return; }
+  const p = v.play(); if (p) p.catch(function () { addEventListener('pointerup', filmRun, { once: true }); }); } // (an iPhone in Low Power Mode wants a tap first: any will do)
+function filmStart() {
+  const im = $('art').querySelector('img'), go = function () { setTimeout(function () { FILM.due = true; filmGet(); }, 400); }; if (!window.IntersectionObserver || !window.fetch) return;
+  new IntersectionObserver(function (es) { FILM.see = es[es.length - 1].isIntersecting; filmGet(); filmRun(); }).observe($('hero')); // (during a match the whole start screen is away, which counts as out of sight)
+  document.addEventListener('visibilitychange', filmRun); im.addEventListener('load', filmGet); if (RMQ.addEventListener) RMQ.addEventListener('change', function () { filmGet(); filmRun(); });
+  if (document.readyState === 'complete') go(); else addEventListener('load', go); }
+
 // ===== THE FIELD GUIDE: the island's Pokemon, what each is like there, and how it grows =====
 const GD_WHERE = { tall: 'long grass', forest: 'the woods', rock: 'rocky ground', shore: 'beaches and shallows', grass: 'open grass', water: 'the open sea' };
 const GD_RIDE = { fly: 'It carries you over anything on the island.', surf: 'It carries you across the water.', land: 'You can ride it, faster than on foot.' };
@@ -91,4 +111,4 @@ function howNav() { // the sections of How to play, one tap each
   const n = $('howto'); [].forEach.call($('how').querySelectorAll('section'), function (s) { const b = el('button', '', s.querySelector('h3').textContent); b.type = 'button'; b.onclick = function () { s.scrollIntoView({ block: 'start', behavior: RMQ.matches ? 'auto' : 'smooth' }); }; n.appendChild(b); }); }
 
 PAGE.first = 'brgo'; PAGE.back = lobbyDraw; PAGE.shiny = gdMark;
-pageStart(function () { $('skipb').onclick = function () { $('brgo').focus(); }; lobbyDraw(); diffDraw(); howNav(); gdBuild(); music('town'); });
+pageStart(function () { $('skipb').onclick = function () { $('brgo').focus(); }; lobbyDraw(); diffDraw(); howNav(); gdBuild(); filmStart(); music('town'); });

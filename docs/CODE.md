@@ -9,7 +9,7 @@ There is no build step. `index.html` loads plain scripts, one after another, and
 1. a short script in the page: `VERSION`, `VDATE` and `SITE` (this game's own names: its save, its caches, its rooms);
 2. `js/core/`: what this game shares with [Pokémon Arena](https://github.com/stev3n47/pokemon-arena), such as pictures, sound, effects, the save, input and online play;
 3. `js/royale/`: the game;
-4. `js/page.js`: the start screen and the field guide. It starts the page (`pageStart`).
+4. `js/page.js`: the start screen, with its moving picture, and the field guide. It starts the page (`pageStart`).
 
 `css/` has the same three parts. `sw.js` is the service worker, for playing offline; its logic is in `js/core/worker.js`.
 
@@ -141,7 +141,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 | `sync_core.js` | Brings the shared code over from Pokémon Arena |
 | `eslint.config.mjs` | The layer check |
 | `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other, a walk past wild Pokémon. Each script says how to start it |
-| `lobby_pictures.js`, `make_icons.py` | The start screen's pictures, taken from the game itself, and the app icon |
+| `lobby_pictures.js`, `make_icons.py` | The start screen's pictures and clips, taken from the game itself, and the app icon |
 | `build_br_moves.py`, `build_br_items.py` | The learnsets and TMs, and the item icons |
 | `import_gen4_trainers.py` (with `gen4_manifest.json`), `hgss/`, `ground/`, `town/`, `sfx/`, `pmdfx/`, `efk_export.py`, `pixelfx_bundle.mjs` | Trainers, scenery, sounds and effects from their sources. [ASSETS.md](ASSETS.md) says which makes what |
 | `airship/`, `sea/`, `surf/` | The drawings that the airship, the sea's crests and the surf are built from |
@@ -151,7 +151,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 ## Releasing a version
 
 1. Write what changed at the top of [CHANGELOG.md](CHANGELOG.md), for the people who play. If the game works differently now, change [GAME.md](GAME.md) and the game's own How to play (in `index.html`) with it; [ONLINE.md](ONLINE.md) for what travels between browsers, and [ASSETS.md](ASSETS.md) for a new picture or sound.
-2. `node tools/release.js 2.2.1` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
+2. `node tools/release.js 2.3.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
 3. `node tests/run.js`.
 4. Commit and push to `main`. GitHub Pages has it online a minute or two later, and an open page offers to update.
 
