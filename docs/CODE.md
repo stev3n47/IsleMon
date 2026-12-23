@@ -65,6 +65,7 @@ The second line of every file says what it is for. The game:
 | `wilds.js` | Wild Pokémon: who lives where, how they behave, and the raid |
 | `loot.js` | What lies on the ground, going out, and the drop from the airship |
 | `goals.js` | Goals: what would help you most right now, its card, arrow and prize, and the steps of a first match |
+| `gyms.js` | The Gym Leaders: who is where, the challenge, the prize and the badges, and how their Gyms look |
 | `bots.js` | How the rivals think: threats, fleeing, finding a way, using items |
 | `team.js` | Teams of two: who is with whom, places, what partners share, and a rival who plays beside someone |
 | `match.js` | A match from start to end: `brStart`, one step of it (`brStep`), the storm, winning, leaving; and the camera |
@@ -99,7 +100,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -122,7 +123,7 @@ node tests/run.js
 
 | | What it does | Needs |
 |---|---|---|
-| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, and the weather | node 18 or newer |
+| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals and the Gyms | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages | node |
 | `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection. `--shots <folder>` keeps pictures | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |
@@ -145,7 +146,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 | `release.js` | A release: the version number everywhere it stands |
 | `sync_core.js` | Brings the shared code over from Pokémon Arena |
 | `eslint.config.mjs` | The layer check |
-| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute), how hard each raid should hit (`raids.js`, the same), whether doing what the goals say helps you win (`goals.js`, ten minutes), a walk past wild Pokémon. Each script says how to start it |
+| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute), how hard each raid and each Gym Leader should hit (`raids.js` and `gyms.js`, the same), whether doing what the goals say helps you win (`goals.js`, ten minutes), a walk past wild Pokémon. Each script says how to start it |
 | `lobby_pictures.js`, `make_icons.py` | The start screen's pictures and clips, taken from the game itself, and the app icon |
 | `build_br_moves.py`, `build_br_items.py` | The learnsets and TMs, and the item icons |
 | `import_gen4_trainers.py` (with `gen4_manifest.json`), `hgss/`, `ground/`, `town/`, `sfx/`, `pmdfx/`, `efk_export.py`, `pixelfx_bundle.mjs` | Trainers, scenery, sounds and effects from their sources. [ASSETS.md](ASSETS.md) says which makes what |
@@ -156,7 +157,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 ## Releasing a version
 
 1. Write what changed at the top of [CHANGELOG.md](CHANGELOG.md), for the people who play. If the game works differently now, change [GAME.md](GAME.md) and the game's own How to play (in `index.html`) with it; [ONLINE.md](ONLINE.md) for what travels between browsers, and [ASSETS.md](ASSETS.md) for a new picture or sound.
-2. `node tools/release.js 2.11.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
+2. `node tools/release.js 2.12.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
 3. `node tests/run.js`.
 4. Commit and push to `main`. GitHub Pages has it online a minute or two later, and an open page offers to update.
 

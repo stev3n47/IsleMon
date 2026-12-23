@@ -32,6 +32,7 @@ function brRender(B) {
   if (!VR) { const f = wxCloud(); if (f > 0.02) clDraw(G, x0, y0, x1, y1, performance.now() / 1000, f); } // cloud shadows drifting over
   if (turned) { STK.groundEnd(); ground(); if (wvOn) brDrawFloats(B); }
   if (VR) { ctx.fillStyle = '#07090f'; ctx.fillRect(x0 - 8, y0 - 8, x1 - x0 + 16, y1 - y0 + 16); const cv = islRoomCv(VR), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, VR.x, VR.y, VR.w, VR.h);
+    if (VR.gy) gyRoom(B, VR.gy);
     if (VR.kind === 'center') { const f = VR.furn[0], set = brSet(113); if (set) { scDraw(ctx, set, 'Idle', B.t, 0, f.x + f.w / 2 + 8, f.y - 1, 1.5); ctx.drawImage(cv, f.cx - 1, f.cy - 4, f.cw + 2, f.ch + 5, f.x - 2, f.y - 8, f.w + 4, f.h + 10); } } // Nurse Chansey, behind her counter
     ctx.imageSmoothingEnabled = sm; }
   fxFrame(cx, cy, z, 0.5, SA); drawLights(); // (the particles step with the game, in brFrame, not once per drawn frame)
@@ -51,11 +52,13 @@ function brRender(B) {
       const bin = M.bins[cj * ISL_NCH + ci]; for (let k = 0; k < bin.length; k++) { const p = bin[k]; if (p.x > x0 - 140 && p.x < x1 + 140 && p.y > y0 && p.y < y1 + 180) ents.push(p); }
     }
   for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brUnseen(B, o)) continue; // (since 1.122.0 nobody hidden from you in smoke: a cap had shown between two puffs)
-    if (o.wild) { const P = o.poke; if (!VR && (P.hp > 0 || P.faintT > 0 || o.cap) && Math.abs(P.x - cx) < halfW && Math.abs(P.y - cy) < halfH) ents.push({ e: 2, y: P.y, t: o }); continue; }
+    if (o.wild) { const P = o.poke; if ((o.room || null) === VR && (P.hp > 0 || P.faintT > 0 || o.cap) && Math.abs(P.x - cx) < halfW && Math.abs(P.y - cy) < halfH) ents.push({ e: 2, y: P.y, t: o }); continue; }
     if ((!o.alive && o.elimT <= 0) || (o.room || null) !== VR) continue; // (indoors you see who is in the room; outdoors, nobody who is in one)
     if (Math.abs(o.x - cx) < halfW && Math.abs(o.y - cy) < halfH) ents.push({ e: 1, y: o.ride && o.alive && o.ride.k === 'fly' ? o.y + 1e5 : o.y, t: o, self: !!o.self }); // (a flier is drawn over everything)
     const P = o.poke; if (P && !(o.ride && o.alive) && (P.hp > 0 || P.faintT > 0) && Math.abs(P.x - cx) < halfW && Math.abs(P.y - cy) < halfH) ents.push({ e: 2, y: P.y, t: o }); }
   if (!VR) for (let i = 0; i < B.mnts.length; i++) { const W = B.mnts[i]; if (!W.who && !W.away && Math.abs(W.x - cx) < halfW && Math.abs(W.y - cy) < halfH) ents.push({ e: 2, y: W.y, t: W }); } // the rides nobody is on
+  if (!VR) for (let i = 0; i < B.gyms.length; i++) { const F = B.gyms[i].fl; if (!F.G.R.dead && Math.abs(F.x - cx) < halfW && Math.abs(F.y - cy) < halfH) ents.push({ e: 3, y: F.y, t: F, gy: 2 }); } // the banner beside a Gym's door
+  if (VR && VR.gy && VR.gy.st !== 'shut') ents.push({ e: 3, y: VR.gy.y, t: VR.gy, gy: 1 }); // (since 2.12.0) the Gym's Leader
   if (B.gz.length) { if (turned) ground(); brDrawGz(B, VR, cx, cy, halfW, halfH, ents); } // the patches: their ground here, their flames and puffs in the list
   if (!VR && B.raid && B.raid.alive && (sgNow(B.raid) || B.raid.sgE) && Math.abs(B.raid.poke.x - cx) < halfW + 400 && Math.abs(B.raid.poke.y - cy) < halfH + 400) { if (turned) ground(); sgDraw(B, B.raid, ents); } // (since 2.9.0) a raid's own attack: its marks, and what comes of them
   if (SO) { for (let i = 0; i < ents.length; i++) { const e = ents[i]; let x, y, k = 0; // stacked: sorted by how far down the turned screen each stands (a model from where it stands)
@@ -92,7 +95,7 @@ function brRender(B) {
       else if (peek.length && (e.tall || e.k === 'bld')) { const w = islPropW(e), h = islPropH(e); for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.y < e.y - 2 && q.y > e.y - h + 12 && Math.abs(q.x - e.x) < w * 0.5 + 12) { fade = true; break; } } }
       islDrawProp(ctx, e, B.t, fade); continue;
     }
-    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
+    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
     if (e.e === 2) { const P = e.t.poke; if (turned) up(P.x, P.y); if (B.mntN && B.mntN === e.t) brMntRing(B, P);
       monRow(P, function () { if (e.t.cap) brDrawCap(B, e.t); else { const g = P && P.grip ? brGripped(P) : null; if (g) brGripFx(B, P, g, true); brDrawMon(B, e.t); if (g) brGripFx(B, P, g, false); if (P && P.hp > 0) { if (P.seed) brSeedFx(B, P); if (P.conf > 0) brConfFx(P, B.t); } } }); continue; }
     const t = e.t, set = scGet(t.dex); if (!set) continue; if (turned) up(t.x, t.y); const tdir = turned ? STK.rowFor(t.dir || 0, SA) : t.dir;
@@ -192,6 +195,7 @@ function brRender(B) {
     hpBar(ctx, t, t.x - BW / 2, barY, BW, 4, exposed ? (hpf > 0.35 ? '#ff7a5a' : '#f05040') : hpCol(hpf));
     if (e.self && t.pcT > 0) { lab(t.x, t.y, t.x, t.y); ctx.strokeStyle = '#ff8ab0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(t.x, t.y - 16, 22, -1.5708, -1.5708 + 6.2832 * t.pcT / BR_PC_T); ctx.stroke(); }
   }
+  if (VR && VR.gy && VR.gy.st !== 'shut') gyWords(B, VR.gy, lab); if (B.badge) { lab(me.x, me.y, me.x, me.y - 84); gyPop(B); }
   if (turned && B.self && B.self.alive && !B.self.room && !B.self.sky && B.map.rooms) { const s0 = B.self, RS = B.map.rooms; // the camera is turned, so a building can stand in front of its own door: mark each doorway near you, with an arrow the way in
     for (let i = 0; i < RS.length; i++) { const R = RS[i]; if (R.dead || (R.dx - s0.x) * (R.dx - s0.x) + (R.dy - s0.y) * (R.dy - s0.y) > 150 * 150) continue;
       const qx = R.dx, qy = R.dy + 5, bob = RMQ.matches ? 0 : Math.sin(B.t / 9) * 1.5, ux = sn, uy = -cs, vx = -uy, vy = ux; up(qx, qy);
@@ -322,6 +326,7 @@ function brRender(B) {
       ctx.beginPath(); ctx.arc(mX + Z.tcx * ks, mY + Z.tcy * ks, Z.targetR * ks, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); }
     for (let i = 0; i < M.towns.length; i++) { const T = M.towns[i]; ctx.fillStyle = i === B.town ? '#ffd23f' : 'rgba(255,255,255,.85)'; ctx.fillRect(mX + T.x * ks - 2, mY + T.y * ks - 2, 4, 4); }
     for (let i = 0; i < B.centers.length; i++) { const C = B.centers[i]; ctx.fillStyle = '#ff6a9a'; ctx.beginPath(); ctx.arc(mX + C.x * ks + 4, mY + C.y * ks - 4, 2.6, 0, 6.2832); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(mX + C.x * ks + 3, mY + C.y * ks - 4.5, 2, 1); }
+    for (let i = 0; i < B.gyms.length; i++) { const G = B.gyms[i]; gyMark(ctx, G, mX + G.R.dx * ks - 4, mY + G.R.dy * ks - 4, touch ? 2.8 : 3.4); } // (since 2.12.0) the Gyms with a Leader
     if (B.camX < ISL_W) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; if (B.sa) { const ca = Math.cos(B.sa), sa = Math.sin(B.sa), hx = vw * brK / (2 * z), hy = vh * brK / (2 * z); ctx.beginPath(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q, i) { const u = q[0] * hx, v = q[1] * hy, X = mX + (B.camX + ca * u + sa * v) * ks, Y = mY + (B.camY - sa * u + ca * v) * ks; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.closePath(); ctx.stroke(); } else ctx.strokeRect(mX + (B.camX - vw * brK / (2 * z)) * ks, mY + (B.camY - vh * brK / (2 * z)) * ks, vw * brK / z * ks, vh * brK / z * ks); } // (turned with the stacked view's camera)
     if (me.alive && !me.sky) { const R2 = 1000 * 1000; ctx.fillStyle = '#ffd23f'; for (let i = 0; i < B.loot.length; i++) { const L = B.loot[i], lx = L.room ? L.room.dx : L.x, ly = L.room ? L.room.dy : L.y, mx0 = me.room ? me.room.dx : me.x, my0 = me.room ? me.room.dy : me.y; if (L.sup !== undefined || (lx - mx0) * (lx - mx0) + (ly - my0) * (ly - my0) < R2) ctx.fillRect(mX + lx * ks - 1, mY + ly * ks - 1, 2, 2); } // (an item ball indoors shows at its door; a supply drop anywhere, since 1.98.0)
       const wx0 = me.room ? me.room.dx : me.x, wy0 = me.room ? me.room.dy : me.y; for (let i = 0; i < B.wilds.length; i++) { const w = B.wilds[i], P = w.poke; if (w.alive && !w.raid && (P.x - wx0) * (P.x - wx0) + (P.y - wy0) * (P.y - wy0) < R2) brWildMark(ctx, w, mX + P.x * ks, mY + P.y * ks, 1.7); } for (let i = 0; i < B.mnts.length; i++) { const W = B.mnts[i]; if (!W.who && !W.away && (W.x - wx0) * (W.x - wx0) + (W.y - wy0) * (W.y - wy0) < R2) brMntMark(ctx, mX + W.x * ks, mY + W.y * ks, 2.8, W.taxi); } } // what is worth walking to, near you

@@ -7,8 +7,12 @@ function lobbyDraw() { // after a match, and as the page opens
   $('steps').classList.toggle('hid', R.n > 0); r.classList.toggle('hid', !R.n); r.textContent = '';
   if (R.n) { out('Best place', '#' + R.best, R.best === 1 ? 'w' : ''); out(R.w === 1 ? 'Win' : 'Wins', R.w, R.w ? 'w' : ''); out('Played', R.n); out('KOs', R.k); out('Caught', R.c); out('Pokédex', R.dx.length); r.lastElementChild.querySelector('dd').appendChild(el('small', '', '/' + brDexSet().size)); }
   { const Q = R.q; $('brqks').textContent = '12 trainers in one circle, about 6 minutes.' + (Q.n ? ' Best #' + Q.best + (Q.w ? ', ' + plur(Q.w, 'win') : '') + ' in ' + plur(Q.n, 'match', 'matches') + '.' : ''); }
-  dayDraw(); gdMark(); whoCard();
+  dayDraw(); gdMark(); whoCard(); bdgDraw();
 }
+function bdgDraw() { // your Gym badges (since 2.12.0): the ones you haven't won as shadows
+  const R = st.br.bg, n = R.filter(Boolean).length, p = $('bdgp'); $('bdgn').textContent = n + ' of ' + GY_LEAD.length; p.textContent = '';
+  GY_LEAD.forEach(function (L, i) { const b = el('button', R[i] ? 'on' : ''), pc = el('i'), at = L.at === 'DOJO' ? 'the Fighting Dojo' : L.at; b.type = 'button'; pc.style.backgroundImage = 'url(' + GY_URL + ')'; pc.style.backgroundPosition = -32 * i + 'px -64px'; b.appendChild(pc); b.setAttribute('aria-label', L.badge + (R[i] ? '' : ': not yet yours')); b.onclick = function () { p.querySelectorAll('.at').forEach(function (q) { q.classList.remove('at'); }); b.classList.add('at'); $('bdgs').textContent = L.badge + ': ' + L.n + ', ' + at + '. ' + (R[i] ? 'Beaten ' + (R[i] === 1 ? 'once' : R[i] === 2 ? 'twice' : R[i] + ' times') + '.' : L.ty + ' types.'); }; p.appendChild(b); });
+  $('bdgs').textContent = n ? n < GY_LEAD.length ? 'Every match, some of the Leaders are on the island. Look for their Gyms on the map.' : 'All of them. Nobody can teach you anything now.' : 'Walk into a town’s Gym, beat the Leader’s three Pokémon and the badge is yours for good.'; }
 let dayOn = 0; function dayDraw() { // the card of today's match: its six partners, and how your first try went (since 2.4.0)
   const n = brDayNow(), D = st.br.day, had = !!D && D.d === n; $('todayd').textContent = brDayName(n);
   if (dayOn !== n) { dayOn = n; const p = $('todayp'); p.textContent = ''; brStartOffer(brDaySeed(n)).forEach(function (d) { const im = pimg(d); im.style.setProperty('--c', TCOL[BYDEX[d].ty[0]]); p.appendChild(im); }); }

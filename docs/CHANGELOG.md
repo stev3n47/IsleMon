@@ -2,6 +2,17 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.12.0: Gym Leaders
+
+- **Someone is waiting in the Gyms.** Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine and Giovanni, Professor Oak in Pallet Town, Agatha in Lavender Town and the Karate King in the Fighting Dojo. Each island has about six of them.
+- **Step onto the arena to take a Leader on.** They send out three Pokémon of their type, one after another, a little above everyone's level. The last one is their best, and it has a Super Potion coming.
+- **Win and the badge is yours for good.** The start screen has a place for all eleven: tap one to see whose it is and where to find them.
+- **The prize is strong:** the Leader's own TM, two Rare Candies, Hyper Potions, a Revive, Ultra Balls, and whatever the Gym's item ball held. Three wins' worth of experience comes on top.
+- **Rivals want it too.** The good ones go for a Gym now and then. Once a Leader is beaten, that Gym is done for the match.
+- **Find them** by the banner beside the door and on both maps: a diamond in the Leader's colour, grey once it is over. Your goal card says when you are ready for one.
+- **With friends** you can take a Leader on together, and everyone who did their part gets the badge.
+- **A raid's marks on the ground are easier to see.** They have a bright edge that runs, dark beside light, and stripes inside, so you can tell them from the grass without seeing red and green apart.
+
 ## 2.11.0: goals that help you win
 
 - **A card under your party always shows one goal: what would help you most right now.** Catch a second Pokémon, catch up in levels, heal, get into the next circle, take the raid, beat the weaker rival over there, or keep away from the stronger one. It changes as the match does.

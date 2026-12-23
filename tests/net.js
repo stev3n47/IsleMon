@@ -13,6 +13,7 @@ const load = require('./load.js').load, player = require('./player.js');
 const NAMES = ['Ann', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay', 'Gus', 'Hal'];
 // people: how many; secs: how long at most; hunt: 1 every other player looks for trouble, 2 all do;
 // raid: [[number, second]]: this raid lands beside everyone at that second, with so much HP that it stays; its own attacks must be seen by all
+// gym: from that second on everyone is in one Gym and takes its Leader on together; the one after it when that is won. All must see the same Leaders at the same stage, and who was there gets the badge
 // cut, reload, freeze: [[who, from second, to second]]; leave: [[who, second]]. 0 is the host
 const GAMES = {
   start: { seed: 51, people: 4, secs: 120, hunt: 1, cut: [[1, 30, 42]], reload: [[2, 60, 64]], freeze: [[3, 80, 92]] },
@@ -22,6 +23,7 @@ const GAMES = {
   end: { seed: 55, people: 2, rule: { at: 'final' }, secs: 300, hunt: 2, cut: [[1, 40, 55]] },
   pairs: { seed: 61, people: 4, rule: { at: 'quick', team: '2' }, secs: 110, hunt: 1, cut: [[1, 20, 32]], reload: [[2, 50, 53]], leave: [[3, 90]] },
   raids: { seed: 67, people: 3, rule: { at: 'half' }, secs: 100, raid: [[382, 12], [40448, 34], [487, 56], [445, 78]], cut: [[1, 62, 66]] },
+  gyms: { seed: 71, people: 3, rule: { at: 'half' }, secs: 85, gym: 8, cut: [[1, 40, 43]], reload: [[2, 60, 63]] },
   duo: { seed: 63, people: 3, rule: { at: 'final', team: '2', foes: 11 }, secs: 300, hunt: 1, cut: [[1, 30, 38]] }
 };
 const DELAY = 60, WOBBLE = 30; // (ms each way)
@@ -33,6 +35,10 @@ const RAIDS = `globalThis.SEEN = []; const sgGo0 = sgGo, sgCount0 = sgCount; sgG
   globalThis.RAIDAT = function (d, k, x, y) { const B = BR, s = B.self; B.plan.raid = { d: d, x: x, y: y }; if (s.alive && s.poke) { rnUnride(B, s); s.x = x + [-130, 120, -60][k]; s.y = y + [20, 40, 90][k]; s.hp = s.mhp; s.party.forEach(function (P) { P.mhp = P.hp = 5000; P.x = s.x + 14; P.y = s.y; }); }
     if (k) return; if (B.raid) { B.raid.alive = false; B.raid.poke.hp = B.raid.poke.faintT = 0; brWildSweep(B); } B.raidAnnT = 0; const Z = B.zone, z = [Z.tcx, Z.tcy, Z.targetR]; Z.tcx = x; Z.tcy = y; Z.targetR = 500; brRaidSpawn(B); Z.tcx = z[0]; Z.tcy = z[1]; Z.targetR = z[2]; const w = B.raid; w.calmT = B.t; w.poke.mhp = w.poke.hp = 60000; w.sgT = B.t + 90; brWildRile(B, w, s, 1200); };`;
 
+// everyone in the Gym: each strikes at the Leader's Pokemon, which hits nobody down
+const GYMS = `globalThis.GYMAT = function (k) { const B = BR, s = B.self; if (!s.alive || !s.poke) return; const G = B.gyms.find(function (q) { return q.st !== 'won' && q.st !== 'shut'; }); if (!G) return; if (s.room !== G.R) { rnUnride(B, s); s.sky = 0; if (s.room) brWarp(B, s, s.room, false); brWarp(B, s, G.R, true); } s.hp = s.mhp; s.party.forEach(function (P) { if (P.lv < 20) { P.lv = 20; } P.mhp = P.hp = Math.max(P.mhp, 900); });
+    if (!k && G.w && G.w.alive && G.w.poke.hp > G.w.poke.mhp * 0.3) G.w.poke.hp = G.w.poke.mhp * 0.3; if (!gyOn(G, s)) { s.x = G.x - 40 + k * 40; s.y = G.ay1 - 20 - k * 8; } }; globalThis.GYPLAY = function (B) { const s = B.self, I = { mx: 0, my: 0, move: -1, roll: false, sneak: false, cmd: null, at: null }, G = s.room && s.room.gy, w = G && G.w; if (w && w.alive && s.poke) { const dx = w.poke.x - s.poke.x, dy = w.poke.y - s.poke.y, d = Math.hypot(dx, dy) || 1; if (d > 70) { I.mx = dx / d; I.my = dy / d; } if (B.t % 11 === 0) I.move = Math.floor(B.t / 11) % 4; } if (s.poke && s.poke.hp < 300) s.poke.hp = s.poke.mhp; s.hp = s.mhp; return I; };`;
+
 // What a copy knows, as it runs inside the game. Trainers: [in, x, y, sky, HP, room, dex, level, HP of it, most, its number, ride, KOs, a puppet?, x, y of it]
 const KNOWS = `globalThis.KNOWS = function () { const B = BR, W = {}, L = {}, Z = B.zone;
   const R = B.nt.map(function (t) { const P = t.poke; return [t.alive ? 1 : 0, t.sky ? 0 : t.x, t.sky ? 0 : t.y, t.sky, t.hp, t.room ? B.map.rooms.indexOf(t.room) : -1, P ? P.dex : 0, P ? P.lv : 0, P ? P.hp : 0, P ? P.mhp : 0, P ? P.no || 0 : 0,
@@ -40,7 +46,7 @@ const KNOWS = `globalThis.KNOWS = function () { const B = BR, W = {}, L = {}, Z 
   const own = {}; RN.pc.forEach(function (c) { if (c.P) own[c.o.wid] = (own[c.o.wid] || 0) + c.v; });
   RN.W.forEach(function (w, id) { if (w.alive) W[id] = [w.x, w.y, w.poke.hp, w.poke.m.name, RN.host ? (w.hpL || []).map(function (q) { return q[1]; }) : own[id] || 0]; }); for (const l of B.loot) L[l.id] = 1;
   return JSON.stringify({ t: B.t - (RN.sk || 0), pick: B.ph === 'pick', R: R, W: W, L: L, Z: [Z.state, Z.phase, Z.r], M: B.mnts.map(function (m) { return [m.id, m.x, m.y, m.who ? m.who.ni : -1]; }), won: B.won ? 1 : 0, winner: B.winner ? B.winner.ni : -1, place: B.place, ws: !!B.wonSelf, ff: B.nt.some(function (t) { const m = brMate(B, t); return m && t.hurtBy && t.hurtBy[brIx(B, m)] > 0; }),
-    lost: !!RN.lost, errs: RN.errs || 0, ak: RN.host ? RN.peers.map(function (p) { return p ? p.ak : 0; }) : 0, open: RN.pc.length ? RN.pc[0].n : 0, future: B.nt.filter(function (t) { return t.fightT > B.t || t.nT > B.t; }).length, away: RN.host ? RN.peers.map(function (p) { return !!p && !!(p.away || p.off); }) : [], sg: (function () { const w = B.raid, A = w && sgNow(w); return [w && w.alive ? w.dex : 0, A ? A.s : '', w && w.openT > B.t ? 1 : 0, SEEN.join()]; })(), wx: wxNow(B), team: B.self.party.map(function (p) { return p.m.name + ' ' + p.lv; }) }); };`;
+    lost: !!RN.lost, errs: RN.errs || 0, ak: RN.host ? RN.peers.map(function (p) { return p ? p.ak : 0; }) : 0, open: RN.pc.length ? RN.pc[0].n : 0, future: B.nt.filter(function (t) { return t.fightT > B.t || t.nT > B.t; }).length, away: RN.host ? RN.peers.map(function (p) { return !!p && !!(p.away || p.off); }) : [], sg: (function () { const w = B.raid, A = w && sgNow(w); return [w && w.alive ? w.dex : 0, A ? A.s : '', w && w.openT > B.t ? 1 : 0, SEEN.join()]; })(), gy: B.gyms.map(function (G) { return [G.st === 'talk' || G.st === 'send' ? 'fight' : G.st, G.st === 'idle' || G.st === 'rest' ? 0 : G.n, G.st === 'won' && G.by ? G.by.ni : -1].join(' '); }), bdg: B.self.badges || 0, wx: wxNow(B), team: B.self.party.map(function (p) { return p.m.name + ' ' + p.lv; }) }); };`;
 
 function play(name, log) {
   const O = Object.assign({ rule: {}, cut: [], reload: [], freeze: [], leave: [], hunt: 0 }, GAMES[name]), n = O.people, t0 = Date.now(), G = [], lines = [], bad = {}, errs = [];
@@ -60,7 +66,7 @@ function play(name, log) {
   const both = function (k, f) { lines.forEach(function (c) { if (c.a === k || c.b === k) f(c); }); }, out = [], back = [];
   const fresh = function (k) {
     const g = G[k] = load(); g.setNow(now); g.ctx.RULE = O.rule;
-    g.run(player((O.seed + k * 17) * 31 + 5, O.hunt === 2 || (O.hunt === 1 && k % 2 === 0), 200 + k * 260 + (O.seed % 5) * 80) + RAIDS + KNOWS + (k ? '' : HPLOG) + 'brInput = function () { return PLAY(BR); }; RN = rnNew(' + k + ', ' + n + ', ' + JSON.stringify(NAMES.slice(0, n)) + ');');
+    g.run(player((O.seed + k * 17) * 31 + 5, O.hunt === 2 || (O.hunt === 1 && k % 2 === 0), 200 + k * 260 + (O.seed % 5) * 80) + RAIDS + GYMS + KNOWS + (k ? '' : HPLOG) + 'brInput = function () { return globalThis.GYON ? GYPLAY(BR) : PLAY(BR); }; RN = rnNew(' + k + ', ' + n + ', ' + JSON.stringify(NAMES.slice(0, n)) + ');');
     return g;
   };
   const begin = function (g) { g.run('brSeedQ = ' + O.seed + '; brRuleQ = Object.assign({}, globalThis.RULE); brStart();'); };
@@ -91,6 +97,7 @@ function play(name, log) {
       try { g.run('BR.zoom = brZoom(BR.zk); rnFrame(1000 / 60);'); } catch (e) { errs.push('copy ' + k + ' at ' + s.toFixed(1) + ' s: ' + String(e.stack).split('\n').slice(0, 5).join(' | ')); }
     }
     (O.raid || []).forEach(function (u) { if (!at(u[1])) return; const q = G[0].run('(function () { const s = BR.self, M = BR.map; for (let r = 0; r < 900; r += 40) for (let a = 0; a < 6.2; a += 0.5) { const x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r; let ok = true; for (let i = -180; i <= 180 && ok; i += 20) for (let j = -120; j <= 120 && ok; j += 20) ok = islFree(M, x + i, y + j); if (ok) return [Math.round(x), Math.round(y)].join(); } return s.x + "," + s.y; })()'); G.forEach(function (g, k) { if (!gone[k]) g.run('RAIDAT(' + u[0] + ', ' + k + ', ' + q + ')'); }); });
+    if (O.gym && s >= O.gym && f % 60 === 20) G.forEach(function (g, k) { if (!gone[k] && !during(O.reload, k, s, 0, 1) && !during(O.cut, k, s)) g.run('globalThis.GYON = 1; GYMAT(' + k + ')'); });
     if (f % 60) continue;
     const D = G.map(function (g, k) { return gone[k] ? null : JSON.parse(g.run('KNOWS()')); }); before = last; last = D; if (D[0].pick) continue; if (!went) went = s;
     for (let k = 1; k < n; k++) if (D[k] && !D[k].lost && !during(O.freeze, k, s) && !during(O.cut.concat(O.reload), k, s, 0.5, 1.5) && !(O.raid || []).some(function (u) { return s >= u[1] && s < u[1] + 3; })) agree(D, k, s); // (everyone has just been carried to a raid: a moment for the word to get round)
@@ -123,6 +130,7 @@ function play(name, log) {
     }
     Object.keys(Object.assign({}, H.L, d.L)).forEach(function (l) { if (stays(!H.L[l] !== !d.L[l], 'item' + k + '-' + l, 2)) say('an item on the ground', s, l + (d.L[l] ? ' only' : ' not') + ' for ' + k); }); // (each by itself: some item or other is on its way at every fifth look)
     if (O.raid && stays(H.sg[0] !== d.sg[0] || H.sg[1] !== d.sg[1], 'sg' + k, 3)) say("a raid's own attack", s, k + ': ' + d.sg.slice(0, 2).join(' ') + ', not ' + H.sg.slice(0, 2).join(' ')); if (O.raid && stays(H.sg[2] !== d.sg[2], 'open' + k, 3)) say('when a raid is open', s, k);
+    if (stays(String(H.gy) !== String(d.gy), 'gy' + k, 3)) say('the Gyms', s, k + ': ' + d.gy + ', not ' + H.gy);
     if (stays(H.wx !== d.wx, 'wx' + k, 3)) say('the weather', s, k + ': ' + d.wx + ', not ' + H.wx);
     if (stays(H.Z[0] !== d.Z[0] || H.Z[1] !== d.Z[1] || Math.abs(H.Z[2] - d.Z[2]) > 60, 'storm' + k, 2)) say('the storm', s, k);
     H.M.forEach(function (a) { const b = d.M.find(function (m) { return m[0] === a[0]; }); if (stays(!b || a[3] !== b[3] || (a[3] < 0 && Math.hypot(a[1] - b[1], a[2] - b[2]) > 40), 'ride' + k + '-' + a[0], 3)) say('a ride', s, a[0] + ' for ' + k); });
@@ -132,6 +140,7 @@ function play(name, log) {
   if (O.rule.team) last.forEach(function (d, k) { // in teams: partners never hurt each other, and share the place and the win
     const m = last[k ^ 1]; if (d && d.ff) say('a partner that was hurt', O.secs, k); if (over && d && m && (d.ws !== m.ws || (d.place !== m.place && !gone[k] && !gone[k ^ 1]))) say("the team's place", over, k + ': #' + d.place + ' and #' + m.place); if (over && d && d.ws !== (last[0].winner >> 1 === k >> 1)) say('whose win it is', over, k); });
   if (O.raid) { const n0 = last[0].sg[3].split(','); O.raid.forEach(function (u) { if (n0.indexOf(String(u[0] % 40000)) < 0) say('a raid that never used its own attack', O.secs, u[0]); }); last.forEach(function (d, k) { if (k && d && !O.cut.some(function (u) { return u[0] === k; }) && d.sg[3] !== last[0].sg[3]) say("the raids' own attacks", O.secs, k + ' saw ' + d.sg[3] + ', not ' + last[0].sg[3]); }); if (log) console.log('own attacks: ' + last.map(function (d) { return d ? d.sg[3] : ''; }).join(' | ')); }
+  if (O.gym) { const w = last[0].gy.filter(function (q) { return /^won/.test(q); }).length; if (w < 2) say('Gyms won', O.secs, last[0].gy.join()); last.forEach(function (d, k) { if (d && !O.reload.some(function (u) { return u[0] === k; }) && d.bdg < 1) say('a badge', O.secs, k + ' has none of ' + w); }); if (log) console.log('Gyms: ' + last.map(function (d) { return d ? d.gy.join() + ' / ' + d.bdg : ''; }).join(' | ')); }
   last.forEach(function (d, k) { if (d && d.errs) errs.push('copy ' + k + ' skipped ' + d.errs + ' bad messages'); });
   const wrong = Object.keys(bad), ok = !wrong.length && !errs.length;
   console.log((ok ? 'PASS ' : 'FAIL ') + 'online ' + name + ': ' + n + ' people, ' + (over ? 'won by ' + (last[0].winner < n ? NAMES[last[0].winner] : 'a rival') + ' after ' + over + ' s' : O.secs + ' s') + ', ' + (sent / 1024 / ((over || O.secs) - went)).toFixed(0) + ' KB a second in all, biggest message ' + (big / 1024).toFixed(0) + ' KB (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)');

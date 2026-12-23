@@ -52,11 +52,11 @@ function brGzFight(B, src, o) { if (!src.wild) { src.fightT = B.t; if (!o.wild) 
 function brGzBite(B, G, o, mon, first) { const src = G.own, D = o.poke, r = brDmg(G.P, G.mv, BR_GZ_F, mon ? D : null); // one bite: a small hit of the move's own type
   if (r.e === 0) { if (first) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return; }
   const b = mon ? D : o; if (brNear(B, b.x, b.y)) { emit(G.k === 'fire' ? 'fire' : G.k === 'whirl' ? 'water' : 'dust', b.x, b.y, 8, 5, G.k === 'fire' ? { spd: 0.8, up: 1.6, life: 20, s: 4, ty: T_FIRE } : { spd: 1.4, up: 1.6, life: 18, s: 3 }); brHitSnd(B, b, null, r.e < 1 ? 'weak' : 'hit', 20); }
-  brNip(B, src, G.P, o, mon, Math.max(1, Math.round(r.v * (src.wild && !o.wild ? (src.raid ? brRaidDmg(src) : BR_WILD_DMG) : 1))), !mon ? '#ff7070' : r.e > 1 ? '#ffd23f' : r.e < 1 ? '#aeb8d4' : '#ffffff', first); }
+  brNip(B, src, G.P, o, mon, Math.max(1, Math.round(r.v * (src.wild && !o.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1))), !mon ? '#ff7070' : r.e > 1 ? '#ffd23f' : r.e < 1 ? '#aeb8d4' : '#ffffff', first); }
 function brNip(B, src, A, o, mon, v, c, first) { // a hurt that is no blow (a patch's bite, a grip's squeeze, a seed's sap): it moves nobody and never counts as from behind, and it leaves a wild Pokemon its last HP, so that can still be caught. first: it counts as a hit, not as a hurt that goes on (brHurtBy). Returns the HP it took
   brGzFight(B, src, o); const D = o.poke;
   if (!mon) { v = Math.min(v, BR_TR_ONE); o.hp = Math.max(0, o.hp - v); o.hit = 6; brTxt(B, o.x, o.y - 40, String(v), c, false, o.y); if (RN) rnNipOut(B, src, o, mon, v, c, first ? 1 : 0); brHurtBy(B, o, src, first ? A : null, !first); if (o.self) B.shake = Math.min(14, B.shake + 2); if (o.hp <= 0) brElim(B, o, src); return v; }
-  const h0 = D.hp; D.hp = Math.max(o.wild && !o.raid ? 1 : 0, h0 - v); v = h0 - D.hp; if (v <= 0) return 0; D.hit = 6; D.nap = 0; brTxt(B, D.x, D.y - 36, String(v), c, false, D.y); if (RN) rnNipOut(B, src, o, mon, v, c, first ? 1 : 0);
+  const h0 = D.hp; D.hp = Math.max(brSpare(o) ? 1 : 0, h0 - v); v = h0 - D.hp; if (v <= 0) return 0; D.hit = 6; D.nap = 0; brTxt(B, D.x, D.y - 36, String(v), c, false, D.y); if (RN) rnNipOut(B, src, o, mon, v, c, first ? 1 : 0);
   if (!o.wild) brHurtBy(B, o, src, first ? A : null, !first);
   else if (!src.wild) { const i = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); o.dmg = o.dmg || {}; o.dmg[i] = (o.dmg[i] || 0) + v; o.dmgAll = (o.dmgAll || 0) + v; brWildRile(B, o, src, 600); brRaidDown(B, o); }
   if (D.hp <= 0) brFaint(B, o, src); return v; }

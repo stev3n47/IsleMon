@@ -36,6 +36,7 @@ function brThrow(B, t, id, ax, ay, tw) { // a ball in an arc at (ax, ay), a body
 function brThrowSmart(B, t, id, useAim) { // G: at the wild Pokemon you are pointing at (or the nearest), with the right ball
   if (t.self && t.lock && t.lock.wild && t.lock.alive && t.lock.cap) { brTxt(B, t.x, t.y - 62, 'A ball is on it: wait', '#c5cde4', false, t.y); return false; } // (since 1.102.0) the one you locked onto is in a ball: a second ball had gone at another wild Pokemon in reach
   if (t.ride) { if (t.self) brTxt(B, t.x, t.y - 66, 'Get down to throw (' + brKey(B, 'M', 'D-pad left', 'GET DOWN') + ')', '#c5cde4', false, t.y); return false; }
+  if (gyBall(B, t)) return false; // (since 2.12.0) not at a Gym Leader's
   const lk = t.self && useAim ? brLockOk(B, t) : null, lw = !!(lk && lk.wild); let ax, ay; if (lw || (useAim === true && t.self && (lk || (useMouse && mouseAim)))) { const a = brAimPt(B, t); ax = a.x; ay = a.y; } // at the locked target, or the cursor (from the bag: only at a wild one you locked onto)
   if (lw && lk.free === t) { if (t.self) brTxt(B, t.x, t.y - 62, 'You let it go: it won’t come back to you', '#c5cde4', false, t.y); return false; } // (since 1.98.0: a ball had gone at a wild one beside it, or said Too far)
   const w = lw ? (lk.alive && !lk.cap && (lk.poke.x - t.x) * (lk.poke.x - t.x) + (lk.poke.y - t.y) * (lk.poke.y - t.y) <= (BR_BALL_R + 30) * (BR_BALL_R + 30) ? lk : null) : brBallTarget(B, t, ax, ay) || (ax !== undefined ? brBallTarget(B, t) : null); // nothing where you point: the nearest one in reach (never another than the one you locked onto: since 1.98.0 not even one beside it)
@@ -58,7 +59,7 @@ function brBallTick(B) {
     if (k > 0.3) for (let j = 0; j < B.all.length && !done; j++) { const o = B.all[j]; if (o === b.own || !o.alive || (b.tw && o !== b.tw && b.tw.alive && !b.tw.cap)) continue; /* (since 1.110.0 a ball thrown at a wild Pokemon passes the others while that one is still there to catch: a healthy one beside it, or a rival's, had caught 26% of such balls) */ const D = o.poke; if (!D || (D.hp <= 0 && !o.cap) || D.z > 6) continue;
       const r = o.wild ? BR_PR + 9 + (o.raid ? 12 : 0) : 16, ex = D.x - b.x, ey = D.y - 12 - (b.y - b.z); if (ex * ex + ey * ey > r * r) continue;
       if (o.cap) { if (b.own.bag) b.own.bag[b.id] = (b.own.bag[b.id] || 0) + 1; if (b.own.self) brTxt(B, D.x, D.y - 40, 'ALREADY IN A BALL', '#c5cde4', false, D.y); if (brNear(B, D.x, D.y)) sfx('deny'); } // someone else got there first: you get the ball back
-      else if (o.wild) brCapStart(B, o, b); else { brTxt(B, D.x, D.y - 40, "CAN'T CATCH THAT!", '#c5cde4', false, D.y); if (brNear(B, D.x, D.y)) sfx('deny'); }
+      else if (o.wild && !o.gym) brCapStart(B, o, b); else { brTxt(B, D.x, D.y - 40, "CAN'T CATCH THAT!", '#c5cde4', false, D.y); if (brNear(B, D.x, D.y)) sfx('deny'); }
       done = true; }
     if (!done && b.t >= b.T) { done = true; // a miss: a wild Pokemon right where it landed still counts, and a sleeper nearby wakes up
       const w = brBallTarget(B, b.own, b.x, b.y - 12); if (w && (w.poke.x - b.x) * (w.poke.x - b.x) + (w.poke.y - b.y) * (w.poke.y - b.y) < 26 * 26) brCapStart(B, w, b);

@@ -74,7 +74,7 @@ function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the
   return null;
 }
 function brWildTick(B, w) { // a wild Pokemon: dozes, ambles round its patch, and fights back (the aggressive ones start it)
-  const P = w.poke, M = B.map;
+  const P = w.poke, M = B.map; if (w.gym) { gyTick(B, w); return; }
   if (w.cap) { brCapTick(B, w); return; }
   if (!w.awake || P.hp <= 0) return;
   brMonTick(B, w); if (P.hp <= 0 || !w.alive) return;
@@ -120,7 +120,7 @@ function brWildTick(B, w) { // a wild Pokemon: dozes, ambles round its patch, an
 }
 function brGang(B, w, F) { let n = 0; for (let i = 0; i < B.wilds.length; i++) { const o = B.wilds[i]; if (o !== w && o.alive && !o.raid && o.foe === F && (o.poke.cast || o.poke.act || B.t - (o.hitT || -999) < 50)) n++; } return n; } // how many other wild ones are going at F right now
 function brWildRile(B, w, t, T) { // a trainer's Pokemon picked a fight: most fight back; a shy one makes up its mind once whether to stand or run
-  if (w.net) return; if (w.shy) { if (w.brave === null) w.brave = Math.random() < 0.35; if (!w.brave) { brWildFlee(B, w, t); return; }
+  if (w.net || w.gym) return; if (w.shy) { if (w.brave === null) w.brave = Math.random() < 0.35; if (!w.brave) { brWildFlee(B, w, t); return; }
     w.shy = false; if (brNear(B, w.poke.x, w.poke.y)) brTxt(B, w.poke.x, w.poke.y - 44, '!', '#ff7070', true, w.poke.y); }
   w.foe = t; w.foeT = T; w.awake = true; w.fleeT = 0; w.hunt = false; if (w.warnT) { w.warnT = 0; if (!w.poke.act) w.poke.z = 0; } // you started it (or carried on): no warning, no letting you go
 }
@@ -137,6 +137,7 @@ function brWildFlee(B, w, t) { // a shy wild Pokemon runs from trainer t; Abra a
 }
 function brWildDownFx(B, w) { const D = w.poke; feelOut(B, D, !!w.raid); if (brNear(B, D.x, D.y)) { cry(brVo(D), 0.8, w.raid ? 0.35 : 0.16); burstParts(D.m.ty[0], D.x, D.y - 14, w.raid ? 30 : 10); sfx('ko'); pfxPlay('spawn/poof', D.x, D.y + 2); } }
 function brWildDown(B, w, src) { // a wild Pokemon fainted: experience for whoever did it, and the raid's prize
+  if (w.gym) { gyDown(B, w, src); return; }
   const D = w.poke; D.hp = 0; D.faintT = 30; D.st = null; D.cast = D.act = null; D.z = 0; D.nap = 0; D.seed = D.grip = null; w.alive = false; w.cap = null;
   brWildDownFx(B, w); w.gone = -2;
   let top = null, tb = 0; if (w.raid && w.dmg) for (const k in w.dmg) { const o = B.tr[k]; if (o && o.alive && w.dmg[k] > tb) { tb = w.dmg[k]; top = o; } } // (since 1.67.0) a raid's prize is for whoever did the most to it: the last hit had taken the double experience, and the Master Ball went to whoever walked over it first

@@ -47,7 +47,7 @@ function brBotRoom(B, t) { // inside: take the item ball, then head back out (so
   const R = t.room, Z = B.zone, C = t.chase; t.inT = (t.inT || 0) + 1; let L = null;
   if ((R.dx - Z.cx) * (R.dx - Z.cx) + (R.dy - Z.cy) * (R.dy - Z.cy) > (Z.r - 40) * (Z.r - 40)) t.inT = Math.max(t.inT, 900); // the storm is at the door: out, now
   else if (C && C.alive && C.room === R && t.inT < 900 && t.poke && t.poke.hp > 0) { t.goOut = false; t.destX = C.x; t.destY = C.y + 10; t.holdT = 0; return; } // the trainer it followed in
-  if (t.inT < 900) for (let k = 0; k < B.loot.length; k++) { const q = B.loot[k]; if (q.room === R && brFits(t, q)) { L = q; break; } }
+  if (t.inT < 900) for (let k = 0; k < B.loot.length; k++) { const q = B.loot[k]; if (q.room === R && brFits(t, q) && brResOk(B, t, q)) { L = q; break; } }
   t.goOut = !L; t.destX = L ? L.x : R.ex; t.destY = L ? L.y : R.fy1 + 6; t.holdT = 0;
 }
 function brBotItems(B, t) { // a bot evolves what it can, eats its candy, and patches its Pokemon up

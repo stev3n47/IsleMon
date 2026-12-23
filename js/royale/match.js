@@ -32,7 +32,7 @@ function brStart() {
   const AT = BR_AT[rule.at || ''], late = AT[0], lv0 = brRuleV(rule, 'lv'), nf = brRuleV(rule, 'foes'), sk = rule.storm === 'fast' ? 0.5 : rule.at === 'quick' ? BR_QUICK : 1, offer = brStartOffer(seed).map(function (d) { return brWildForm(d, lv0); }); // (at a higher level the partners on offer are what they have become by then)
   brAimReset();
   matchOn(brGame);
-  efkLoad(); efkStop(); pfxLoad(); pfxStop(); artImg(BR_IT_URL); for (let i = 0; i < offer.length; i++) { scGet(offer[i], true); brOw(offer[i]); }
+  efkLoad(); efkStop(); pfxLoad(); pfxStop(); artImg(BR_IT_URL); artImg(GY_URL); for (let i = 0; i < offer.length; i++) { scGet(offer[i], true); brOw(offer[i]); }
   brMix = brMixOf(seed); offer.forEach(function (d) { cryLoad(d); }); // the first cries a match needs: the pick card, and below the raid's (since 1.74.0 asked after the cards' sprites, which come first)
   const M = islBuild(seed), pool = TRAINER_IDS.slice(), others = [], nt = [], tMix = BR_TIER_MIX[brRuleV(rule, 'diff')] || BR_TIER_MIX.normal; let self = null;
   brWith(brRng(seed, 1), function () { for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
@@ -53,9 +53,9 @@ function brStart() {
   const centers = []; for (let i = 0; i < M.props.length; i++) { const p = M.props[i]; if (p.k !== 'bld' || p.kind !== 'center') continue; let y = p.y + 14; while (y < p.y + 40 && !islFree(M, p.x, y)) y += 4; centers.push({ x: p.x, y: y, town: p.town }); }
   scGet(113, true); brOw(113); // Nurse Chansey, ready for the first Pokemon Center
   const ccIn = (M.rooms || []).filter(function (R) { return R.heal; }).map(function (R) { return { x: R.heal.x, y: R.heal.y, room: R }; }); // and the mat by the counter inside
-  BR = { day: RN ? 0 : brDayOf(seed, rule), t: 0, t0: -clock0, ph: 'pick', pickT: BR_PICK_T, seed: seed, rule: rule, plan: plan, lv0: lv0, sk: sk, wk: rule.wild === 'none' ? 0 : rule.wild === 'many' ? 1.5 : 1, clock0: clock0, mates: mates, offer: offer, map: M, self: self, others: others, tr: [self].concat(others), nt: nt, hum: nt.filter(function (t) { return t.hum; }), all: [], wilds: [], balls: [], loot: [], ui: [], hab: brHabitats(M), camX: ISL_W / 2, camY: ISL_W / 2, zoom: 1, zk: 0.62, proj: [], feed: [], txt: [], fx: [], shake: 0, won: false, wonSelf: false, wonT: 0, winnerDex: null, intro: { until: 0 }, zone: zone, town: -1, banner: null, centers: centers, ccIn: ccIn,
+  BR = { day: RN ? 0 : brDayOf(seed, rule), t: 0, t0: -clock0, ph: 'pick', pickT: BR_PICK_T, seed: seed, rule: rule, plan: plan, lv0: lv0, sk: sk, wk: rule.wild === 'none' ? 0 : rule.wild === 'many' ? 1.5 : 1, clock0: clock0, mates: mates, offer: offer, map: M, self: self, others: others, tr: [self].concat(others), nt: nt, hum: nt.filter(function (t) { return t.hum; }), all: [], wilds: [], balls: [], loot: [], gyms: [], ui: [], hab: brHabitats(M), camX: ISL_W / 2, camY: ISL_W / 2, zoom: 1, zk: 0.62, proj: [], feed: [], txt: [], fx: [], shake: 0, won: false, wonSelf: false, wonT: 0, winnerDex: null, intro: { until: 0 }, zone: zone, town: -1, banner: null, centers: centers, ccIn: ccIn,
     raid: null, gz: [], place: 0, outT: 0, spec: null, specOn: false, specMx: 0, mnts: [], birds: [], mntN: null, ldX: 0, ldY: 0, touch: !matchMedia('(pointer:fine)').matches };
-  { const B = BR; brWith(brRng(seed, 2), function () { brShipInit(B); }); brWith(brRng(seed, 3), function () { brLootInit(B); }); brWith(brRng(seed, 9), function () { brMntInit(B); }); if (rule.at) { brWith(brRng(seed, 8), function () { brSpots(B); }); B.ship.t = B.ship.T + 400; } // (each from its own stream: see brRng)
+  { const B = BR; brWith(brRng(seed, 2), function () { brShipInit(B); }); brWith(brRng(seed, 3), function () { brLootInit(B); }); brWith(brRng(seed, 13), function () { gyInit(B); }); brWith(brRng(seed, 9), function () { brMntInit(B); }); if (rule.at) { brWith(brRng(seed, 8), function () { brSpots(B); }); B.ship.t = B.ship.T + 400; } // (each from its own stream: see brRng)
     const n = RN && !RN.host ? 0 : Math.min(120, brWildWant(B)); for (let k = 0; k < n; k++) brWith(brRng(seed, 1000 + k), function () { brWildSpawn(B, false); });
     if (rule.at) { B.camX = self.dropX; B.camY = self.dropY; B.zk = 1; } else { B.camX = B.ship.x; B.camY = B.ship.y - BR_SHIP_Z * brShipCamK(B); } }
   vfx = []; parts = []; lights = []; lightsNext = []; delete hc.brMon; held.move = -1; held.moveT = 0; held.dodgeT = 0; mvHold.length = 0;
@@ -81,7 +81,7 @@ function brCamStep(B, d) { // the wheel, - or =: one step closer (d 1) or furthe
 function brWarp(B, t, R, inside) { // through a door: into room R, or back out of it
   const x = inside ? R.inX : R.outX, y = inside ? R.inY : R.outY; t.room = inside ? R : null; t.x = x; t.y = y; t.vx = t.vy = 0; t.warpT = 30; t.dir = inside ? 4 : 0; t.fx = 0; t.fy = inside ? -1 : 1; t.inT = 0; t.blk = 0; t.detT = 0; t.holdT = 0; t.destX = x; t.destY = y;
   const P = t.poke; if (P) { P.x = x + 18; P.y = y + 4; P.z = 0; P.cast = null; P.act = null; } // a move in progress (Dig too) ends at the door
-  if (t.self || (B.spec === t && !B.self.alive)) { B.fadeT = 16; B.zk = inside ? brRoomZk(B, R) : 1; B.zoom = brZoom(B.zk); const q = inside ? brRoomCam(B, R, x, y) : { x: x, y: y }; B.camX = q.x; B.camY = q.y; if (t.self) { sfx(inside ? 'door' : 'exit'); if (inside) { B.used = B.used || {}; B.used.room = B.t + 1; } } if (inside) B.banner = { name: R.b.name || ISL_RNAME[R.kind] || 'House', t: B.t }; } // the new zoom is set under the fade (before 1.42.0 it eased in after it, a whole-pixel step at a time: on a monitor a jump of a quarter)
+  if (t.self || (B.spec === t && !B.self.alive)) { B.fadeT = 16; B.zk = inside ? brRoomZk(B, R) : 1; B.zoom = brZoom(B.zk); const q = inside ? brRoomCam(B, R, x, y) : { x: x, y: y }; B.camX = q.x; B.camY = q.y; if (t.self) { sfx(inside ? 'door' : 'exit'); if (inside) { B.used = B.used || {}; B.used.room = B.t + 1; } } if (inside) B.banner = R.gy && R.gy.st !== 'shut' ? null : { name: R.b.name || ISL_RNAME[R.kind] || 'House', t: B.t }; } // the new zoom is set under the fade (before 1.42.0 it eased in after it, a whole-pixel step at a time: on a monitor a jump of a quarter)
   if (!inside) t.noRoom = { R: R, until: B.t + 2400 }; // a bot does not walk straight back in
 }
 function brRoomZk(B, R) { // how much closer the camera is indoors: enough for the room to fill the screen, never further out than outside, and at most a fifth closer
@@ -218,12 +218,13 @@ function brStep(B, inp) {
     if (near && hasPoke && --t.think <= 0 && !(t.pcT > 0)) { /* (since 1.109.0 not while its Center heal runs: each move it made cancelled the heal, so it stood on the mat shooting and never healed) */ t.think = Math.round((8 + Math.random() * 16) * brTdf(t, 2)); brBotFight(B, t, near); }
     if (near && !near.wild && !quiet) { t.chase = near; t.chaseT = B.t; }
     if ((B.t + i) % 20 === 0) brBotItems(B, t);
-    if (near && near.wild && hasPoke && t.ballCd <= 0 && (B.t + i) % 12 === 0) { const W = near.poke; let worst = 0; if (t.party.length >= BR_PARTY) { worst = 99; for (let k = 0; k < t.party.length; k++) if (t.party[k] !== P) worst = Math.min(worst, t.party[k].lv); } // weakened or asleep: throw a ball (with a full party, only for something better than the weakest on the bench)
+    if (near && near.wild && !near.gym && hasPoke && t.ballCd <= 0 && (B.t + i) % 12 === 0) { const W = near.poke; let worst = 0; if (t.party.length >= BR_PARTY) { worst = 99; for (let k = 0; k < t.party.length; k++) if (t.party[k] !== P) worst = Math.min(worst, t.party[k].lv); } // weakened or asleep: throw a ball (with a full party, only for something better than the weakest on the bench)
       if ((near.raid ? W.hp < W.mhp * 0.15 : W.hp < W.mhp * 0.45 || W.nap) && nd2 < 300 * 300 && W.lv > worst + 1) { const id = brBestBall(t, near); if (id) brThrow(B, t, id, W.x, W.y - 12); } }
     if (hasPoke || t.party.some(function (p) { return p.hp > 0; })) t.bait = null; else if (t.ballCd <= 0 && (B.t + i) % 10 === 0) { let bd = 700 * 700, bt = null; for (let k = 0; k < B.wilds.length; k++) { const w = B.wilds[k], W = w.poke; if (!w.alive || w.cap || w.raid || (w.room || null) !== (t.room || null) || (t.ignT > B.t && t.ign === w)) continue; const d2 = ((W.x - t.x) * (W.x - t.x) + (W.y - t.y) * (W.y - t.y)) * (W.nap ? 0.5 : 1); if (d2 < bd) { bd = d2; bt = w; } } // no Pokemon left: catch one (a wild Pokemon never hurts a trainer); a sleeping one first
       t.bait = bt; if (bt && (bt.poke.x - t.x) * (bt.poke.x - t.x) + (bt.poke.y - t.y) * (bt.poke.y - t.y) < 230 * 230) { const id = brBestBall(t, bt); if (id) brThrow(B, t, id, bt.poke.x, bt.poke.y - 12); else t.bait = null; } }
     const zx = Z.closing ? Z.tcx : Z.cx, zy = Z.closing ? Z.tcy : Z.cy, zr = (Z.closing ? Z.targetR : Z.r) * 0.85, dzx = zx - t.x, dzy = zy - t.y, dz = Math.hypot(dzx, dzy) || 1; // the circle a bot keeps to: the next one once it is marked
     if ((B.t + i) % 40 === 0) { t.loot = null; if (!near || nd2 > 260 * 260) { let bd = 340 * 340; for (let k = 0; k < B.loot.length; k++) { const L = B.loot[k], lx = L.room ? L.room.dx : L.x, ly = L.room ? L.room.dy : L.y, d2 = (lx - t.x) * (lx - t.x) + (ly - t.y) * (ly - t.y); if (d2 < bd && !(L.room && L.room.dead) && !(t.lootNoT > B.t && t.lootNo === L) && brResOk(B, t, L) && !(L.room && t.noRoom && t.noRoom.R === L.room && t.noRoom.until > B.t) && !(L.room && brRoomHum(B, L.room)) /* (since 1.109.0 not the loot in the building you are in: a rival that had lost you at the door walked in for it and fought you there, though you had not hit it) */ && (lx - zx) * (lx - zx) + (ly - zy) * (ly - zy) < Math.max(0, zr - 100) * Math.max(0, zr - 100) && brFits(t, L)) { bd = d2; t.loot = L; } } } } // item balls close by, well inside the circle, with something it has room for (since 1.71.0 never in a fallen building, whose door nobody can use, nor one it gave up on)
+    if ((B.t + i) % 40 === 20 && !t.room) t.gyG = near && nd2 < 260 * 260 ? null : gyWant(B, t, zx, zy, zr); // (since 2.12.0) a Gym it would take on
     if (t.rollT <= 0 && t.rollCd <= 0 && B.proj.length && !t.ride) brBotRoll(B, t);
     if (t.rollT > 0) { t.rollT--; const ox = t.x, oy = t.y, rs = BR_ROLL_SP * (islTerAt(M, t.x, t.y) === TT.SHAL ? 0.8 : 1); islMove(M, t, t.rx * rs, t.ry * rs); t.vx = t.x - ox; t.vy = t.y - oy; t.step++; continue; }
     { const g = brGripped(t.poke); if (g && t.rollCd <= 0 && !t.ride && B.t >= g.rt) { brRoll(t, t.x - g.P.x || 1, t.y - g.P.y); continue; } } // (since 1.122.0) its Pokemon is held: it rolls, once it has had time to see it
@@ -231,7 +232,7 @@ function brStep(B, inp) {
     if (B.raid && B.raid.alive && sgAway(B, t)) continue; // (since 2.9.0) a raid's own attack is coming its way
     if (B.boomT > B.t - 3 && !t.ride && brBoomOut(B, t)) continue; // (since 1.125.0) something close by is about to blow up
     if (t.zinT > 0) t.zinT--;
-    t.goIn = false; if (t.room) { t.why = 'room'; brBotRoom(B, t); } else { // indoors: its own errand
+    t.goIn = false; if (t.room) { t.why = 'room'; if (!gyBot(B, t)) brBotRoom(B, t); } else { // indoors: its own errand
     const pc = (lowPoke || (P && P.st) || t.hp < t.mhp * 0.5) && t.pcCd <= 0 && !(near && hasPoke && nd2 < 200 * 200 && brThreat(B, t, near)) ? brCenterFor(B, t, zx, zy, zr) : null; // (with no Pokemon left it always goes: a Pokemon-less trainer can do nothing else)
     if (zr < 12 && dz < 10) { t.vx = t.vy = 0; continue; } // overtime: the last spot, stand on it
     const pcFirst = pc && !hasPoke && !t.party.some(function (p) { return p.hp > 0; }) && (t.x - Z.cx) * (t.x - Z.cx) + (t.y - Z.cy) * (t.y - Z.cy) < (Z.r - 20) * (Z.r - 20); // no Pokemon left: heal first, while still clear of the storm
@@ -259,6 +260,7 @@ function brStep(B, inp) {
     } else if (ma && brTeamGo(B, t, ma, zx, zy, zr)) { // (since 2.7.0) not too far from its partner
     } else if (hasPoke && !lowPoke && t.chase && t.chase.alive && t.chase.room && B.t - t.chaseT < 480 && (!t.chase.hum || (t.hurtBy && t.hurtBy[brIx(B, t.chase)] > B.t - 480)) && (t.chase.room.dx - t.x) * (t.chase.room.dx - t.x) + (t.chase.room.dy - t.y) * (t.chase.room.dy - t.y) < 520 * 520) { // they ducked into a building: after them (no hiding indoors)
       const R = t.chase.room; t.destX = R.dx; t.destY = R.dy + 6; t.goIn = true; t.goR = R; t.holdT = 0; t.why = 'chase';
+    } else if (t.gyG && gyOpen(t.gyG)) { const R = t.gyG.R; t.destX = R.dx; t.destY = R.dy + 6; t.goIn = true; t.goR = R; t.holdT = 0; t.why = 'gym';
     } else if (t.loot && B.loot.indexOf(t.loot) >= 0) { const R = t.loot.room; t.destX = R ? R.dx : t.loot.x; t.destY = R ? R.dy + 6 : t.loot.y; t.goIn = !!R; t.goR = R; t.holdT = 0; t.why = 'loot'; t.lootGoT = B.t; // indoors: to the door first
     } else if (t.holdT > 0) { t.holdT--; t.vx = t.vy = 0; continue; } }
     const dx = t.destX - t.x, dy = t.destY - t.y, d = Math.hypot(dx, dy);
@@ -317,7 +319,7 @@ function brStep(B, inp) {
   }
   if (B.gz.length) brGzTick(B);
   brBallTick(B);
-  brStorm(B); wxStep(B); glStep(B);
+  brStorm(B); wxStep(B); gyStep(B); glStep(B);
   if (!B.raid && !B.raidAnnT && B.plan.raid && (!RN || RN.host) && (Z.phase >= 2 || (Z.state === 'off' && brClock(B) > 20100)) && B.ph === 'play' && !B.won) { B.raidAnnT = B.t + 900; brRaidScr(B, B.plan.raid.d); if (RN) rnEmit(['rd', 0, B.plan.raid.d]); } // (without a storm it comes when the second circle would have been marked)
   if (B.raidAnnT && B.t >= B.raidAnnT && !B.won) { B.raidAnnT = 0; brRaidSpawn(B); }
   if (B.t % 120 === 31 && B.self.bag && B.self.bag.key > 0 && B.self.party) B.self.party.forEach(function (P) { if (BR_MEGA[P.dex]) brMgFetch(P.dex); }); // (your Key Stone would work on it: its Mega form's sprites, cry and sounds, ahead of time)
@@ -379,7 +381,7 @@ function brStep(B, inp) {
     if (w.shy && !B.tipShy) { B.tipShy = true; brTip(B, 'Blue level with »: this one runs off. ' + brKey(B, 'Hold C to sneak up', 'Push the stick lightly to sneak up', 'Push the stick lightly to sneak up') + ', or throw from further away', true, '', 420, function () { return brNearW(B, function (w) { return w.shy; }, 300, 230); }, 'tipShy'); break; } }
   if (B.t % 15 === 0 && s.alive && !s.sky && !s.room) { // "Pewter City" pops up as you walk into a town (not again on the way out of a house)
     let ti = -1; for (let i = 0; i < M.towns.length; i++) { if (brInTown(M.towns[i], s.x, s.y)) { ti = i; break; } }
-    if (ti !== B.town) { B.town = ti; if (ti >= 0) B.banner = { name: M.towns[ti].name, t: B.t, ti: ti }; }
+    if (ti !== B.town) { B.town = ti; if (ti >= 0) { B.banner = { name: M.towns[ti].name, t: B.t, ti: ti }; gyHint(B, ti); } }
   }
   let fx = s.x, fy = s.y, high = 0; const sa = B.sa || 0, sn = Math.sin(sa), cs = Math.cos(sa); // the camera: the airship, you on the way down, you, or whoever you are watching (high: how far up the screen from there it looks)
   const pull = !s.alive && !B.specOn && !B.won && B.outT > 0; // just knocked out: the camera pulls back over the island, between you and whoever did it, and the result comes up over it

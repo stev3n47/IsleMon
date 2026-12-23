@@ -32,10 +32,10 @@ function islRooms(M) { // the room behind each door: walls, a doorway, furniture
 function islRoomCv(R) { // a room drawn once: floor, back wall, side and front walls with the doorway mat, furniture
   if (R.cv) return R.cv;
   const c = document.createElement('canvas'); c.width = R.w / 2; c.height = R.h / 2; const g = c.getContext('2d'), W = c.width, H = c.height, ol = '#2a2230', fw = R.W * 8, fh = R.H * 8;
-  const fl = { center: ['#fbeef0', '#ffffff'], mart: ['#e3ecf7', '#ffffff'], gym: ['#9aa0ae', '#a7adbb'] }[R.kind];
+  const GL = R.gy ? R.gy.L : null, fl = GL ? GL.fl : { center: ['#fbeef0', '#ffffff'], mart: ['#e3ecf7', '#ffffff'], gym: ['#9aa0ae', '#a7adbb'] }[R.kind]; // (GL: since 2.12.0 a Gym with a Leader is in their colours)
   if (fl) { for (let y = 0; y < fh; y += 16) for (let x = 0; x < fw; x += 16) { g.fillStyle = ((x + y) / 16) % 2 ? fl[0] : fl[1]; g.fillRect(8 + x, 24 + y, 16, 16); } }
   else { g.fillStyle = '#c4945c'; g.fillRect(8, 24, fw, fh); g.fillStyle = '#a97a46'; for (let y = 0; y < fh; y += 8) { g.fillRect(8, 24 + y + 7, fw, 1); for (let x = (y / 8) % 2 ? 12 : 28; x < fw; x += 32) g.fillRect(8 + x, 24 + y, 1, 7); } } // wooden boards
-  const face = { center: '#f6dede', mart: '#dbe6f4', gym: '#7d8394' }[R.kind] || '#efe0c2', stripe = { center: '#e8453c', mart: '#3f74d0', gym: '#c89a2a' }[R.kind] || '#c8a878';
+  const face = GL ? GL.wall : { center: '#f6dede', mart: '#dbe6f4', gym: '#7d8394' }[R.kind] || '#efe0c2', stripe = GL ? GL.tone : { center: '#e8453c', mart: '#3f74d0', gym: '#c89a2a' }[R.kind] || '#c8a878';
   g.fillStyle = face; g.fillRect(8, 8, W - 16, 16); g.fillStyle = mix(face, -0.22); g.fillRect(8, 21, W - 16, 3);
   if (R.kind === 'house' || R.kind === 'center') for (let x = 22; x < W - 30; x += 40) { g.fillStyle = ol; g.fillRect(x - 1, 9, 16, 9); g.fillStyle = '#7cc4ec'; g.fillRect(x, 10, 14, 7); g.fillStyle = '#d8f2ff'; g.fillRect(x + 1, 11, 4, 2); } // windows
   g.fillStyle = stripe; g.fillRect(8, 18, W - 16, 2);
@@ -55,7 +55,7 @@ function islRoomCv(R) { // a room drawn once: floor, back wall, side and front w
     else if (f.k === 'shelf') { box(x, y, w, h, 14, '#a8784a', '#8a5a34'); const cs = ['#e8453c', '#3f74d0', '#f0c030', '#5aa654', '#9a5ec0']; for (let r = 0; r < 2; r++) for (let k = 0; k * 6 + 2 < w - 2; k++) { g.fillStyle = cs[(k + r * 2) % cs.length]; g.fillRect(x + 2 + k * 6, y - 12 + r * 9, 4, 6); } }
     else if (f.k === 'till') { box(x, y, w, h, 6, '#d8dce6', '#9aa0b0'); g.fillStyle = '#3a3f52'; g.fillRect(x + 3, y - 4, 9, 6); }
     else if (f.k === 'statue') { box(x + 2, y + 4, w - 4, h - 4, 4, '#b0b4c0', '#80869a'); g.fillStyle = ol; g.beginPath(); g.arc(x + w / 2, y - 4, 7, 0, 6.2832); g.fill(); g.fillStyle = '#e8453c'; g.beginPath(); g.arc(x + w / 2, y - 4, 6, 3.1416, 6.2832); g.fill(); g.fillStyle = '#f4f0ea'; g.beginPath(); g.arc(x + w / 2, y - 4, 6, 0, 3.1416); g.fill(); g.fillStyle = ol; g.fillRect(x + w / 2 - 6, y - 5, 12, 2); }
-    else if (f.k === 'arena') { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2; g.strokeRect(x, y, w, h); g.beginPath(); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.stroke(); g.beginPath(); g.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.18, 0, 6.2832); g.stroke(); }
+    else if (f.k === 'arena') { if (GL) gyFloor(g, R.gy, x, y, w, h); g.strokeStyle = GL ? gyLine(GL) : 'rgba(255,255,255,.75)'; g.lineWidth = 2; g.strokeRect(x, y, w, h); g.beginPath(); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.stroke(); g.beginPath(); g.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.18, 0, 6.2832); g.stroke(); }
     else if (f.k === 'bed') { box(x, y, w, h, 4, '#8a5a34', '#6a4024'); g.fillStyle = '#f4f0ea'; g.fillRect(x + 2, y - 2, w - 4, 6); g.fillStyle = '#5a8ad8'; g.fillRect(x + 2, y + 5, w - 4, h - 9); g.fillStyle = '#7aa6ec'; g.fillRect(x + 2, y + 5, w - 4, 2); }
     else if (f.k === 'books') { box(x, y, w, h, 14, '#a8784a', '#8a5a34'); const cs = ['#e8453c', '#3f74d0', '#f0c030', '#5aa654']; for (let k = 0; k * 3 + 2 < w - 2; k++) { g.fillStyle = cs[k % cs.length]; g.fillRect(x + 2 + k * 3, y - 11, 2, 8); } }
     else if (f.k === 'tv') { box(x, y, w, h, 8, '#3a3f52', '#2a2e3e'); g.fillStyle = '#7cc4ec'; g.fillRect(x + 2, y - 7, w - 4, 6); }

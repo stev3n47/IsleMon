@@ -158,7 +158,7 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 
 ## Items
 
-About 220 item balls lie on an island: one in every building, some 45 in the streets and at landmarks, and the rest in the wild, most of them in long grass. Marts lean to balls, Centers to medicine. There are three tiers. Every Gym and every landmark has at least one ball of the best.
+About 220 item balls lie on an island: one in every building, some 45 in the streets and at landmarks, and the rest in the wild, most of them in long grass. Marts lean to balls, Centers to medicine. There are three tiers. Every hall and every landmark has at least one ball of the best; in a Gym with a Leader it is part of the prize.
 
 | Kind | What there is |
 |---|---|
@@ -261,6 +261,7 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 - **A Pokémon that Mega Evolves** in the others: Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl, Mewtwo, Rayquaza or Lucario. It does nothing until someone comes close or hits it, then changes in front of them. Nothing can hurt it while it does. Kangaskhan comes 3 levels lower than the others would, Mewtwo 4, Rayquaza 5. Caught, it turns back into itself and leaves a Key Stone.
 - **The eight newer ones** (Lugia, Ho-Oh, Kyogre, Groudon, Garchomp, Giratina, Rayquaza and Lucario) come twice as often as the first thirteen.
 - **How hard each hits** was set so that a stand-in player alone, with three Pokémon at the middle level, who gets out of two marks in three, beats any that Mega Evolves in about six fights of ten and any other in about three of four (`tools/humanbots/raids.js`).
+- **Its marks** have an edge of light and dark dashes that runs round them, and stripes inside, so that they stand out by brightness and movement and not by their red alone (`pxTell`, since 2.12.0). With *reduce motion* set the edge stands still.
 - **The prize** for beating it: a Master Ball, 3 Ultra Balls, 2 Rare Candies and a Max Revive, and a Key Stone from one that Mega Evolved. It is kept 15 seconds for whoever did the most damage, who also gets double experience.
 - **A Key Stone** Mega Evolves your own Pokémon of those nine for 90 seconds: 100 more stat points, and sometimes a new type. The seconds stop while it is in its ball. Three or so also lie in the island's best item balls, and rivals use them too.
 
@@ -278,6 +279,32 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 | **A stance.** It waits, with three Aura Spheres circling it. Whoever hits it is struck from behind | Don't hit it. Wait until it has nothing left | Lucario |
 
 **Wide open.** When it is over, the raid stands still for nearly two seconds (Lucario for almost three if nobody fell for its stance), with stars over its head, and every hit does 35% more. Putting it to sleep or freezing it cuts the attack short and leaves it open too, unless it is out of reach just then. Rivals get out of the way as well as their rank lets them, and the better ones see through Lucario's stance. A Pokémon's page in the Pokédex says what its big attack is.
+
+## Gym Leaders
+
+Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleven in all, about six on each island. Who that is follows from the town.
+
+| Leader | Where | Type | Badge |
+|---|---|---|---|
+| Professor Oak | Pallet Town | Normal | Field |
+| Brock | Pewter City | Rock | Boulder |
+| Misty | Cerulean City | Water | Cascade |
+| Lt. Surge | Vermilion City | Electric | Thunder |
+| Agatha | Lavender Town | Ghost | Spirit |
+| Erika | Celadon City | Grass | Rainbow |
+| Koga | Fuchsia City | Poison | Soul |
+| Sabrina | Saffron City | Psychic | Marsh |
+| Blaine | Cinnabar Island | Fire | Volcano |
+| Giovanni | Viridian City | Ground | Earth |
+| Karate King | the Fighting Dojo | Fighting | Black Belt |
+
+- **The challenge** begins when someone with a Pokémon that can fight steps onto the arena. Three Pokémon come, one after another, the Leader's best one last. They are two levels above the middle trainer's best Pokémon, and at least level 9; the last one two more. At a third of its health the last one gets a Super Potion, once.
+- **They fight like a good trainer's:** they keep their distance, circle and pick their moves. They cannot be caught, and none of them leaves the room.
+- **If you leave** or have nobody left, the Leader calls it off after three seconds, rests for five, and starts afresh with the next one who comes. When the storm reaches the town, the Leader goes home.
+- **How hard each hits** was set so that a stand-in player with three Pokémon at the middle level and no items wins about six times in ten (`tools/humanbots/gyms.js`). A fight takes about a minute.
+- **The prize:** the Gym's item ball, the Leader's TM, two Rare Candies, a Revive, two Hyper Potions and two Ultra Balls. It is kept 15 seconds for whoever did the most damage. Each Pokémon beaten is worth half as much experience again as a wild one.
+- **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. A match with changed rules gives none.
+- **Rivals** of the better kinds take one on when they pass near with two healthy Pokémon at about its level. In four matches they won four Gyms in the first three minutes.
 
 ## Rivals
 
