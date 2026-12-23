@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.2.1: health bars keep up online
+
+- **In a match with friends, a Pokémon's health bar drops together with the damage number.** When someone else hit a wild Pokémon or a rival's, the number came up at once but the bar could follow up to a tenth of a second later.
+- Everyone in the room needs this version: a room lets in only people with the same one.
+
 ## 2.2.0: the island comes alive
 
 How the island looks and answers you. The rules, the numbers and what a match number gives you are exactly as they were.

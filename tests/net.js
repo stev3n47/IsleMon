@@ -5,7 +5,8 @@
 //   node tests/net.js cuts --log   and what everyone sees, every ten seconds
 //
 // Once a second every copy is asked what it knows: all trainers and their Pokémon, wild Pokémon near its own player, items, rides, the storm, the clock.
-// They must agree with whoever decides about each (docs/ONLINE.md), give or take what is on its way. In between, lines are cut, pages reload or freeze,
+// They must agree with whoever decides about each (docs/ONLINE.md), give or take what is on its way: a wild Pokémon's HP has to be one the host had in the
+// last half second, less the player's own hits it has not dealt with yet. In between, lines are cut, pages reload or freeze,
 // and someone leaves.
 'use strict';
 const load = require('./load.js').load, player = require('./player.js');
@@ -20,14 +21,17 @@ const GAMES = {
   end: { seed: 55, people: 2, rule: { at: 'final' }, secs: 300, hunt: 2, cut: [[1, 40, 55]] }
 };
 const DELAY = 60, WOBBLE = 30; // (ms each way)
+// The host's copy also writes down each wild one's HP whenever it changes: w.hpL, [tick, HP], as far back as half a second ago
+const HPLOG = `const step0 = brStep; brStep = function (B, I) { const r = step0(B, I); if (RN && RN.host) RN.W.forEach(function (w) { const L = w.hpL = w.hpL || [], h = Math.max(1, Math.round(w.poke.hp)); if (!L.length || L[L.length - 1][1] !== h) L.push([B.t, h]); while (L.length > 1 && L[1][0] < B.t - 30) L.shift(); }); return r; };`;
 
 // What a copy knows, as it runs inside the game. Trainers: [in, x, y, sky, HP, room, dex, level, HP of it, most, its number, ride, KOs, a puppet?, x, y of it]
 const KNOWS = `globalThis.KNOWS = function () { const B = BR, W = {}, L = {}, Z = B.zone;
   const R = B.nt.map(function (t) { const P = t.poke; return [t.alive ? 1 : 0, t.sky ? 0 : t.x, t.sky ? 0 : t.y, t.sky, t.hp, t.room ? B.map.rooms.indexOf(t.room) : -1, P ? P.dex : 0, P ? P.lv : 0, P ? P.hp : 0, P ? P.mhp : 0, P ? P.no || 0 : 0,
     t.hop ? 200 + t.hop.W.id : !t.ride ? 0 : t.ride.W ? 100 + t.ride.W.id : t.ride.k, t.kills || 0, t.net ? 1 : 0, P ? P.x : 0, P ? P.y : 0]; });
-  RN.W.forEach(function (w, id) { if (w.alive) W[id] = [w.x, w.y, w.poke.hp, w.poke.m.name]; }); for (const l of B.loot) L[l.id] = 1;
+  const own = {}; RN.pc.forEach(function (c) { if (c.P) own[c.o.wid] = (own[c.o.wid] || 0) + c.v; });
+  RN.W.forEach(function (w, id) { if (w.alive) W[id] = [w.x, w.y, w.poke.hp, w.poke.m.name, RN.host ? (w.hpL || []).map(function (q) { return q[1]; }) : own[id] || 0]; }); for (const l of B.loot) L[l.id] = 1;
   return JSON.stringify({ t: B.t - (RN.sk || 0), pick: B.ph === 'pick', R: R, W: W, L: L, Z: [Z.state, Z.phase, Z.r], M: B.mnts.map(function (m) { return [m.id, m.x, m.y, m.who ? m.who.ni : -1]; }), won: B.won ? 1 : 0, winner: B.winner ? B.winner.ni : -1, place: B.place,
-    lost: !!RN.lost, errs: RN.errs || 0, future: B.nt.filter(function (t) { return t.fightT > B.t || t.nT > B.t; }).length, away: RN.host ? RN.peers.map(function (p) { return !!p && !!(p.away || p.off); }) : [], team: B.self.party.map(function (p) { return p.m.name + ' ' + p.lv; }) }); };`;
+    lost: !!RN.lost, errs: RN.errs || 0, ak: RN.host ? RN.peers.map(function (p) { return p ? p.ak : 0; }) : 0, open: RN.pc.length ? RN.pc[0].n : 0, future: B.nt.filter(function (t) { return t.fightT > B.t || t.nT > B.t; }).length, away: RN.host ? RN.peers.map(function (p) { return !!p && !!(p.away || p.off); }) : [], team: B.self.party.map(function (p) { return p.m.name + ' ' + p.lv; }) }); };`;
 
 function play(name, log) {
   const O = Object.assign({ rule: {}, cut: [], reload: [], freeze: [], leave: [], hunt: 0 }, GAMES[name]), n = O.people, t0 = Date.now(), G = [], lines = [], bad = {}, errs = [];
@@ -47,7 +51,7 @@ function play(name, log) {
   const both = function (k, f) { lines.forEach(function (c) { if (c.a === k || c.b === k) f(c); }); }, out = [], back = [];
   const fresh = function (k) {
     const g = G[k] = load(); g.setNow(now); g.ctx.RULE = O.rule;
-    g.run(player((O.seed + k * 17) * 31 + 5, O.hunt === 2 || (O.hunt === 1 && k % 2 === 0), 200 + k * 260 + (O.seed % 5) * 80) + KNOWS + 'brInput = function () { return PLAY(BR); }; RN = rnNew(' + k + ', ' + n + ', ' + JSON.stringify(NAMES.slice(0, n)) + ');');
+    g.run(player((O.seed + k * 17) * 31 + 5, O.hunt === 2 || (O.hunt === 1 && k % 2 === 0), 200 + k * 260 + (O.seed % 5) * 80) + KNOWS + (k ? '' : HPLOG) + 'brInput = function () { return PLAY(BR); }; RN = rnNew(' + k + ', ' + n + ', ' + JSON.stringify(NAMES.slice(0, n)) + ');');
     return g;
   };
   const begin = function (g) { g.run('brSeedQ = ' + O.seed + '; brRuleQ = Object.assign({}, globalThis.RULE); brStart();'); };
@@ -66,7 +70,7 @@ function play(name, log) {
 
   // ----- the match -----
   const during = function (L, k, s, a, b) { return L.some(function (u) { return u[0] === k && s >= u[1] - (a || 0) && s < u[2] + (b || 0); }); };
-  const gone = []; let went = 0, over = 0, last = null;
+  const gone = []; let went = 0, over = 0, last = null, before = null;
   for (let f = 1; f <= O.secs * 60 && errs.length < 20; f++) {
     now += 1000 / 60; const s = f / 60, at = function (x) { return Math.round(x * 60) === f; };
     for (let k = 0; k < n; k++) {
@@ -78,7 +82,7 @@ function play(name, log) {
       try { g.run('BR.zoom = brZoom(BR.zk); rnFrame(1000 / 60);'); } catch (e) { errs.push('copy ' + k + ' at ' + s.toFixed(1) + ' s: ' + String(e.stack).split('\n').slice(0, 5).join(' | ')); }
     }
     if (f % 60) continue;
-    const D = G.map(function (g, k) { return gone[k] ? null : JSON.parse(g.run('KNOWS()')); }); last = D; if (D[0].pick) continue; if (!went) went = s;
+    const D = G.map(function (g, k) { return gone[k] ? null : JSON.parse(g.run('KNOWS()')); }); before = last; last = D; if (D[0].pick) continue; if (!went) went = s;
     for (let k = 1; k < n; k++) if (D[k] && !D[k].lost && !during(O.freeze, k, s) && !during(O.cut.concat(O.reload), k, s, 0.5, 1.5)) agree(D, k, s);
     if (log && s % 10 === 0) console.log(s + ' s: ' + D[0].R.filter(function (r) { return r[0]; }).length + ' in, ' + D.map(function (d, k) { return NAMES[k] + ' ' + (!d ? 'left' : d.R[k][0] ? Math.round(d.R[k][4]) + ' HP, ' + d.team.join(', ') : 'out, #' + d.place); }).join(' | '));
     if (!over && D.every(function (d) { return !d || d.won; })) over = s; if (over && s > over + 2) break;
@@ -87,7 +91,7 @@ function play(name, log) {
   // copy k and the ones that decide
   function agree(D, k, s) {
     const H = D[0], d = D[k]; if (d.pick) { say('still choosing a partner', s, k); return; }
-    if (Math.abs(d.t - H.t) > 25) say('the clock', s, k); if (d.future) say('something lies in the future', s, k);
+    if (Math.abs(d.t - H.t) > 25) say('the clock', s, k); if (d.future) say('something lies in the future', s, k); if (d.open && before && before[0].ak[k] >= d.open) say('hits the host has long dealt with', s, k);
     for (let i = 0; i < H.R.length; i++) {
       const theirs = i > 0 && i < n && D[i] && !D[i].lost && !H.away[i] && !during(O.freeze, i, s) && !during(O.cut.concat(O.reload), i, s, 0.5, 1.5) ? i : 0; // who decides about trainer i just now
       if (i === k && H.away[k]) continue; // (a rival plays on for it)
@@ -103,11 +107,11 @@ function play(name, log) {
       Object.keys(H.W).forEach(function (id) {
         const w = H.W[id], q = d.W[id], key = k + '-' + id; if (Math.abs(w[0] - me[1]) > 1300 || Math.abs(w[1] - me[2]) > 1300) return;
         if (stays(!q, 'no' + key, 2)) say('a wild Pokémon is missing', s, w[3] + ' for ' + k); if (!q) return;
-        if (stays(Math.hypot(w[0] - q[0], w[1] - q[1]) > 90, 'wa' + key, 2)) say('where a wild Pokémon is', s, w[3] + ' for ' + k); if (stays(Math.abs(w[2] - q[2]) > 40, 'wh' + key, 2)) say("a wild Pokémon's HP", s, w[3] + ' for ' + k); if (stays(w[3] !== q[3], 'wf' + key, 3)) say("a wild Pokémon's form", s, w[3] + ' for ' + k);
+        if (stays(Math.hypot(w[0] - q[0], w[1] - q[1]) > 90, 'wa' + key, 2)) say('where a wild Pokémon is', s, w[3] + ' for ' + k); if (q[2] > 0 && w[4].length && !w[4].some(function (h) { return Math.abs(q[2] - Math.max(1, h - q[4])) <= 1; })) say("a wild Pokémon's HP", s, w[3] + ' for ' + k + ', ' + Math.round(q[2]) + ' for ' + w[4].join(' or ') + (q[4] ? ' less ' + q[4] : '')); if (stays(w[3] !== q[3], 'wf' + key, 3)) say("a wild Pokémon's form", s, w[3] + ' for ' + k);
       });
       Object.keys(d.W).forEach(function (id) { if (stays(!H.W[id], 'gh' + k + '-' + id, 3)) say('a wild Pokémon that is gone', s, d.W[id][3] + ' for ' + k); });
     }
-    const extra = Object.keys(d.L).filter(function (l) { return !H.L[l]; }).length + Object.keys(H.L).filter(function (l) { return !d.L[l]; }).length; if (stays(extra > 0, 'items' + k, 3)) say('items on the ground', s, extra + ' for ' + k);
+    Object.keys(Object.assign({}, H.L, d.L)).forEach(function (l) { if (stays(!H.L[l] !== !d.L[l], 'item' + k + '-' + l, 2)) say('an item on the ground', s, l + (d.L[l] ? ' only' : ' not') + ' for ' + k); }); // (each by itself: some item or other is on its way at every fifth look)
     if (stays(H.Z[0] !== d.Z[0] || H.Z[1] !== d.Z[1] || Math.abs(H.Z[2] - d.Z[2]) > 60, 'storm' + k, 2)) say('the storm', s, k);
     H.M.forEach(function (a) { const b = d.M.find(function (m) { return m[0] === a[0]; }); if (stays(!b || a[3] !== b[3] || (a[3] < 0 && Math.hypot(a[1] - b[1], a[2] - b[2]) > 40), 'ride' + k + '-' + a[0], 3)) say('a ride', s, a[0] + ' for ' + k); });
   }
