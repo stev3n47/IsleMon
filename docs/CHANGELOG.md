@@ -10,6 +10,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 - After a win the tip is something new to try.
 - It works in a room and in teams of two as well. Everyone sees their own.
 - **Fixed:** a raid that Mega Evolves did not change when the first hit on it did nothing (a Poison move on Lucario, say). It fought back as itself, and whatever it hit was left with broken HP. That has been so for a long time. Now it changes for any hit.
+- **Fixed:** after you beat a Gym Leader the goal said "Take the raid's prize". It says "Take your prize" now.
 - Everyone in a room needs this version.
 
 ## 2.15.0: wild Pokémon with lives of their own
