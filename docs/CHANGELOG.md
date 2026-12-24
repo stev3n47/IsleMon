@@ -9,6 +9,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 - **One tip for next time,** chosen by what really happened: the Potions you still had, the two trainers who were on you at once, the type your Pokémon was weak to. It is not the same tip twice running, unless the storm got you again.
 - After a win the tip is something new to try.
 - It works in a room and in teams of two as well. Everyone sees their own.
+- **Fixed:** a raid that Mega Evolves did not change when the first hit on it did nothing (a Poison move on Lucario, say). It fought back as itself, and whatever it hit was left with broken HP. That has been so for a long time. Now it changes for any hit.
 - Everyone in a room needs this version.
 
 ## 2.15.0: wild Pokémon with lives of their own

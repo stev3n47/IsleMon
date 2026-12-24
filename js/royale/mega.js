@@ -18,7 +18,7 @@ const BR_LEG_MV = {}; (function (o) { for (const d in o) BR_LEG_MV[d] = o[d].map
 function brRaidMv(B, P) { return BR_LEG_MV[P.dex] ? BR_LEG_MV[P.dex].slice() : B.plan.raid && B.plan.raid.d === MGA + P.dex ? BR_MEGA[P.dex].slice() : brMovesAt(BYDEX[P.dex], Math.max(P.lv + 10, 50)); } // what a raid fights with
 const BR_RHP = { 249: 2.7, 250: 3, 382: 3.2, 383: 3.2, 487: 2.3 }; // a raid has 3.5 times its HP, those that are all HP and armour less, so that no fight drags on
 const BR_LGD = { 144: 0.29, 145: 0.19, 146: 0.2, 243: 0.37, 244: 0.22, 245: 0.23, 249: 0.23, 250: 0.13, 382: 0.14, 383: 0.18, 445: 0.15, 487: 0.18 }; // and how hard each of the others hits: like the numbers of BR_MGD found by letting a stand-in that dodges two of three marks fight each some 130 times (it beats these 3 times of 4, one that Mega Evolved 6 of 10). It is little, move for move: what hurts is the attack that is its own (raid.js)
-function brRaidDmg(w) { return (w.poke.m.base ? BR_MGD : BR_LGD)[w.dex]; } // how hard a raid hits: what its attacks are multiplied by
+function brRaidDmg(w) { return BR_LGD[w.dex] || BR_MGD[w.dex]; } // how hard a raid hits: what its attacks are multiplied by
 function brFlies(P) { return (P.m.base || P.m).ty.indexOf(2) >= 0; }
 function brNm0(P) { return (P.m.base || P.m).name; } // its ordinary name, for the small cards: the sign says the rest
 function brVo(P) { const d = P.m.dex; if (d === P.dex || cries[d]) return d; cryLoad(d); return P.dex; } // whose cry it gives: its Mega form's, once that is in
@@ -30,9 +30,9 @@ function brMgWhy(t, P) { // why a Key Stone would do nothing for P ('' if it wou
 function brKeyTip(B, t) { // for your first Key Stone
   const P = t.party.concat(t.pen || []).find(function (p) { return BR_MEGA[p.dex]; });
   return P ? brKey(B, 'Press X in a fight', 'Use the Key Stone from your bag (View, then RB)', 'Tap the Key Stone in your item bar') + ' and your ' + brNm0(P) + ' Mega Evolves for ' + BR_MG_T / 60 + ' seconds' : 'A Key Stone! It Mega Evolves Lucario, Charizard, Alakazam, Gengar and five others: catch one of them'; }
-function brMgWake(B, w) { // the raid stands there as itself until a person close by has it on their screen, or someone hits it. Only once it has Mega Evolved does it pick a fight
+function brMgWake(B, w) { // the raid stands there as itself until a person close by has it on their screen, or someone hits it (since 2.16.0 also with what does nothing to it, a Poison move on Lucario: it had fought back as itself, with blows of no number at all). Only once it has Mega Evolved does it pick a fight
   const P = w.poke; w.calmT = Math.max(w.calmT || 0, B.t + MG_POP + 60);
-  if (P.hp >= P.mhp && !B.hum.some(function (t) { if (!t.alive || t.sky || t.room) return false; const d2 = (t.x - P.x) * (t.x - P.x) + (t.y - P.y) * (t.y - P.y); return d2 < 110 * 110 || (d2 < BR_MG_SEE * BR_MG_SEE && brSeen(B, t, P.x, P.y - 30, 30)); })) return; w.mgW = 0; brMegaGo(B, w, P); }
+  if (P.hp >= P.mhp && !w.foe && !B.hum.some(function (t) { if (!t.alive || t.sky || t.room) return false; const d2 = (t.x - P.x) * (t.x - P.x) + (t.y - P.y) * (t.y - P.y); return d2 < 110 * 110 || (d2 < BR_MG_SEE * BR_MG_SEE && brSeen(B, t, P.x, P.y - 30, 30)); })) return; w.mgW = 0; brMegaGo(B, w, P); }
 function brMegaGo(B, t, P) { // it begins: light is drawn in, and a shell of it closes round the Pokemon
   P.evo = { t: 0, T: MG_POP, to: MGA + P.dex, mg: 1 }; P.cast = P.act = null; P.z = 0; if (t.wild) t.nUp = B.t; brMgFetch(P.dex, !!t.self); if (P.shiny) scGet(MGA + SHI + P.dex, !!t.self);
   if (brNear(B, P.x, P.y)) { if (!msndPlay('#mega', 'cast')) sfx('charge'); if (t.self) brBuzz(600, 0.15, 0.35); }
