@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.26.0: nobody sits it out
+
+- **A second chance with friends.** Knocked out early in a room? The airship comes back for you, once. Your strongest Pokémon stays with you, rested, with 5 Poké Balls, 2 Potions and a Revive, and you jump off where you like. The rest of your bag stays on the ground for whoever beat you, and it counts as their knock-out.
+- It works until the third circle is marked, about 14 minutes into a full match. After that, or the second time, out is out. The host can turn it off under Rules.
+- **Watch while you wait.** Come to a room while a match is on, and **Watch the match** takes you straight into it: look over any trainer's shoulder, change with the arrows, see who wins. The next match has you in it. You can also watch after you have left a match.
+- The others see that someone is watching, and the room's list says so.
+- A dropped line or a page loaded again brings a watcher back, as it does a player.
+- Matches on your own are exactly as they were.
+
 ## 2.25.0: your time, your match
 
 - **Pick how long you have, right over PLAY:** 25 minutes, 15 minutes or a quick match of about 6. The game remembers it. The 15 minutes used to hide under Royale your way.

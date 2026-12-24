@@ -39,6 +39,8 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 - **A rival as partner** jumps just after you, comes back when it is more than about 190 px away, takes on those who have just hit you first, and leaves a wild Pokémon that you are fighting to you. It keeps inside the circle, and waits for you there.
 - **Places** count teams: #2 of 12. When you go out first, yours is settled once your partner is out too. The record is separate (`st.br.t`), and what you catch counts in your Pokédex.
 
+**A second chance and watching** are for rooms (since 2.26.0): whoever is knocked out before the third circle is marked comes back once by airship, with their strongest Pokémon and a small bag, and whoever comes to the room during a match can watch it. [ONLINE.md](ONLINE.md) has both. Alone there is none: the next match is one press away.
+
 **Partners.** Each match offers six partners drawn from its number: three true starters, one Grass, one Fire and one Water, of any region, and three more from a list of 22. No two of the six share a type, so each is another choice.
 
 | | |

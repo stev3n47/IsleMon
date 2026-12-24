@@ -43,7 +43,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **A meadow that answers too.** Every blade of grass bends out of your way and springs back. Fire burns it, slashing moves mow it, ice freezes it, and it grows again.
 - **Rooms that take part in the fight.** Sun through the windows, a fire in the hearth, and furniture that shakes, spills and breaks.
 - **A day that passes.** Morning when you land, dusk by the last circle: the lamps come on and the fireflies come out.
-- **Friends in the same match.** One of you makes a room and shares its code. Play against each other, or in teams of two. If someone's line drops, a rival plays on for them until they are back.
+- **Friends in the same match.** One of you makes a room and shares its code. Play against each other, or in teams of two. If someone's line drops, a rival plays on for them until they are back. Out early? The airship comes back for you, once. Too late to join? Watch until the next one.
 - **It plays offline** once you have opened it online.
 
 How all of it works, with the numbers: [docs/GAME.md](docs/GAME.md). Playing with friends: [docs/ONLINE.md](docs/ONLINE.md).

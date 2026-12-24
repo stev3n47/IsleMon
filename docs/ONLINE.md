@@ -8,7 +8,9 @@ Up to eight people play one match together, and rivals fill the other seats. Eve
 2. Send the code, or tap **Copy link** / **Share** (`?royale=CODE`). Friends type the code and tap **Join**, or just open the link.
 3. The host chooses **Everyone alone** or **Teams of two**. In teams the list shows the pairs, **Mix the teams** makes others, and a rival plays beside whoever is left over.
 4. The host picks the other rules (**Rules**, the same choices as Royale your way) and taps **Start**. Everyone lands in the same match and chooses a partner; it begins once all have chosen, or after 20 seconds.
-5. After the match the host starts the next one from the result card or from the room. The room stays open until the host closes it.
+5. **A second chance** (since 2.26.0): whoever is knocked out before the third circle is marked comes back once. The host can turn it off under Rules.
+6. Whoever comes while a match is on can **watch** it (since 2.26.0), and plays in the next one.
+7. After the match the host starts the next one from the result card or from the room. The room stays open until the host closes it.
 
 ## The connection
 
@@ -30,6 +32,7 @@ The match runs whole on one machine when you play alone: camera, sounds, tips, t
 | Your trainer, Pokémon, bag and pen, and every hit on them | your own machine: what you dodged on your screen, you dodged |
 | What your moves do to rivals and wild Pokémon | your machine works out the numbers and shows them at once, then tells the host (a *claim*); the host takes them off the real HP |
 | A fight between two people | the one being hit |
+| Whether someone knocked out gets a second chance | the machine that decides about them. It says so (`ag`) in the place of `e`, and where the airship flies; the host lets the bag fall |
 | The weather | nobody: every machine works it out from the match number, the clock and the raid |
 | Goals | your own machine: what would help you, whether you did it, and the prize in your bag. The others never hear of them |
 | A raid's big attack | the host says that it begins, at whom, with which dice, and where each rush, dive or hole is; every machine then plays it out and decides about its own trainer's Pokémon |
@@ -57,6 +60,21 @@ Guests talk only to the host, which passes on what the others should see. A mess
 
 Between messages a puppet walks on the way it was going, and glides to where it was last said to be; it jumps only when that is over 120 px off.
 
+## A second chance
+
+Since 2.26.0 (`js/royale/again.js`). Someone who goes down before the third circle is marked is not out: `t.alive` stays, and they are aboard an airship again (`t.sky` 1, with `t.agN` set), so places, the number still in it and the end of the match need to know nothing of it. For 2.5 seconds they see who did it; then the airship is there, coming in from the nearest coast over the middle of the next circle (in a team, over their partner), and they jump as at the start.
+
+- **Whoever did it** gets all that a knock-out brings: the count, the experience, the bag on the ground.
+- **What is left to you:** your strongest Pokémon, rested, 5 Poké Balls, 2 Potions and a Revive. For three seconds after the landing nothing hurts you.
+- **On the wire:** `ag` with who, by whom, the storm or not, who helped, and the flight; from a guest to the host also what falls out of the bag. The row's flag 128 says that this trainer is on a second flight, whose place travels (the first flight's does not: every machine knows where that airship is).
+- **If the line drops at that moment** the host has not heard of it, and it has not happened. A rival that plays on for someone gets their second chance as they would, and hands it back used.
+
+## Watching
+
+Since 2.26.0 (`js/royale/watch.js`). Someone in the room who is not in the match asks for it (`watch`). The host gives them a number past every trainer's (`WA_NI`, 64 and up) and a place among its lines (`p.wt`), and then treats them as it treats a player who is out: it tells them what happens where they look. It takes nothing from them but where that is (`v`).
+
+On their own machine the match runs as a guest's does, with one difference: `B.self` is a stand-in who is out from the start and is not in the roster (`B.nt`). They come into the match the way someone does whose page was loaded again (`back`, `bk`), and nothing of it goes into their record.
+
 ## Dropping out and coming back
 
 - **Nothing heard from a guest for 3 seconds**, or its line drops: a rival plays on for them, with their own team and bag. When they are back they get the trainer back as it stands then (`rnTakeOver`, `rnReturn`, `rnBack`).
@@ -78,10 +96,11 @@ A room is separate from its matches (`ROOM`, functions `rm…` in `js/royale/roo
 |---|---|---|
 | guest | `hi` | version, name, trainer, and the pass of a seat if it has one |
 | guest | `on` / `out` | in the match that began / back in the room |
+| guest | `watch` | let me see the match that is on (since 2.26.0) |
 | guest | `name`, `gone`, `bye`, `ping` | a new name or trainer; the page is closing or reloading; leaving for good; still here |
 | host | `no` | `full`, `version` (both must run the same), or `moved` (another tab has the seat) |
-| host | `room` | who is there, the rules, whether a match is on |
-| host | `go` | a match begins (or you are let back in): its number, rules, names, trainers |
+| host | `room` | who is there and what they are doing, the rules, whether a match is on and can be watched |
+| host | `go` | a match begins (or you are let back in, or in to watch: `wa`): its number, rules, names, trainers |
 | host | `bye`, `ping` | the room is closed; still here |
 
 A guest who hears nothing for 5 seconds in a match (12 in the room) tries a new line and keeps the old one until the new one answers. It gives up after a minute. The host drops a guest who has been silent for 15 seconds.
@@ -93,7 +112,7 @@ node tests/server.js          # the game, and a small PeerServer beside it
 # open two windows at http://127.0.0.1:8099/?peer=127.0.0.1:8099/peer
 ```
 
-`node tests/net.js` plays online matches between several copies of the game in node, over a pretend line, with cuts, reloads, frozen pages and someone leaving. Once a second it compares what every copy says about all trainers, Pokémon, items, rides, the storm and the clock.
+`node tests/net.js` plays online matches between several copies of the game in node, over a pretend line, with cuts, reloads, frozen pages, someone leaving, knock-outs at the worst moments and people who come to watch. Once a second it compares what every copy says about all trainers, Pokémon, items, rides, the storm and the clock.
 
 ## Measured
 
@@ -111,7 +130,7 @@ In node, with 60 to 90 ms each way, and a simple stand-in player each:
 
 1. **The match lives on the host's page.** If that page crashes or is closed, the match is over for everyone. Handing it to another player would need every page to hold the rivals' plans too.
 2. **A guest is trusted about itself.** It decides what hits it, and tells the host what its moves did (within limits). That is right for friends, not for strangers: a changed page could cheat.
-3. **Someone who joins during a match waits for the next one.** They can't watch it yet.
-4. **Teams are pairs, and nobody comes back in.** There are no teams of three or four, and a partner can't bring you back once you are out.
+3. **Someone who joins during a match can watch it, not play in it.** They play in the next one.
+4. **Teams are pairs.** There are no teams of three or four, and a partner can't bring you back: the airship does, once.
 5. **Two players who step on the same item ball in the same instant both get it.** Taking it back from the slower one would feel worse than the odd extra item.
 6. **The public broker is best-effort.** If `0.peerjs.com` is down, rooms can't be made (a match already running is unaffected). The fix is a PeerServer of your own and a default `?peer=` built in.
