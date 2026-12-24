@@ -127,7 +127,7 @@ function brMntHit(B, t, src, A, mv) { // a blow at someone on a ride: the ride t
 }
 // ---- the sky taxis: the big map picks where, then you are up there (t.sky 3) until it sets you down or you jump ----
 function brZoneAt(B, T) { // the storm's circle T ticks from now
-  const Z = B.zone, w = Z.state === 'wait'; if (Z.state === 'off') return { x: Z.cx, y: Z.cy, r: 1e9 }; let k = 0; if (w) k = (T - Z.left) / (BR_STORM[Z.phase - 1][1] * 60 * B.sk); else if (Z.state === 'shrink' || Z.state === 'over') k = 1 - (Z.left - T) / Z.len; else return { x: Z.cx, y: Z.cy, r: Z.r };
+  const Z = B.zone, w = Z.state === 'wait'; if (Z.state === 'off') return { x: Z.cx, y: Z.cy, r: 1e9 }; let k = 0; if (w) k = (T - Z.left) / (B.clk.st[Z.phase - 1][1] * 60 * B.sk); else if (Z.state === 'shrink' || Z.state === 'over') k = 1 - (Z.left - T) / Z.len; else return { x: Z.cx, y: Z.cy, r: Z.r };
   k = clamp(k, 0, 1); const e = k * k * (3 - 2 * k), x0 = w ? Z.cx : Z.scx, y0 = w ? Z.cy : Z.scy, r0 = w ? Z.r : Z.sr; return { x: x0 + (Z.tcx - x0) * e, y: y0 + (Z.tcy - y0) * e, r: r0 + (Z.targetR - r0) * e };
 }
 function brFlySpot(M, x, y) { // where a flight to (x, y) sets down: the nearest dry ground you can walk away from

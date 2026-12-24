@@ -9,9 +9,9 @@
 // match has changed. PAGE=<index.html> picks the other version.
 'use strict';
 const load = require('./load.js').load, player = require('./player.js');
-const MATCHES = { 3: {}, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
-const ORDER = [3, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'gyms', 'rival', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'fishing']; // (the long ones first: the first is a match as it usually is, the whole fifteen minutes)
-const HUNTS = [5, 8, 21, 77], LONG = 20 * 60; // (seconds: no match may take longer)
+const MATCHES = { 3: {}, 41: { storm: 'mid' }, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
+const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'gyms', 'rival', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'fishing']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
+const HUNTS = [5, 8, 21, 77], LONG = 27 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
 // a match as it stands before the first step: the same for the same number
@@ -58,6 +58,7 @@ function play(seed, hash) {
     g.run('WATCH(BR)').forEach(function (w) { if (bad.length < 12) bad.push('at ' + i / 60 + ' s: ' + w); });
     const n = g.run('BR.tr.filter(function (t) { return t.alive; }).length'); if (n > left) bad.push('at ' + i / 60 + ' s: ' + n + ' trainers are in, and there were ' + left); left = n; won = g.run('BR.won ? 1 : 0');
   }
+  const T = { 3: [20, 26], 41: [12, 17] }[seed]; if (won && T && (i / 3600 < T[0] || i / 3600 > T[1])) bad.push('it took ' + (i / 3600).toFixed(1) + ' minutes, not ' + T.join(' to ')); // (since 2.24.0: a whole match, and one with the 15 min storm)
   if (!won && !bad.length) bad.push('no winner after ' + LONG / 60 + ' minutes, ' + left + ' are still in');
   const r = JSON.parse(g.run('JSON.stringify({ who: BR.winner ? brName(BR.winner) : "nobody", place: BR.place, kos: BR.self.kills || 0, caught: BR.self.caught || 0, team: BR.self.party.map(function (p) { return p.m.name + " " + p.lv; }) })'));
   console.log((bad.length ? 'FAIL ' : 'PASS ') + 'match ' + seed + ' ' + JSON.stringify(rule) + ': ' + (i / 3600).toFixed(1) + ' minutes, won by ' + r.who + '; the player: place ' + r.place + ', ' + r.kos + ' KOs, ' + r.caught + ' caught, ' + r.team.join(', ') + ' (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)');

@@ -13,7 +13,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 1. **Pick a partner.** Six Pokémon are on offer, a new and fair six every match.
 2. **Jump.** Leave the airship where you like and glide to where you want to land.
 3. **Catch and grow.** Wild Pokémon live in the grass, the woods, on rocks, along the shore and at sea. Three stay at your side and three more wait in your pen. They learn moves and evolve while you play.
-4. **Outlast the storm.** Circle after circle closes over about fifteen minutes. Beat the other 23, or outlive them.
+4. **Outlast the storm.** Circle after circle closes over about twenty-five minutes. Beat the other 23, or outlive them.
 
 ## What makes it its own
 
@@ -23,7 +23,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **One number is a whole match.** It decides the island, the partners, the rivals, the items, the storm and the raid. Send a friend the number and you play the same match.
 - **Pokémon that behave.** The colour of a wild one's level says whether it attacks on sight, fights back or runs. Some sleep. Sneak up on one and it is easier to catch.
 - **Wild Pokémon with lives of their own.** Herds graze and go to the water together, Meowth stalks Rattata, two Eevee play tag. When it rains they look for a tree, and when the storm comes they run.
-- **Fifteen minutes or six.** A whole match with 24 trainers, or a quick one with 12.
+- **Twenty-five minutes, fifteen or six.** A whole match with 24 trainers, the same with a faster storm, or a quick one with 12.
 - **526 kinds from nine regions,** and every island has its own mix of them.
 - **Real learnsets.** Moves come from the games, spaced to fit a match. A fifth move, or a TM, brings up a card: which one to forget?
 - **Moves that do what they are known for.** Solar Beam charges, Rollout builds up, Wrap holds, Fire Spin burns where it lies, Explosion is a last resort.

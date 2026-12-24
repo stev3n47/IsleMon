@@ -2,6 +2,17 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.24.0: longer matches
+
+- **A whole match takes about 25 minutes, not 15.** With caves, Gyms, fishing, raids and a whole island of regions there was no time to see it all in one match.
+- **The time is where there is most to do.** The whole island stays open for the first eight minutes, not four, and the second and third circles wait much longer. The last three circles are as quick as before.
+- **Rivals take their time as well:** while the island is open each of them is only now and then up for a fight, and trains, fishes and looks about the rest of the time. Hit one and it always hits back. They set out for the next circle when it is time to, not as soon as it is marked.
+- **Growing up lasts the whole match.** EXP is worth a little less a piece, so your team is still growing towards the end.
+- **More supplies:** eight supply balls fall inside the second circle, which had none, and six inside the third. By then most of the item balls from the start are gone.
+- **Rather have 15 minutes?** Royale your way, or the rules of a room, and then Storm: 15 min. It is a whole match, so it counts in your record and on the ladder.
+- Quick matches, halfway starts, the final circle and fast storms are as long as they were.
+- Fixed: on a phone the word Changing ran out of its button in the rules.
+
 ## 2.23.0: fishing
 
 - **Shadows swim off the shore:** in the sea, in lakes and ponds, in the Great Marsh, in cave pools, and under holes in the ice of Mt. Silver. You can tell from a shadow how big it is; now and then one leaps and shows you what it is, and one that glints is rare.

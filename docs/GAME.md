@@ -22,7 +22,7 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 ## A match
 
-24 trainers, about 15 minutes. You have 100 HP, and so has everyone. Your Pokémon fight for you; at 0 HP you are out, whatever Pokémon you have left.
+24 trainers, about 25 minutes (15 until 2.24.0). You have 100 HP, and so has everyone. Your Pokémon fight for you; at 0 HP you are out, whatever Pokémon you have left.
 
 **The match's number.** One number decides everything that is settled before the first step: the island, the six partners, the 23 rivals with their skill, Pokémon and landing spots, the airship's path, every item ball and what is in it, the 130 or so wild Pokémon that are there from the start, the six storm circles, the supply drops, and the raid with its landing spot. Each of these is drawn from its own stream of random numbers (`brRng`), so changing one, such as fewer rivals, leaves the others as they were. What happens during the match is not repeated. The number is in the corner of the partner card and of the result. SAME MATCH on the result plays it again, and PLAY AGAIN draws a new one.
 
@@ -314,18 +314,20 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 
 | Circle | Marked | Closes | Across | HP a second outside it |
 |---|---|---|---|---|
-| 1 | 1:05 | 4:20 to 5:35 | 7,370 pixels | 1 |
-| 2 | 5:35 | 6:55 to 7:50 | 4,590 | 2 |
-| 3 | 7:50 | 9:00 to 9:50 | 2,620 | 3 |
-| 4 | 9:50 | 10:40 to 11:25 | 1,310 | 5 |
-| 5 | 11:25 | 12:10 to 12:50 | 610 | 8 |
-| 6 | 12:50 | 13:30 to 14:25 | 410 | 12 |
+| 1 | 1:30 | 8:00 to 9:30 | 7,370 pixels | 1 |
+| 2 | 9:30 | 13:00 to 14:15 | 4,590 | 2 |
+| 3 | 14:15 | 16:45 to 17:45 | 2,620 | 3 |
+| 4 | 17:45 | 19:15 to 20:05 | 1,310 | 5 |
+| 5 | 20:05 | 21:05 to 21:50 | 610 | 8 |
+| 6 | 21:50 | 22:35 to 23:30 | 410 | 12 |
 
-**Overtime** begins at 14:30: the last circle closes to nothing by 16:00, and the storm takes 20 HP a second.
+**Overtime** begins at 23:40: the last circle closes to nothing by 25:10, and the storm takes 20 HP a second.
 
-**Supply drops.** Each time circles 3 to 6 are marked, 4, 4, 3 and then 2 supply balls fall inside the next circle, each with a Revive on top of what a Center's ball holds. They show on the map.
+**Two clocks** (`BR_CLK` in `rules.js`, since 2.24.0). Until then every match ran on the shorter one, 15 minutes long: circles marked at 1:05, 5:35, 7:50, 9:50, 11:25 and 12:50, overtime at 14:30. Nearly everyone was still in when the first circle had closed, and there was no time for caves, Gyms, fishing and the raid in one match. The time added is at the front, where the whole island is open and the circles are wide; the end is as quick as it was. The shorter clock is still that of the **15 min** storm (Royale your way, and rooms), and of everything that starts late: the quick match, halfway and the final circle. What goes with the clock: EXP is worth 0.8 of the shorter one's in a long match, wild Pokémon grow along with it, rivals leave trainers alone for the first three minutes after landing, and after that each is only up for a fight in turns of 40 seconds, about a third of the time until the second circle is marked and two thirds until the third is (`brKeen`); hit one, or come right up to it, and it fights at any time. They set out for the next circle two and a half minutes before the storm moves.
 
-**The raid** is announced when the second circle is marked and lands inside it 15 seconds later, at about 5:50. It is on the map from then on.
+**Supply drops.** Each time circles 2 to 6 are marked, 8, 6, 4, 3 and then 2 supply balls (0, 4, 4, 3 and 2 on the shorter clock) fall inside the next circle, each with a Revive on top of what a Center's ball holds. They show on the map.
+
+**The raid** is announced when the second circle is marked and lands inside it 15 seconds later, at about 9:45. It is on the map from then on.
 
 - **A great Pokémon as it is** in about half the matches: Articuno, Zapdos, Moltres, Raikou, Entei, Suicune, Lugia, Ho-Oh, Kyogre, Groudon, Garchomp or Giratina, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health (the five toughest 2.3 to 3.2 times). Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. It leaves trainers five or more levels below it alone, and flies away once the last circles start.
 - **A Pokémon that Mega Evolves** in the others: Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl, Mewtwo, Rayquaza or Lucario. It does nothing until someone comes close or hits it, then changes in front of them. Nothing can hurt it while it does. Kangaskhan comes 3 levels lower than the others would, Mewtwo 4, Rayquaza 5. Caught, it turns back into itself and leaves a Key Stone.
@@ -408,7 +410,7 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 - **They are good for the step you are on:** Ace on the first steps, then Veteran, and Leader near the top.
 - **They keep pace with you.** More than a few levels ahead of your best Pokémon they learn much more slowly, and behind it they catch up.
 - **Until the two of you have met,** they and the other rivals leave each other alone, unless hit. That ends 25 seconds after you meet, when the third circle is marked (the fourth in a quick match), or when five are left.
-- **They come for you** after 3 minutes and 20 seconds (in a quick match once the third circle is marked), if both of you are fit. A line on the screen says so and their face shows on both maps. They stand still and talk for two seconds before they fight, unless you hit them first.
+- **They come for you** after 5 and a half minutes (3:20 on the shorter clock; in a quick match once the third circle is marked), if both of you are fit. A line on the screen says so and their face shows on both maps. They stand still and talk for two seconds before they fight, unless you hit them first.
 - **What is kept** (`st.br.rv`): name, look, who has lasted longer how often, and how the last match ended. You win the match-up by lasting longer, whoever beat them.
 - **Beat them yourself** and two Rare Candies and a Hyper Potion lie in their bag on top of the rest.
 - In tests, a stand-in for a player came out ahead in four quick matches of nine on the 5th step.
@@ -420,7 +422,7 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 
 ## The end, and your record
 
-If nobody left has a Pokémon that can fight or a way to get one, sudden death starts after 15 seconds and the storm closes over 30. In tests matches end between 13 and a half and 16 minutes.
+If nobody left has a Pokémon that can fight or a way to get one, sudden death starts after 15 seconds and the storm closes over 30. In tests matches end between 23 and 25 minutes, those on the shorter clock between 13 and a half and 16.
 
 When you are out, the camera pulls back over the island and a card shows your place, who knocked you out, KOs, catches, best level and time. Watch the rest, play again, or play the same match again. A knockout names everyone who hurt the trainer in the 15 seconds before.
 
@@ -439,7 +441,7 @@ Since 2.16.0 (`story.js`). While you play, the game notes your trail (a step eve
 
 ## Royale your way, and links
 
-Change the rules for everyone in the match: teams (everyone alone, or teams of two), the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none), the weather (changing, always rain, always sun, always fair) and the difficulty. A fast storm halves every storm time and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty alone doesn't count as a change, and teams have a record of their own.
+Change the rules for everyone in the match: teams (everyone alone, or teams of two), the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, 15 min, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none), the weather (changing, always rain, always sun, always fair) and the difficulty. The 15 min storm is the shorter clock, and a fast one halves every time of it and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty and the 15 min storm alone don't count as a change, and teams have a record of their own.
 
 A link to a match has its number in `seed=`. The rest are optional: `start=land`, `half`, `final` or `quick`, `team=2`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `sky=rain`, `sun` or `off`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
 

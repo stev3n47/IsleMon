@@ -154,7 +154,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 
 **Did I change more than I meant to?** `node tests/match.js 8 --hash` prints one number for everything in the match, every five seconds. With `PAGE=<another copy's index.html>` it does so for another version: where the numbers are the same, the match is the same. The numbers part at the first second something is different.
 
-**What does the game really do?** `tests/load.js` puts it into any script of your own, so that a number can be asked for instead of looked up: `require('./tests/load.js').load().run('BR_STORM')`. The numbers in [GAME.md](GAME.md) were checked that way and against the code.
+**What does the game really do?** `tests/load.js` puts it into any script of your own, so that a number can be asked for instead of looked up: `require('./tests/load.js').load().run('BR_CLK')`. The numbers in [GAME.md](GAME.md) were checked that way and against the code.
 
 **What is an ability worth?** `node tests/duel.js` plays every one against fifty others, with it and without, and prints how many more duels it wins. Use it when you change one or add one.
 
