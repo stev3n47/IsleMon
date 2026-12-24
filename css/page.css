@@ -49,7 +49,13 @@ h2{letter-spacing:-.02em}
 /* two other ways to play, and the difficulty */
 #modes{display:grid;grid-template-columns:1fr;gap:10px}#modes .mode{padding:12px 14px;min-height:66px}#modes .mode b{font-size:16px}#modes .mode span{font-size:12.5px;line-height:1.35}
 #rmb,#brsb{grid-column:auto}
-#diffbox{display:flex;flex-direction:column;gap:12px}#diffrow button{font-size:15px}#diffsub{margin:-6px 4px 0;font-size:12.5px;line-height:1.4;color:#a4aecd}
+#lad{padding:12px 14px;border-radius:16px;background:var(--panel)}#lad h2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:12.5px;line-height:1.3;font-weight:800;letter-spacing:0;color:#a4aecd}#ladn{font-size:20px;font-weight:900;letter-spacing:-.01em;transition:color .3s}
+#ladc{display:block;max-width:100%;margin:0 auto;border-radius:10px;image-rendering:pixelated;background:#8a5aa6}#lad.off #ladc{filter:saturate(.35) brightness(.75)}#lads{margin:10px 0;font-size:13.5px;line-height:1.4;color:#d5dcf0}
+#diffbox{display:flex;flex-direction:column;gap:8px}#diffbox .lbl{margin:0 2px}#diffrow{background:rgba(255,255,255,.06)}#diffrow button{font-size:15px;padding:0 4px}#diffsub{margin:0 2px;font-size:12.5px;line-height:1.4;color:#a4aecd}
+#ladb{display:flex;gap:8px;margin-top:10px}#ladb .btn{height:44px;padding:0 14px;font-size:14px;background:rgba(255,255,255,.09);color:#d5dcf0}
+#rvr{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}#rvc{flex:none;width:60px;height:60px;border-radius:12px;image-rendering:pixelated;background:linear-gradient(#7ec7f0 62%,#66b552 62%)}#rvc.no{filter:brightness(.22) contrast(1.2)}#rvr p{flex:1;min-width:0;margin:0}#rvr b{display:block;font-size:16px;line-height:1.25;font-weight:900;color:#ffb45a}#rvr span{font-size:12.5px;line-height:1.4;color:#d5dcf0}#rvr .btn{flex:none;height:44px;padding:0 16px;font-size:14px}
+#rvpick{display:flex;align-items:center;justify-content:center;gap:14px}#rvpick .btn{width:52px;height:52px;padding:0;font-size:26px}#rvpick div{display:grid;justify-items:center;gap:6px;min-width:150px;font-weight:800;color:#16203a}#rvbig{width:144px;height:144px;border-radius:16px;image-rendering:pixelated;background:linear-gradient(#a9dcf6 66%,#7cc76a 66%)}
+.rvnm{display:flex;align-items:center;gap:12px;font-weight:800;color:#3c4767}.rvnm input{flex:1;min-width:0;height:48px;padding:0 14px;border:2px solid #c9d2e8;border-radius:12px;background:#fff;color:#16203a;font:inherit;font-size:16px}.rvnm input:focus-visible{outline:none;border-color:#16203a}
 /* the Pokédex */
 #guide{display:flex;flex-direction:column;gap:12px;margin-top:10px}#guide h2{margin:0;font-size:24px;font-weight:900}
 #dexp{display:grid;gap:7px;margin-top:-4px}#dext{margin:0;font-size:13.5px;line-height:1.4;color:#b9c3e0}#dext b{font-size:19px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}#dext em{font-style:normal;font-weight:800;color:var(--acc)}
@@ -102,7 +108,7 @@ body.boot #brgo::after{content:'';position:absolute;left:0;bottom:0;width:40%;he
   #modes{grid-template-columns:1fr 1fr 1fr;gap:14px}#modes .mode{padding:16px 18px}
   #grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
   .sheet{align-items:center}.sheet>div{max-width:600px;max-height:88%;border-radius:22px}.grab{display:none}
-  #diffbox{display:grid;grid-template-columns:360px 1fr;align-items:center;gap:6px 18px}#diffbox .lbl{grid-column:1/-1;margin:2px 2px 0}#diffbox #diffsub{margin:0}
+  #diffbox{display:grid;grid-template-columns:420px 1fr;align-items:center;gap:6px 18px}#diffbox .lbl{grid-column:1/-1;margin:2px 2px 0}#diffbox #diffsub{margin:0}
 }
 @media (max-height:500px) and (orientation:landscape){#hero{height:78vh}#name h1{font-size:54px}#name p{margin-top:10px;font-size:14px}#bar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}#bar #brgo{min-height:46px;flex-direction:row;gap:12px}}
 @media (max-width:359px){#name h1{font-size:42px}#name p{font-size:14px}#steps b{font-size:14px}}

@@ -56,6 +56,7 @@ The second line of every file says what it is for. The game:
 | `items.js` | Tables: items, held items, TMs, learnsets, evolutions, habitats, wild tempers and rides |
 | `rides.js` | Riding: the saddle, rides around the island, sky taxis, and drawing them |
 | `growth.js` | The pace of a match: experience, levels, evolution and learning moves |
+| `ladder.js` | The ladder: its steps, who is in your way on each, what counts, and its pictures |
 | `plan.js` | A match from its number: the six partners on offer, the rules, who starts where, the storm |
 | `mega.js` | Mega Evolution on the island: the Key Stone, and the raid that changes in front of you |
 | `raid.js` | Each raid's big attack: the marks, what they do, how rivals get out of them, and how it looks |
@@ -67,6 +68,7 @@ The second line of every file says what it is for. The game:
 | `goals.js` | Goals: what would help you most right now, its card, arrow and prize, and the steps of a first match |
 | `gyms.js` | The Gym Leaders: who is where, the challenge, the prize and the badges, and how their Gyms look |
 | `fame.js` | The scene after a win, the Hall of Fame, and the picture of a match to share |
+| `rival.js` | Your own rival: who they are, their partner, when they come, what they say and what is kept |
 | `bots.js` | How the rivals think: threats, fleeing, finding a way, using items |
 | `team.js` | Teams of two: who is with whom, places, what partners share, and a rival who plays beside someone |
 | `match.js` | A match from start to end: `brStart`, one step of it (`brStep`), the storm, winning, leaving; and the camera |
@@ -101,7 +103,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -158,7 +160,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 ## Releasing a version
 
 1. Write what changed at the top of [CHANGELOG.md](CHANGELOG.md), for the people who play. If the game works differently now, change [GAME.md](GAME.md) and the game's own How to play (in `index.html`) with it; [ONLINE.md](ONLINE.md) for what travels between browsers, and [ASSETS.md](ASSETS.md) for a new picture or sound.
-2. `node tools/release.js 2.13.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
+2. `node tools/release.js 2.14.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
 3. `node tests/run.js`.
 4. Commit and push to `main`. GitHub Pages has it online a minute or two later, and an open page offers to update.
 

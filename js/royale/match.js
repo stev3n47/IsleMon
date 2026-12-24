@@ -19,7 +19,7 @@ function brInput() { // keys, buttons and clicks; a press is remembered for a mo
 }
 // ---- results and spectating ----
 function brClear() { cancelAnimationFrame(raf); BR = null; brAimReset(); brEnts.length = 0; paused = false; efkStop(); pfxStop(); $('paused').classList.add('hid'); } // the match on screen makes way for the next one
-function brRestart(same) { if (!BR) return; if (RN) { rmNext(); return; } const q = BR; brLaunch(function () { if (!BR) return; brSeedQ = same === true ? q.seed : 0; brRuleQ = q.day && same !== true ? null : Object.assign({}, q.rule); brClear(); brStart(); }); }
+function brRestart(same) { if (!BR) return; if (RN) { rmNext(); return; } const q = BR; brLaunch(function () { if (!BR) return; brSeedQ = same === true ? q.seed : 0; brRuleQ = q.day && same !== true ? null : Object.assign({}, q.rule); if (brRuleQ && q.fix) delete brRuleQ.diff; if (same === true && brRuleQ && !brRuleQ.diff && q.dif !== ldDiff()) { brRuleQ.diff = q.dif; ldFix = true; } /* (since 2.14.0: the same rivals, though you have moved up the ladder) */ brClear(); brStart(); }); }
 let brLoadEl = null;
 function brLaunch(f) { // (since 1.75.0) building the island takes about a second on a phone, and several on a slow one, with the screen frozen: a loading screen shows at once, the work starts once it is up, and it goes with the first frame of the match
   if ((BR && !f) || brLoadEl) return; const L = brLoadEl = el('div'); L.old = BR; L.id = 'brload'; L.setAttribute('role', 'status'); L.innerHTML = '<b>Building the island\u2026</b><i></i>'; document.body.appendChild(L);
@@ -34,13 +34,14 @@ function brStart() {
   matchOn(brGame);
   efkLoad(); efkStop(); pfxLoad(); pfxStop(); artImg(BR_IT_URL); artImg(GY_URL); for (let i = 0; i < offer.length; i++) { scGet(offer[i], true); brOw(offer[i]); }
   brMix = brMixOf(seed); offer.forEach(function (d) { cryLoad(d); }); // the first cries a match needs: the pick card, and below the raid's (since 1.74.0 asked after the cards' sprites, which come first)
-  const M = islBuild(seed), pool = TRAINER_IDS.slice(), others = [], nt = [], tMix = BR_TIER_MIX[brRuleV(rule, 'diff')] || BR_TIER_MIX.normal; let self = null;
+  const M = islBuild(seed), pool = TRAINER_IDS.slice(), others = [], nt = [], dif = brRuleV(rule, 'diff'), tMix = ldMix(dif); let self = null;
   brWith(brRng(seed, 1), function () { for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
   const H = RN ? RN.H : 1, me = RN ? RN.me : 0; // (online the first H seats are people's, and yours is number me)
   // everyone boards the airship; you choose your partner first (the bots bring their own), then jump when you like
   for (let i = 0, N = brSeats(rule, nf, H); i < N; i++) { const dex = pool[i % pool.length], o = brTrainer(dex, ISL_W / 2, ISL_W / 2); o.ni = i; o.tm = rule.team ? (i >> 1) + 1 : 0; nt.push(o); if (RN && (i < H ? i !== me : !RN.host)) o.net = true; if (i < H) { o.hum = true; o.poke = null; o.party = []; if (i === me) { self = o; o.self = true; } else { o.nick = RN.names[i] || ''; others.push(o); scGet(dex); } continue; }
     let tr = Math.random(); o.tier = 0; for (let k = 0; k < tMix.length; k++) { tr -= tMix[k]; if (tr <= 0) { o.tier = k; break; } } o.swims = o.tier >= 1; o.canRide = o.tier >= 1; others.push(o); scGet(dex); } }); // a mixed lobby: Rookies never swim or mount up
   brWhoSit(nt, RN ? RN.who : [brWhoMe()]); scGet(self.dex, true); // (since 2.8.0) who you chose to be
+  const day = RN ? 0 : brDayOf(seed, rule), rv = RN || day || brRuleAny(rule) ? null : rvSit(nt, self, seed, dif); // (since 2.14.0) your own rival
   let mates = []; if (lv0 > BR_LV0 || late) { others.forEach(function (o) { if (o.hum) return; o.party = brWith(brRng(seed, 199 + o.ni), function () { return brTeamAt(o.poke.dex, lv0, AT[3]); }); o.poke = o.party[0]; o.pref = brPref(o.poke); }); mates = brWith(brRng(seed, self.ni ? 180 + self.ni : 199), function () { return brTeamAt(offer[0], lv0, AT[3], offer).slice(1); }); mates.concat(late ? others.map(function (o) { return o.poke; }).filter(Boolean) : []).forEach(function (P, i) { scGet(P.dex, i < mates.length); brOw(P.dex); }); } // (since 1.120.0) a match that starts later or higher: everyone's team is as far along, yours too (mates: who comes with the partner you choose)
   const bag0 = BR_BAGS[rule.bag] || (late ? BR_BAGS.late : null); if (bag0) [self].concat(others).forEach(function (t) { t.bag = Object.assign({}, bag0); });
   // The storm: calm for 45 s, then six phases. Each picks a smaller circle inside the current one (centred on land), shows it while it
@@ -53,9 +54,9 @@ function brStart() {
   const centers = []; for (let i = 0; i < M.props.length; i++) { const p = M.props[i]; if (p.k !== 'bld' || p.kind !== 'center') continue; let y = p.y + 14; while (y < p.y + 40 && !islFree(M, p.x, y)) y += 4; centers.push({ x: p.x, y: y, town: p.town }); }
   scGet(113, true); brOw(113); // Nurse Chansey, ready for the first Pokemon Center
   const ccIn = (M.rooms || []).filter(function (R) { return R.heal; }).map(function (R) { return { x: R.heal.x, y: R.heal.y, room: R }; }); // and the mat by the counter inside
-  BR = { day: RN ? 0 : brDayOf(seed, rule), t: 0, t0: -clock0, ph: 'pick', pickT: BR_PICK_T, seed: seed, rule: rule, plan: plan, lv0: lv0, sk: sk, wk: rule.wild === 'none' ? 0 : rule.wild === 'many' ? 1.5 : 1, clock0: clock0, mates: mates, offer: offer, map: M, self: self, others: others, tr: [self].concat(others), nt: nt, hum: nt.filter(function (t) { return t.hum; }), all: [], wilds: [], balls: [], loot: [], gyms: [], ui: [], hab: brHabitats(M), camX: ISL_W / 2, camY: ISL_W / 2, zoom: 1, zk: 0.62, proj: [], feed: [], txt: [], fx: [], shake: 0, won: false, wonSelf: false, wonT: 0, winnerDex: null, intro: { until: 0 }, zone: zone, town: -1, banner: null, centers: centers, ccIn: ccIn,
+  BR = { day: day, rank: ldFor(rule), dif: dif, fix: ldFix, rv: rv, rvMet: 0, rvTo: false, trIn: nt.length, t: 0, t0: -clock0, ph: 'pick', pickT: BR_PICK_T, seed: seed, rule: rule, plan: plan, lv0: lv0, sk: sk, wk: rule.wild === 'none' ? 0 : rule.wild === 'many' ? 1.5 : 1, clock0: clock0, mates: mates, offer: offer, map: M, self: self, others: others, tr: [self].concat(others), nt: nt, hum: nt.filter(function (t) { return t.hum; }), all: [], wilds: [], balls: [], loot: [], gyms: [], ui: [], hab: brHabitats(M), camX: ISL_W / 2, camY: ISL_W / 2, zoom: 1, zk: 0.62, proj: [], feed: [], txt: [], fx: [], shake: 0, won: false, wonSelf: false, wonT: 0, winnerDex: null, intro: { until: 0 }, zone: zone, town: -1, banner: null, centers: centers, ccIn: ccIn,
     raid: null, gz: [], place: 0, outT: 0, spec: null, specOn: false, specMx: 0, mnts: [], birds: [], mntN: null, ldX: 0, ldY: 0, touch: !matchMedia('(pointer:fine)').matches };
-  { const B = BR; brWith(brRng(seed, 2), function () { brShipInit(B); }); brWith(brRng(seed, 3), function () { brLootInit(B); }); brWith(brRng(seed, 13), function () { gyInit(B); }); brWith(brRng(seed, 9), function () { brMntInit(B); }); if (rule.at) { brWith(brRng(seed, 8), function () { brSpots(B); }); B.ship.t = B.ship.T + 400; } // (each from its own stream: see brRng)
+  ldFix = false; { const B = BR; brWith(brRng(seed, 2), function () { brShipInit(B); }); brWith(brRng(seed, 3), function () { brLootInit(B); }); brWith(brRng(seed, 13), function () { gyInit(B); }); brWith(brRng(seed, 9), function () { brMntInit(B); }); if (rule.at) { brWith(brRng(seed, 8), function () { brSpots(B); }); B.ship.t = B.ship.T + 400; } // (each from its own stream: see brRng)
     const n = RN && !RN.host ? 0 : Math.min(120, brWildWant(B)); for (let k = 0; k < n; k++) brWith(brRng(seed, 1000 + k), function () { brWildSpawn(B, false); });
     if (rule.at) { B.camX = self.dropX; B.camY = self.dropY; B.zk = 1; } else { B.camX = B.ship.x; B.camY = B.ship.y - BR_SHIP_Z * brShipCamK(B); } }
   vfx = []; parts = []; lights = []; lightsNext = []; delete hc.brMon; held.move = -1; held.moveT = 0; held.dodgeT = 0; mvHold.length = 0;
@@ -211,11 +212,11 @@ function brStep(B, inp) {
     const P = t.poke, hasPoke = P && P.hp > 0, weak = hasPoke && P.hp < P.mhp * 0.3, bm = weak ? brBoomPlan(B, t) : null, lowPoke = !hasPoke || (weak && !bm);
     const quiet = B.t - (t.landT || 0) < BR_QUIET, seek = quiet ? 160 + 80 * t.agg : (0.45 + 0.55 * t.agg) * BR_SEEK; const mt = t.tm ? brMate(B, t) : null, ma = mt && mt.alive && !mt.sky ? mt : null; let near = null, nd2 = seek * seek; // after landing a bot trains on wild Pokemon for a while (only a trainer right beside it starts a fight); after that some hunt and some keep to themselves
     for (let j = 0; j < all.length; j++) { const o = all[j]; if (brOwn(o, t) || !o.alive || o.cap || (o.room || null) !== (t.room || null) || brHid(B, o, t.x, t.y)) continue; const dxs = o.x - t.x, dys = o.y - t.y; let d2 = dxs * dxs + dys * dys;
-      if (!o.wild && o.shieldT > B.t) continue; if (t.ignT > B.t && t.ign === o && !(o.wild ? lowPoke && o.foe === t : t.hurtBy && t.hurtBy[o._i !== undefined ? o._i : (o._i = B.tr.indexOf(o))] > B.t - 60)) continue; // (one it could not get to: left alone for a while; since 1.92.0 not while it attacks: a rival that hit it this second is fought, and a wild one on it is run from when hurt)
+      if (!o.wild && (o.shieldT > B.t || ((t.rv || o.rv) && rvPass(B, t, o)))) continue; if (t.ignT > B.t && t.ign === o && !(o.wild ? lowPoke && o.foe === t : t.hurtBy && t.hurtBy[o._i !== undefined ? o._i : (o._i = B.tr.indexOf(o))] > B.t - 60)) continue; // (one it could not get to: left alone for a while; since 1.92.0 not while it attacks: a rival that hit it this second is fought, and a wild one on it is run from when hurt)
       if (o.wild) { if (o.foe !== t && (lowPoke || o.poke.lv > P.lv + 8 || (o.raid && (o.poke.lv > P.lv + 5 || P.hp < P.mhp * 0.5)))) continue; d2 *= o.foe === t ? 0.6 : 1.7; } /* (one already on you: fight back, or run when hurt) */ else { if (o.sneak) d2 *= 2.4; if (quiet && d2 > 110 * 110) continue; if (o.hum && ((o.fresh && !(t.hurtBy && t.hurtBy[brIx(B, o)] > B.t - 900)) || brMercy(B, t, o) || (o.cap1 && o.cap1 !== t && !(t.hurtBy && t.hurtBy[brIx(B, o)] > B.t - 300)))) continue; } if (ma) { if (brTeamPass(B, t, ma, o)) continue; if (!o.wild && brTeamFoe(B, ma, o)) d2 *= 0.35; } if (d2 < nd2) { nd2 = d2; near = o; } } // (a sneaking trainer is seen at about two thirds of the distance)
     if (near && !near.wild) { const SM = t.seenM || (t.seenM = new Map()), at = SM.get(near); if (at === undefined || B.t - at > 120) t.think = Math.max(t.think, Math.max(14, Math.round((18 + Math.random() * 6) * (0.55 + 0.45 * brTdf(t, 2))))); SM.set(near, B.t); } // a trainer just come into view (or back after 2 s away) is noticed after a person's reaction time: 0.25 s for a Leader to 0.5 s for a Rookie (since 1.63.0: before, the next think tick, often within 0.1 s)
     if (near && near.hum && (!near.cap1 || near.cap1 === t) && !(near.huntT > B.t)) { near.hunt = t; near.huntT = B.t; } // (a hunt held over a mercy runs on to its end)
-    if (near && hasPoke && --t.think <= 0 && !(t.pcT > 0)) { /* (since 1.109.0 not while its Center heal runs: each move it made cancelled the heal, so it stood on the mat shooting and never healed) */ t.think = Math.round((8 + Math.random() * 16) * brTdf(t, 2)); brBotFight(B, t, near); }
+    if (near && hasPoke && --t.think <= 0 && !(t.pcT > 0) && !(t.rvT > B.t)) { /* (since 1.109.0 not while its Center heal runs: each move it made cancelled the heal, so it stood on the mat shooting and never healed) */ t.think = Math.round((8 + Math.random() * 16) * brTdf(t, 2)); brBotFight(B, t, near); }
     if (near && !near.wild && !quiet) { t.chase = near; t.chaseT = B.t; }
     if ((B.t + i) % 20 === 0) brBotItems(B, t);
     if (near && near.wild && !near.gym && hasPoke && t.ballCd <= 0 && (B.t + i) % 12 === 0) { const W = near.poke; let worst = 0; if (t.party.length >= BR_PARTY) { worst = 99; for (let k = 0; k < t.party.length; k++) if (t.party[k] !== P) worst = Math.min(worst, t.party[k].lv); } // weakened or asleep: throw a ball (with a full party, only for something better than the weakest on the bench)
@@ -230,6 +231,7 @@ function brStep(B, inp) {
     { const g = brGripped(t.poke); if (g && t.rollCd <= 0 && !t.ride && B.t >= g.rt) { brRoll(t, t.x - g.P.x || 1, t.y - g.P.y); continue; } } // (since 1.122.0) its Pokemon is held: it rolls, once it has had time to see it
     if (B.gz.length && !t.ride && brGzOut(B, t)) continue; // it stands in a patch: out of it first
     if (B.raid && B.raid.alive && sgAway(B, t)) continue; // (since 2.9.0) a raid's own attack is coming its way
+    if (t.rv && rvBot(B, t)) continue; // (since 2.14.0) your rival has seen you, and says so first
     if (B.boomT > B.t - 3 && !t.ride && brBoomOut(B, t)) continue; // (since 1.125.0) something close by is about to blow up
     if (t.zinT > 0) t.zinT--;
     t.goIn = false; if (t.room) { t.why = 'room'; if (!gyBot(B, t)) brBotRoom(B, t); } else { // indoors: its own errand
@@ -257,6 +259,7 @@ function brStep(B, inp) {
       const fv = brFleeDir(B, t, near, zx, zy, zr, dz); t.why = 'run';
       t.destX = clamp(t.x + fv.x * 160, 40, BR_MAP_W - 40); t.destY = clamp(t.y + fv.y * 160, 40, BR_MAP_H - 40);
       t.holdT = 0;
+    } else if (t.rv && rvWay(B, t, zx, zy, zr)) { // (since 2.14.0) your rival comes looking for you (in teams their partner keeps up)
     } else if (ma && brTeamGo(B, t, ma, zx, zy, zr)) { // (since 2.7.0) not too far from its partner
     } else if (hasPoke && !lowPoke && t.chase && t.chase.alive && t.chase.room && B.t - t.chaseT < 480 && (!t.chase.hum || (t.hurtBy && t.hurtBy[brIx(B, t.chase)] > B.t - 480)) && (t.chase.room.dx - t.x) * (t.chase.room.dx - t.x) + (t.chase.room.dy - t.y) * (t.chase.room.dy - t.y) < 520 * 520) { // they ducked into a building: after them (no hiding indoors)
       const R = t.chase.room; t.destX = R.dx; t.destY = R.dy + 6; t.goIn = true; t.goR = R; t.holdT = 0; t.why = 'chase';
@@ -319,7 +322,7 @@ function brStep(B, inp) {
   }
   if (B.gz.length) brGzTick(B);
   brBallTick(B);
-  brStorm(B); wxStep(B); gyStep(B); glStep(B);
+  brStorm(B); wxStep(B); gyStep(B); glStep(B); if (B.rv) rvTick(B);
   if (!B.raid && !B.raidAnnT && B.plan.raid && (!RN || RN.host) && (Z.phase >= 2 || (Z.state === 'off' && brClock(B) > 20100)) && B.ph === 'play' && !B.won) { B.raidAnnT = B.t + 900; brRaidScr(B, B.plan.raid.d); if (RN) rnEmit(['rd', 0, B.plan.raid.d]); } // (without a storm it comes when the second circle would have been marked)
   if (B.raidAnnT && B.t >= B.raidAnnT && !B.won) { B.raidAnnT = 0; brRaidSpawn(B); }
   if (B.t % 120 === 31 && B.self.bag && B.self.bag.key > 0 && B.self.party) B.self.party.forEach(function (P) { if (BR_MEGA[P.dex]) brMgFetch(P.dex); }); // (your Key Stone would work on it: its Mega form's sprites, cry and sounds, ahead of time)

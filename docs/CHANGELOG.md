@@ -2,6 +2,16 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.14.0: a ladder, and a rival of your own
+
+- **A ladder that grows with you.** Thirteen steps, from Poké Ball 1 up to Champion. Every win takes you one step up, and the others get a little better each time. You never fall back. If a step is too tough, go one down yourself, and up again when you like.
+- **Your rank is on the start screen,** with a picture of the climb, and on the result after each match. Quick matches and teams of two count too. The wins you already have count for up to four steps.
+- **Easy, Normal and Hard are still there** beside it. If you had chosen Easy or Hard, that stays as it was until you tap Ladder.
+- **A rival of your own.** In every match that counts, one of the 23 is always the same one, with a name and a face. They choose their partner after you, and theirs beats yours. They keep about level with you, and in the middle of the match they come to find you.
+- **They remember.** What they say depends on who lasted longer last time, and the start screen keeps the score between you. Beat them yourself and they drop two Rare Candies and a Hyper Potion.
+- **Give them a name and a look** with *Change* on the start screen.
+- Everyone in a room needs this version.
+
 ## 2.13.0: a win worth remembering
 
 - **Win, and the match ends as it should.** The storm runs off, the sun comes through, and your whole team comes out of its balls and jumps for joy around you, fainted ones too. Tap, or press Enter, to go on to the result.

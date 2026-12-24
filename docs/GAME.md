@@ -26,7 +26,7 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 **The match's number.** One number decides everything that is settled before the first step: the island, the six partners, the 23 rivals with their skill, Pokémon and landing spots, the airship's path, every item ball and what is in it, the 130 or so wild Pokémon that are there from the start, the six storm circles, the supply drops, and the raid with its landing spot. Each of these is drawn from its own stream of random numbers (`brRng`), so changing one, such as fewer rivals, leaves the others as they were. What happens during the match is not repeated. The number is in the corner of the partner card and of the result. SAME MATCH on the result plays it again, and PLAY AGAIN draws a new one.
 
-**Today's match.** Every day has a number of its own (`brDaySeed`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty. It counts in the record like any other match. How the first try went (place, KOs, catches, time, and since 2.13.0 the team) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
+**Today's match.** Every day has a number of its own (`brDaySeed`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty, it does not move you on the ladder, and your own rival is not in it. It counts in the record like any other match. How the first try went (place, KOs, catches, time, and since 2.13.0 the team) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
 
 **Quick match.** A short match on the start screen: 12 trainers on the ground inside the first circle, at Lv 12 with two Pokémon each and the bag of a late start, and a storm that takes 0.6 of its usual time. In tests between rivals it took 5 to 6½ minutes, with half of the knockouts by about 4½. The raid is announced as it begins. It has a record of its own (`st.br.q`), and what you catch counts in your Pokédex.
 
@@ -316,13 +316,32 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 
 ## Rivals
 
-23 computer trainers, in four ranks: Rookie, Ace, Veteran and Leader. Each rank has its own aim, dodging and reaction time. Difficulty sets the mix:
+23 computer trainers, in four ranks: Rookie, Ace, Veteran and Leader. Each rank has its own aim, dodging and reaction time. Your step on the ladder, or the difficulty you chose, sets the mix:
 
 | | Rookie | Ace | Veteran | Leader |
 |---|---|---|---|---|
 | Easy | 55% | 35% | 10% | – |
 | Normal | 35% | 40% | 20% | 5% |
 | Hard | 15% | 35% | 35% | 15% |
+| Champion | 3% | 17% | 45% | 35% |
+
+**The ladder** (since 2.14.0, `ladder.js`) has 13 steps: Poké Ball, Great Ball, Ultra Ball and Master Ball with three each, then Champion. The mix goes in even parts from Easy on the first step to Normal on the 5th, Hard on the 9th and Champion on the 13th.
+- **A win takes you one step up;** nothing takes you down but you. After three matches in a row without a win the start screen says that you can. You can go back up as far as you have ever been. A win as Champion adds to a count.
+- **What counts:** a match on your own with nothing changed, as a quick match and in teams of two as well. Not today's match, not rooms, not practice, and not a match on Easy, Normal or Hard.
+- **SAME MATCH** is played at the difficulty it had.
+- **A save from before 2.14.0** starts on the step of its wins, the 5th at most. Whoever had chosen Easy or Hard stays there until they tap Ladder.
+- It is kept in `st.br.ld`.
+
+**Your own rival** (since 2.14.0, `rival.js`) is one of the 23 in every match on your own that is not practice or today's. Which seat they take follows from the match's number.
+- **Who they are** is settled in your first match: a name and one of the 26 looks. Both can be changed on the start screen. Nobody else in the match looks like them.
+- **Their partner beats yours:** strong against it, and yours not strong against theirs. In five matches out of six it is one of the five you left; otherwise it is another that could have been on offer.
+- **They are good for the step you are on:** Ace on the first steps, then Veteran, and Leader near the top.
+- **They keep pace with you.** More than a few levels ahead of your best Pokémon they learn much more slowly, and behind it they catch up.
+- **Until the two of you have met,** they and the other rivals leave each other alone, unless hit. That ends 25 seconds after you meet, when the third circle is marked (the fourth in a quick match), or when five are left.
+- **They come for you** after 3 minutes and 20 seconds (in a quick match once the third circle is marked), if both of you are fit. A line on the screen says so and their face shows on both maps. They stand still and talk for two seconds before they fight, unless you hit them first.
+- **What is kept** (`st.br.rv`): name, look, who has lasted longer how often, and how the last match ended. You win the match-up by lasting longer, whoever beat them.
+- **Beat them yourself** and two Rare Candies and a Hyper Potion lie in their bag on top of the rest.
+- In tests, a stand-in for a player came out ahead in four quick matches of nine on the 5th step.
 
 - For the first 75 seconds after landing they train on wild Pokémon and loot, and only fight a trainer right beside them.
 - They catch, learn, evolve, heal, drink, use TMs and stones, ride, and take on the raid when they are strong enough. They have no pen.

@@ -1,7 +1,7 @@
 'use strict';
 // Royale: what the shared code asks of it (see GAMES in core/base.js), its keys and buttons, and its frame loop.
 let brK = 1, brKs = null, brDomK = 1; // (since 1.51.0) the Royale's HUD size: while its HUD is drawn, vw, vh and dpr stand for a screen brK times smaller (brKs keeps the real ones), and its touch buttons are scaled by brDomK
-function brTrack() { musTurn++; return (st.diff === 'hard' ? 'decisive' : 'battle') + (1 + musTurn % 2); } // the Royale's, by its own difficulty (since 1.104.0: it had taken the last fight's)
+function brTrack() { musTurn++; return (ldHard(BR ? brRuleV(BR.rule, 'diff') : ldDiff()) ? 'decisive' : 'battle') + (1 + musTurn % 2); } // the Royale's, by its own difficulty (since 1.104.0: it had taken the last fight's)
 // a Battle Royale Pokémon's body as an effect actor
 function pfxBrActor(B, P) { const set = brPk(P); return set && PFX ? pfxActor(set, P.an || 'Idle', brMonAnim(B, P), P.row, 1.3) : null; }
 function brMfxWant(ids) { mfxWantMv(ids); if (mfxOn()) ids.forEach(function (i) { const m = BRM[i]; if (m && m.z) gzImg(GZ_ART[m.z] || ''); }); } // the Royale's: also what burns or drifts on a patch (since 1.122.0)

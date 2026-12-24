@@ -46,11 +46,11 @@ function brPickup(B, t) { // walk over an item ball, or a fallen trainer's bag, 
 function brRecord(B) { // your Royale record, kept in this browser: played, wins, best place, KOs, catches
   if (!B.place || brRuleAny(B.rule)) return; /* (since 1.120.0 not a match with changed rules) */ const me = B.self, R = me.tm ? st.br.t : brQuick(B) ? st.br.q : st.br; // (since 2.6.0 quick matches have a record of their own, since 2.7.0 teams of two as well)
   if (RN && ROOM && !B.rec && ROOM.rec && ROOM.rec[0] === ROOM.got) B.rec = ROOM.rec[1]; // (since 1.123.0: your page was loaded again after this match had been counted)
-  if (B.rec) { if (B.place < B.rec.place) { if (B.place === 1) R.w++; if (B.place < R.best) { R.best = B.place; B.rec.best = true; } B.rec.place = B.place; brDayDone(B); fmKeep(B); save(); brgoSub(); } return; } // (since 1.102.0) the crown on KOs after you and the last rival went out on the same tick: the match had stayed saved as 2nd place, with no win
+  if (B.rec) { if (B.place < B.rec.place) { if (B.place === 1) R.w++; if (B.place < R.best) { R.best = B.place; B.rec.best = true; } B.rec.place = B.place; brDayDone(B); ldDone(B); fmKeep(B); save(); brgoSub(); } return; } // (since 1.102.0) the crown on KOs after you and the last rival went out on the same tick: the match had stayed saved as 2nd place, with no win
   B.rec = { best: !R.n || B.place < R.best, first: !R.n, place: B.place };
-  R.n++; if (B.place === 1) R.w++; if (!R.best || B.place < R.best) R.best = B.place; R.k += me.kills || 0; R.c += me.caught || 0; brDayDone(B); fmKeep(B); save(); brgoSub(); if (RN && ROOM) { ROOM.rec = [ROOM.got, B.rec]; rmKeep(); }
+  R.n++; if (B.place === 1) R.w++; if (!R.best || B.place < R.best) R.best = B.place; R.k += me.kills || 0; R.c += me.caught || 0; brDayDone(B); ldDone(B); rvDone(B); fmKeep(B); save(); brgoSub(); if (RN && ROOM) { ROOM.rec = [ROOM.got, B.rec]; rmKeep(); }
 }
-function brgoSub() { const s = $('brgo').lastElementChild, R = st.br; if (s) s.textContent = R && R.n ? (R.w ? R.w + (R.w === 1 ? ' win · ' : ' wins · ') : '') + 'best #' + R.best + ' · ' + R.n + ' played' : '24 trainers'; if (s && (brSeedQ > 0 || brRuleQ)) s.textContent = brSeedQ > 0 ? brDayOf(brSeedQ, brRuleQ || {}) ? 'Today’s match' : 'Match ' + brSeedQ % 2147483647 : 'Your rules'; } // the menu button (a match from a link waits there until it is played: since 1.120.0)
+function brgoSub() { const s = $('brgo').lastElementChild, R = st.br; if (s) s.textContent = R && R.n ? (R.ld.on ? ldNm(R.ld.n) + ' · ' : '') + (R.w ? R.w + (R.w === 1 ? ' win · ' : ' wins · ') : '') + 'best #' + R.best + (R.ld.on ? '' : ' · ' + R.n + ' played') : '24 trainers'; if (s && (brSeedQ > 0 || brRuleQ)) s.textContent = brSeedQ > 0 ? brDayOf(brSeedQ, brRuleQ || {}) ? 'Today’s match' : 'Match ' + brSeedQ % 2147483647 : 'Your rules'; } // the menu button (a match from a link waits there until it is played: since 1.120.0)
 function brGone(B, t, src) { // a trainer is out: their bag falls where they stood, and your result is fixed
   for (let i = 0; i < t.party.length; i++) { const p = t.party[i]; if (p.held) { t.bag[p.held] = (t.bag[p.held] || 0) + 1; p.held = null; } } // what its Pokemon held falls with the bag
   let n = 0; const it = {}; for (const id in t.bag) if (t.bag[id] > 0) { it[id] = t.bag[id]; n++; } t.bag = {};
@@ -107,7 +107,7 @@ function brPickStarter(B, i) { // your partner for the match
 }
 function brPickGo(B, dex) { // and off you go
   const s = B.self;
-  s.poke = brMon(dex, B.lv0, s.x + 18, s.y + 2); s.party = [s.poke].concat(B.mates); s.act = 0; s.pref = brPref(s.poke); scGet(dex, 2);
+  s.poke = brMon(dex, B.lv0, s.x + 18, s.y + 2); s.party = [s.poke].concat(B.mates); s.act = 0; s.pref = brPref(s.poke); scGet(dex, 2); if (B.rv) rvPick(B, dex);
   B.ph = 'ship'; B.t0 = B.t - B.clock0; sfx('pick'); cry(dex, 1, 0.3); msndWantMv(s.poke.mv); brMfxWant(s.poke.mv); B.feed.push({ msg: s.poke.m.name + ', I choose you!', col: '#ffd23f', life: 200, dex: s.dex }); if (B.rule.at) brSetDown(B);
   if (netWarned && netBack && !B.tipNet) { B.tipNet = true; brTip(B, netMsg(), true); } // (since 1.75.0) the warning came as a toast in the menu: while the host still fails, say it again in the match
 }

@@ -1,0 +1,55 @@
+'use strict';
+// Royale: a rival of your own (since 2.14.0): one of the others in every match that counts is always the same one. They wait to see which partner you take and take the one that beats it, keep up with
+// you, come looking for you once the circle has closed twice, and remember who lasted longer. None in a room, in today's match (which is the same for everyone) or in practice.
+const RV_NM = ['Robin', 'Quinn', 'Remy', 'Sasha', 'Kit', 'Wren', 'Rowan', 'Ellis', 'Jules', 'Marlow', 'Noa', 'Billie'], RV_BAG = { candy: 2, hyper: 1 }; // what is always in their bag for whoever beats them
+const RV_COME = 200 * 60; // in a whole match they set out to find you this long after the start (at the second circle, 5:35, many were out before the two had met)
+function rvRead(v, cnt) { return v && typeof v === 'object' && TRAINER[v.d] && rmName(v.n) ? { n: rmName(v.n), d: +v.d, w: cnt(v.w), l: cnt(v.l), r: [2, 1, -1, -2].indexOf(v.r) >= 0 ? v.r : 0, p: BYDEX[v.p] ? +v.p : 0 } : null; } // out of a save: name, looks, how often you lasted longer, how often they did, the last time (2: you knocked them out, 1: you lasted longer, -1 and -2: the other way round) and the partner they had
+function rvScore(V) { return V.w === V.l ? V.w ? 'It is ' + V.w + ' all.' : 'Nothing decided yet.' : (V.w > V.l ? 'You lead ' + V.w : V.n + ' leads ' + V.l) + '–' + Math.min(V.w, V.l) + '.'; }
+// ----- the match -----
+function rvSit(nt, me, seed, v) { // one of the seats is theirs (always the same one for the same match number). The first match you play decides who they are
+  const L = nt.filter(function (t) { return !t.hum && !(t.tm && t.tm === me.tm); }), R = brRng(seed, 14), t = L[Math.floor(R() * L.length)], I = TRAINER_IDS; if (!t) return null;
+  if (!st.br.rv) { const all = I.filter(function (d) { return d !== me.dex; }); st.br.rv = { n: RV_NM[Math.floor(R() * RV_NM.length)], d: all[Math.floor(R() * all.length)], w: 0, l: 0, r: 0, p: 0 }; save(); }
+  const V = st.br.rv; let d = V.d; if (d === me.dex) d = I[(I.indexOf(d) + 1) % I.length]; const o = nt.find(function (q) { return q !== t && q.dex === d; }); if (o) o.dex = t.dex; // (you have dressed up as them: they wear something else for now)
+  t.dex = d; scGet(d, true); t.nick = V.n; t.rv = true; t.tier = ldTier(v); t.swims = t.canRide = true; t.agg = 0.9; return t; }
+function rvPlus(a, b) { let k = 0; BYDEX[a].ty.forEach(function (t) { k = Math.max(k, typeMul(t, BYDEX[b])); }); return k; } // how hard a's own types hit b
+function rvBeats(B, mine) { // the partner that beats yours: one of the five you left, or if none of them does, one of all the partners there are
+  const best = function (L) { let s = 1, b = 0; L.forEach(function (d) { if (d === mine) return; const k = rvPlus(d, mine), q = k > 1 ? k / Math.max(0.25, rvPlus(mine, d)) : 0; if (q > s) { s = q; b = d; } }); return b; };
+  return best(B.offer) || best(brStartPoolGet().map(function (d) { return brWildForm(d, B.lv0); })) || B.offer.find(function (d) { return d !== mine; }); }
+function rvPick(B, mine) { // you have chosen: now they do
+  const t = B.rv, V = st.br.rv, d = rvBeats(B, mine), n = B.rule.at ? BR_AT[B.rule.at][3] : 1, own = V.r === 0 && !V.w && !V.l; brWith(brRng(B.seed, 15), function () { t.party = n > 1 || B.lv0 > BR_LV0 ? brTeamAt(d, B.lv0, n) : [brMon(d, B.lv0, t.x + 18, t.y + 2)]; }); t.poke = t.party[0]; t.act = 0; t.pref = brPref(t.poke); V.p = d;
+  t.party.forEach(function (P) { scGet(P.dex); brOw(P.dex); }); const a = t.poke.m.name, b = BYDEX[mine].name;
+  rvBox(B, own ? 'I’m ' + V.n + ', and I’m going to win this. ' + b + '? Then I take ' + a + '!' : V.r === 2 ? 'You knocked me out last time. ' + a + ' and I have been training since!' : V.r === 1 ? 'You lasted longer last time. Not today: ' + a + ' beats ' + b + '!' : V.r === -2 ? 'Back for more? ' + a + ' will take care of your ' + b + '.' : 'Remember who lasted longer? Go on, ' + a + ', let’s do it again!', 330, d); }
+function rvFree(B) { return !B.rv || !B.self.alive || (B.rvMet > 0 && B.t - B.rvMet > 1500) || B.trIn <= 5 || B.zone.phase >= (B.rule.at ? 4 : 3); } // (B.trIn: how many are still standing) from here on they are like anyone else
+function rvPass(B, a, b) { return (a.rv && !b.self) || (b.rv && !a.self) ? !rvFree(B) && !(a.hurtBy && a.hurtBy[brIx(B, b)] > B.t - 300) : false; } // until the two of you have met, the others and they leave each other alone, unless hit
+function rvFit(t) { return !!t.poke && t.poke.hp > t.poke.mhp * 0.55 && t.hp > t.mhp * 0.5; }
+function rvBest(t) { let n = 0; for (let i = 0; i < t.party.length; i++) n = Math.max(n, t.party[i].lv); return n; }
+function rvTick(B) { // once a tick
+  const t = B.rv, s = B.self, V = st.br.rv; if (!t || B.won || !t.alive || !V || B.t % 15) return; let n = 0; for (let i = 0; i < B.tr.length; i++) if (B.tr[i].alive) n++; B.trIn = n; if (t.sky || s.sky || !s.alive) return;
+  if (B.t % 300 === 0 && !brNear(B, t.x, t.y) && rvBest(t) < rvBest(s) - 1) t.party.forEach(function (P, i) { if (P.hp > 0 && (P === t.poke || P.lv < rvBest(s) - 3)) brGain(B, t, P, (P.lv + 1) * (P.lv + 1) * (P.lv + 1) - P.xp); }); // they train as hard as you do: a level more, out of your sight, while they are behind
+  const ready = !s.fresh && !s.room && !t.room && B.t - (t.landT || 0) > BR_QUIET && s.poke && s.poke.hp > 0;
+  if (!B.rvMet) { if (ready && rvFit(t) && Math.hypot(t.x - s.x, t.y - s.y) < 420 && brOnScr(B, t.x, t.y, -20) && !brHid(B, t, s.x, s.y) && !brMercy(B, t, s)) { B.rvMet = B.t; t.rvT = B.t + 120; t.ride = null; if (B.tips && B.tips[0] && B.tips[0].who) { B.tips.shift(); B.tipE = 0; } sfx('alert'); cry(brVo(t.poke), 0.7, 0.3);
+      rvSay(B, t, V.r === 2 ? 'There you are! This one’s for last time.' : V.r === 1 ? 'Found you! Let’s settle this.' : V.r === -1 ? 'Still standing? Not for long!' : V.r === -2 ? 'You again! Ready to lose twice in a row?' : 'There you are! Show me what you’ve got.', 170); return; }
+    if (!B.rvTo && ready && rvFit(t) && rvFit(s) && (B.rule.at ? B.zone.phase >= 3 : brClock(B) > RV_COME) && !(s.hunt && s.hunt.alive && s.huntT > B.t - 60) && !(B.gl && glShow(B))) { B.rvTo = true; brTip(B, V.n + ': “I’m coming to find you. Get ready!”', 2, '', 300); B.tips[0].who = t.dex; sfx('alert'); B.feed.push({ msg: V.n + ' is looking for you', col: '#ff9a5a', life: 260, dex: t.dex }); } } }
+function rvBot(B, t) { // they have seen you, and say so before it starts: true while they stand there talking (hit them, and that is over)
+  const s = B.self; if (!(t.rvT > B.t)) return false; const h = t.hurtBy && t.hurtBy[brIx(B, s)]; if (h > t.rvT - 120 || !s.alive || s.room || t.room || !(t.poke && t.poke.hp > 0)) { t.rvT = 0; return false; }
+  const dx = s.x - t.x, dy = s.y - t.y; t.vx = t.vy = 0; t.dir = Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 2 : 6 : dy > 0 ? 0 : 4; return true; }
+function rvWay(B, t, zx, zy, zr) { // on the way to you: true, with where to go
+  const s = B.self; if (!B.rvTo || B.rvMet || !s.alive || s.sky || s.room || !rvFit(t)) return false; let x = s.x, y = s.y; const d = Math.hypot(x - zx, y - zy), l = Math.max(0, zr - 60); if (d > l) { x = zx + (x - zx) / d * l; y = zy + (y - zy) / d * l; } if (Math.hypot(x - t.x, y - t.y) < 60) return false; t.destX = x; t.destY = y; t.holdT = 0; t.why = 'rv'; return true; } // (never further out than the circle)
+function rvOut(B, t, src) { // one of the two of you is out
+  const s = B.self, V = st.br.rv, r = B.rv; if (!r || !V) return; if (t === s && src === r) { rvSay(B, r, 'Too slow! Better luck next time.', 260); return; } if (t !== r) return;
+  B.rvBy = !!src && (src === s || brOwn(src, s)); if (B.rvBy) for (const k in RV_BAG) t.bag[k] = (t.bag[k] || 0) + RV_BAG[k]; if (!s.alive) return;
+  if (B.rvBy) rvSay(B, r, V.w > V.l + 1 ? 'Again?! How do you do that…' : 'No way… I’ll get you next time!', 260); else { brTip(B, V.n + ' is out. You lasted longer!', true, '', 600); B.tips.forEach(function (T) { if (T.m.indexOf(V.n + ' is out') === 0) T.who = t.dex; }); } }
+function rvDone(B) { // a match has gone into your record: who lasted longer?
+  const t = B.rv, V = st.br.rv; if (!t || !V || B.rvR) return; B.rvR = !t.alive ? B.rvBy ? 2 : 1 : B.outBy === t.nick ? -2 : -1; V.r = B.rvR; if (V.r > 0) V.w++; else V.l++; }
+function rvRes(V, r) { return r === 2 ? 'You beat ' + V.n : r === 1 ? 'You outlasted ' + V.n : r === -1 ? V.n + ' outlasted you' : r === -2 ? V.n + ' beat you' : ''; }
+// ----- what they say -----
+function rvSay(B, t, s, T) { B.rvW = { t: t, s: s, at: B.t, T: T }; } // over their head
+function rvBox(B, s, T, d) { B.rvB = { s: s, at: B.t, T: T, d: d }; } // on a card, while you are still on the airship
+function rvWords(B, lab) { const W = B.rvW; if (!W || W.t.sky) return; const T = B.t - W.at, t = W.t; if (T > W.T) { B.rvW = null; return; } if ((t.room || null) !== ((!B.self.alive && B.spec ? B.spec : B.self).room || null)) return;
+  lab(t.x, t.y, t.x, t.y - 58); gyBub(t.x, t.y - 58, W.s, RMQ.matches ? W.s : W.s.slice(0, Math.ceil(T * 0.9)), clamp(T / 8, 0, 1) * clamp((W.T - T) / 10, 0, 1)); }
+function rvCard(B, y1) { // in the air: their face, what they say, and the partner they took. y1: its lower edge
+  const C = B.rvB, V = st.br.rv, r = B.rv; if (!C || !V || !r) return; const T = B.t - C.at; if (T > C.T || !B.self.sky) { B.rvB = null; return; } const nar = vw < 560, W = Math.min(nar ? 340 : 460, vw - 24), H = 74, X = Math.round((vw - W) / 2), e = RMQ.matches ? 1 : clamp(T / 14, 0, 1), k = clamp((C.T - T) / 14, 0, 1), Y = Math.round(y1 - H + (1 - e) * (1 - e) * 40), tone = TRAINER[r.dex].tone || '#ffd23f';
+  ctx.globalAlpha = Math.min(e, k); hudRound(ctx, X - 2, Y - 2, W + 4, H + 4, 14); ctx.fillStyle = '#0a0e1c'; ctx.fill(); hudRound(ctx, X, Y, W, H, 12); ctx.fillStyle = '#fbf7ea'; ctx.fill(); hudRound(ctx, X + 4, Y + 4, W - 8, H - 8, 9); ctx.strokeStyle = tone; ctx.lineWidth = 2; ctx.stroke(); drawPortraitCircle(ctx, r.dex, X + 38, Y + H / 2, 24);
+  ctx.textAlign = 'left'; ctx.font = '900 11px "Trebuchet MS",system-ui,sans-serif'; ctx.fillStyle = '#9a5b00'; ctx.fillText(V.n.toUpperCase() + ', YOUR RIVAL', X + 72, Y + 20); ctx.font = '700 ' + (nar ? 12 : 13) + 'px "Trebuchet MS",system-ui,sans-serif'; ctx.fillStyle = '#1c2238'; const L = gyWrap(C.s, W - 72 - 70), n0 = RMQ.matches ? 999 : Math.ceil(T * 1.1); let n = n0; for (let i = 0; i < L.length && n > 0; i++) { ctx.fillText(L[i].slice(0, n), X + 72, Y + 36 + i * (nar ? 14 : 15)); n -= L[i].length + 1; }
+  const set = scGet(C.d, true), p = clamp((T - 40) / 12, 0, 1); if (set && p > 0) { const q = clamp(44 / set.h, 0.9, 2.2) * (RMQ.matches ? 1 : p < 0.8 ? 0.4 + p * 0.9 : 1.12 - (p - 0.8) * 0.6); ctx.save(); hudRound(ctx, X + 4, Y + 4, W - 8, H - 8, 9); ctx.clip(); ctx.fillStyle = TCOL[BYDEX[C.d].ty[0]]; ctx.globalAlpha *= 0.28; ctx.beginPath(); ctx.arc(X + W - 36, Y + H / 2 + 4, 27, 0, 6.2832); ctx.fill(); ctx.globalAlpha = Math.min(e, k); ctx.imageSmoothingEnabled = false; scDraw(ctx, set, 'Idle', B.t, 0, X + W - 36, Y + H - 13, q); ctx.restore(); }
+  if (T === 40 && !B.rvC) { B.rvC = true; sfx('ballin'); cry(C.d, 0.9, 0.3); } ctx.globalAlpha = 1; }

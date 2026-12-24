@@ -288,7 +288,7 @@ function brElim(B, t, src, storm) { // storm: lost to the storm (since 1.99.0 th
   if (t.hurtBy || t.dotBy) { const HB = Object.assign({}, t.dotBy || {}); if (t.hurtBy) for (const k in t.hurtBy) HB[k] = Math.max(HB[k] === undefined ? -1e9 : HB[k], t.hurtBy[k]); for (const k in HB) { const o = B.tr[+k]; if (o && o !== src && o.alive && B.t - HB[k] < 900) L.push(o); } } // anyone who hurt them in the last 15 s, a hit or their poison, shares the credit
   brOutSay(B, t, src, storm, L);
   if (src && src !== t) { src.kills = (src.kills || 0) + 1; if (src.poke) { const n = brXpFor(t.poke ? t.poke.lv : 10, src.poke.lv) * 1.25; brXp(B, src, n); brTeamXp(B, src, n); } } // (since 1.68.0: was twice)
-  const it = brGone(B, t, src); if (RN) rnElim(B, t, src, storm, L, it); if (t.tm && (!RN || RN.host)) brTeamOut(B, t);
+  if (B.rv) rvOut(B, t, src); const it = brGone(B, t, src); if (RN) rnElim(B, t, src, storm, L, it); if (t.tm && (!RN || RN.host)) brTeamOut(B, t);
   if (brNear(B, t.x, t.y)) sfx('ko'); feelOut(B, t, true);
 }
 function brMonMove(M, P, dx, dy) { // Pokemon stop at water and walls: whole feet clear, in small steps so a lunge cannot hop a hedge

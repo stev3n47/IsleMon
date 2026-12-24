@@ -7,7 +7,7 @@ function lobbyDraw() { // after a match, and as the page opens
   $('steps').classList.toggle('hid', R.n > 0); r.classList.toggle('hid', !R.n); r.textContent = '';
   if (R.n) { out('Best place', '#' + R.best, R.best === 1 ? 'w' : ''); out(R.w === 1 ? 'Win' : 'Wins', R.w, R.w ? 'w' : ''); out('Played', R.n); out('KOs', R.k); out('Caught', R.c); out('Pokédex', R.dx.length); r.lastElementChild.querySelector('dd').appendChild(el('small', '', '/' + brDexSet().size)); }
   { const Q = R.q; $('brqks').textContent = '12 trainers in one circle, about 6 minutes.' + (Q.n ? ' Best #' + Q.best + (Q.w ? ', ' + plur(Q.w, 'win') : '') + ' in ' + plur(Q.n, 'match', 'matches') + '.' : ''); }
-  dayDraw(); gdMark(); whoCard(); bdgDraw(); hofDraw();
+  dayDraw(); gdMark(); whoCard(); bdgDraw(); hofDraw(); diffDraw();
 }
 function bdgDraw() { // your Gym badges (since 2.12.0): the ones you haven't won as shadows
   const R = st.br.bg, n = R.filter(Boolean).length, p = $('bdgp'); $('bdgn').textContent = n + ' of ' + GY_LEAD.length; p.textContent = '';
@@ -51,11 +51,28 @@ function whoScene(g, f, w) { // sky, sea, hills, trees and grass go by at their 
   while (S0.length && f - S0[0][2] > 5) S0.shift(); S0.forEach(function (s) { const a = f - s[2]; if (a >= 0) px('rgba(240,222,180,' + (0.8 - a * 0.14).toFixed(2) + ')', s[0] - a * 1.6, s[1] - a * 0.6, 2, 2); });
   for (let i = 0; i < 6 * sp; i++) { const x = md(i * 21 - f * 2.4, 21 * Math.ceil(6 * sp)) - 6; px('#2f7d3c', x, 57, 1, 3); px('#3f9145', x + 1, 55, 1, 5); px('#58ad4f', x + 3, 56, 1, 4); px('#2f7d3c', x + 5, 57, 1, 3); }
   return ok; }
-function diffDraw() {
-  const d = $('diffrow'); d.textContent = '';
-  ['easy', 'normal', 'hard'].forEach(function (k) { const b = el('button', st.diff === k ? 'on' : '', cap(k)); b.type = 'button'; b.setAttribute('aria-pressed', st.diff === k ? 'true' : 'false'); b.onclick = function () { st.diff = k; save(); diffDraw(); $('diffrow').children[['easy', 'normal', 'hard'].indexOf(k)].focus({ preventScroll: true }); }; d.appendChild(b); });
-  $('diffsub').textContent = DIFF_SAY[st.diff];
+function diffDraw() { // your rank, who that puts in your way, and the three difficulties that stay as they are (since 2.14.0; the difficulty alone before)
+  const d = $('diffrow'), L = st.br.ld, V = st.br.rv, n = L.n; d.textContent = '';
+  const K = ['ladder', 'easy', 'normal', 'hard'], at = L.on ? 'ladder' : st.diff; K.forEach(function (k, i) { const b = el('button', at === k ? 'on' : '', cap(k)); b.type = 'button'; b.setAttribute('aria-pressed', at === k ? 'true' : 'false'); b.onclick = function () { L.on = k === 'ladder'; if (!L.on) st.diff = k; save(); brgoSub(); diffDraw(); $('diffrow').children[i].focus({ preventScroll: true }); }; d.appendChild(b); });
+  $('diffsub').textContent = L.on ? 'Next time: ' + ldWho('l' + n) + '.' : DIFF_SAY[st.diff];
+  $('ladn').textContent = ldNm(n) + (n >= LD_TOP && L.c > 1 ? ' ×' + L.c : ''); $('ladn').style.color = ldCol(n); $('lad').classList.toggle('off', !L.on);
+  $('lads').textContent = !L.on ? 'Your rank waits for you here. Matches of a fixed difficulty don’t change it.' : n >= LD_TOP ? L.c ? 'Nobody is above you. Can you stay there?' : 'The last step. Win once more and the cup is yours.' : (L.l > 2 && n ? 'A tough step. You can go one down and come back stronger.' : 'Win a match and you go up to ' + ldNm(n + 1) + '. You never fall back.');
+  $('laddn').classList.toggle('hid', !L.on || !n); $('ladup').classList.toggle('hid', !L.on || n >= L.b); $('ladb').classList.toggle('hid', !L.on || (!n && n >= L.b));
+  $('rvgo').classList.toggle('hid', !V); $('rvn').textContent = V ? V.n + ', your rival' : 'Your rival'; $('rvs').textContent = V ? (V.r ? 'Last time: ' + rvRes(V, V.r).replace(/^You/, 'you') + '. ' : '') + rvScore(V) : 'Somebody out there has an eye on you. You meet in your next match.'; ladRun();
 }
+// ===== THE LADDER'S PICTURE (since 2.14.0): you on your step, your rival two away: ahead if they lasted longer last time, behind if you did =====
+const ladStage = { on: false, raf: 0, f: -1, x: -1, ok: false }; // x: the step you stand on in the picture (after a win you hop up to the new one)
+function ladRun() { const c = $('ladc'), W = $('lads').clientWidth, d = devicePixelRatio || 1, k = Math.max(1, Math.round((innerWidth >= 700 ? 3 : 2.4) * d)) / d, w = Math.max(90, Math.floor(W / k)); if (W && c.width !== w) { c.width = w; c.style.width = w * k + 'px'; } ladStage.f = -1; if (!ladStage.raf && ladStage.on) ladStage.raf = requestAnimationFrame(ladStep); }
+function ladStep(now) {
+  const S = ladStage, f = Math.floor(now / 83), L = st.br.ld, V = st.br.rv; S.raf = S.on && !game() && !document.hidden ? requestAnimationFrame(ladStep) : 0; if (f === S.f || !S.raf || (RMQ.matches && S.f >= 0 && S.ok && S.x === L.n)) return; S.f = f;
+  if (S.x < 0 || RMQ.matches || Math.abs(S.x - L.n) > 4) S.x = L.n; let hop = 0; if (S.x !== L.n) { const s = Math.sign(L.n - S.x); S.x = Math.round((S.x + s * 0.125) * 8) / 8; hop = Math.round(Math.sin((S.x - Math.floor(S.x)) * Math.PI) * 9); }
+  const me = brWhoMe() || (st.br.hf.length ? st.br.hf[st.br.hf.length - 1].m : 0) || TRAINER_IDS[0], ahead = V && V.r < 0 ? L.n + 2 <= LD_TOP ? 2 : -2 : L.n >= 2 ? -2 : 2; S.ok = ldPaint($('ladc').getContext('2d'), $('ladc').width, 92, RMQ.matches ? 40 : f, { n: L.n, b: L.b, x: S.x, hop: hop, m: me, r: V ? V.d : 0, ra: L.n + ahead });
+  $('rvc').classList.toggle('no', !V); S.ok = rvFace($('rvc'), V ? V.d : 30023, RMQ.matches ? 40 : f, 1) && S.ok; } // (not met yet: a shadow)
+function rvFace(c, d, f, k) { const g = c.getContext('2d'), s = scGet(d, true); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); if (s) scDraw(g, s, 'Idle', f * 5, 0, c.width / 2, c.height - 6 * k, k); return !!s; }
+function rvSheet() { // their name and looks
+  const V = st.br.rv, I = TRAINER_IDS, show = function () { $('rvlk').textContent = TRAINER[V.d].name; let n = 0; const go = function () { if (!rvFace($('rvbig'), V.d, 40, 2) && n++ < 40) setTimeout(go, 120); }; go(); }, turn = function (s) { do V.d = I[(I.indexOf(V.d) + s + I.length) % I.length]; while (V.d === brWhoMe()); save(); show(); diffDraw(); };
+  if (!V) return; $('rvl').onclick = function () { turn(-1); }; $('rvrt').onclick = function () { turn(1); }; $('rvin').value = V.n; $('rvin').oninput = function () { const n = rmName(this.value); if (n) { V.n = n; save(); diffDraw(); } }; $('rvin').onchange = function () { this.value = V.n; }; $('rvin').onkeydown = function (e) { if (e.key === 'Enter') closeSheet('rvset'); }; show(); openSheet('rvset'); }
+
 
 // ===== THE ISLAND BEHIND THE TITLE MOVES (since 2.3.0) =====
 // A clip of the game (tools/lobby_pictures.js) over the picture, which is its first frame: so the picture is there at once, nothing jumps when the clip
@@ -168,4 +185,4 @@ function howNav() { // the sections of How to play, one tap each
 
 $('glagain').onclick = function () { glAgain(); this.textContent = game() ? 'The card shows them now' : 'Your next match shows them'; }; $('whogo').onclick = whoOpen; $('todaygo').onclick = brDayGo; $('brqk').onclick = brQuickGo; $('hofsh').onclick = function () { const R = hofStage.R; if (R) { if (navigator.share) brShare(fmTxt(R), location.href.split(/[?#]/)[0], this, 'Share', fmGot(R)); else brShOpen(false, R); } }; $('todaysh').onclick = function () { brDayShare(this); }; document.addEventListener('visibilitychange', function () { if (!document.hidden && !game()) { dayDraw(); whoRun(); } }); // (a page left open overnight shows the new day)
 PAGE.first = 'brgo'; PAGE.back = lobbyDraw; PAGE.shiny = function () { gdMark(); if (!game()) whoCard(); };
-pageStart(function () { $('skipb').onclick = function () { $('brgo').focus(); }; lobbyDraw(); diffDraw(); howNav(); gdBuild(); filmStart(); if (window.IntersectionObserver) new IntersectionObserver(function (es) { whoStage.on = es[es.length - 1].isIntersecting; whoRun(); }).observe($('who')); else { whoStage.on = true; whoRun(); } if (window.IntersectionObserver) new IntersectionObserver(function (es) { hofStage.on = es[es.length - 1].isIntersecting; hofRun(); }).observe($('hof')); else { hofStage.on = true; hofRun(); } addEventListener('resize', hofRun); music('town'); });
+pageStart(function () { $('skipb').onclick = function () { $('brgo').focus(); }; lobbyDraw(); howNav(); bindSheet('rvset'); $('rvx').onclick = function () { closeSheet('rvset'); }; $('rvgo').onclick = rvSheet; $('laddn').onclick = function () { ldStep(-1); brgoSub(); diffDraw(); }; $('ladup').onclick = function () { ldStep(1); brgoSub(); diffDraw(); }; if (window.IntersectionObserver) new IntersectionObserver(function (es) { ladStage.on = es[es.length - 1].isIntersecting; ladRun(); }).observe($('lad')); else { ladStage.on = true; ladRun(); } addEventListener('resize', ladRun); gdBuild(); filmStart(); if (window.IntersectionObserver) new IntersectionObserver(function (es) { whoStage.on = es[es.length - 1].isIntersecting; whoRun(); }).observe($('who')); else { whoStage.on = true; whoRun(); } if (window.IntersectionObserver) new IntersectionObserver(function (es) { hofStage.on = es[es.length - 1].isIntersecting; hofRun(); }).observe($('hof')); else { hofStage.on = true; hofRun(); } addEventListener('resize', hofRun); music('town'); });
