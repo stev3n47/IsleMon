@@ -87,7 +87,7 @@ function gyPrize(G) { // what the winner takes home: the Gym's item ball, the Le
   const it = Object.assign({}, G.items), add = function (id, n) { if (id) it[id] = (it[id] || 0) + n; }; add(gyTmId(G.L), 1); add('candy', 2); add('revive', 1); add('hyper', 2); add('ultra', 2); return it; }
 function gyWon(B, G) { // all three are down: the prize is for whoever did the most, the badge for everyone who did their part
   let all = 0, top = null, tb = 0; for (const k in G.hurt) { const o = B.tr[k]; all += G.hurt[k]; if (o && o.alive && G.hurt[k] > tb) { tb = G.hurt[k]; top = o; } } const L = []; for (const k in G.hurt) { const o = B.tr[k]; if (o && (o === top || G.hurt[k] >= all * 0.1 || (top && brOwn(o, top)))) L.push(o.ni); }
-  G.by = top; gySet(B, G, 'won', L); brDrop(B, { x: G.x, y: G.ay0 + 40, tier: 2, kind: 'drop', items: gyPrize(G), drop: true, ph: 0, room: G.R, res: top, resT: B.t + 900 }); gyWonFx(B, G, top, L); }
+  G.by = top; gySet(B, G, 'won', L); brDrop(B, { x: G.x, y: G.ay0 + 40, tier: 2, kind: 'drop', items: gyPrize(G), drop: true, ph: 0, room: G.R, res: top, resT: B.t + 900 }); gyWonFx(B, G, top, L); L.forEach(function (ni) { mtPay(B, B.nt[ni], MT_GYM * G.lv, -1 - G.L.k); }); }
 function gyWonFx(B, G, top, L) { // the word of it, and your badge
   const s = B.self, mine = L.indexOf(s.ni) >= 0 && s.alive, see = gySee(B, G); if (see) { pfxPlay('ui/confetti', G.x, G.ay0 + 44); sfx('caught'); }
   if (top && !mine) B.feed.push({ msg: brName(top) + ' beat ' + G.L.n + ' in ' + gyTown(B, G), col: G.L.tone, life: 240, dex: top.dex }); if (!mine) return;

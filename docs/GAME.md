@@ -70,6 +70,7 @@ A card under your party shows one goal: the thing that would help you most just 
 | **Evolve**, **use your Rare Candy**, **Mega Evolve**, **bring one from the pen** | it is possible now, or within two levels |
 | **Take on the raid**, **take its prize**, **get the supply drop** | you are not behind the others, within four levels of the raid and healthy; the drop is within reach |
 | **Fish up a Pokémon** (since 2.23.0) | early on, with room in your team and a ball to throw, when a shadow swims off a shore near you |
+| **Stock up at a Poké Mart** (since 2.27.0) | you have money, a Mart that is open is near and safe to walk to, and it has what you lack: balls, a Revive, a stone that evolves one of yours, medicine, a Rare Candy |
 | **Beat a rival** | one close by that you are clearly stronger than: by level, number of Pokémon and how hurt it is. The later in the match, the bolder. With three left, whoever is there |
 | **Keep away** from a rival or the raid | a rival near you is four levels or more above you; the raid is right beside you and you can't win it yet |
 | **Be first in the middle** | late in the match |
@@ -230,7 +231,18 @@ About 220 item balls lie on an island: one in every building, some 45 in the str
 - **R heals** what needs it most: a drink first only when you are at 40% HP or less and in the storm; then a Revive for the Pokémon that is out, a status cure, a potion, a Full Heal for confusion or Leech Seed, a Revive for the bench, and a drink when your Pokémon need nothing you can give.
 - **X** uses what helps most just then: a Key Stone with a trainer or the raid close by, an X item in a fight, otherwise a Rare Candy, a vitamin, an X item, or a TM someone can learn. Stones and the Link Cable wait in the bag until you choose who gets them. A tap on any item in the bar uses that one.
 - **Bag full.** When a ball holds something the bag has no room for, a medicine or drink at its limit is used where it really helps, so the new one fits. If nothing can be used, it says what is full and leaves that item for later.
-- **A beaten trainer** drops its whole bag, with a Potion added and, three times in ten, a Revive.
+- **A beaten trainer** drops its whole bag, with a Potion added and, three times in ten, a Revive. And it pays you.
+
+## Money and Poké Marts
+
+Since 2.27.0 (`marts.js`, drawn by `martkit.js`). Everyone starts with ₽500, and with ₽400 more for each circle a match that begins later has skipped.
+
+- **What pays.** A trainer you beat pays ₽30 for every level of their best Pokémon, and hands over half of what they carry; a partner in a team is paid as much. A Gym Leader pays ₽100 for every level to all who earn the badge. The storm and wild Pokémon pay nobody. After a second chance you have ₽400.
+- **Every Mart and the Department Store has a clerk.** The maps mark them with a blue square, grey once the storm is at the door and the clerk has gone. Stand on the mat at the counter for a quarter of a second and the shop opens; F, or a tap on the words, opens it from anywhere near. Nobody is served within four seconds of being hit, and the clerk ducks while there is a fight in the shop.
+- **What all of them sell:** at first Poké and Great Balls, Potions, Super Potions, Full Heals, Revives and Fresh Water. With the second circle or your first badge come Ultra Balls, Hyper Potions, Soda Pop and the X items, with the next Max Potions, Max Revives and Lemonade, and then Full Restores and Rare Candies (`mtTier`).
+- **What each has of its own,** from the match's number: three TMs, one of them of the town's Gym's type, and two evolution stones. The Department Store has every stone and the Link Cable, six TMs, six held items and the vitamins. One of each to a customer.
+- **Prices** are close to the games' (`MT_PRICE`): a Poké Ball ₽200, a Revive ₽1,500, a stone ₽2,000, a TM ₽1,000 to ₽3,000 by its power. SELL gives half. Nobody buys a Master Ball.
+- **Rivals shop too.** One with money walks to a Mart that is near enough: next door with ₽400, twice as far as others with ₽2,500. It buys a stone one of its Pokémon needs, a Revive, balls, medicine and Rare Candies.
 
 ## Fighting
 
@@ -470,7 +482,7 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **The bag (B).** Six pockets. Choose an item to read what it does and see on whom it would work; the best one is chosen for you. A ball shows the wild Pokémon in reach with the chance to catch each. New finds carry a red NEW tag.
 
-**The map (N).** The whole island on an A to H, 1 to 8 grid: the storm, the circle and the next one, the airship's line, towns, landmarks, Centers, item balls you have seen, rides, taxis, the raid, wild Pokémon close by, and the rivals the minimap would show. Click a spot or a name for a waypoint. Z puts it in the safe zone, H at the nearest Center, C clears it. The minimap shows rivals within about 900 pixels, and everyone once six trainers are left. A fight further off shows for three seconds as a red ring. When you play alone, the match waits while the map, your bag or your Pokémon are open; only the airship flies on under the map, and JUMP (Space, Enter, or A on a controller) takes you off it from there.
+**The map (N).** The whole island on an A to H, 1 to 8 grid: the storm, the circle and the next one, the airship's line, towns, landmarks, Centers, Poké Marts, item balls you have seen, rides, taxis, the raid, wild Pokémon close by, and the rivals the minimap would show. Click a spot or a name for a waypoint. Z puts it in the safe zone, H at the nearest Center, C clears it. The minimap shows rivals within about 900 pixels, and everyone once six trainers are left. A fight further off shows for three seconds as a red ring. When you play alone, the match waits while the map, your bag or your Pokémon are open; only the airship flies on under the map, and JUMP (Space, Enter, or A on a controller) takes you off it from there.
 
 **The HUD** draws at 100% on a phone at least 375 pixels wide, smaller on a smaller one down to 80%, and bigger on a large screen up to 150%. HUD SIZE in Settings makes it smaller or larger. A green chip by your card says when R would help, and whom.
 

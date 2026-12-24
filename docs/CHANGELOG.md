@@ -2,6 +2,17 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.27.0: money to spend
+
+- **Beat a trainer and they pay you.** Coins fly out of their pockets and over to you: more for a higher level, plus half of what they had on them. Gym Leaders pay well for a badge. You start with ₽500, and what you have is on your card.
+- **The Poké Marts are open.** There is a clerk behind every counter now. Stand on the mat and the shop opens: Poké Balls, medicine, drinks and X items, and better ones as the match goes on or as you win badges.
+- **Every Mart is different.** Each has three TMs and two evolution stones that the others may not have. The Department Store has all the stones, held items and vitamins. There is one of each for you.
+- **You see what helps.** A green arrow marks what one of your Pokémon could use this moment, and the card shows which one. A TM you buy is offered to learn at once.
+- **SELL** what you don't need for half its price.
+- **Rivals shop too,** and a full purse makes a rival worth beating.
+- Marts are on both maps, a new goal takes you to one when you can pay for something you need, and a tip after the match tells you if you went out with a full purse.
+- The Marts and the Department Store have been refitted, with room to walk up to the counter.
+
 ## 2.26.0: nobody sits it out
 
 - **A second chance with friends.** Knocked out early in a room? The airship comes back for you, once. Your strongest Pokémon stays with you, rested, with 5 Poké Balls, 2 Potions and a Revive, and you jump off where you like. The rest of your bag stays on the ground for whoever beat you, and it counts as their knock-out.

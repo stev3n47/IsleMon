@@ -52,7 +52,7 @@ function brPad(p) {
     const tab = B.mgr.tab; if (tap(0)) padKey('Enter'); if (tap(1) || tap(9) || (!o && tap(8))) padKey('Escape');
     if (tap(5)) padKey(tab === 'mon' ? 'b' : tab === 'bag' ? 'n' : 'Tab'); if (tap(4)) padKey(tab === 'mon' ? 'n' : tab === 'bag' ? 'Tab' : 'b');
     if (tap(6)) padKey('q'); if (tap(7)) padKey('e');
-    if (tab === 'map') { if (tap(2)) padKey('z'); if (tap(3)) padKey('h'); if (tap(11)) padKey('c'); } else if (tab === 'mon') { if (tap(2)) padKey('x'); if (tap(3)) padKey('v'); }
+    if (tab === 'map') { if (tap(2)) padKey('z'); if (tap(3)) padKey('h'); if (tap(11)) padKey('c'); } else if (tab === 'shop') { if (tap(2)) padKey('x'); } else if (tab === 'mon') { if (tap(2)) padKey('x'); if (tap(3)) padKey('v'); }
     return; }
   held.gx = ls ? ls.x : 0; held.gy = ls ? ls.y : 0; held.padAim = rs ? { x: rs.x, y: rs.y } : null; padRep.u = up ? -1e9 : 0; padRep.d = dn ? -1e9 : 0; padRep.l = lf ? -1e9 : 0; padRep.r = rt ? -1e9 : 0; // (since 1.121.0 a direction still held as a screen opens is no press in it until you let go: the D-pad left that brought up the flight map had also stepped to the next town, and a held stick moved the pause card's ring)
   if (!s.alive || B.won) { // out, or the winner: the result card, spectating, the map

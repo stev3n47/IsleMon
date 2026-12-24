@@ -18,6 +18,7 @@ const NAMES = ['Ann', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay', 'Gus', 'Hal'];
 // house: from that second on the host and the first guest are in one house after another and strike at what stands there, while the rest play on outside. All must know of the same broken things (since 2.21.0)
 // abil: from that second on the three of them strike at each other up close, one with Rough Skin, one with Flame Body and one with Static: what comes back at whoever struck is for their own machine to do, and everyone must see it (since 2.22.0)
 // fish: from that second on the three of them stand at one shore after another and fish there, and throw balls at what they land. All must know of the same lines in the water and the same shadows gone (since 2.23.0)
+// pay: [[who, second]]: the rival nearest to this player falls to them, on the host's machine; buy: they walk up to a Mart's counter and buy. Everyone's purse must be what they were paid less what they spent, and the host must know of it (since 2.27.0)
 // same: at each of these seconds everyone's Pokémon and a few rivals' faint and the next one comes out in the same step, with just as much HP: everyone must see it standing (since 2.23.0)
 // down: [[who, second]]: at that second this player is knocked out by the nearest rival, on the machine that decides about it. The first time the airship brings everyone back, the second time they are out (since 2.26.0)
 // watch: [[from second, cut from, cut to, 1 for a page loaded again]]: someone who is not in the match comes to watch it then, and looks at another trainer every eight seconds. They must see what the host has where they look (since 2.26.0)
@@ -37,6 +38,7 @@ const GAMES = {
   fishing: { seed: 89, people: 3, rule: { at: 'half' }, secs: 90, fish: 6, cut: [[1, 34, 38]], reload: [[2, 56, 59]] },
   again: { seed: 101, people: 4, rule: { at: 'land' }, secs: 105, hunt: 1, down: [[0, 12], [1, 16], [2, 30], [3, 50.6], [1, 74], [0, 80]], cut: [[1, 20, 27], [3, 50.5, 56]], reload: [[2, 32, 35]] },
   watch: { seed: 103, people: 3, secs: 125, hunt: 1, watch: [[10, 34, 40], [70, 96, 99, 1]], cut: [[1, 60, 66]], leave: [[2, 85]] },
+  money: { seed: 107, people: 3, rule: { at: 'half' }, secs: 46, pay: [[1, 6], [2, 9], [0, 12], [1, 21.6], [2, 38]], buy: [[1, 14], [0, 16], [2, 24]], cut: [[1, 21, 24.5]], reload: [[2, 30, 33]] },
   swaps: { seed: 97, people: 3, rule: { at: 'half' }, secs: 40, same: [14, 22, 30] },
   duo: { seed: 63, people: 3, rule: { at: 'final', team: '2', foes: 11 }, secs: 300, hunt: 1, cut: [[1, 30, 38]] }
 };
@@ -78,6 +80,10 @@ const ABIL = `globalThis.ABN = { did: {}, saw: 0 }; const abDo0 = abDo, abShow0 
 const SWAPS = `globalThis.SMOF = function (n) { const B = BR; return RN.host ? [B.self].concat(B.nt.slice(n, n + 5)) : [B.self]; }; globalThis.SMSET = function (n) { const B = BR; SMOF(n).forEach(function (t) { if (!t.alive) return; rnUnride(B, t); t.sky = 0; if (t.room) brWarp(B, t, t.room, false); t.hp = t.mhp; t.think = 1e9; t.shieldT = B.t + 1e4; t.party = [brMon(54, 22, t.x + 20, t.y), brMon(54, 22, t.x + 20, t.y)]; t.poke = t.party[0]; t.act = 0; }); };
   globalThis.SMGO = function (n) { const B = BR; SMOF(n).forEach(function (t) { if (!t.alive) return; const j = t.party.findIndex(function (P) { return P !== t.poke && P.hp > 0; }); t.party.forEach(function (P) { P.hp = P.mhp; }); brFaint(B, t, null); brSwap(B, t, j, true); }); };`;
 
+// a rival falls to player k (on the host's machine), and a player at a Mart's counter
+const MONEY = `globalThis.CASHIN = []; { const f0 = mtPay; mtPay = function (B, t, n, by) { if (t && t.alive && t.ni < RN.H) CASHIN.push([t.ni, Math.round(n), t.net ? 1 : 0]); return f0(B, t, n, by); }; } globalThis.PAYAT = function (k) { const B = BR, s = B.nt[k], o = B.nt.slice(RN.H).filter(function (q) { return q.alive && !q.sky; }).sort(function (a, b) { return Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y); })[0]; if (!o) return; o.cash = 1000; brElim(B, o, s); };
+  globalThis.SAFE = function () { const s = BR.self; s.hp = s.mhp; s.shieldT = BR.t + 90; s.party.forEach(function (P) { P.hp = P.mhp; }); }; globalThis.BUYAT = function () { const B = BR, s = B.self, S = B.marts.find(function (q) { return mtOpen(B, q); }); if (!S || !s.alive) return -1; rnUnride(B, s); s.sky = 0; s.room = S.R; s.x = S.x; s.y = S.y; if (s.poke) { s.poke.x = s.x; s.poke.y = s.y; } s.pvpT = -1e9; brMgrOpen(B, 'shop'); if (!B.mgr) return -2; const c = s.cash; mtPick(B, 'poke'); mtDo(B, 1); mtDo(B, 1); brMgrClose(B); return c - s.cash; };`;
+
 // knocked out at once, by whoever is nearest: 'back' if the airship comes for them
 const DOWN = `globalThis.DOWN = function () { const B = BR, s = B.self; if (!s.alive || s.sky === 1) return 'not hit'; const o = B.others.filter(function (q) { return q.alive && !q.sky && !brOwn(q, s); }).sort(function (a, b) { return Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y); })[0]; s.hp = 0; brElim(B, s, o); return !s.alive ? 'out' : s.agD ? 'back' : '?'; };`;
 
@@ -87,7 +93,7 @@ const KNOWS = `globalThis.KNOWS = function () { const B = BR, W = {}, L = {}, Z 
     t.hop ? 200 + t.hop.W.id : !t.ride ? 0 : t.ride.W ? 100 + t.ride.W.id : t.ride.k, t.kills || 0, t.net ? 1 : 0, P ? P.x : 0, P ? P.y : 0, t.warpT > 0 ? 1 : 0, t.agN ? 1 : 0]; });
   const own = {}; RN.pc.forEach(function (c) { if (c.P) own[c.o.wid] = (own[c.o.wid] || 0) + c.v; });
   RN.W.forEach(function (w, id) { if (w.alive) W[id] = [w.x, w.y, w.poke.hp, w.poke.m.name, RN.host ? (w.hpL || []).map(function (q) { return q[1]; }) : own[id] || 0, lfOn(w), w.room ? B.map.rooms.indexOf(w.room) : -1]; }); for (const l of B.loot) L[l.id] = 1;
-  return JSON.stringify({ cam: [B.camX, B.camY], t: B.t - (RN.sk || 0), pick: B.ph === 'pick', R: R, W: W, L: L, Z: [Z.state, Z.phase, Z.r], M: B.mnts.map(function (m) { return [m.id, m.x, m.y, m.who ? m.who.ni : -1]; }), won: B.won ? 1 : 0, winner: B.winner ? B.winner.ni : -1, place: B.place, ws: !!B.wonSelf, ff: B.nt.some(function (t) { const m = brMate(B, t); return m && t.hurtBy && t.hurtBy[brIx(B, m)] > 0; }),
+  return JSON.stringify({ ca: B.nt.slice(0, RN.H).map(function (t) { return t.cash; }), cam: [B.camX, B.camY], t: B.t - (RN.sk || 0), pick: B.ph === 'pick', R: R, W: W, L: L, Z: [Z.state, Z.phase, Z.r], M: B.mnts.map(function (m) { return [m.id, m.x, m.y, m.who ? m.who.ni : -1]; }), won: B.won ? 1 : 0, winner: B.winner ? B.winner.ni : -1, place: B.place, ws: !!B.wonSelf, ff: B.nt.some(function (t) { const m = brMate(B, t); return m && t.hurtBy && t.hurtBy[brIx(B, m)] > 0; }),
     ab: globalThis.ABN, hq: globalThis.HPQ, fiN: globalThis.FIL, fi: B.nt.map(function (t) { return t.fi ? 1 : 0; }).join(''), fs: B.fish.filter(function (f) { return f.n; }).map(function (f) { return f.i + ':' + f.n + ':' + f.base; }).join(' '), lost: !!RN.lost, errs: RN.errs || 0, ak: RN.host ? RN.peers.map(function (p) { return p ? p.ak : 0; }) : 0, open: RN.pc.length ? RN.pc[0].n : 0, future: B.nt.filter(function (t) { return t.fightT > B.t || t.nT > B.t; }).length, away: RN.host ? RN.peers.map(function (p) { return !!p && !!(p.away || p.off); }) : [], sg: (function () { const w = B.raid, A = w && sgNow(w); return [w && w.alive ? w.dex : 0, A ? A.s : '', w && w.openT > B.t ? 1 : 0, SEEN.join()]; })(), gy: B.gyms.map(function (G) { return [G.st === 'talk' || G.st === 'send' ? 'fight' : G.st, G.st === 'idle' || G.st === 'rest' ? 0 : G.n, G.st === 'won' && G.by ? G.by.ni : -1].join(' '); }), bdg: B.self.badges || 0, wx: wxNow(B), cl: cvLamps(B).map(function (q) { return q[1]; }).join(' '), cv: B.nt.filter(function (t) { return cvIn(t); }).length, fu: fuState(B).map(function (q) { return q.join(':'); }).join(' '), hs: B.nt.filter(function (t) { return t.room && t.room.kind === 'house'; }).length, team: B.self.party.map(function (p) { return p.m.name + ' ' + p.lv; }) }); };`;
 
 function play(name, log) {
@@ -98,7 +104,7 @@ function play(name, log) {
   console.error = function () { if (errs.length < 20) errs.push([].map.call(arguments, function (x) { return x && x.stack ? x.stack.split('\n').slice(0, 4).join(' | ') : String(x); }).join(' ').slice(0, 600)); };
   const say = function (what, s, k) { const b = bad[what] = bad[what] || { n: 0, first: k + ' at ' + s + ' s' }; b.n++; };
   // something is wrong only when it stays wrong: `times` looks in a row
-  let busy = 0, downs = 0; const saw = {}, since = {}, stays = function (yes, key, times) { since[key] = yes ? (since[key] || 0) + 1 : 0; return since[key] === times; };
+  let busy = 0, downs = 0; const spent = {}; const saw = {}, since = {}, stays = function (yes, key, times) { since[key] = yes ? (since[key] || 0) + 1 : 0; return since[key] === times; };
 
   // ----- the line: messages arrive in order, a little late -----
   const line = function (a, b) {
@@ -109,7 +115,7 @@ function play(name, log) {
   const WA = 64, eyes = O.watch.map(function (u) { return { at: u[0], cut: [u[1], u[2]], page: !!u[3] }; }), names = NAMES.slice(0, n), seat = function (k) { return k < n ? k : WA + k - n; }; // (copies past the players watch)
   const fresh = function (k) {
     const g = G[k] = load(); g.setNow(now); g.ctx.RULE = O.rule;
-    g.run(player((O.seed + k * 17) * 31 + 5, O.hunt === 2 || (O.hunt === 1 && k % 2 === 0), 200 + k * 260 + (O.seed % 5) * 80) + RAIDS + GYMS + CAVES + HOUSE + ABIL + FISH + SWAPS + DOWN + KNOWS + (k ? '' : HPLOG) + 'brInput = function () { return globalThis.GYON ? GYPLAY(BR) : globalThis.CVON ? CVPLAY(BR) : globalThis.HSON ? HSPLAY(BR) : globalThis.ABON ? ABPLAY(BR) : globalThis.FION ? FIPLAY(BR) : ' + (k < n ? 'PLAY(BR)' : '{ mx: BR.t % 480 < 2 ? 1 : 0, my: 0, move: -1, roll: false, sneak: false, cmd: null, at: null }') + '; }; RN = rnNew(' + seat(k) + ', ' + n + ', ' + JSON.stringify(names) + ');' + (k < n ? '' : 'RN.wa = 1;'));
+    g.run(player((O.seed + k * 17) * 31 + 5, O.hunt === 2 || (O.hunt === 1 && k % 2 === 0), 200 + k * 260 + (O.seed % 5) * 80) + RAIDS + GYMS + CAVES + HOUSE + ABIL + FISH + SWAPS + MONEY + DOWN + KNOWS + (k ? '' : HPLOG) + 'brInput = function () { return globalThis.GYON ? GYPLAY(BR) : globalThis.CVON ? CVPLAY(BR) : globalThis.HSON ? HSPLAY(BR) : globalThis.ABON ? ABPLAY(BR) : globalThis.FION ? FIPLAY(BR) : ' + (k < n ? 'PLAY(BR)' : '{ mx: BR.t % 480 < 2 ? 1 : 0, my: 0, move: -1, roll: false, sneak: false, cmd: null, at: null }') + '; }; RN = rnNew(' + seat(k) + ', ' + n + ', ' + JSON.stringify(names) + ');' + (k < n ? '' : 'RN.wa = 1;'));
     return g;
   };
   const begin = function (g) { g.run('brSeedQ = ' + O.seed + '; brRuleQ = Object.assign({}, globalThis.RULE); brStart();'); };
@@ -133,7 +139,7 @@ function play(name, log) {
 
   // ----- the match -----
   const during = function (L, k, s, a, b) { return L.some(function (u) { return u[0] === k && s >= u[1] - (a || 0) && s < u[2] + (b || 0); }); };
-  const gone = [], hit = []; let went = 0, over = 0, last = null, before = null;
+  const gone = [], hit = [], G0 = O.pay ? JSON.parse(G[0].run('JSON.stringify(BR.nt.slice(0, ' + n + ').map(function (t) { return t.cash; }))')) : 0; let went = 0, over = 0, last = null, before = null;
   for (let f = 1; f <= O.secs * 60 && errs.length < 20; f++) {
     now += 1000 / 60; const s = f / 60, at = function (x) { return Math.round(x * 60) === f; };
     eyes.forEach(function (u, j) { const k = n + j; if (at(u.at)) look(k); if (at(u.cut[0])) { both(k, function (c) { c.down = true; c.q = []; }); G[0].run('waHold(RN.peers[' + seat(k) + '])'); } if (at(u.cut[1])) look(k, true); });
@@ -152,6 +158,7 @@ function play(name, log) {
     if (O.abil && s >= O.abil && f % 60 === 20) G.forEach(function (g, k) { if (!gone[k] && !during(O.reload, k, s, 0, 1) && !during(O.cut, k, s)) g.run('globalThis.ABON = 1; ABAT(' + k + ')'); });
     if (O.fish && s >= O.fish && f % 60 === 20) G.forEach(function (g, k) { if (!gone[k] && !during(O.reload, k, s, 0, 1) && !during(O.cut, k, s)) g.run('globalThis.FION = 1; FIAT(' + k + ')'); });
     (O.same || []).forEach(function (u) { if (at(u - 4)) G.forEach(function (g) { g.run('SMSET(' + n + ')'); }); if (at(u)) G.forEach(function (g) { g.run('SMGO(' + n + ')'); }); if (at(u + 1)) { const L = G.map(function (g) { return JSON.parse(g.run('JSON.stringify(BR.nt.slice(0, ' + (n + 5) + ').map(function (t) { return t.alive && t.poke ? Math.round(t.poke.hp) : -1; }))')); }); L[0].forEach(function (v, i) { if (v < 0) return; downs++; L.forEach(function (q, k) { const own = L[i < n ? i : 0][i]; if (own > 0 && q[i] <= 0) say('one just sent out', s, 'trainer ' + i + ' has ' + own + ' HP, ' + k + ' sees ' + q[i]); }); }); } });
+    if (O.pay) { if (f % 30 === 0) G.forEach(function (g, k) { if (g && !during(O.reload, k, s, 0, 1)) g.run('if (BR.ph !== "pick") SAFE()'); }); O.pay.forEach(function (u) { if (at(u[1])) G[0].run('PAYAT(' + u[0] + ')'); }); O.buy.forEach(function (u) { if (at(u[1])) { const c = +G[u[0]].run('BUYAT()'); if (c !== 400) say('buying two Poké Balls', s, u[0] + ' paid ' + c); spent[u[0]] = (spent[u[0]] || 0) + c; } }); }
     O.down.forEach(function (u) { if (at(u[1]) && !gone[u[0]]) hit.push([u[0], s, G[u[0]].run('globalThis.DOWN()')]); });
     if (f % 60 === 42) G.forEach(function (g, k) { if (!gone[k]) g.run('globalThis.HPQ = BR.nt.map(function (t) { return [t.hp, t.poke ? t.poke.hp : 0]; })'); }); // (what everyone's HP was 0.3 s ago)
     if (f % 60) continue;
@@ -164,7 +171,7 @@ function play(name, log) {
   // copy k and the ones that decide
   function agree(D, k, s) {
     const H = D[0], d = D[k], me = k < n && d.R[k][0] ? d.R[k] : [0, d.cam[0], d.cam[1], 0, 0, -1]; if (d.pick) { say('still choosing a partner', s, k); return; }
-    if (Math.abs(d.t - H.t) > 25) say('the clock', s, k); if (d.future) say('something lies in the future', s, k); if (d.open && before && before[0].ak[seat(k)] >= d.open) say('hits the host has long dealt with', s, k);
+    if (Math.abs(d.t - H.t) > 25) say('the clock', s, k); if (d.future) say('something lies in the future', s, k); if (k < n && !H.away[k] && stays(H.ca[k] !== d.ca[k], 'ca' + k, 3)) say('a purse', s, 'the host sees ' + H.ca[k] + ' for ' + k + ', who has ' + d.ca[k]); if (d.open && before && before[0].ak[seat(k)] >= d.open) say('hits the host has long dealt with', s, k);
     for (let i = 0; i < H.R.length; i++) {
       const theirs = i > 0 && i < n && D[i] && !D[i].lost && !H.away[i] && !during(O.freeze, i, s) && !during(O.cut.concat(O.reload), i, s, 0.5, 1.5) ? i : 0; // who decides about trainer i just now
       if (i === k && k < n && H.away[k]) continue; // (a rival plays on for it)
@@ -206,6 +213,7 @@ function play(name, log) {
   if (O.raid) { const n0 = last[0].sg[3].split(','); O.raid.forEach(function (u) { if (n0.indexOf(String(u[0] % 40000)) < 0) say('a raid that never used its own attack', O.secs, u[0]); }); last.forEach(function (d, k) { if (k && d && !O.cut.some(function (u) { return u[0] === k; }) && d.sg[3] !== last[0].sg[3]) say("the raids' own attacks", O.secs, k + ' saw ' + d.sg[3] + ', not ' + last[0].sg[3]); }); if (log) console.log('own attacks: ' + last.map(function (d) { return d ? d.sg[3] : ''; }).join(' | ')); }
   if (O.cave) { const lit = last[0].cl.split(' ').reduce(function (a, v) { for (; +v; v = v >> 1) a += v & 1; return a; }, 0); if (lit < 4) say('lamps lit', O.secs, lit); if (last.some(function (d) { return d && d.cv < 2; })) say('who is in the cave', O.secs, last.map(function (d) { return d && d.cv; }).join()); if (log) console.log('Lamps lit: ' + lit); }
   if (O.house) { const two = (last[0].fu.match(/2/g) || []).length; if (two < 6) say('broken furniture', O.secs, last[0].fu); if (log) console.log('Broken: ' + last[0].fu); }
+  if (O.pay) { const L = JSON.parse(G[0].run('JSON.stringify(CASHIN)')); last.forEach(function (d, k) { const got = L.filter(function (q) { return q[0] === k; }).reduce(function (a, q) { return a + q[1]; }, 0), first = d.ca[k] - got + (spent[k] || 0); if (log) console.log(NAMES[k] + ' was paid ' + got + ', spent ' + (spent[k] || 0) + ', has ' + d.ca[k] + ', so began with ' + first); if (got < 1000 || first !== G0[k]) say('what was paid', O.secs, k + ' was paid ' + got + ', spent ' + (spent[k] || 0) + ' and has ' + d.ca[k] + ', having begun with ' + G0[k]); }); }
   if (O.same && downs < 15) say('who fainted', O.secs, downs);
   if (O.fish) { last.forEach(function (d, k) { if (d.fiN[2] < (k ? 1 : 2) || d.fiN[1] < (k === 2 ? 1 : 3)) /* (the third began a new page on the way) */ say('what was fished up', O.secs, k + ': ' + d.fiN); }); if (log) console.log('Lines cast, landed, landed by themselves: ' + last.map(function (d) { return d.fiN.join('/'); }).join(' | ')); }
   if (O.abil) { last.forEach(function (d, k) { const t = Object.values(d.ab.did).reduce(function (a, v) { return a + v; }, 0); if (t < (k === 2 ? 1 : 4) || d.ab.saw < 3) say('what abilities did', O.secs, k + ': ' + JSON.stringify(d.ab)); }); const all = Object.assign.apply(null, [{}].concat(last.map(function (d) { return d.ab.did; }))); [1, 4, 8].forEach(function (c) { if (!all[c]) say('an ability that never came back at anyone', O.secs, c); }); if (log) console.log('Abilities: ' + last.map(function (d) { return JSON.stringify(d.ab); }).join(' | ')); }
