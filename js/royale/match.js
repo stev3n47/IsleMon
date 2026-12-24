@@ -57,7 +57,7 @@ function brStart() {
   BR = { day: day, rank: ldFor(rule), dif: dif, fix: ldFix, rv: rv, rvMet: 0, rvTo: false, trIn: nt.length, t: 0, t0: -clock0, ph: 'pick', pickT: BR_PICK_T, seed: seed, rule: rule, plan: plan, lv0: lv0, sk: sk, wk: rule.wild === 'none' ? 0 : rule.wild === 'many' ? 1.5 : 1, clock0: clock0, mates: mates, offer: offer, map: M, self: self, others: others, tr: [self].concat(others), nt: nt, hum: nt.filter(function (t) { return t.hum; }), all: [], wilds: [], balls: [], loot: [], gyms: [], ui: [], hab: brHabitats(M), camX: ISL_W / 2, camY: ISL_W / 2, zoom: 1, zk: 0.62, proj: [], feed: [], txt: [], fx: [], shake: 0, won: false, wonSelf: false, wonT: 0, winnerDex: null, intro: { until: 0 }, zone: zone, town: -1, banner: null, centers: centers, ccIn: ccIn,
     raid: null, gz: [], place: 0, outT: 0, spec: null, specOn: false, specMx: 0, mnts: [], birds: [], mntN: null, ldX: 0, ldY: 0, touch: !matchMedia('(pointer:fine)').matches };
   ldFix = false; { const B = BR; brWith(brRng(seed, 2), function () { brShipInit(B); }); brWith(brRng(seed, 3), function () { brLootInit(B); }); brWith(brRng(seed, 13), function () { gyInit(B); }); brWith(brRng(seed, 9), function () { brMntInit(B); }); if (rule.at) { brWith(brRng(seed, 8), function () { brSpots(B); }); B.ship.t = B.ship.T + 400; } // (each from its own stream: see brRng)
-    const n = RN && !RN.host ? 0 : Math.min(120, brWildWant(B)); for (let k = 0; k < n; k++) brWith(brRng(seed, 1000 + k), function () { brWildSpawn(B, false); });
+    const n = RN && !RN.host ? 0 : Math.min(120, brWildWant(B)); for (let k = 0; k < n; k++) brWith(brRng(seed, 1000 + k), function () { brWildSpawn(B, false); }); if (n) brWith(brRng(seed, 1500), function () { cvWildInit(B); }); // (and those in the caves)
     if (rule.at) { B.camX = self.dropX; B.camY = self.dropY; B.zk = 1; } else { B.camX = B.ship.x; B.camY = B.ship.y - BR_SHIP_Z * brShipCamK(B); } }
   vfx = []; parts = []; lights = []; lightsNext = []; delete hc.brMon; held.move = -1; held.moveT = 0; held.dodgeT = 0; mvHold.length = 0;
   matchShow(); $('battle').classList.add('br', 'brsky'); $('battle').classList.remove('brout', 'brmgr');
@@ -79,8 +79,8 @@ function brCamStep(B, d) { // the wheel, - or =: one step closer (d 1) or furthe
   const i = BR_CAMS.indexOf(st.cam), j = clamp((i < 0 ? 0 : i) - d, 0, BR_CAMS.length - 1); if (BR_CAMS[j] === st.cam) return;
   st.cam = BR_CAMS[j]; save(); brTxt(B, B.self.x, B.self.y - 70, BR_CAMN[st.cam], '#c5cde4', false, B.self.y);
 }
-function brWarp(B, t, R, inside) { // through a door: into room R, or back out of it
-  const x = inside ? R.inX : R.outX, y = inside ? R.inY : R.outY; t.room = inside ? R : null; t.x = x; t.y = y; t.vx = t.vy = 0; t.warpT = 30; t.dir = inside ? 4 : 0; t.fx = 0; t.fy = inside ? -1 : 1; t.inT = 0; t.blk = 0; t.detT = 0; t.holdT = 0; t.destX = x; t.destY = y;
+function brWarp(B, t, R, inside, W) { // through a door: into room R, or back out of it; W: which door of a cave (the nearest)
+  if (R.ways && !W) W = inside ? cvDoor(R, t.x, t.y) : cvExit(R, t.x); if (!R.ways) W = R; const x = inside ? W.inX : W.outX, y = inside ? W.inY : W.outY; t.room = inside ? R : null; t.x = x; t.y = y; t.vx = t.vy = 0; t.warpT = 30; t.dir = inside ? 4 : 0; t.fx = 0; t.fy = inside ? -1 : 1; t.inT = 0; t.blk = 0; t.detT = 0; t.holdT = 0; t.destX = x; t.destY = y;
   const P = t.poke; if (P) { P.x = x + 18; P.y = y + 4; P.z = 0; P.cast = null; P.act = null; } // a move in progress (Dig too) ends at the door
   if (t.self || (B.spec === t && !B.self.alive)) { B.fadeT = 16; B.zk = inside ? brRoomZk(B, R) : 1; B.zoom = brZoom(B.zk); const q = inside ? brRoomCam(B, R, x, y) : { x: x, y: y }; B.camX = q.x; B.camY = q.y; if (t.self) { sfx(inside ? 'door' : 'exit'); if (inside) { B.used = B.used || {}; B.used.room = B.t + 1; } } if (inside) B.banner = R.gy && R.gy.st !== 'shut' ? null : { name: R.b.name || ISL_RNAME[R.kind] || 'House', t: B.t }; } // the new zoom is set under the fade (before 1.42.0 it eased in after it, a whole-pixel step at a time: on a monitor a jump of a quarter)
   if (!inside) t.noRoom = { R: R, until: B.t + 2400 }; // a bot does not walk straight back in
@@ -97,9 +97,9 @@ function brRoomHum(B, R) { for (let i = 0; i < B.hum.length; i++) if (B.hum[i].a
 function brDoors(B, inp) { // walk up into a door to go in; walk down through the doorway to come out (bots: when they want to)
   const M = B.map; if (!M.rooms || B.ph === 'pick') return;
   for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (!t.alive || t.sky || t.net || t.rollT > 0 || t.ride) continue; if (t.warpT > 0) { t.warpT--; continue; }
-    if (t.room) { const R = t.room; if (Math.abs(t.x - R.ex) < 22 && t.y > R.fy1 - 3 && (t.self ? (inp.my || 0) > 0.3 : t.goOut)) brWarp(B, t, R, false); continue; }
+    if (t.room) { const R = t.room, W = cvExit(R, t.x); if (Math.abs(t.x - W.ex) < 22 && t.y > R.fy1 - 3 && (t.self ? (inp.my || 0) > 0.3 : t.goOut)) brWarp(B, t, R, false, W); continue; }
     if (!(t.self ? (inp.my || 0) < -0.3 : t.goIn)) continue;
-    for (let k = 0; k < M.rooms.length; k++) { const R = M.rooms[k]; if (R.dead || (!t.self && R !== t.goR)) continue; if (Math.abs(t.x - R.dx) < 12 && t.y > R.dy - 2 && t.y < R.dy + 12) { brWarp(B, t, R, true); break; } } }
+    for (let k = 0; k < M.rooms.length; k++) { const R = M.rooms[k]; if (R.dead || (!t.self && R !== t.goR)) continue; const W = cvDoor(R, t.x, t.y); if (Math.abs(t.x - W.dx) < (R.cave ? 15 : 12) && t.y > W.dy - 2 && t.y < W.dy + 12) { brWarp(B, t, R, true, W); break; } } }
 }
 function brStorm(B) { // calm -> (wait -> shrink) x 6 -> hold -> overtime at 14:30
   if (B.won || B.zone.state === 'off') return; // (since 1.111.0) the match is decided: no more circles, supply drops or overtime behind the result card. (off: a match without a storm, since 1.120.0)
@@ -224,7 +224,7 @@ function brStep(B, inp) {
     if (hasPoke || t.party.some(function (p) { return p.hp > 0; })) t.bait = null; else if (t.ballCd <= 0 && (B.t + i) % 10 === 0) { let bd = 700 * 700, bt = null; for (let k = 0; k < B.wilds.length; k++) { const w = B.wilds[k], W = w.poke; if (!w.alive || w.cap || w.raid || (w.room || null) !== (t.room || null) || (t.ignT > B.t && t.ign === w)) continue; const d2 = ((W.x - t.x) * (W.x - t.x) + (W.y - t.y) * (W.y - t.y)) * (W.nap ? 0.5 : 1); if (d2 < bd) { bd = d2; bt = w; } } // no Pokemon left: catch one (a wild Pokemon never hurts a trainer); a sleeping one first
       t.bait = bt; if (bt && (bt.poke.x - t.x) * (bt.poke.x - t.x) + (bt.poke.y - t.y) * (bt.poke.y - t.y) < 230 * 230) { const id = brBestBall(t, bt); if (id) brThrow(B, t, id, bt.poke.x, bt.poke.y - 12); else t.bait = null; } }
     const zx = Z.closing ? Z.tcx : Z.cx, zy = Z.closing ? Z.tcy : Z.cy, zr = (Z.closing ? Z.targetR : Z.r) * 0.85, dzx = zx - t.x, dzy = zy - t.y, dz = Math.hypot(dzx, dzy) || 1; // the circle a bot keeps to: the next one once it is marked
-    if ((B.t + i) % 40 === 0) { t.loot = null; if (!near || nd2 > 260 * 260) { let bd = 340 * 340; for (let k = 0; k < B.loot.length; k++) { const L = B.loot[k], lx = L.room ? L.room.dx : L.x, ly = L.room ? L.room.dy : L.y, d2 = (lx - t.x) * (lx - t.x) + (ly - t.y) * (ly - t.y); if (d2 < bd && !(L.room && L.room.dead) && !(t.lootNoT > B.t && t.lootNo === L) && brResOk(B, t, L) && !(L.room && t.noRoom && t.noRoom.R === L.room && t.noRoom.until > B.t) && !(L.room && brRoomHum(B, L.room)) /* (since 1.109.0 not the loot in the building you are in: a rival that had lost you at the door walked in for it and fought you there, though you had not hit it) */ && (lx - zx) * (lx - zx) + (ly - zy) * (ly - zy) < Math.max(0, zr - 100) * Math.max(0, zr - 100) && brFits(t, L)) { bd = d2; t.loot = L; } } } } // item balls close by, well inside the circle, with something it has room for (since 1.71.0 never in a fallen building, whose door nobody can use, nor one it gave up on)
+    if ((B.t + i) % 40 === 0) { t.loot = null; if (!near || nd2 > 260 * 260) { let bd = 340 * 340; for (let k = 0; k < B.loot.length; k++) { const L = B.loot[k], LD = L.room ? cvDoor(L.room, t.x, t.y) : null, lx = LD ? LD.dx : L.x, ly = LD ? LD.dy : L.y, d2 = ((lx - t.x) * (lx - t.x) + (ly - t.y) * (ly - t.y)) * (L.room && L.room.cave ? 0.45 : 1); /* (they go half as far again for what lies in a cave) */ if (d2 < bd && !(L.room && L.room.dead) && !(t.lootNoT > B.t && t.lootNo === L) && brResOk(B, t, L) && !(L.room && t.noRoom && t.noRoom.R === L.room && t.noRoom.until > B.t) && !(L.room && !L.room.cave && brRoomHum(B, L.room)) /* (since 1.109.0 not the loot in the building you are in: a rival that had lost you at the door walked in for it and fought you there, though you had not hit it) */ && (lx - zx) * (lx - zx) + (ly - zy) * (ly - zy) < Math.max(0, zr - 100) * Math.max(0, zr - 100) && brFits(t, L)) { bd = d2; t.loot = L; } } } } // item balls close by, well inside the circle, with something it has room for (since 1.71.0 never in a fallen building, whose door nobody can use, nor one it gave up on)
     if ((B.t + i) % 40 === 20 && !t.room) t.gyG = near && nd2 < 260 * 260 ? null : gyWant(B, t, zx, zy, zr); // (since 2.12.0) a Gym it would take on
     if (t.rollT <= 0 && t.rollCd <= 0 && B.proj.length && !t.ride) brBotRoll(B, t);
     if (t.rollT > 0) { t.rollT--; const ox = t.x, oy = t.y, rs = BR_ROLL_SP * (islTerAt(M, t.x, t.y) === TT.SHAL ? 0.8 : 1); islMove(M, t, t.rx * rs, t.ry * rs); t.vx = t.x - ox; t.vy = t.y - oy; t.step++; continue; }
@@ -234,7 +234,7 @@ function brStep(B, inp) {
     if (t.rv && rvBot(B, t)) continue; // (since 2.14.0) your rival has seen you, and says so first
     if (B.boomT > B.t - 3 && !t.ride && brBoomOut(B, t)) continue; // (since 1.125.0) something close by is about to blow up
     if (t.zinT > 0) t.zinT--;
-    t.goIn = false; if (t.room) { t.why = 'room'; if (!gyBot(B, t)) brBotRoom(B, t); } else { // indoors: its own errand
+    t.goIn = false; if (t.room) { t.why = 'room'; if (t.room.cave) cvBot(B, t, near, nd2, hasPoke, lowPoke, bm); else if (!gyBot(B, t)) brBotRoom(B, t); } else { // indoors: its own errand
     const pc = (lowPoke || (P && P.st) || t.hp < t.mhp * 0.5) && t.pcCd <= 0 && !(near && hasPoke && nd2 < 200 * 200 && brThreat(B, t, near)) ? brCenterFor(B, t, zx, zy, zr) : null; // (with no Pokemon left it always goes: a Pokemon-less trainer can do nothing else)
     if (zr < 12 && dz < 10) { t.vx = t.vy = 0; continue; } // overtime: the last spot, stand on it
     const pcFirst = pc && !hasPoke && !t.party.some(function (p) { return p.hp > 0; }) && (t.x - Z.cx) * (t.x - Z.cx) + (t.y - Z.cy) * (t.y - Z.cy) < (Z.r - 20) * (Z.r - 20); // no Pokemon left: heal first, while still clear of the storm
@@ -261,14 +261,14 @@ function brStep(B, inp) {
       t.holdT = 0;
     } else if (t.rv && rvWay(B, t, zx, zy, zr)) { // (since 2.14.0) your rival comes looking for you (in teams their partner keeps up)
     } else if (ma && brTeamGo(B, t, ma, zx, zy, zr)) { // (since 2.7.0) not too far from its partner
-    } else if (hasPoke && !lowPoke && t.chase && t.chase.alive && t.chase.room && B.t - t.chaseT < 480 && (!t.chase.hum || (t.hurtBy && t.hurtBy[brIx(B, t.chase)] > B.t - 480)) && (t.chase.room.dx - t.x) * (t.chase.room.dx - t.x) + (t.chase.room.dy - t.y) * (t.chase.room.dy - t.y) < 520 * 520) { // they ducked into a building: after them (no hiding indoors)
-      const R = t.chase.room; t.destX = R.dx; t.destY = R.dy + 6; t.goIn = true; t.goR = R; t.holdT = 0; t.why = 'chase';
+    } else if (hasPoke && !lowPoke && t.chase && t.chase.alive && t.chase.room && B.t - t.chaseT < 480 && (!t.chase.hum || (t.hurtBy && t.hurtBy[brIx(B, t.chase)] > B.t - 480)) && Math.hypot(cvDoor(t.chase.room, t.x, t.y).dx - t.x, cvDoor(t.chase.room, t.x, t.y).dy - t.y) < 520) { // they ducked into a building: after them (no hiding indoors)
+      const R = t.chase.room, W = cvDoor(R, t.x, t.y); t.destX = W.dx; t.destY = W.dy + 6; t.goIn = true; t.goR = R; t.holdT = 0; t.why = 'chase';
     } else if (t.gyG && gyOpen(t.gyG)) { const R = t.gyG.R; t.destX = R.dx; t.destY = R.dy + 6; t.goIn = true; t.goR = R; t.holdT = 0; t.why = 'gym';
-    } else if (t.loot && B.loot.indexOf(t.loot) >= 0) { const R = t.loot.room; t.destX = R ? R.dx : t.loot.x; t.destY = R ? R.dy + 6 : t.loot.y; t.goIn = !!R; t.goR = R; t.holdT = 0; t.why = 'loot'; t.lootGoT = B.t; // indoors: to the door first
+    } else if (t.loot && B.loot.indexOf(t.loot) >= 0) { const R = t.loot.room, W = R ? cvDoor(R, t.x, t.y) : null; t.destX = R ? W.dx : t.loot.x; t.destY = R ? W.dy + 6 : t.loot.y; t.goIn = !!R; t.goR = R; t.holdT = 0; t.why = 'loot'; t.lootGoT = B.t; // indoors: to the door first
     } else if (t.holdT > 0) { t.holdT--; t.vx = t.vy = 0; continue; } }
     const dx = t.destX - t.x, dy = t.destY - t.y, d = Math.hypot(dx, dy);
     if (d < 4 || t.blk > 150 || brStuck(B, t, d, near)) { // arrived, boxed in, or no nearer in 4 s: wander to a fresh spot inside the safe circle
-      const mq = ma && !ma.room ? ma : null, q = islLand(M, Math.random, mq ? mq.x : t.x + dzx / dz * Math.min(200, dz * 0.3), mq ? mq.y : t.y + dzy / dz * Math.min(200, dz * 0.3), mq ? 170 : 360, 16);
+      const mq = ma && !ma.room ? ma : null, q = cvIn(t) ? cvSpot(t.room) : islLand(M, Math.random, mq ? mq.x : t.x + dzx / dz * Math.min(200, dz * 0.3), mq ? mq.y : t.y + dzy / dz * Math.min(200, dz * 0.3), mq ? 170 : 360, 16);
       t.destX = q ? q.x : t.x; t.destY = q ? q.y : t.y; t.blk = 0; t.detT = 0; t.holdT = 50 + Math.floor(Math.random() * 180); t.vx = t.vy = 0; if (t.why === 'trip') t.trip = null; else if (!ma) brTripNew(B, t, zx, zy, zr); t.why = 'w'; continue;
     }
     if ((!t.ride && dz > zr + 160 && !(t.rideCd > 0) && !(t.rideNo > B.t) && !t.room) || (t.ride && !(t.downT > B.t))) { let tn = 1e12; for (let j = 0; j < B.tr.length; j++) { const o = B.tr[j]; if (brOwn(o, t) || !o.alive || o.sky) continue; const d2 = (o.x - t.x) * (o.x - t.x) + (o.y - t.y) * (o.y - t.y); if (d2 < tn) tn = d2; } // (the nearest trainer, whatever it is doing: a steady reason to get on or off)
@@ -285,7 +285,7 @@ function brStep(B, inp) {
     if (Math.abs(t.vx) > Math.abs(t.vy)) t.dir = t.vx > 0 ? 2 : 6; else t.dir = t.vy > 0 ? 0 : 4;
     t.step++;
   }
-  brDoors(B, inp);
+  brDoors(B, inp); cvTick(B);
   // timers, then each Pokemon: its move, or trotting along beside its trainer
   for (let i = 0; i < all.length; i++) {
     const t = all[i];
@@ -329,7 +329,7 @@ function brStep(B, inp) {
   const dmgPerTick = Z.phase === 0 || B.won ? 0 : (Z.state === 'over' || Z.state === 'done' ? BR_OVERTIME_DPS : BR_STORM[Z.phase - 1][3]) / 60; // the storm stops once there is a winner
   for (let i = 0; i < all.length && dmgPerTick > 0; i++) {
     const t = all[i]; if (!t.alive || t.wild || t.net) continue;
-    const dxZ = (t.room ? t.room.dx : t.x) - Z.cx, dyZ = (t.room ? t.room.dy : t.y) - Z.cy; // (indoors counts as where the door is)
+    const dxZ = islX(t) - Z.cx, dyZ = islY(t) - Z.cy; // (indoors counts as where the door is)
     if (dxZ * dxZ + dyZ * dyZ > Z.r * Z.r) {
       t.hp -= dmgPerTick; if (t.self && t.hp > 0 && (B.t - (t.stormT || 0)) >= 60) { t.stormT = B.t; brTxt(B, t.x, t.y - 46, '-' + Math.round(dmgPerTick * 60), '#e070ff', false, t.y); sfx('storm'); }
       const P = t.poke; if (P && P.hp > 0 && !t.ride) { P.sAcc = (P.sAcc || 0) + dmgPerTick; if (P.sAcc >= 1) { const d = Math.floor(P.sAcc); P.sAcc -= d; P.hp -= d; if (P.hp <= 0) { P.hp = 0; brFaint(B, t, null); } } } // the storm hurts the Pokemon out of its ball too, whole HP at a time (it builds up): nobody just sits a tank in the rain
@@ -342,7 +342,7 @@ function brStep(B, inp) {
     const calm = B.t - (t.pvpT || -1e9) >= BR_REST_T, f = calm ? BR_REST_F[1] / 2 : BR_REST_F[0] / 2; t.restR = calm ? 2 : 1; // in a fight with a trainer, 4% once 5 s clear of one (before, any fight, wild ones too, stopped it)
     const rest = function (p) { if (p.hp <= 0 && !p.evo) { if (calm) { p.ko = (p.ko || 0) + 30; if (p.ko >= BR_ROUND_T) { p.ko = 0; p.hp = Math.max(1, Math.round(p.mhp * 0.15)); p.st = null; if (p === t.poke) { p.faintT = 0; p.conf = 0; p.cast = p.act = null; p.z = 0; p.x = t.x + 18; p.y = t.y + 4; t.sendT = 0; } /* (since 1.93.0 the one that fainted while out comes round too, back at your side, as a Revive brings it: with no other Pokemon, a starter knocked out had never come round) */ else if ((!t.poke || t.poke.hp <= 0) && !(t.sendT > 0)) t.sendT = BR_SEND_T; if (t.self) { B.feed.push({ msg: p.m.name + (p === t.poke ? ' came round' : ' came round in its ball'), col: '#9fe0ff', life: 220, dex: t.dex }); hc.brMon = -1; } } } p.rh = 0; return; } p.ko = 0; /* fainted, it comes round after 45 s clear of trainer fights (since 1.68.0: late on, with one Pokemon Center in the circle, a player whose team was down had no way back) */ if (p.hp <= 0 || p.hp >= p.mhp || p.evo) { p.rh = 0; return; } p.rh = (p.rh || 0) + p.mhp * f; const n = Math.floor(p.rh); if (n > 0) { p.hp = Math.min(p.mhp, p.hp + n); p.rh -= n; } };
     for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; if (p !== t.poke || p.hp <= 0 || ball) rest(p); else p.ko = 0; } /* (since 1.93.0 the one out too once it has fainted: it is back in its ball. Since 1.105.0 the one out, while it stands, keeps no count from an earlier faint: after a Revive or a Center it had come round in a few seconds the next time) */ if (t.pen) for (let k = 0; k < t.pen.length; k++) rest(t.pen[k]);
-    const dxZ = (t.room ? t.room.dx : t.x) - Z.cx, dyZ = (t.room ? t.room.dy : t.y) - Z.cy; if (calm && t.hp > 0 && t.hp < t.mhp && dxZ * dxZ + dyZ * dyZ < Z.r * Z.r) t.hp = Math.min(t.mhp, t.hp + 0.5); } // since 1.42.0 you get your own breath back too: 1 HP a second inside the circle (before, only a Pokemon Center healed a trainer)
+    const dxZ = islX(t) - Z.cx, dyZ = islY(t) - Z.cy; if (calm && t.hp > 0 && t.hp < t.mhp && dxZ * dxZ + dyZ * dyZ < Z.r * Z.r) t.hp = Math.min(t.mhp, t.hp + 0.5); } // since 1.42.0 you get your own breath back too: 1 HP a second inside the circle (before, only a Pokemon Center healed a trainer)
   if (B.t % 6 === 0) for (let i = 0; i < all.length; i++) { // Pokemon Centers: two seconds on the mat heals your Pokemon (or gets it back up) and patches you up
     const t = all[i]; if (!t.alive || !t.poke || t.wild || t.net) continue; const P = t.poke; let at = false;
     for (let c = 0; c < B.centers.length && !at; c++) { const C = B.centers[c]; at = (t.x - C.x) * (t.x - C.x) + (t.y - C.y) * (t.y - C.y) < 30 * 30; }
@@ -377,7 +377,7 @@ function brStep(B, inp) {
   if (B.t % 10 === 3) { brShinySeen(B); brDexSeen(B); }
   if (B.t % 20 === 10 && s.alive && !s.sky && !B.tipNap) for (let i = 0; i < B.wilds.length; i++) { const w = B.wilds[i]; if (w.alive && w.poke.nap > 0 && Math.abs(w.x - s.x) < 220 && Math.abs(w.y - s.y) < 170 && brOnScr(B, w.poke.x, w.poke.y - 12, 16)) { B.tipNap = true; brTip(B, brKey(B, 'Asleep! Hold C to sneak up', 'Asleep! Push the stick lightly to sneak up', 'Asleep! Push the stick lightly to sneak up') + ': running past wakes it, and sleepers are easier to catch', true, '', 420, function () { return brNearW(B, function (w) { return w.poke.nap > 0; }, 280, 210); }, 'tipNap'); break; } }
   if (B.t % 15 === 3 && s.alive && !s.sky) { const P0 = brMePos(B); // (since 1.49.0) the big map keeps the item balls you have passed; your waypoint goes once you reach it
-    for (let i = 0; i < B.loot.length; i++) { const L = B.loot[i]; if (L.seen) continue; const lx = L.room ? L.room.dx : L.x, ly = L.room ? L.room.dy : L.y; if ((lx - P0.x) * (lx - P0.x) + (ly - P0.y) * (ly - P0.y) < 800 * 800) L.seen = 1; }
+    for (let i = 0; i < B.loot.length; i++) { const L = B.loot[i]; if (L.seen) continue; const lx = islX(L), ly = islY(L); if ((lx - P0.x) * (lx - P0.x) + (ly - P0.y) * (ly - P0.y) < 800 * 800) L.seen = 1; }
     if (B.wp && Math.hypot(B.wp.x - P0.x, B.wp.y - P0.y) < 110) { B.wp = null; sfx('cursor'); B.feed.push({ msg: 'You reached your waypoint', col: '#ffe08a', life: 140 }); } }
   if (B.t % 20 === 5 && !B.tipWade && s.alive && !s.sky && !s.ride && islTerAt(B.map, s.x, s.y) === TT.SHAL) { B.tipWade = true; brTip(B, 'Shallow water: wade through it, slowly. Deep water: swim it, slower still, or ride a Pokémon that can carry you (' + brKey(B, 'M', 'D-pad left', 'RIDE') + ')', true, '', 420, function () { return !s.ride && islTerAt(B.map, s.x, s.y) === TT.SHAL; }, 'tipWade'); }
   if (B.t % 20 === 15 && s.alive && !s.sky && !s.room && !(B.tipAgg && B.tipShy)) for (let i = 0; i < B.wilds.length; i++) { const w = B.wilds[i]; if (!w.alive || w.raid || w.cap || Math.abs(w.x - s.x) > 240 || Math.abs(w.y - s.y) > 180 || !brOnScr(B, w.poke.x, w.poke.y - 12, 16)) continue; // what a red or a blue level means, the first time you meet one

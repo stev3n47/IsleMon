@@ -189,7 +189,7 @@ function brDrinkFor(t) { if (!brThirsty(t)) return null; const miss = t.mhp - t.
 function brVitFor(t) { const P = t.poke; if (!P || P.hp <= 0 || P.evo) return null; for (let i = 0; i < BR_VITS.length; i++) { const id = BR_VITS[i]; if (brHas(t, id) && (P.vit ? P.vit[i] : 0) < 3) return id; } return null; }
 function brHealPick(B, t) { // what R would use: a Revive if the Pokemon out has fainted, a Full Heal for a status, the right size of Potion, then a Revive for the bench, then a drink for you
   const P = t.poke, pick = function (ids) { for (let i = 0; i < ids.length; i++) if (brHas(t, ids[i])) return ids[i]; return null; }; let id = null;
-  const dr = brDrinkFor(t), Z = B.zone, zx = (t.room ? t.room.dx : t.x) - Z.cx, zy = (t.room ? t.room.dy : t.y) - Z.cy;
+  const dr = brDrinkFor(t), Z = B.zone, zx = islX(t) - Z.cx, zy = islY(t) - Z.cy;
   if (dr && t.hp <= t.mhp * 0.4 && Z.phase > 0 && zx * zx + zy * zy > Z.r * Z.r) return dr; // the storm hurts you whatever your Pokemon does: a drink first there. (Out of it a standing Pokemon takes every hit for you, so it comes first: since 1.50.0; from 1.47.0 a drink always came first at 40%)
   if (P && P.hp <= 0) id = pick(['revive', 'maxrev']);
   if (!id && P && P.hp > 0 && P.st) id = pick(P.hp < P.mhp * 0.5 ? ['full', 'fullheal'] : ['fullheal', 'full']);

@@ -18,9 +18,9 @@ function brDusty(x, y) { return !!BR && islTerAt(BR.map, x, y) > TT.SHAL; } // (
 const brWvLast = new WeakMap(); // (each Pokemon's last spot, for its speed through the water)
 const brFlv = []; let brFln = 0; // the floats in view this frame
 function brWater(B, VR, x0, y0, x1, y1) { // the reactive water under the view: fit the grid, then push wakes and step once for each game tick since the last frame
-  brFln = 0; if (VR || !B.map || !B.map.wet) return false;
+  brFln = 0; if ((VR && !VR.cave) || !B.map || !B.map.wet) return false; /* (since 2.20.0 a cave's pools too) */
   wvFit(B.map, islWaterAt, x0, y0, x1, y1 + 40);
-  const F = B.map.fbins; if (F && F.n) { const ya = y0 - 30, yb = y1 + 50, xa = x0 - 30, xb = x1 + 30; // (gathered with a margin, so one drifting in from the edge is already moving)
+  const F = VR ? null : B.map.fbins; if (F && F.n) { const ya = y0 - 30, yb = y1 + 50, xa = x0 - 30, xb = x1 + 30; // (gathered with a margin, so one drifting in from the edge is already moving)
     for (let cj = Math.max(0, Math.floor(ya / ISL_CH)); cj <= Math.min(ISL_NCH - 1, Math.floor(yb / ISL_CH)); cj++) for (let ci = Math.max(0, Math.floor(xa / ISL_CH)); ci <= Math.min(ISL_NCH - 1, Math.floor(xb / ISL_CH)); ci++) {
       const b = F[cj * ISL_NCH + ci]; for (let j = 0; j < b.length; j++) { const f = b[j]; if (f.x > xa && f.x < xb && f.y > ya && f.y < yb) brFlv[brFln++] = f; } } }
   let n = B.t - WV.lt; WV.lt = B.t; if (n < 0 || n > 30) n = 1; else if (n > 3) n = 3; // (a slow frame catches up a little; paused, the water holds still)
@@ -35,10 +35,10 @@ function brDrawFloats(B) { // the floats, bobbing on the ripples under them
 }
 function brWaterPush(B, bk) { // trainers, their Pokemon, wild ones and surfers in the water push wakes; shots skimming over it leave a trail (bk: how many ticks before now this sub-step is)
   const tk = B.t - bk; WVBn = 0; for (let i = 0; i < B.all.length; i++) { const o = B.all[i];
-    if (!o.wild && o.alive && !o.sky && !o.room && !(o.ride && o.ride.k === 'fly')) brWake(B, o.x - (o.vx || 0) * bk, o.y - (o.vy || 0) * bk, o.vx, o.vy, o.ride ? 1.7 : 1, o.rollT > 0, tk);
+    if (!o.wild && o.alive && !o.sky && (o.room || null) === (B.vr || null) && !(o.ride && o.ride.k === 'fly')) brWake(B, o.x - (o.vx || 0) * bk, o.y - (o.vy || 0) * bk, o.vx, o.vy, o.ride ? 1.7 : 1, o.rollT > 0, tk);
     const P = o.poke; if (!P || (o.ride && o.alive)) continue;
     let L = brWvLast.get(P); if (!L) { L = [P.x, P.y, B.t, 0, 0]; brWvLast.set(P, L); } if (L[2] !== B.t) { const dn = Math.max(1, B.t - L[2]); L[3] = (P.x - L[0]) / dn; L[4] = (P.y - L[1]) / dn; L[0] = P.x; L[1] = P.y; L[2] = B.t; } const vx = L[3], vy = L[4]; /* (its speed a tick, worked out once a frame) */
-    if (P.hp <= 0 || o.cap || P.z > 6 || P.evo || (!o.wild && (!o.alive || o.room || o.sky)) || (P.act && P.act.k === 'burrow')) continue;
+    if (P.hp <= 0 || o.cap || P.z > 6 || P.evo || (!o.wild && (!o.alive || o.sky)) || (o.room || null) !== (B.vr || null) || (P.act && P.act.k === 'burrow')) continue;
     brWake(B, P.x - vx * bk, P.y - vy * bk, vx, vy, (P.big || 1) * (brHovers(P) ? 0.55 : 1), !!(P.act && (P.act.k === 'dash' || P.act.k === 'roll')), tk); }
   for (let i = 0; i < B.proj.length; i++) { const p = B.proj[i]; if (!p.small && (tk + i) % 2 === 0 && wvAt(p.x - p.vx * bk, p.y + 12 - p.vy * bk)) wvPush(p.x - p.vx * bk, p.y + 12 - p.vy * bk, 5, -0.14); }
   for (let i = 0; i < GS.length; i++) { const s = GS[i], sk = s.t - bk; if (sk < 0 || sk % 2 || s.a < 0.8) continue; for (let k = 0; k < 12; k++) { const an = k / 12 * 6.2832 + s.t * 0.3, x = s.x + Math.cos(an) * s.r, y = s.y + Math.sin(an) * s.r * GS_SQ; if (wvAt(x, y)) wvPush(x, y, 7, -0.05 * s.a); } } // (a ground shock running into the water)

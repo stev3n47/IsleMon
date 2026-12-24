@@ -98,7 +98,7 @@ function brViewW(B, o) { return o.self ? vw / (B.zoom || 1) : (o.vhw || 300) * 2
 function brNearAny(B, x, y) { if (brNear(B, x, y)) return true; for (let i = 0; i < B.hum.length; i++) { const o = B.hum[i]; if (!o.self && o.alive && brScrOf(B, o, x, y, -140)) return true; } return false; } // on anybody's screen, or nearly
 function brFoe(B, t, R, wo, vis) { // the nearest rival within R, by whichever of trainer or Pokemon is closer; wo: wild Pokemon only; vis: only one on your screen
   const P = t.poke, ox = P ? P.x : t.x, oy = P ? P.y : t.y; let best = null, bd = R * R;
-  for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || o.sky || (wo && !o.wild) || (o.room || null) !== (t.room || null) || brHid(B, o, ox, oy)) continue; if (vis && !o.room) { const q = brTgtPt(o); if (!brOnScr(B, q.x, q.y, 6)) continue; } let dx = o.x - ox, dy = o.y - oy, d2 = dx * dx + dy * dy; if (o.poke && o.poke.hp > 0) { dx = o.poke.x - ox; dy = o.poke.y - oy; d2 = Math.min(d2, dx * dx + dy * dy); } if (d2 < bd) { bd = d2; best = o; } }
+  for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || o.sky || (wo && !o.wild) || (o.room || null) !== (t.room || null) || brHid(B, o, ox, oy)) continue; if (vis && (!o.room || o.room.cave)) { const q = brTgtPt(o); if (!brOnScr(B, q.x, q.y, 6)) continue; } let dx = o.x - ox, dy = o.y - oy, d2 = dx * dx + dy * dy; if (o.poke && o.poke.hp > 0) { dx = o.poke.x - ox; dy = o.poke.y - oy; d2 = Math.min(d2, dx * dx + dy * dy); } if (d2 < bd) { bd = d2; best = o; } }
   return best;
 }
 function brLos(M, x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 16); for (let i = 1; i < n; i++) { const k = i / n; if (islSol(M, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + 12) === 2) return false; } return true; }
@@ -121,7 +121,7 @@ function brLockOk(B, t) { // the target you locked onto, while it is still there
   const L = t.lock; if (!L) return null; const P = t.poke, ox = P && P.hp > 0 ? P.x : t.x, oy = P && P.hp > 0 ? P.y : t.y;
   if (!L.alive || L.sky || (L.room || null) !== (t.room || null)) { t.lock = null; return null; }
   if (L.cap || brHid(B, L, ox, oy)) return null; // a ball is on it: the lock holds in case it breaks free (since 1.122.0 so does one that is out of sight in smoke)
-  const p = brTgtPt(L); if ((p.x - ox) * (p.x - ox) + (p.y - oy) * (p.y - oy) > 800 * 800 || (t.self && !t.room && !brOnScr(B, p.x, p.y, -40))) { t.lock = null; return null; } return L; // (out of reach, or 40 px past the edge of your screen: let go; since 1.68.0, not as far as the far camera sees, about 100 px further, as a locked move went on at a rival you could no longer see)
+  const p = brTgtPt(L); if ((p.x - ox) * (p.x - ox) + (p.y - oy) * (p.y - oy) > 800 * 800 || (t.self && (!t.room || t.room.cave) && !brOnScr(B, p.x, p.y, -40))) { t.lock = null; return null; } return L; // (out of reach, or 40 px past the edge of your screen: let go; since 1.68.0, not as far as the far camera sees, about 100 px further, as a locked move went on at a rival you could no longer see)
 }
 function brLock(B, t, at) { // Shift, or a tap on a target: keep your moves on one rival or wild Pokemon until it falls or gets away; again to let go
   const p = at || (useMouse && mouseAim ? brMousePt(B) : null); let best = null;
@@ -152,7 +152,7 @@ function brLeadPt(t, f, mi) { // aim ahead of a moving target: for a shot, by it
   return { x: p.x + (f.vx || 0) * k, y: p.y + (f.vy || 0) * k }; }
 function brHitBy(B, t, R, vis) { // the nearest trainer who hit you or your Pokemon in the last 3 s, within R; vis: only one on your screen
   const H = t.hurtBy; if (!H) return null; const P = t.poke, ox = P ? P.x : t.x, oy = P ? P.y : t.y; let best = null, bd = R * R;
-  for (const k in H) { if (B.t - H[k] > 180) continue; const o = B.tr[k]; if (!o || o === t || !o.alive || (o.room || null) !== (t.room || null) || brHid(B, o, ox, oy)) continue; const q = brTgtPt(o); if (vis && !o.room && !brOnScr(B, q.x, q.y, 6)) continue; const d2 = (q.x - ox) * (q.x - ox) + (q.y - oy) * (q.y - oy); if (d2 < bd) { bd = d2; best = o; } }
+  for (const k in H) { if (B.t - H[k] > 180) continue; const o = B.tr[k]; if (!o || o === t || !o.alive || (o.room || null) !== (t.room || null) || brHid(B, o, ox, oy)) continue; const q = brTgtPt(o); if (vis && (!o.room || o.room.cave) && !brOnScr(B, q.x, q.y, 6)) continue; const d2 = (q.x - ox) * (q.x - ox) + (q.y - oy) * (q.y - oy); if (d2 < bd) { bd = d2; best = o; } }
   return best; }
 function brPadSnap(B, t, pt) { // aim help for a thumb: the rival nearest the stick's line, if one is within about 11 degrees of it and in reach (since 1.66.0)
   const P = t.poke; if (!P) return null; const a0 = Math.atan2(pt.y - (P.y - 12), pt.x - P.x); let best = null, bs = 0.2;
@@ -478,7 +478,7 @@ function brBldFx(B, p, st) { if (brNear(B, p.x, p.y - p.d / 2)) { emit('debris',
 function brBldFall(B, p, quiet) { // a building gives way: walls down, loot in the rubble, anyone inside thrown out the door
   const M = B.map; p.gone = true; STK.forget(M, p.x, p.y); // (the stacked view's shadows are made again without it)
   for (let cy = Math.floor((p.y - p.d) / ISL_C); cy <= Math.floor(p.y / ISL_C); cy++) for (let cx = Math.floor((p.x - p.w / 2) / ISL_C); cx <= Math.floor((p.x + p.w / 2) / ISL_C); cx++) { const i = cy * ISL_N + cx; if (M.sol[i] === 2) M.sol[i] = 0; }
-  const gone = []; for (let i = 0; i < M.rooms.length; i++) { const R = M.rooms[i]; if (R.dead || Math.abs(R.dx - p.x) > p.w / 2 + 20 || Math.abs(R.dy - p.y) > 24) continue; R.dead = true; gone.push(R);
+  const gone = []; for (let i = 0; i < M.rooms.length; i++) { const R = M.rooms[i]; if (R.dead || R.cave || Math.abs(R.dx - p.x) > p.w / 2 + 20 || Math.abs(R.dy - p.y) > 24) continue; R.dead = true; gone.push(R);
     for (let j = 0; j < B.all.length; j++) { const t = B.all[j]; if (t.room === R && t.alive && !t.net) brWarp(B, t, R, false); } }
   const lt = B.loot.filter(function (L) { return L.room && gone.indexOf(L.room) >= 0; }); lt.forEach(function (L, k) { L.room = null; L.x = Math.round(p.x + (k - (lt.length - 1) / 2) * 22); L.y = Math.round(p.y - p.d * 0.4); }); if (RN && RN.host) rnBldOut(B, p, 'bd', lt.map(function (L) { return [L.id, L.x, L.y]; })); // (since 1.99.0 the building's own item ball, and any bag dropped inside, land in the rubble: they had stayed behind the door, on both maps but out of reach, and a new ball was made, even for a building already emptied)
   if (quiet) return; if (brNear(B, p.x, p.y - p.d / 2)) { B.shake = Math.min(14, B.shake + 8); emit('debris', p.x, p.y - p.d * 0.5, 10, 26, { spd: 3.4, up: 1.2, life: 44 }); emit('smoke', p.x, p.y - p.d * 0.6, 12, 12, { spd: 1.4, up: 0.8, life: 50, s: 9 }); sfx('smash'); }

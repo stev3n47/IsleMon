@@ -23,7 +23,7 @@ function brTeamSpots(B) { // partners begin side by side: the second of a pair l
   if (!B.rule.team) return; const M = B.map, R = Math.random; for (let i = 1; i < B.nt.length; i += 2) { const a = B.nt[i - 1], b = B.nt[i]; if (a.dropX === undefined) continue; const q = islLand(M, R, a.dropX, a.dropY, 110, 40); b.dropX = q ? q.x : a.dropX; b.dropY = q ? q.y : a.dropY; if (a.dropAt !== undefined) b.dropAt = a.dropAt + 14; } }
 function brTeamFall(B, t) { const m = brMate(B, t); if (!m || !m.hum || !m.alive) { if (t.dropAt === 1e9) t.dropAt = B.ship.t + 12; return; } if (m.sky === 1) { t.dropAt = 1e9; return; } if (t.dropAt === 1e9) t.dropAt = B.ship.t + 12; if (t.sky === 2) { t.dropX = clamp(m.x + 46, 40, ISL_W - 40); t.dropY = m.y + 10; } } // a rival beside a person jumps when they do, and glides after them
 // -- a rival with a partner --
-function brMateAt(m) { return m.room ? { x: m.room.dx, y: m.room.dy + 8 } : m; } // where to look for it (indoors: at the door)
+function brMateAt(m) { if (!m.room) return m; const W = cvDoor(m.room, BR.self.x, BR.self.y); return { x: W.dx, y: W.dy + 8 }; } // where to look for it (indoors: at the door)
 function brTeamPass(B, t, m, o) { // is o none of its business? A fight far from its partner, and a wild Pokemon that a person beside it is at (they may want to catch it)
   if (o.wild ? o.foe === t : t.hurtBy && t.hurtBy[brIx(B, o)] > B.t - 300) return false; if (o.wild && !o.raid && m.hum && (o.foe === m || (o.dmg && o.dmg[brIx(B, m)]))) return true;
   const a = brMateAt(m), R = o.wild ? 380 : 620; return (o.x - a.x) * (o.x - a.x) + (o.y - a.y) * (o.y - a.y) > R * R; }

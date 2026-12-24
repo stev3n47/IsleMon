@@ -210,7 +210,7 @@ function islMake(seed) {
       if (rnd() < 0.45) { block(x - 1, y - 1, x, y, 2); props.push({ x: x * C, y: (y + 1) * C, k: 'hg_tree', s: 1.25, sol: true, tall: true }); }
       else deco.push({ x0: x - 1 - (rnd() < 0.5 ? 1 : 0), y0: y - 1, x1: x + 1, y1: y, c: th.fl }); }
   });
-  rgTidy(X, ter); rgBig(X, ter, sol, towns, props, loot, N, seed);
+  rgTidy(X, ter); rgBig(X, ter, sol, towns, props, loot, N, seed); const caves = cvPlace(seed, N, ter, sol, X, towns, props, loot);
   // ---- nature: trees, rocks, bushes on a jittered 3-cell lattice ----
   for (let gy = 1; gy < N - 2; gy += 3) for (let gx = 1; gx < N - 2; gx += 3) {
     const cx = gx + Math.floor(rnd() * 3), cy = gy + Math.floor(rnd() * 3), t = ter[cy * N + cx], r = rnd(), x = cx * C + C / 2, y = (cy + 1) * C;
@@ -235,7 +235,7 @@ function islMake(seed) {
   const waves = [];
   for (let cy = 1; cy < N - 1; cy++) for (let cx = 1; cx < N - 1; cx++) { const t = ter[cy * N + cx]; if (t !== TT.SHAL || X.reg[cy * N + cx]) continue; let sand = false; for (let o = 0; o < 4 && !sand; o++) { const u = at(cx + [1, -1, 0, 0][o], cy + [0, 0, 1, -1][o]); if (u === TT.SAND || u === TT.GRASS) sand = true; } if (sand && !islInTown(towns, cx, cy) && islHash(cx, cy, seed + 5) < 0.3) waves.push({ x: cx * C + C / 2, y: cy * C + C / 2, ph: islHash(cy, cx, seed) * 6.28 }); }
   rgTidy(X, ter); rgKinds(X, props, towns, N);
-  return { seed: seed, N: N, C: C, ter: ter, sol: sol, hg: hg, towns: towns, props: props, loot: loot, waves: waves, tsty: tsty, deco: deco, reg: X.reg, rgd: X.dep, rgc: X.C, rgb: X.big };
+  return { seed: seed, N: N, C: C, ter: ter, sol: sol, hg: hg, towns: towns, props: props, loot: loot, waves: waves, tsty: tsty, deco: deco, reg: X.reg, rgd: X.dep, rgc: X.C, rgb: X.big, caves: caves };
 }
 // ---- island runtime: collision, baked ground chunks, buildings, props, minimap ----
 const ISL_CH = 512, ISL_CB = 256, ISL_NCH = ISL_W / ISL_CH; // ground is baked in 512 px chunks at half resolution, drawn at 2x like the arenas

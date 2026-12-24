@@ -33,12 +33,12 @@ function brStuck(B, t, d, near) { // (since 1.71.0) a watchdog: no step closer t
   return true;
 }
 function brNavStep(B, t, d) { // the next corner on the way to the bot's destination; null: walk straight at it
-  const M = B.map; if (t.room || !M.nav || d < 40) { t.nav = null; return null; }
+  const M = B.map, K = cvIn(t) ? t.room.nav : null; if ((t.room && !K) || !M.nav || d < 40) { t.nav = null; return null; }
   let N = t.nav; const gx = t.destX, gy = t.destY;
   if (N && (Math.abs(N.gx - gx) > 40 || Math.abs(N.gy - gy) > 40 || B.t - N.t > 360 || (B.t - N.t > 30 && ((N.pts && t.blk > 40) || (!N.pts && t.blk > 24) || (N.pts && (B.t + (t.dex | 0)) % 10 === 0 && !islClear(M, t.x, t.y, N.pts[N.i].x, N.pts[N.i].y)))))) N = t.nav = null; // somewhere new, an old plan, or stuck on it: plan again (since 1.71.0 also when the corner it walks to has gone out of sight, or a straight line turned out blocked)
   if (!N) { if (B.navN >= 3) return null; B.navN++; // a few plans a tick at most; the rest walk straight for now
     if (islClear(M, t.x, t.y, gx, gy, true)) { t.nav = { gx: gx, gy: gy, t: B.t, pts: null }; return null; } // (a straight line over dry ground; across the shallows the search decides whether wading pays, since 1.100.0)
-    N = t.nav = { gx: gx, gy: gy, t: B.t, pts: islPath(M, t.x, t.y, gx, gy, 12000), i: 0 }; }
+    N = t.nav = { gx: gx, gy: gy, t: B.t, pts: islPath(M, t.x, t.y, gx, gy, 12000, K), i: 0 }; }
   if (!N.pts) return null;
   if (N.i < N.pts.length - 1) { const p = N.pts[N.i], q = N.pts[N.i + 1]; if ((p.x - t.x) * (p.x - t.x) + (p.y - t.y) * (p.y - t.y) < 25 || ((B.t + (t.dex | 0)) % 6 === 0 && islClear(M, t.x, t.y, q.x, q.y, !q.wade))) N.i++; } // on to the next corner once at this one, or once the next is in plain sight
   return N.pts[N.i];

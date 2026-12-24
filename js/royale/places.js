@@ -1,12 +1,12 @@
 'use strict';
 // Royale: building interiors, walls and doors, walking, pathfinding for the bots, and ground kept ready in chunks.
 // ---- building interiors: every door leads to a room in "room space", a strip east of the island, out of sight of it ----
-const ISL_RX = ISL_N + 128, ISL_RN = 512, ISL_RH = 624, ISL_RSW = 64, ISL_RSH = 48; // (map cells) where room space starts, its size, and one slot per building (104 slots: since 1.46.0 a town has up to 90 buildings)
+const ISL_RX = ISL_N + 128, ISL_RN = 984, ISL_RH = 624, ISL_RSW = 64, ISL_RSH = 48, ISL_RCOL = 8; // (map cells) where room space starts, its size, and one slot per building, so many to a row (104 slots: since 1.46.0 a town has up to 90 buildings; since 2.20.0 the caves lie east of them: caves.js)
 const ISL_RDIM = { house: [14, 8], center: [18, 9], mart: [16, 8], gym: [22, 12] }; // floor size in room tiles (a tile is 2x2 map cells, 16 px, drawn at the outdoor pixel size)
 const ISL_RNAME = { house: 'House', center: 'Pokémon Center', mart: 'Poké Mart', gym: 'Gym' };
 function islRooms(M) { // the room behind each door: walls, a doorway, furniture (solid where it stands), and the building's item ball moved inside
   M.rsol = new Uint8Array(ISL_RN * ISL_RH).fill(1); M.rooms = [];
-  const cols = ISL_RN / ISL_RSW, slots = cols * Math.floor(ISL_RH / ISL_RSH);
+  const cols = ISL_RCOL, slots = cols * Math.floor(ISL_RH / ISL_RSH);
   for (let i = 0; i < M.props.length && M.rooms.length < slots; i++) { const p = M.props[i]; if (p.k !== 'bld') continue;
     const k = M.rooms.length, D = ISL_RDIM[p.kind] || ISL_RDIM.house, W = D[0], H = D[1], ox = ISL_RX + (k % cols) * ISL_RSW + (((ISL_RSW >> 1) - W - 2) >> 1) * 2, oy = Math.floor(k / cols) * ISL_RSH + 4;
     const X = function (u) { return (ox + u * 2) * 8; }, Y = function (v) { return (oy + v * 2) * 8; }; // a room tile's corner in world px (u: 0 left wall, 1..W floor; v: 0-2 back wall, 3..H+2 floor, H+3 front wall)
@@ -28,6 +28,7 @@ function islRooms(M) { // the room behind each door: walls, a doorway, furniture
     else { furn('rug', mid - 2, 3, 4, 2, false); furn('bed', 0, 0, 2, 3); furn('books', W - 4, 0, 2, 1); furn('plant', W - 1, 0, 1, 1); furn(p.sty === 'mansion' ? 'statue' : 'tv', mid - 1, 0, p.sty === 'mansion' ? 1 : 2, p.sty === 'mansion' ? 2 : 1); furn('table', mid + 2, 3, 2, 1); }
     p.room = k; M.rooms.push(R); }
   for (let i = 0; i < M.loot.length; i++) { const L = M.loot[i]; if (L.bi == null || M.props[L.bi].room == null) continue; const R = M.rooms[M.props[L.bi].room]; L.x = R.lx; L.y = R.ly; L.room = R.i; } // a building's item ball waits inside
+  cvRooms(M);
 }
 function islRoomCv(R) { // a room drawn once: floor, back wall, side and front walls with the doorway mat, furniture
   if (R.cv) return R.cv;
@@ -64,7 +65,7 @@ function islRoomCv(R) { // a room drawn once: floor, back wall, side and front w
   return (R.cv = c);
 }
 
-function islTerAt(M, x, y) { const cx = Math.floor(x / ISL_C), cy = Math.floor(y / ISL_C); return cx < 0 || cy < 0 || cx >= ISL_N || cy >= ISL_N ? TT.DEEP : M.ter[cy * ISL_N + cx]; }
+function islTerAt(M, x, y) { const cx = Math.floor(x / ISL_C), cy = Math.floor(y / ISL_C); if (cx >= ISL_RX && M.rter && cx < ISL_RX + ISL_RN && cy >= 0 && cy < ISL_RH) return M.rter[cy * ISL_RN + cx - ISL_RX]; return cx < 0 || cy < 0 || cx >= ISL_N || cy >= ISL_N ? TT.DEEP : M.ter[cy * ISL_N + cx]; } // (since 2.20.0 a cave has a ground of its own: rock, and pools; a house's floor is still DEEP, which nobody asks about)
 function islFree(M, x, y) { return !islSol(M, x - 6, y) && !islSol(M, x + 6, y) && !islSol(M, x, y - 3) && !islSol(M, x, y + 3); } // the feet are a flat 12x6 oval
 function islMove(M, e, dx, dy) { // slide along walls one axis at a time; returns true when something stopped us
   let hit = false; const ax = Math.abs(dx), ay = Math.abs(dy);
@@ -112,33 +113,33 @@ const NAV_S = 16, NAV_N = ISL_W / NAV_S, NAV_DX = [1, -1, 0, 0, 1, 1, -1, -1], N
 let navG = null, navF = null, navP = null, navSeen = null, navHeap = null, navId = 0;
 function islNavBuild(M) { const n = NAV_N, A = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i * NAV_S + 8, y = j * NAV_S + 8; A[j * n + i] = islFree(M, x, y) && islReach(M, x, y) ? (islTerAt(M, x, y) === TT.SHAL ? 2 : 1) : 0; } M.nav = A; } // (2: shallow water, walkable but slow)
 function islClear(M, x0, y0, x1, y1, dry) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6); for (let i = 1; i <= n; i++) { const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k; if (!islFree(M, x, y) || (dry && islTerAt(M, x, y) === TT.SHAL)) return false; } return true; } // a straight walk with no wall, tree or water on it (dry: and no wading, since 1.100.0)
-function islNavSnap(A, x, y) { // the grid node for a spot, or the nearest open one
-  const n = NAV_N, i = clamp(Math.floor(x / NAV_S), 0, n - 1), j = clamp(Math.floor(y / NAV_S), 0, n - 1); if (A[j * n + i]) return j * n + i;
-  for (let r = 1; r <= 3; r++) for (let oy = -r; oy <= r; oy++) for (let ox = -r; ox <= r; ox++) { if (Math.max(Math.abs(ox), Math.abs(oy)) !== r) continue; const a = i + ox, b = j + oy; if (a >= 0 && b >= 0 && a < n && b < n && A[b * n + a]) return b * n + a; }
+function islNavSnap(A, x, y, n, h) { // the grid node for a spot, or the nearest open one (n by h nodes)
+  const i = clamp(Math.floor(x / NAV_S), 0, n - 1), j = clamp(Math.floor(y / NAV_S), 0, h - 1); if (A[j * n + i]) return j * n + i;
+  for (let r = 1; r <= 3; r++) for (let oy = -r; oy <= r; oy++) for (let ox = -r; ox <= r; ox++) { if (Math.max(Math.abs(ox), Math.abs(oy)) !== r) continue; const a = i + ox, b = j + oy; if (a >= 0 && b >= 0 && a < n && b < h && A[b * n + a]) return b * n + a; }
   return -1;
 }
-function islPath(M, x0, y0, x1, y1, cap) { // the corners to walk through from (x0, y0) to (x1, y1); null when it is cut off or the search runs past cap nodes
-  const A = M.nav, n = NAV_N, s = islNavSnap(A, x0, y0), g = islNavSnap(A, x1, y1); if (s < 0 || g < 0) return null;
-  if (!navG) { navG = new Float32Array(n * n); navF = new Float32Array(n * n); navP = new Int32Array(n * n); navSeen = new Uint32Array(n * n); navHeap = new Int32Array(n * n * 2); }
+function islPath(M, x0, y0, x1, y1, cap, K) { // the corners to walk through from (x0, y0) to (x1, y1); null when it is cut off or the search runs past cap nodes; K: a cave's own grid (since 2.20.0: cvNav)
+  const A = K ? K.a : M.nav, n = K ? K.w : NAV_N, nh = K ? K.h : NAV_N, KX = K ? K.x : 0, KY = K ? K.y : 0, s = islNavSnap(A, x0 - KX, y0 - KY, n, nh), g = islNavSnap(A, x1 - KX, y1 - KY, n, nh); if (s < 0 || g < 0) return null;
+  if (!navG) { const N2 = NAV_N * NAV_N; navG = new Float32Array(N2); navF = new Float32Array(N2); navP = new Int32Array(N2); navSeen = new Uint32Array(N2); navHeap = new Int32Array(N2 * 2); }
   const op = 2 * ++navId, cl = op + 1, gx = g % n, gy = (g / n) | 0; let hn = 0, it = 0, found = s === g;
   const hOf = function (c) { const dx = Math.abs(c % n - gx), dy = Math.abs(((c / n) | 0) - gy); return dx > dy ? dx + 0.4142 * dy : dy + 0.4142 * dx; };
   const push = function (c) { let k = hn++; navHeap[k] = c; while (k > 0) { const p = (k - 1) >> 1; if (navF[navHeap[p]] <= navF[c]) break; navHeap[k] = navHeap[p]; navHeap[p] = c; k = p; } };
   const pop = function () { const top = navHeap[0], last = navHeap[--hn]; if (hn > 0) { navHeap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < hn && navF[navHeap[l]] < navF[navHeap[m]]) m = l; if (r < hn && navF[navHeap[r]] < navF[navHeap[m]]) m = r; if (m === k) break; const tmp = navHeap[k]; navHeap[k] = navHeap[m]; navHeap[m] = tmp; k = m; } } return top; };
   navSeen[s] = op; navG[s] = 0; navF[s] = hOf(s); navP[s] = -1; push(s);
-  while (!found && hn > 0 && it++ < cap && hn < n * n * 2 - 8) { const c = pop(); if (navSeen[c] === cl) continue; navSeen[c] = cl; if (c === g) { found = true; break; }
+  while (!found && hn > 0 && it++ < cap && hn < NAV_N * NAV_N * 2 - 8) { const c = pop(); if (navSeen[c] === cl) continue; navSeen[c] = cl; if (c === g) { found = true; break; }
     const cx = c % n, cy = (c / n) | 0;
-    for (let k = 0; k < 8; k++) { const ox = NAV_DX[k], oy = NAV_DY[k], x = cx + ox, y = cy + oy; if (x < 0 || y < 0 || x >= n || y >= n) continue; const q = y * n + x; if (!A[q] || navSeen[q] === cl) continue;
+    for (let k = 0; k < 8; k++) { const ox = NAV_DX[k], oy = NAV_DY[k], x = cx + ox, y = cy + oy; if (x < 0 || y < 0 || x >= n || y >= nh) continue; const q = y * n + x; if (!A[q] || navSeen[q] === cl) continue;
       if (ox && oy && (!A[cy * n + x] || !A[y * n + cx])) continue; // never cut a corner
       const ng = navG[c] + (ox && oy ? 1.4142 : 1) * (A[q] === 2 ? 1.6 : 1); if (navSeen[q] === op && ng >= navG[q]) continue; // (wading is slow: round the shallows when that is about as short)
       navSeen[q] = op; navG[q] = ng; navF[q] = ng + hOf(q) * 1.05; navP[q] = c; push(q); } }
   if (!found) return null;
-  const pts = []; if (s !== g) for (let c = g; c >= 0 && c !== s; c = navP[c]) pts.push({ x: (c % n) * NAV_S + 8, y: ((c / n) | 0) * NAV_S + 8, wet: A[c] === 2 }); pts.reverse(); pts.push({ x: x1, y: y1, wet: islTerAt(M, x1, y1) === TT.SHAL }); // (ending on the spot itself)
+  const pts = []; if (s !== g) for (let c = g; c >= 0 && c !== s; c = navP[c]) pts.push({ x: KX + (c % n) * NAV_S + 8, y: KY + ((c / n) | 0) * NAV_S + 8, wet: A[c] === 2 }); pts.reverse(); pts.push({ x: x1, y: y1, wet: islTerAt(M, x1, y1) === TT.SHAL }); // (ending on the spot itself)
   const wc = [0]; for (let k = 0; k < pts.length; k++) wc.push(wc[k] + (pts[k].wet ? 1 : 0)); // (how many of the path's points so far are in the shallows)
   const out = []; let ax = x0, ay = y0, i = -1, aw = islTerAt(M, x0, y0) === TT.SHAL; // string-pull: from each corner, on to the farthest one still in plain sight (since 1.100.0 across the shallows only where the path itself wades, so the search's choice to go round them stands)
   while (i < pts.length - 1) { let j = Math.min(pts.length - 1, i + 24); while (j > i + 1 && !islClear(M, ax, ay, pts[j].x, pts[j].y, !aw && wc[j + 1] === wc[i + 1])) j--; const q = pts[j]; q.wade = aw || wc[j + 1] > wc[i + 1]; out.push(q); ax = q.x; ay = q.y; aw = q.wet; i = j; }
   return out;
 }
-function islReach(M, x, y) { if (!M.reach) return true; const cx = Math.floor(x / 8), cy = Math.floor(y / 8); return cx >= 0 && cy >= 0 && cx < ISL_N && cy < ISL_N && M.reach[cy * ISL_N + cx] < 65535; }
+function islReach(M, x, y) { if (!M.reach) return true; const cx = Math.floor(x / 8), cy = Math.floor(y / 8); if (cx >= ISL_RX) return islTerAt(M, x, y) !== TT.DEEP; return cx >= 0 && cy >= 0 && cx < ISL_N && cy < ISL_N && M.reach[cy * ISL_N + cx] < 65535; } // (in a cave everything can be reached: cvShape sees to it)
 function islBakeChunk(M, ci, cj) { // one 512 px chunk of ground, a texel to 2 world px
   const c = document.createElement('canvas'); c.width = c.height = ISL_CB; const g = c.getContext('2d'); g.putImageData(islPaint(M, ci * ISL_CH, cj * ISL_CH, ISL_CB).im, 0, 0);
   return { c: c, art: true }; // (art: nothing here waits for the atlas any more)

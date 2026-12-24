@@ -164,6 +164,7 @@ function islWaterAt(M, wx, wy) { // (the reactive water's mask on the island) 0 
   return t === TT.DEEP ? 1 : t === TT.SHAL ? 2 : 0;
 }
 function islSinkPx(M, x, y, max) { // how far a body standing here sinks into the water (px): deeper the further out from the beach, max at the drop-off
+  if (x > ISL_W) return islTerAt(M, x, y) !== TT.SHAL ? 0 : islTerAt(M, x - 9, y) === TT.ROCK || islTerAt(M, x + 9, y) === TT.ROCK || islTerAt(M, x, y - 9) === TT.ROCK || islTerAt(M, x, y + 9) === TT.ROCK ? Math.round(max * 0.3) : Math.round(max * 0.62); // (a cave's pool: up to the knees)
   const cx = Math.floor(x / ISL_C), cy = Math.floor(y / ISL_C); if (!M.wet || cx < 0 || cy < 0 || cx >= ISL_N || cy >= ISL_N) return 0; const i = cy * ISL_N + cx;
   return M.ter[i] > TT.SHAL ? 0 : Math.round(M.wet[i] / 4 * max);
 }

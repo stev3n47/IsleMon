@@ -11,9 +11,9 @@ function brLootRoll(tier, kind) { // what an item ball holds: one roll per tier 
 function brLootInit(B) { // item balls at the island's loot spots (nudged off anything solid), and a few more out in the long grass
   const M = B.map, R = Math.random; B.loot = [];
   for (let i = 0; i < M.loot.length; i++) { const L = M.loot[i]; let x = L.x, y = L.y; if (L.room == null && !islFree(M, x, y)) { const q = islLand(M, R, x, y, 40, 30); if (!q) continue; x = q.x; y = q.y; }
-    B.loot.push({ x: x, y: y, tier: L.tier, kind: L.kind || (L.town >= 0 ? 'plaza' : 'wild'), items: null, ph: R() * 6.28, room: L.room != null ? M.rooms[L.room] : null, guise: L.room == null && L.kind !== 'drop' && R() < 0.055 && B.wk > 0 }); } // the odd item ball is a Voltorb in disguise (indoors is safe)
+    B.loot.push({ x: x, y: y, tier: L.tier, kind: L.kind || (L.town >= 0 ? 'plaza' : 'wild'), items: null, ph: R() * 6.28, room: L.room != null ? M.rooms[L.room] : null, trove: L.trove || null, guise: L.room == null && L.kind !== 'drop' && R() < 0.055 && B.wk > 0 }); } // the odd item ball is a Voltorb in disguise (indoors is safe)
   for (let k = 0; k < 72 && B.hab.long.length; k++) { const c = B.hab.long[Math.floor(R() * B.hab.long.length)]; B.loot.push({ x: (c % ISL_N) * 8 + 4, y: Math.floor(c / ISL_N) * 8 + 4, tier: R() < 0.12 ? 2 : R() < 0.35 ? 1 : 0, kind: 'wild', items: null, ph: R() * 6.28 }); }
-  for (let i = 0; i < B.loot.length; i++) B.loot[i].roll = brLootRoll(B.loot[i].tier, B.loot[i].kind); // what is in each, known to nobody until it is opened (since 1.120.0 it is rolled here, not when you open it, so the match's number decides it)
+  for (let i = 0; i < B.loot.length; i++) B.loot[i].roll = B.loot[i].trove ? Object.assign({}, B.loot[i].trove) : brLootRoll(B.loot[i].tier, B.loot[i].kind); // what is in each, known to nobody until it is opened (since 1.120.0 it is rolled here, not when you open it, so the match's number decides it)
 }
 function brFullList(t, items) { const L = []; for (const id in items) if (BR_IT[id]) L.push(BR_IT[id][0] + ' ' + (t.bag[id] || 0) + '/' + (BR_CAP[id] || 5)); return L.slice(0, 2).join(', ') + (L.length > 2 ? ', …' : ''); } // 'Potion 5/5, Poké Ball 15/15'
 function brMakeRoom(B, t, items) { // (since 1.49.0) your bag is full of a medicine or a drink this item ball holds: use one where it really helps, so the new one fits
