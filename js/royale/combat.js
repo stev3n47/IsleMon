@@ -284,13 +284,13 @@ function brOutSay(B, t, src, storm, L) { // that t is out, and by whom, in the f
   hwOut(B, t, src, storm); const who = src && src !== t ? brName(src) : null, asN = L.length ? ' (assist: ' + L.map(brName).join(', ') + ')' : '';
   B.feed.push({ msg: storm ? (t.self ? 'The storm got you' : brName(t) + ' lost to the storm') + asN : t.self ? (who ? who + ' eliminated you' : 'You were eliminated') + asN : (who ? who + ' eliminated ' + brName(t) : brName(t) + ' was eliminated') + asN, col: t.self ? '#ff6060' : storm ? '#c98fff' : src && src.self ? '#ffd23f' : '#8fd0ff', life: 240, dex: t.dex }); if (t.tm) brTeamSay(B, t);
 }
+function brHelped(B, t, src) { // who shares the credit for t: anyone who hurt it in the last 15 s, a hit or their poison
+  const L = []; if (!t.hurtBy && !t.dotBy) return L; const HB = Object.assign({}, t.dotBy || {}); if (t.hurtBy) for (const k in t.hurtBy) HB[k] = Math.max(HB[k] === undefined ? -1e9 : HB[k], t.hurtBy[k]); for (const k in HB) { const o = B.tr[+k]; if (o && o !== src && o !== t && o.alive && B.t - HB[k] < 900) L.push(o); } return L; }
+function brKOd(B, t, src) { if (!src || src === t) return; src.kills = (src.kills || 0) + 1; if (src.poke) { const n = brXpFor(t.poke ? t.poke.lv : 10, src.poke.lv) * 1.25; brXp(B, src, n); brTeamXp(B, src, n); } } // a KO for whoever did it, and the experience (since 1.68.0: was twice)
 function brElim(B, t, src, storm) { // storm: lost to the storm (since 1.99.0 that comes here too)
-  if (t.self) { B.wp = null; brBuzz(450, 1, 0.7); } // (since 1.50.0) your waypoint goes when you are out
+  if (agMay(B, t)) { agTake(B, t, src, storm); return; } /* (since 2.26.0, in a room: not out yet, the airship comes back for them) */ if (t.self) { B.wp = null; brBuzz(450, 1, 0.7); } // (since 1.50.0) your waypoint goes when you are out
   t.hp = 0; t.alive = false; t.elimT = 45; t.rollT = 0; t.ride = null; if (t.poke) { t.poke.cast = null; t.poke.act = null; t.poke.z = 0; }
-  const L = [];
-  if (t.hurtBy || t.dotBy) { const HB = Object.assign({}, t.dotBy || {}); if (t.hurtBy) for (const k in t.hurtBy) HB[k] = Math.max(HB[k] === undefined ? -1e9 : HB[k], t.hurtBy[k]); for (const k in HB) { const o = B.tr[+k]; if (o && o !== src && o.alive && B.t - HB[k] < 900) L.push(o); } } // anyone who hurt them in the last 15 s, a hit or their poison, shares the credit
-  brOutSay(B, t, src, storm, L);
-  if (src && src !== t) { src.kills = (src.kills || 0) + 1; if (src.poke) { const n = brXpFor(t.poke ? t.poke.lv : 10, src.poke.lv) * 1.25; brXp(B, src, n); brTeamXp(B, src, n); } } // (since 1.68.0: was twice)
+  const L = brHelped(B, t, src); brOutSay(B, t, src, storm, L); brKOd(B, t, src);
   if (B.rv) rvOut(B, t, src); const it = brGone(B, t, src); if (RN) rnElim(B, t, src, storm, L, it); if (t.tm && (!RN || RN.host)) brTeamOut(B, t);
   if (brNear(B, t.x, t.y)) sfx('ko'); feelOut(B, t, true);
 }

@@ -50,11 +50,13 @@ function brRecord(B) { // your Royale record, kept in this browser: played, wins
   B.rec = { best: !R.n || B.place < R.best, first: !R.n, place: B.place };
   R.n++; if (B.place === 1) R.w++; if (!R.best || B.place < R.best) R.best = B.place; R.k += me.kills || 0; R.c += me.caught || 0; brDayDone(B); ldDone(B); rvDone(B); fmKeep(B); save(); brgoSub(); if (RN && ROOM) { ROOM.rec = [ROOM.got, B.rec]; rmKeep(); }
 }
-function brGone(B, t, src) { // a trainer is out: their bag falls where they stood, and your result is fixed
+function brBagOut(t) { // what falls when a trainer goes down: everything they had
   for (let i = 0; i < t.party.length; i++) { const p = t.party[i]; if (p.held) { t.bag[p.held] = (t.bag[p.held] || 0) + 1; p.held = null; } } // what its Pokemon held falls with the bag
-  let n = 0; const it = {}; for (const id in t.bag) if (t.bag[id] > 0) { it[id] = t.bag[id]; n++; } t.bag = {};
-  it.potion = (it.potion || 0) + 1; if (Math.random() < 0.3) it.revive = (it.revive || 0) + 1; n++; // since 1.42.0 a fallen trainer's bag always has some medicine (the bots had used theirs: 8 test matches left 1 Potion and no Revives in all their bags)
-  if (n && (!RN || RN.host)) brDrop(B, { x: t.x, y: t.y, tier: 2, kind: 'drop', items: it, drop: true, ph: Math.random() * 6.28, room: t.room || null });
+  const it = {}; for (const id in t.bag) if (t.bag[id] > 0) it[id] = t.bag[id]; t.bag = {};
+  it.potion = (it.potion || 0) + 1; if (Math.random() < 0.3) it.revive = (it.revive || 0) + 1; // since 1.42.0 a fallen trainer's bag always has some medicine (the bots had used theirs: 8 test matches left 1 Potion and no Revives in all their bags)
+  return it; }
+function brGone(B, t, src) { // a trainer is out: their bag falls where they stood, and your result is fixed
+  const it = brBagOut(t); if (!RN || RN.host) brDrop(B, { x: t.x, y: t.y, tier: 2, kind: 'drop', items: it, drop: true, ph: Math.random() * 6.28, room: t.room || null });
   t.outAt = B.t;
   if (t.self) { let ahead = 0; for (let i = 0; i < B.others.length; i++) if (B.others[i].alive || B.others[i].outAt === B.t) ahead++; B.place = t.tm ? brTeamPlc(B, t) : ahead + 1; B.outT = B.t; B.banner = null; const m = brMate(B, t); B.spec = m && m.alive ? m : src && !src.wild && src.alive ? src : null; B.outBy = src && src !== t && !src.wild ? brName(src) : null; if (!RN || RN.host) brRecord(B); }
   if (B.spec === t) B.spec = src && !src.wild && src.alive ? src : B.specOn ? t : null; // watching: the one who beat them, or (since 1.95.0) the next in the roster after them (brStep moves on)
@@ -80,15 +82,15 @@ function brShipInit(B) { // a straight run over the island from sea to sea; ever
 function brJump(B, t) { const S = B.ship; t.sky = 2; t.fT = 0; t.x = S.x + (Math.random() - 0.5) * 30; t.y = S.y + (Math.random() - 0.5) * 20; t.z = BR_SHIP_Z; if (t.self) { if (B.mgr) brMgrClose(B); /* (the map: from here on you steer) */ sfx('fall'); B.feed.push({ msg: 'Jump! Steer to where you want to land', col: '#9fe0ff', life: 180 }); } }
 function brLand(B, t) { // touch down on dry land (nudged off water and walls), with your Pokemon popping out beside you
   const M = B.map; if (!islFree(M, t.x, t.y) || !islReach(M, t.x, t.y) || islTerAt(M, t.x, t.y) === TT.BRIDGE) { const q = islLand(M, Math.random, t.x, t.y, 160, 120) || islLand(M, Math.random, t.x, t.y, 600, 200) || islLand(M, Math.random); if (q) { t.x = q.x; t.y = q.y; } }
-  const H = t.hop; t.hop = null; if (H) t.shieldT = Math.max(t.shieldT || 0, B.t + 60); // off a sky taxi (since 1.121.0): a second's safety, and no new beginner's half minute
+  const H = t.hop; t.hop = null; if (H || t.agN) t.shieldT = Math.max(t.shieldT || 0, B.t + (H ? 60 : 180)); /* (back in by airship: three seconds) */ // off a sky taxi (since 1.121.0): a second's safety, and no new beginner's half minute
   t.sky = 0; t.z = 0; t.vx = t.vy = 0; t.destX = t.x; t.destY = t.y; t.holdT = 30; t.landT = H ? H.landT : B.t; B.all.push(t);
   const P = t.poke; if (P) { P.x = t.x + 18; P.y = t.y + 2; if (!islFree(M, P.x, P.y)) { P.x = t.x; P.y = t.y + 2; } if (brNear(B, P.x, P.y)) { if (H) brBallPuff(P); else pfxPlay('spawn/poof', P.x, P.y + 2); } }
   if (brNear(B, t.x, t.y)) { feelLand(B, t); emit('dust', t.x, t.y, 2, 8, { spd: 1.2, life: 18, s: 4 }); gsAdd(t.x, t.y, 70, 3); if (t.self) { sfx('land'); B.shake = Math.min(12, B.shake + 5); brBuzz(120, 0.5, 0.2); } }
-  if (t.self) { $('battle').classList.remove('brsky'); hc.brMon = -1; if (H) return; brTip(B, 'Walk over the glowing item balls to fill your bag'); brTip(B, brKey(B, 'Press N or click the minimap for the big map: click it to set a waypoint', 'Press right on the D-pad for the big map: X or Y sets a waypoint', 'Tap the minimap for the big map: tap it to set a waypoint'), false, 'map'); }
+  if (t.self) { $('battle').classList.remove('brsky'); hc.brMon = -1; if (H || t.agN) return; brTip(B, 'Walk over the glowing item balls to fill your bag'); brTip(B, brKey(B, 'Press N or click the minimap for the big map: click it to set a waypoint', 'Press right on the D-pad for the big map: X or Y sets a waypoint', 'Tap the minimap for the big map: tap it to set a waypoint'), false, 'map'); }
 }
 function brSkyStep(B, inp) { // the ship flies on; people jump (bots at their spot, you when you press), fall and steer
   const S = B.ship; if (S && S.t < S.T + 300) { S.t++; const k = S.t / S.T; S.x = S.x0 + (S.x1 - S.x0) * k; S.y = S.y0 + (S.y1 - S.y0) * k; } // on past the coast once everyone is off
-  for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (!t.sky || t.sky === 3 || t.net) continue; if (t.tm && !t.hum) brTeamFall(B, t);
+  for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (!t.sky || t.sky === 3 || t.net) continue; if (t.sky === 1 && t.agN) { agSky(B, t, inp); continue; } /* (since 2.26.0: a second chance) */ if (t.tm && !t.hum) brTeamFall(B, t);
     if (t.sky === 1) { t.x = S.x; t.y = S.y;
       const go = t.self ? (inp.roll && B.t - B.t0 > 20) || S.t >= (S.jumpBy || S.T) : S.t >= t.dropAt || S.t >= (S.jumpBy || S.T); if (go) brJump(B, t); continue; } // (a second tap on the starter card is not a jump)
     t.fT++; const k = t.fT / BR_FALL_T; t.z = BR_SHIP_Z * Math.max(0, 1 - k) * (1 - k * 0.2);

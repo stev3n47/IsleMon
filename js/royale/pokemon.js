@@ -4,7 +4,7 @@
 // Tab or I opens it (or the ball beside your party HUD); the match waits while it is open. The pen holds up to BR_PEN catches made
 // while your party is full. Since 1.42.0 SWAP (X) trades a pen Pokemon for a party one (or moves one to a free slot), a released one
 // goes back to the wild, and a whole party down with a fighter in the pen is never stuck. Items used here need no wait between them.
-function brMgrOpen(B, tab) { const s = B.self, map = tab === 'map'; if (((!s.alive || B.won || s.sky) && !map) || (B.ph !== 'play' && !(map && B.ph === 'ship')) || paused || B.mgr || (RN && RN.over)) return; // tab: 'mon' (your Pokemon), 'bag' (since 1.48.0) or 'map' (since 1.49.0; on the airship and the drop too)
+function brMgrOpen(B, tab) { const s = B.self, map = tab === 'map'; if (((!s.alive || B.won || s.sky) && !map) || (B.ph !== 'play' && !(map && B.ph === 'ship')) || paused || B.mgr || agWait(B) || (RN && RN.over)) return; // tab: 'mon' (your Pokemon), 'bag' (since 1.48.0) or 'map' (since 1.49.0; on the airship and the drop too)
   held.up = held.dn = held.lf = held.rt = 0; held.basic = false; held.brCmd = null; held.moveT = 0; held.dodgeT = 0; held.basicT = 0; brAimReset();
   B.mgr = { tab: tab === 'bag' || map ? tab : 'mon', sel: Math.max(0, s.party.indexOf(s.poke)), rel: null, swap: null, msg: null, pg: 0, last: null, pk: 0, it: null, itJ: 0 }; if (!map) brLearnBack(B, s); sfx('pick'); (B.used = B.used || {})[B.mgr.tab] = B.t + 1; // (a tip about a screen you have opened is dropped)
   if (RN && !B.onTold) { B.onTold = true; brMgrMsg(B, 'The match goes on while this is open', '#ffd23f'); } if (B.mgr.tab === 'bag') { brBagFix(B, true); return; } if (map) return;

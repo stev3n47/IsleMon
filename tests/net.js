@@ -19,13 +19,15 @@ const NAMES = ['Ann', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay', 'Gus', 'Hal'];
 // abil: from that second on the three of them strike at each other up close, one with Rough Skin, one with Flame Body and one with Static: what comes back at whoever struck is for their own machine to do, and everyone must see it (since 2.22.0)
 // fish: from that second on the three of them stand at one shore after another and fish there, and throw balls at what they land. All must know of the same lines in the water and the same shadows gone (since 2.23.0)
 // same: at each of these seconds everyone's Pokémon and a few rivals' faint and the next one comes out in the same step, with just as much HP: everyone must see it standing (since 2.23.0)
+// down: [[who, second]]: at that second this player is knocked out by the nearest rival, on the machine that decides about it. The first time the airship brings everyone back, the second time they are out (since 2.26.0)
+// watch: [[from second, cut from, cut to, 1 for a page loaded again]]: someone who is not in the match comes to watch it then, and looks at another trainer every eight seconds. They must see what the host has where they look (since 2.26.0)
 // cut, reload, freeze: [[who, from second, to second]]; leave: [[who, second]]. 0 is the host
 const GAMES = {
   start: { seed: 51, people: 4, secs: 120, hunt: 1, cut: [[1, 30, 42]], reload: [[2, 60, 64]], freeze: [[3, 80, 92]] },
   reload: { seed: 57, people: 3, rule: { at: 'half' }, secs: 200, hunt: 2, reload: [[1, 30, 33], [2, 60, 63], [1, 100, 104], [2, 150, 152]] },
   eight: { seed: 59, people: 8, rule: { at: 'half' }, secs: 75, hunt: 1, cut: [[4, 20, 35]], reload: [[5, 40, 43]] },
   cuts: { seed: 53, people: 4, rule: { at: 'half' }, secs: 120, hunt: 1, cut: [[1, 15, 16], [1, 40, 41], [2, 60, 61.5], [3, 80, 110]], leave: [[2, 100]] },
-  end: { seed: 55, people: 2, rule: { at: 'final' }, secs: 300, hunt: 2, cut: [[1, 40, 55]] },
+  end: { seed: 55, people: 2, rule: { at: 'final' }, secs: 300, hunt: 2, cut: [[1, 40, 55]], watch: [[30]] },
   pairs: { seed: 61, people: 4, rule: { at: 'quick', team: '2' }, secs: 110, hunt: 1, cut: [[1, 20, 32]], reload: [[2, 50, 53]], leave: [[3, 90]] },
   raids: { seed: 67, people: 3, rule: { at: 'half' }, secs: 100, raid: [[382, 12], [40448, 34], [487, 56], [445, 78]], cut: [[1, 62, 66]] },
   gyms: { seed: 71, people: 3, rule: { at: 'half' }, secs: 85, gym: 8, cut: [[1, 40, 43]], reload: [[2, 60, 63]] },
@@ -33,6 +35,8 @@ const GAMES = {
   house: { seed: 79, people: 3, rule: { at: 'half' }, secs: 55, house: 8, cut: [[1, 24, 28]], reload: [[2, 38, 41]] },
   abilities: { seed: 83, people: 3, rule: { at: 'half' }, secs: 50, abil: 6, cut: [[1, 20, 23]], reload: [[2, 34, 37]] },
   fishing: { seed: 89, people: 3, rule: { at: 'half' }, secs: 90, fish: 6, cut: [[1, 34, 38]], reload: [[2, 56, 59]] },
+  again: { seed: 101, people: 4, rule: { at: 'land' }, secs: 105, hunt: 1, down: [[0, 12], [1, 16], [2, 30], [3, 50.6], [1, 74], [0, 80]], cut: [[1, 20, 27], [3, 50.5, 56]], reload: [[2, 32, 35]] },
+  watch: { seed: 103, people: 3, secs: 125, hunt: 1, watch: [[10, 34, 40], [70, 96, 99, 1]], cut: [[1, 60, 66]], leave: [[2, 85]] },
   swaps: { seed: 97, people: 3, rule: { at: 'half' }, secs: 40, same: [14, 22, 30] },
   duo: { seed: 63, people: 3, rule: { at: 'final', team: '2', foes: 11 }, secs: 300, hunt: 1, cut: [[1, 30, 38]] }
 };
@@ -74,17 +78,20 @@ const ABIL = `globalThis.ABN = { did: {}, saw: 0 }; const abDo0 = abDo, abShow0 
 const SWAPS = `globalThis.SMOF = function (n) { const B = BR; return RN.host ? [B.self].concat(B.nt.slice(n, n + 5)) : [B.self]; }; globalThis.SMSET = function (n) { const B = BR; SMOF(n).forEach(function (t) { if (!t.alive) return; rnUnride(B, t); t.sky = 0; if (t.room) brWarp(B, t, t.room, false); t.hp = t.mhp; t.think = 1e9; t.shieldT = B.t + 1e4; t.party = [brMon(54, 22, t.x + 20, t.y), brMon(54, 22, t.x + 20, t.y)]; t.poke = t.party[0]; t.act = 0; }); };
   globalThis.SMGO = function (n) { const B = BR; SMOF(n).forEach(function (t) { if (!t.alive) return; const j = t.party.findIndex(function (P) { return P !== t.poke && P.hp > 0; }); t.party.forEach(function (P) { P.hp = P.mhp; }); brFaint(B, t, null); brSwap(B, t, j, true); }); };`;
 
+// knocked out at once, by whoever is nearest: 'back' if the airship comes for them
+const DOWN = `globalThis.DOWN = function () { const B = BR, s = B.self; if (!s.alive || s.sky === 1) return 'not hit'; const o = B.others.filter(function (q) { return q.alive && !q.sky && !brOwn(q, s); }).sort(function (a, b) { return Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y); })[0]; s.hp = 0; brElim(B, s, o); return !s.alive ? 'out' : s.agD ? 'back' : '?'; };`;
+
 // What a copy knows, as it runs inside the game. Trainers: [in, x, y, sky, HP, room, dex, level, HP of it, most, its number, ride, KOs, a puppet?, x, y of it, just through a door?]
 const KNOWS = `globalThis.KNOWS = function () { const B = BR, W = {}, L = {}, Z = B.zone;
   const R = B.nt.map(function (t) { const P = t.poke; return [t.alive ? 1 : 0, t.sky ? 0 : t.x, t.sky ? 0 : t.y, t.sky, t.hp, t.room ? B.map.rooms.indexOf(t.room) : -1, P ? P.dex : 0, P ? P.lv : 0, P ? P.hp : 0, P ? P.mhp : 0, P ? P.no || 0 : 0,
-    t.hop ? 200 + t.hop.W.id : !t.ride ? 0 : t.ride.W ? 100 + t.ride.W.id : t.ride.k, t.kills || 0, t.net ? 1 : 0, P ? P.x : 0, P ? P.y : 0, t.warpT > 0 ? 1 : 0]; });
+    t.hop ? 200 + t.hop.W.id : !t.ride ? 0 : t.ride.W ? 100 + t.ride.W.id : t.ride.k, t.kills || 0, t.net ? 1 : 0, P ? P.x : 0, P ? P.y : 0, t.warpT > 0 ? 1 : 0, t.agN ? 1 : 0]; });
   const own = {}; RN.pc.forEach(function (c) { if (c.P) own[c.o.wid] = (own[c.o.wid] || 0) + c.v; });
   RN.W.forEach(function (w, id) { if (w.alive) W[id] = [w.x, w.y, w.poke.hp, w.poke.m.name, RN.host ? (w.hpL || []).map(function (q) { return q[1]; }) : own[id] || 0, lfOn(w), w.room ? B.map.rooms.indexOf(w.room) : -1]; }); for (const l of B.loot) L[l.id] = 1;
-  return JSON.stringify({ t: B.t - (RN.sk || 0), pick: B.ph === 'pick', R: R, W: W, L: L, Z: [Z.state, Z.phase, Z.r], M: B.mnts.map(function (m) { return [m.id, m.x, m.y, m.who ? m.who.ni : -1]; }), won: B.won ? 1 : 0, winner: B.winner ? B.winner.ni : -1, place: B.place, ws: !!B.wonSelf, ff: B.nt.some(function (t) { const m = brMate(B, t); return m && t.hurtBy && t.hurtBy[brIx(B, m)] > 0; }),
+  return JSON.stringify({ cam: [B.camX, B.camY], t: B.t - (RN.sk || 0), pick: B.ph === 'pick', R: R, W: W, L: L, Z: [Z.state, Z.phase, Z.r], M: B.mnts.map(function (m) { return [m.id, m.x, m.y, m.who ? m.who.ni : -1]; }), won: B.won ? 1 : 0, winner: B.winner ? B.winner.ni : -1, place: B.place, ws: !!B.wonSelf, ff: B.nt.some(function (t) { const m = brMate(B, t); return m && t.hurtBy && t.hurtBy[brIx(B, m)] > 0; }),
     ab: globalThis.ABN, hq: globalThis.HPQ, fiN: globalThis.FIL, fi: B.nt.map(function (t) { return t.fi ? 1 : 0; }).join(''), fs: B.fish.filter(function (f) { return f.n; }).map(function (f) { return f.i + ':' + f.n + ':' + f.base; }).join(' '), lost: !!RN.lost, errs: RN.errs || 0, ak: RN.host ? RN.peers.map(function (p) { return p ? p.ak : 0; }) : 0, open: RN.pc.length ? RN.pc[0].n : 0, future: B.nt.filter(function (t) { return t.fightT > B.t || t.nT > B.t; }).length, away: RN.host ? RN.peers.map(function (p) { return !!p && !!(p.away || p.off); }) : [], sg: (function () { const w = B.raid, A = w && sgNow(w); return [w && w.alive ? w.dex : 0, A ? A.s : '', w && w.openT > B.t ? 1 : 0, SEEN.join()]; })(), gy: B.gyms.map(function (G) { return [G.st === 'talk' || G.st === 'send' ? 'fight' : G.st, G.st === 'idle' || G.st === 'rest' ? 0 : G.n, G.st === 'won' && G.by ? G.by.ni : -1].join(' '); }), bdg: B.self.badges || 0, wx: wxNow(B), cl: cvLamps(B).map(function (q) { return q[1]; }).join(' '), cv: B.nt.filter(function (t) { return cvIn(t); }).length, fu: fuState(B).map(function (q) { return q.join(':'); }).join(' '), hs: B.nt.filter(function (t) { return t.room && t.room.kind === 'house'; }).length, team: B.self.party.map(function (p) { return p.m.name + ' ' + p.lv; }) }); };`;
 
 function play(name, log) {
-  const O = Object.assign({ rule: {}, cut: [], reload: [], freeze: [], leave: [], hunt: 0 }, GAMES[name]), n = O.people, t0 = Date.now(), G = [], lines = [], bad = {}, errs = [];
+  const O = Object.assign({ rule: {}, down: [], cut: [], reload: [], freeze: [], leave: [], watch: [], hunt: 0 }, GAMES[name]), n = O.people, t0 = Date.now(), G = [], lines = [], bad = {}, errs = [];
   let now = 1000, rs = O.seed * 7919 + 13, rm = O.seed * 104729 + 7, sent = 0, big = 0;
   const wobble = function () { rs = (rs * 48271) % 2147483647; return rs / 2147483647 * WOBBLE; };
   Math.random = function () { rm = (rm * 16807) % 2147483647; return (rm - 1) / 2147483646; }; // (all copies draw from this one: each gets numbers of its own, the same in every run)
@@ -99,9 +106,10 @@ function play(name, log) {
     return function (s) { if (c.down) return; sent += s.length; big = Math.max(big, s.length); c.due = Math.max(c.due, now + DELAY + wobble()); c.q.push([c.due, s]); };
   };
   const both = function (k, f) { lines.forEach(function (c) { if (c.a === k || c.b === k) f(c); }); }, out = [], back = [];
+  const WA = 64, eyes = O.watch.map(function (u) { return { at: u[0], cut: [u[1], u[2]], page: !!u[3] }; }), names = NAMES.slice(0, n), seat = function (k) { return k < n ? k : WA + k - n; }; // (copies past the players watch)
   const fresh = function (k) {
     const g = G[k] = load(); g.setNow(now); g.ctx.RULE = O.rule;
-    g.run(player((O.seed + k * 17) * 31 + 5, O.hunt === 2 || (O.hunt === 1 && k % 2 === 0), 200 + k * 260 + (O.seed % 5) * 80) + RAIDS + GYMS + CAVES + HOUSE + ABIL + FISH + SWAPS + KNOWS + (k ? '' : HPLOG) + 'brInput = function () { return globalThis.GYON ? GYPLAY(BR) : globalThis.CVON ? CVPLAY(BR) : globalThis.HSON ? HSPLAY(BR) : globalThis.ABON ? ABPLAY(BR) : globalThis.FION ? FIPLAY(BR) : PLAY(BR); }; RN = rnNew(' + k + ', ' + n + ', ' + JSON.stringify(NAMES.slice(0, n)) + ');');
+    g.run(player((O.seed + k * 17) * 31 + 5, O.hunt === 2 || (O.hunt === 1 && k % 2 === 0), 200 + k * 260 + (O.seed % 5) * 80) + RAIDS + GYMS + CAVES + HOUSE + ABIL + FISH + SWAPS + DOWN + KNOWS + (k ? '' : HPLOG) + 'brInput = function () { return globalThis.GYON ? GYPLAY(BR) : globalThis.CVON ? CVPLAY(BR) : globalThis.HSON ? HSPLAY(BR) : globalThis.ABON ? ABPLAY(BR) : globalThis.FION ? FIPLAY(BR) : ' + (k < n ? 'PLAY(BR)' : '{ mx: BR.t % 480 < 2 ? 1 : 0, my: 0, move: -1, roll: false, sneak: false, cmd: null, at: null }') + '; }; RN = rnNew(' + seat(k) + ', ' + n + ', ' + JSON.stringify(names) + ');' + (k < n ? '' : 'RN.wa = 1;'));
     return g;
   };
   const begin = function (g) { g.run('brSeedQ = ' + O.seed + '; brRuleQ = Object.assign({}, globalThis.RULE); brStart();'); };
@@ -111,6 +119,11 @@ function play(name, log) {
     if (k) { g.ctx.SEND = back[k]; g.run('RN.peers[0] = rnPeer(0, globalThis.SEND);'); } else for (let j = 1; j < n; j++) { g.ctx.SEND = out[j]; g.run('RN.peers[' + j + '] = rnPeer(' + j + ', globalThis.SEND);'); }
     begin(g); g.run('for (const p of RN.peers) if (p) p.last = performance.now();');
   }
+  // someone comes to watch: a place for them, and the match as it stands
+  const look = function (k, again) {
+    both(k, function (c) { c.down = false; }); if (!again) { out[k] = line(0, k); back[k] = line(k, 0); } const h = G[0]; h.setNow(now); h.ctx.SEND = out[k]; h.run(again ? 'rnRejoin(BR, ' + seat(k) + ', globalThis.SEND)' : 'RN.peers[' + seat(k) + '] = waSeat(rnPeer(' + seat(k) + ', globalThis.SEND))');
+    if (!again || eyes[k - n].page) { const g = fresh(k); g.run('RN.peers[0] = rnPeer(0, null);'); begin(g); } G[k].ctx.SEND = back[k]; G[k].run('rnRelink(BR, globalThis.SEND)');
+  };
   // the line is back: the host lets this seat in again, on a new page or the old one
   const rejoin = function (k, page) {
     both(k, function (c) { c.down = false; }); const h = G[0]; h.setNow(now); h.ctx.SEND = out[k]; h.run('rnRejoin(BR, ' + k + ', globalThis.SEND)');
@@ -120,14 +133,15 @@ function play(name, log) {
 
   // ----- the match -----
   const during = function (L, k, s, a, b) { return L.some(function (u) { return u[0] === k && s >= u[1] - (a || 0) && s < u[2] + (b || 0); }); };
-  const gone = []; let went = 0, over = 0, last = null, before = null;
+  const gone = [], hit = []; let went = 0, over = 0, last = null, before = null;
   for (let f = 1; f <= O.secs * 60 && errs.length < 20; f++) {
     now += 1000 / 60; const s = f / 60, at = function (x) { return Math.round(x * 60) === f; };
-    for (let k = 0; k < n; k++) {
+    eyes.forEach(function (u, j) { const k = n + j; if (at(u.at)) look(k); if (at(u.cut[0])) { both(k, function (c) { c.down = true; c.q = []; }); G[0].run('waHold(RN.peers[' + seat(k) + '])'); } if (at(u.cut[1])) look(k, true); });
+    for (let k = 0; k < G.length; k++) { if (!G[k]) continue;
       O.cut.concat(O.reload).forEach(function (u) { if (u[0] !== k) return; if (at(u[1])) both(k, function (c) { c.down = true; c.q = []; }); if (at(u[2])) rejoin(k, O.reload.indexOf(u) >= 0); });
       const g = G[k]; g.setNow(now); if (gone[k] || during(O.freeze, k, s) || (during(O.reload, k, s) && !O.reload.some(function (u) { return u[0] === k && at(u[2]); }))) continue;
-      lines.forEach(function (c) { if (c.b !== k) return; while (c.q.length && c.q[0][0] <= now) { g.ctx.MSG = c.q.shift()[1]; g.run('rnIn(RN.peers[' + c.a + '], globalThis.MSG)'); } });
-      if (f === 60 + k * 45) g.run(O.cave ? 'rnPick(BR, Math.max(0, BR.offer.findIndex(function (d) { return ' + (k === 1 ? '' : '!') + 'cvBright({ hp: 1, m: BYDEX[d] }); })))' : 'rnPick(BR, ' + (O.seed + k) % 6 + ')'); // (in the caves the first guest is the one with the light)
+      lines.forEach(function (c) { if (c.b !== k) return; while (c.q.length && c.q[0][0] <= now) { g.ctx.MSG = c.q.shift()[1]; g.run('rnIn(RN.peers[' + seat(c.a) + '], globalThis.MSG)'); } });
+      if (f === 60 + k * 45 && k < n) g.run(O.cave ? 'rnPick(BR, Math.max(0, BR.offer.findIndex(function (d) { return ' + (k === 1 ? '' : '!') + 'cvBright({ hp: 1, m: BYDEX[d] }); })))' : 'rnPick(BR, ' + (O.seed + k) % 6 + ')'); // (in the caves the first guest is the one with the light)
       if (O.leave.some(function (u) { return u[0] === k && at(u[1]); })) { g.run("rnTo(0, ['bye']); for (const p of RN.peers) if (p) { const ev = p.ev; p.ev = []; rnSend(p, [BR.t, 0, ev, [], []]); }"); gone[k] = true; continue; }
       try { g.run('BR.zoom = brZoom(BR.zk); rnFrame(1000 / 60);'); } catch (e) { errs.push('copy ' + k + ' at ' + s.toFixed(1) + ' s: ' + String(e.stack).split('\n').slice(0, 5).join(' | ')); }
     }
@@ -138,33 +152,34 @@ function play(name, log) {
     if (O.abil && s >= O.abil && f % 60 === 20) G.forEach(function (g, k) { if (!gone[k] && !during(O.reload, k, s, 0, 1) && !during(O.cut, k, s)) g.run('globalThis.ABON = 1; ABAT(' + k + ')'); });
     if (O.fish && s >= O.fish && f % 60 === 20) G.forEach(function (g, k) { if (!gone[k] && !during(O.reload, k, s, 0, 1) && !during(O.cut, k, s)) g.run('globalThis.FION = 1; FIAT(' + k + ')'); });
     (O.same || []).forEach(function (u) { if (at(u - 4)) G.forEach(function (g) { g.run('SMSET(' + n + ')'); }); if (at(u)) G.forEach(function (g) { g.run('SMGO(' + n + ')'); }); if (at(u + 1)) { const L = G.map(function (g) { return JSON.parse(g.run('JSON.stringify(BR.nt.slice(0, ' + (n + 5) + ').map(function (t) { return t.alive && t.poke ? Math.round(t.poke.hp) : -1; }))')); }); L[0].forEach(function (v, i) { if (v < 0) return; downs++; L.forEach(function (q, k) { const own = L[i < n ? i : 0][i]; if (own > 0 && q[i] <= 0) say('one just sent out', s, 'trainer ' + i + ' has ' + own + ' HP, ' + k + ' sees ' + q[i]); }); }); } });
+    O.down.forEach(function (u) { if (at(u[1]) && !gone[u[0]]) hit.push([u[0], s, G[u[0]].run('globalThis.DOWN()')]); });
     if (f % 60 === 42) G.forEach(function (g, k) { if (!gone[k]) g.run('globalThis.HPQ = BR.nt.map(function (t) { return [t.hp, t.poke ? t.poke.hp : 0]; })'); }); // (what everyone's HP was 0.3 s ago)
     if (f % 60) continue;
     const D = G.map(function (g, k) { return gone[k] ? null : JSON.parse(g.run('KNOWS()')); }); before = last; last = D; if (D[0].pick) continue; if (!went) went = s;
-    for (let k = 1; k < n; k++) if (D[k] && !D[k].lost && !during(O.freeze, k, s) && !during(O.cut.concat(O.reload), k, s, 0.5, 1.5) && !(O.raid || []).some(function (u) { return s >= u[1] && s < u[1] + 3; })) agree(D, k, s); // (everyone has just been carried to a raid: a moment for the word to get round)
-    if (log && s % 10 === 0) console.log(s + ' s: ' + D[0].R.filter(function (r) { return r[0]; }).length + ' in, ' + D.map(function (d, k) { return NAMES[k] + ' ' + (!d ? 'left' : d.R[k][0] ? Math.round(d.R[k][4]) + ' HP, ' + d.team.join(', ') : 'out, #' + d.place); }).join(' | '));
+    for (let k = 1; k < G.length; k++) if (D[k] && !(k >= n && (s < eyes[k - n].at + 1.5 || (s >= eyes[k - n].cut[0] - 0.5 && s < eyes[k - n].cut[1] + 1.5))) && !D[k].lost && !during(O.freeze, k, s) && !during(O.cut.concat(O.reload), k, s, 0.5, 1.5) && !(O.raid || []).some(function (u) { return s >= u[1] && s < u[1] + 3; })) agree(D, k, s); // (everyone has just been carried to a raid: a moment for the word to get round)
+    if (log && s % 10 === 0) console.log(s + ' s: ' + D[0].R.filter(function (r) { return r[0]; }).length + ' in, ' + D.map(function (d, k) { return k >= n ? 'a watcher over ' + d.cam.map(Math.round) : NAMES[k] + ' ' + (!d ? 'left' : d.R[k][0] ? Math.round(d.R[k][4]) + ' HP, ' + d.team.join(', ') : 'out, #' + d.place); }).join(' | '));
     if (!over && D.every(function (d) { return !d || d.won; })) over = s; if (over && s > over + 2) break;
   }
 
   // copy k and the ones that decide
   function agree(D, k, s) {
-    const H = D[0], d = D[k]; if (d.pick) { say('still choosing a partner', s, k); return; }
-    if (Math.abs(d.t - H.t) > 25) say('the clock', s, k); if (d.future) say('something lies in the future', s, k); if (d.open && before && before[0].ak[k] >= d.open) say('hits the host has long dealt with', s, k);
+    const H = D[0], d = D[k], me = k < n && d.R[k][0] ? d.R[k] : [0, d.cam[0], d.cam[1], 0, 0, -1]; if (d.pick) { say('still choosing a partner', s, k); return; }
+    if (Math.abs(d.t - H.t) > 25) say('the clock', s, k); if (d.future) say('something lies in the future', s, k); if (d.open && before && before[0].ak[seat(k)] >= d.open) say('hits the host has long dealt with', s, k);
     for (let i = 0; i < H.R.length; i++) {
       const theirs = i > 0 && i < n && D[i] && !D[i].lost && !H.away[i] && !during(O.freeze, i, s) && !during(O.cut.concat(O.reload), i, s, 0.5, 1.5) ? i : 0; // who decides about trainer i just now
-      if (i === k && H.away[k]) continue; // (a rival plays on for it)
+      if (i === k && k < n && H.away[k]) continue; // (a rival plays on for it)
       const a = D[theirs].R[i], b = theirs === k ? H.R[i] : d.R[i], key = i + '-' + (theirs === k ? 'host' : k), who = 'trainer ' + i + ' seen by ' + (theirs === k ? 0 : k); // its own trainer: what the host has of it
       if (stays(a[0] !== b[0], 'in' + key, 2)) say('who is still in', s, who); if (!a[0] || !b[0]) continue;
-      const sees = [3, 5, 6, 10, 11].map(function (q) { return b[q]; }).join(); if (saw[key] !== sees || a[16]) since['st' + key] = 0; saw[key] = sees; if (a[16]) since['at' + key] = since['pk' + key] = 0; // (it only counts while what they see stays the same: a swap, a take-off and a landing a second apart, each on its way for a tenth of a second, are not three seconds of one mistake; nor is someone who steps in and out of a door once a second, always seen just as the word of it is on its way)
-      if (stays([3, 5, 6, 10, 11].some(function (q) { return String(a[q]) !== String(b[q]); }), 'st' + key, 3)) say('what a trainer is doing', s, who + ': sky, room, kind, number, ride ' + sees + ', not ' + [3, 5, 6, 10, 11].map(function (q) { return a[q]; }));
-      const me = d.R[k], close = theirs === k || (!me[3] && Math.abs(a[1] - me[1]) < 1300 && Math.abs(a[2] - me[2]) < 1300); if (a[3] || b[3] || !close) continue; // (far away ones are told about once a second)
+      const sees = [3, 5, 6, 10, 11, 17].map(function (q) { return b[q]; }).join(); if (saw[key] !== sees || a[16]) since['st' + key] = 0; saw[key] = sees; if (a[16]) since['at' + key] = since['pk' + key] = 0; // (it only counts while what they see stays the same: a swap, a take-off and a landing a second apart, each on its way for a tenth of a second, are not three seconds of one mistake; nor is someone who steps in and out of a door once a second, always seen just as the word of it is on its way)
+      if (stays([3, 5, 6, 10, 11, 17].some(function (q) { return String(a[q]) !== String(b[q]); }), 'st' + key, 3)) say('what a trainer is doing', s, who + ': sky, room, kind, number, ride, second chance ' + sees + ', not ' + [3, 5, 6, 10, 11, 17].map(function (q) { return a[q]; }));
+      const close = theirs === k || (!me[3] && Math.abs(a[1] - me[1]) < 1300 && Math.abs(a[2] - me[2]) < 1300); if (a[3] || b[3] || !close) continue; // (far away ones are told about once a second)
       if (stays(Math.hypot(a[1] - b[1], a[2] - b[2]) > 110, 'at' + key, 2)) say('where a trainer is', s, who);
       const one = a[10] === b[10]; if (stays(one && a[6] && a[8] > 0 && b[8] > 0 && Math.hypot(a[14] - b[14], a[15] - b[15]) > 140, 'pk' + key, 2)) say('where a Pokémon is', s, who);
       const hp = saw['hp' + key]; saw['hp' + key] = [b[4], b[8]]; if (hp && (Math.abs(hp[0] - b[4]) > 12 || Math.abs(hp[1] - b[8]) > 45 || (hp[1] > 0) !== (b[8] > 0))) since['hp' + key] = 0; /* (the same here: three hits, each on its way as this looks, are not one mistake) */
       const aq = one && D[theirs].hq && D[theirs].hq[i]; if (aq && Math.abs(aq[0] - b[4]) <= 12 && Math.abs(aq[1] - b[8]) <= 45 && (aq[1] > 0) === (b[8] > 0)) since['hp' + key] = 0; /* (right a moment ago: a hit just now is on its way) */
       else if (stays(Math.abs(a[4] - b[4]) > 12 || (one && (Math.abs(a[8] - b[8]) > 45 || (a[8] > 0) !== (b[8] > 0))), 'hp' + key, 3)) say('HP', s, who);
     }
-    const me = d.R[k]; if (!me[3]) {
+    if (!me[3]) { // (someone who is out sees what their camera is over: until 2.26.0 this looked round the spot where they fell)
       Object.keys(H.W).forEach(function (id) {
         const w = H.W[id], q = d.W[id], key = k + '-' + id; if (w[6] !== me[5] || Math.abs(w[0] - me[1]) > 1300 || Math.abs(w[1] - me[2]) > 1300) { since['no' + key] = 0; return; } /* (since 2.24.0 only where the player is, and from anew each time: one who steps into a cave and out again every other second had it counted as one long wait for what lives in there) */ if (q && q[5]) busy++; if (stays(!!q && w[5] !== q[5], 'lf' + key, 4)) say('what a wild Pokémon is up to', s, w[3] + ' for ' + k + ': ' + q[5] + ', not ' + w[5]); /* (since 2.15.0) */
         if (stays(!q, 'no' + key, 2)) say('a wild Pokémon is missing', s, w[3] + ' for ' + k); if (!q) return;
@@ -187,6 +202,7 @@ function play(name, log) {
   if (over) { const w = last.filter(Boolean).map(function (d) { return d.winner; }); if (w.some(function (x) { return x !== w[0]; })) say('who won', over, w.join()); } else if (O.rule.at === 'final') say('no winner', O.secs, 'everyone');
   if (O.rule.team) last.forEach(function (d, k) { // in teams: partners never hurt each other, and share the place and the win
     const m = last[k ^ 1]; if (d && d.ff) say('a partner that was hurt', O.secs, k); if (over && d && m && (d.ws !== m.ws || (d.place !== m.place && !gone[k] && !gone[k ^ 1]))) say("the team's place", over, k + ': #' + d.place + ' and #' + m.place); if (over && d && d.ws !== (last[0].winner >> 1 === k >> 1)) say('whose win it is', over, k); });
+  hit.forEach(function (h, i) { const again = hit.slice(0, i).some(function (q) { return q[0] === h[0] && q[2] === 'back'; }); if (h[2] !== (again ? 'out' : 'back')) say('a knock-out', h[1].toFixed(1), h[0] + ': ' + h[2]); }); if (hit.length !== O.down.length) say('knock-outs', O.secs, hit.length); if (log && hit.length) console.log('Knocked out: ' + hit.map(function (h) { return NAMES[h[0]] + ' at ' + h[1].toFixed(1) + ' ' + h[2]; }).join(', '));
   if (O.raid) { const n0 = last[0].sg[3].split(','); O.raid.forEach(function (u) { if (n0.indexOf(String(u[0] % 40000)) < 0) say('a raid that never used its own attack', O.secs, u[0]); }); last.forEach(function (d, k) { if (k && d && !O.cut.some(function (u) { return u[0] === k; }) && d.sg[3] !== last[0].sg[3]) say("the raids' own attacks", O.secs, k + ' saw ' + d.sg[3] + ', not ' + last[0].sg[3]); }); if (log) console.log('own attacks: ' + last.map(function (d) { return d ? d.sg[3] : ''; }).join(' | ')); }
   if (O.cave) { const lit = last[0].cl.split(' ').reduce(function (a, v) { for (; +v; v = v >> 1) a += v & 1; return a; }, 0); if (lit < 4) say('lamps lit', O.secs, lit); if (last.some(function (d) { return d && d.cv < 2; })) say('who is in the cave', O.secs, last.map(function (d) { return d && d.cv; }).join()); if (log) console.log('Lamps lit: ' + lit); }
   if (O.house) { const two = (last[0].fu.match(/2/g) || []).length; if (two < 6) say('broken furniture', O.secs, last[0].fu); if (log) console.log('Broken: ' + last[0].fu); }
@@ -196,7 +212,7 @@ function play(name, log) {
   if (O.gym) { const w = last[0].gy.filter(function (q) { return /^won/.test(q); }).length; if (w < 2) say('Gyms won', O.secs, last[0].gy.join()); const due = JSON.parse(G[0].run(`JSON.stringify(BR.nt.slice(0, ${n}).map(function (o) { return BR.gyms.filter(function (q) { let all = 0, top = 0; for (const j in q.hurt) { all += q.hurt[j]; top = Math.max(top, q.hurt[j]); } const h = q.hurt[BR.tr.indexOf(o)] || 0; return q.st === 'won' && h > 0 && (h === top || h >= all * 0.1); }).length; }))`)); /* (a tenth of the damage earns the badge; until 2.14.0 this took it that everybody always does that much) */ if (due.filter(Boolean).length < 2) say('who earned a badge', O.secs, due.join()); last.forEach(function (d, k) { if (d && !O.reload.some(function (u) { return u[0] === k; }) && d.bdg !== due[k]) say('a badge', O.secs, k + ' has ' + d.bdg + ', and not ' + due[k]); }); if (log) console.log('Gyms: ' + last.map(function (d) { return d ? d.gy.join() + ' / ' + d.bdg : ''; }).join(' | ')); }
   if (log) console.log('Wild Pokémon seen eating, drinking or playing by a guest: ' + busy); if (!busy) say('wild Pokémon with something to do', O.secs, 'a guest saw none');
   // how it went, which each machine notes for its own player: a trail, every catch and every knock-out, and an end if there was one (a page loaded again starts a new one, and what a rival caught for you while you were cut off is not in it)
-  G.forEach(function (g, k) { if (!last[k] || gone[k] || O.reload.some(function (u) { return u[0] === k; })) return; const w = g.run(`(function () { const B = BR, s = B.self, H = B.hw, n = function (k) { return H.e.filter(function (e) { return e.k === k; }).length; }; if (!H || H.p.length < 5) return 'no trail'; const out = !s.alive, win = !!(B.won && B.wonSelf), L = H.e[H.e.length - 1]; return (${O.cut.some(function (u) { return u[0] === k; })} ? n('catch') > (s.caught || 0) : n('catch') !== Math.min(s.caught || 0, HW_MAX)) ? n('catch') + ' catches of ' + s.caught : (${O.cut.some(function (u) { return u[0] === k; })} ? n('ko') > (s.kills || 0) : n('ko') !== (s.kills || 0)) ? n('ko') + ' KOs of ' + s.kills : !!H.end !== (out || win) ? 'its end' : (out || win) && !(hwOn(B) && hwTip(B).length > 20 && ['out', 'storm', 'win'].indexOf(L.k) >= 0) ? 'no tip, or ' + L.k + ' last' : win !== (L.k === 'win') ? 'the win' : ''; })()`); if (w) say('how it went', over || O.secs, k + ': ' + w); });
+  G.forEach(function (g, k) { if (!last[k] || gone[k] || k >= n || O.reload.some(function (u) { return u[0] === k; })) return; const w = g.run(`(function () { const B = BR, s = B.self, H = B.hw, n = function (k) { return H.e.filter(function (e) { return e.k === k; }).length; }; if (!H || H.p.length < 5) return 'no trail'; const out = !s.alive, win = !!(B.won && B.wonSelf), L = H.e[H.e.length - 1]; return (${O.cut.some(function (u) { return u[0] === k; })} ? n('catch') > (s.caught || 0) : n('catch') !== Math.min(s.caught || 0, HW_MAX)) ? n('catch') + ' catches of ' + s.caught : (${O.cut.some(function (u) { return u[0] === k; })} ? n('ko') > (s.kills || 0) : n('ko') !== (s.kills || 0)) ? n('ko') + ' KOs of ' + s.kills : !!H.end !== (out || win) ? 'its end' : (out || win) && !(hwOn(B) && hwTip(B).length > 20 && ['out', 'storm', 'win'].indexOf(L.k) >= 0) ? 'no tip, or ' + L.k + ' last' : win !== (L.k === 'win') ? 'the win' : ''; })()`); if (w) say('how it went', over || O.secs, k + ': ' + w); });
   last.forEach(function (d, k) { if (d && d.errs) errs.push('copy ' + k + ' skipped ' + d.errs + ' bad messages'); });
   const wrong = Object.keys(bad), ok = !wrong.length && !errs.length;
   console.log((ok ? 'PASS ' : 'FAIL ') + 'online ' + name + ': ' + n + ' people, ' + (over ? 'won by ' + (last[0].winner < n ? NAMES[last[0].winner] : 'a rival') + ' after ' + over + ' s' : O.secs + ' s') + ', ' + (sent / 1024 / ((over || O.secs) - went)).toFixed(0) + ' KB a second in all, biggest message ' + (big / 1024).toFixed(0) + ' KB (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)');

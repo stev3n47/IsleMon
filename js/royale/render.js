@@ -8,7 +8,7 @@ function brRender(B) {
   const zt = B.zoom, shk = st.shake && (!paused || RN) && !B.mgr ? B.shake : 0, KC = paused && !RN ? { x: 0, y: 0 } : feelCam(), shkX = shakeX(shk) + KC.x, shkY = shakeY(shk) + KC.y; // SHAKE OFF holds the camera still here too
   const VR = B.vr = !B.self.alive && !B.specOn && !B.won && B.outT > 0 ? null : (!B.self.alive && B.spec ? B.spec : B.self).room || null; // the room on screen, if any (none while the camera pulls back over the island when you are out)
   const z = zt;
-  const SO = !!st.stk, SA = SO && !VR ? B.ca || 0 : 0, turned = SA !== 0; B.sa = SA; gsOff = turned; if (!SO) STK.frame(0, 0); if (SO) { STK.frame(B.ca || 0, B.caT || 0); if (B.ph !== 'play' || B.self.sky) STK.prebake(M, 8); if (B.ship && B.ph === 'pick') STK.ship(B.ship.a); } // the stacked view, and how far its camera is turned (indoors: never)
+  const SO = !!st.stk, SA = SO && !VR ? B.ca || 0 : 0, turned = SA !== 0; B.sa = SA; gsOff = turned; if (!SO) STK.frame(0, 0); if (SO) { STK.frame(B.ca || 0, B.caT || 0); if (B.ph !== 'play' || B.self.sky) STK.prebake(M, 8); if (B.ship && (B.ph === 'pick' || agWait(B))) STK.ship(B.ship.a); } // the stacked view, and how far its camera is turned (indoors: never)
   const DG = Math.hypot(vw, vh) / 2, cx = B.camX + shkX, cy = B.camY + shkY, halfW = (turned ? DG : vw / 2) / z + 40, halfH = (turned ? DG : vh / 2) / z + 40, x0 = cx - halfW, x1 = cx + halfW, y0 = cy - halfH, y1 = cy + halfH; // (turned: the whole circle the screen sweeps)
   const ox = Math.round((vw / 2 - cx * z) * dpr), oy = Math.round((vh * 0.5 - cy * z) * dpr);
   const cs = Math.cos(SA), sn = Math.sin(SA), zd = z * dpr, gE = (vw / 2 - z * (cs * cx - sn * cy)) * dpr, gF = (vh * 0.5 - z * (sn * cx + cs * cy)) * dpr; // (unturned, all three below are the plain world transform)
@@ -213,7 +213,7 @@ function brRender(B) {
   // ===== HUD, screen space =====
   { const K = brHudK(); if (K !== brDomK) { brDomK = K; $('battle').style.setProperty('--hk', String(K)); } if (K !== 1) { brKs = [vw, vh, dpr, mouseAim]; brK = K; vw /= K; vh /= K; dpr *= K; if (mouseAim) mouseAim = { x: mouseAim.x / K, y: mouseAim.y / K }; } } // (since 1.51.0) the HUD size: the rest is drawn on a screen K times smaller, K times bigger
   try {
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false; if (fmOn(B)) { fmFront(B); return; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false; if (fmOn(B)) { fmFront(B); return; } if (agWait(B)) { agDraw(B); rnDrawNote(B); return; }
   if (me.alive && !me.sky && B.ph === 'play' && (!mp || mp.hp <= 0 || me.hp < me.mhp * 0.3)) { const a = (mp && mp.hp > 0 ? 0.34 : 0.5) + throb(B.t * 0.1) * 0.1, g = ctx.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.3, vw / 2, vh / 2, Math.hypot(vw, vh) * 0.52); g.addColorStop(0, 'rgba(210,24,24,0)'); g.addColorStop(1, 'rgba(210,24,24,' + a.toFixed(3) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, vw, vh); } // exposed or nearly out: the edges glow red
   let aliveN = 0; for (let i = 0; i < B.tr.length; i++) if (B.tr[i].alive) aliveN++;
   const mmW = B.touch ? (vw < 640 ? 104 : 132) : 180, mmX = vw - mmW - 16, mmY = B.touch ? 16 : vh - mmW - 16;
@@ -306,7 +306,7 @@ function brRender(B) {
   }
   if (B.fiTag && B.touch) { const q = B.fiTag; brUi(B, q.x / brK, (q.y - 10) / brK, q.w / brK, (q.h + 20) / brK, function () { held.brCmd = 'fish'; }); } // (since 2.23.0) the word over a shadow you could cast to
   if (B.mntTag && B.touch) { const q = B.mntTag; brUi(B, q.x / brK, (q.y - 8) / brK, q.w / brK, (q.h + 16) / brK, function () { held.brCmd = 'ride'; }); } // (since 1.121.0) the name over a ride's head, on a touch screen: tap it to get on
-  if (me.sky && B.won) { /* won in the air: the result has the screen */ } else if (me.sky === 3) brHopHud(B, me, touch); else if (me.sky && B.ph !== 'pick') { // on the airship, or on the way down
+  if (me.sky && B.won) { /* won in the air: the result has the screen */ } else if (me.sky === 3) brHopHud(B, me, touch); else if (me.sky && B.ph !== 'pick' && !agWait(B)) { // on the airship, or on the way down
     if (me.sky === 1) brUi(B, 0, 0, vw, vh, function () { held.dodgeT = 12; });
     const left = brShipLeft(B), msg = me.sky === 1 ? (left <= 3 ? 'JUMPING IN ' + left + '…' : (touch ? 'TAP TO JUMP' : padOn ? 'A TO JUMP' : 'SPACE OR CLICK TO JUMP') + ' · ' + left + 's') : B.wpGo && B.wp && !B.dropTgt ? 'GLIDING TO YOUR WAYPOINT · ' + (padOn ? 'STICK STEERS' : touch ? 'TAP OR STICK STEERS' : 'CLICK OR WASD STEERS') : (padOn ? 'STEER WITH THE LEFT STICK' : touch ? 'TAP WHERE TO LAND · HOLD TO GLIDE ON' : 'CLICK WHERE TO LAND (HOLD TO GLIDE ON) OR STEER WITH WASD');
     let fs = 16; ctx.font = '900 16px "Trebuchet MS",system-ui,sans-serif'; while (fs > 11 && ctx.measureText(msg).width + 40 > vw - 24) ctx.font = '900 ' + (--fs) + 'px "Trebuchet MS",system-ui,sans-serif'; // (fits a phone)
@@ -417,7 +417,7 @@ function brRender(B) {
   if (B.ph === 'pick') brDrawPick(B); if (RN) rnDrawNote(B);
   // results: when you are out (unless you are spectating) and when the match is decided
   { const aW = B.won ? clamp((B.t - (B.fm ? B.fm.t + B.fm.end : B.wonT + 45)) / 15, 0, 1) : 0, aO = !me.alive && !B.specOn ? RN && RN.over ? 1 : clamp((B.t - B.outT - 75) / 18, 0, 1) : 0, aR = Math.max(aW, aO); // (out: after the camera has pulled back. Whichever fade is further on: before 1.63.0 a rival winning while your card was up faded it out and in again)
-    if (aR > 0) { ctx.globalAlpha = aR; brDrawRes(B); ctx.globalAlpha = 1; } else if (!me.alive && B.specOn) brSpecChip(B); }
+    if (aR > 0) { ctx.globalAlpha = aR; if (RN && RN.wa) waCard(B); else brDrawRes(B); ctx.globalAlpha = 1; } else if (!me.alive && B.specOn) brSpecChip(B); }
   if (RN && RN.over && me.alive && !B.won) rnDrawOver(B);
   if (B.mgr) { brDrawMgr(B, touch, narrow); if (B.mgr && B.learn && B.learn.length) brLearnCard(B, touch, narrow, !!st.left); } // the Pokemon screen, with a move card (from a TM used there) over it
   } finally { if (brKs) { vw = brKs[0]; vh = brKs[1]; dpr = brKs[2]; mouseAim = brKs[3]; brKs = null; } brK = 1; } // the real screen again

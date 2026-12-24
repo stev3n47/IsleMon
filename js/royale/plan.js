@@ -28,6 +28,7 @@ function brWith(R, f) { const M = Math.random; Math.random = R; try { return f()
 const BR_RULE = { // what can be changed: [its name in a link, its row on the sheet, the choices]
   at: ['start', 'Start', [['', 'Airship'], ['quick', 'Quick match'], ['land', 'On foot'], ['half', 'Halfway'], ['final', 'Final circle']]],
   team: ['team', 'Teams', [['', 'Everyone alone'], ['2', 'Teams of two']]], // (since 2.7.0)
+  back: ['back', 'Second chance', [['', 'On'], ['no', 'Off']]], // (since 2.26.0; only for a room: again.js)
   foes: ['foes', 'Rivals', [[1, '1'], [5, '5'], [11, '11'], [19, '19'], [23, '23']]],
   lv: ['lv', 'Level', [[5, '5'], [20, '20'], [30, '30'], [40, '40'], [50, '50']]],
   storm: ['storm', 'Storm', [['', 'Normal'], ['mid', '15 min'], ['fast', 'Fast'], ['off', 'Off']]], // (since 2.24.0 mid: the length a whole match had before)
@@ -42,13 +43,13 @@ function brRuleV(r, k) { const A = BR_AT[r.at || '']; return k === 'lv' ? r.lv |
 function brRuleSet(r, k, v) { r[k] = v; const A = BR_AT[r.at || '']; if (r.lv === A[1]) r.lv = 0; if (r.foes === A[2]) r.foes = 0; if (r.diff === ldDiff()) r.diff = ''; if (r.storm === 'mid' && A[0]) r.storm = ''; for (const q in r) if (!r[q]) delete r[q]; return r; } // (set to the usual, it is no rule)
 const BR_QUICK = 0.6; // (since 2.6.0) a quick match: everyone on the ground inside the first circle, two Pokemon each, and the storm takes this much of its usual time
 function brQuick(B) { return B.rule.at === 'quick'; }
-function brRuleAny(r) { for (const k in r) if (k !== 'diff' && k !== 'team' && r[k] && r[k] !== 'quick' && r[k] !== 'mid') return true; return false; } // a changed match is practice: it is not in your record (a quick one and one in teams are no practice: they have records of their own)
+function brRuleAny(r) { for (const k in r) if (k !== 'diff' && k !== 'team' && k !== 'back' && r[k] && r[k] !== 'quick' && r[k] !== 'mid') return true; return false; } // a changed match is practice: it is not in your record (a quick one and one in teams are no practice: they have records of their own)
 function brRuleRead(q) { const r = {}, num = function (k, a, b) { const v = Math.floor(+q.get(BR_RULE[k][0])); return v >= a && v <= b ? v : 0; }; // the rules in a link, whatever else is in it
-  ['at', 'team', 'storm', 'sky', 'bag', 'wild', 'diff'].forEach(function (k) { let v = q.get(BR_RULE[k][0]); if (v === '0') v = k === 'storm' || k === 'sky' ? 'off' : 'none'; if (v && (k === 'diff' ? ldIs(v) : BR_RULE[k][2].some(function (o) { return o[0] === v; }))) r[k] = v; }); if (!r.at && q.get('drop') === '0') r.at = 'land';
+  ['at', 'team', 'back', 'storm', 'sky', 'bag', 'wild', 'diff'].forEach(function (k) { let v = q.get(BR_RULE[k][0]); if (v === '0') v = k === 'storm' || k === 'sky' ? 'off' : 'none'; if (v && (k === 'diff' ? ldIs(v) : BR_RULE[k][2].some(function (o) { return o[0] === v; }))) r[k] = v; }); if (!r.at && q.get('drop') === '0') r.at = 'land';
   r.foes = num('foes', 1, BR_ROSTER - 1); r.lv = num('lv', BR_LV0, BR_LVMAX); return brRuleSet(r, 'at', r.at || ''); }
 function brRuleTxt(r) { const A = BR_AT[r.at || ''], L = [], f = brRuleV(r, 'foes'), nm = function (k, a, b) { if (r[k]) L.push(r[k] === 'fast' || r[k] === 'full' || r[k] === 'many' ? a : b); }; // 'Final circle · 5 rivals · Lv 40'
   if (r.at) L.push(BR_RULE.at[2].find(function (o) { return o[0] === r.at; })[1]); const q = r.at === 'quick'; if (r.foes || (A[0] && !q)) L.push(f + (f === 1 ? ' rival' : ' rivals')); if (r.lv || (A[0] && !q)) L.push('Lv ' + brRuleV(r, 'lv'));
-  if (r.team) L.push('teams of two'); if (r.storm === 'mid') L.push('15 minutes'); else nm('storm', 'fast storm', 'no storm'); if (r.sky) L.push(r.sky === 'rain' ? 'always rain' : r.sky === 'sun' ? 'always sun' : 'fair weather'); nm('bag', 'full bags', 'empty bags'); nm('wild', 'many wild Pokémon', 'no wild Pokémon'); if (r.diff) L.push(ldOf(r.diff) < 0 ? r.diff : ldSay(r.diff)); return L.length ? cap(L.join(' · ')) : ''; }
+  if (r.team) L.push('teams of two'); if (r.back) L.push('no second chance'); if (r.storm === 'mid') L.push('15 minutes'); else nm('storm', 'fast storm', 'no storm'); if (r.sky) L.push(r.sky === 'rain' ? 'always rain' : r.sky === 'sun' ? 'always sun' : 'fair weather'); nm('bag', 'full bags', 'empty bags'); nm('wild', 'many wild Pokémon', 'no wild Pokémon'); if (r.diff) L.push(ldOf(r.diff) < 0 ? r.diff : ldSay(r.diff)); return L.length ? cap(L.join(' · ')) : ''; }
 function brRuleQs(r) { const q = []; for (const k in BR_RULE) if (r[k]) q.push(BR_RULE[k][0] + '=' + r[k]); return q.join('&'); }
 function brLink(seed, r) { return location.href.split(/[?#]/)[0] + '?seed=' + seed + '&' + brRuleQs(Object.assign({}, r, { diff: brRuleV(r, 'diff') })); } // (the difficulty always: it decides how good the rivals are)
 let brRuleQ = (function () { const r = brRuleRead(QS); return Object.keys(r).length ? r : null; })(); // the next match's rules, when a link or the sheet set any

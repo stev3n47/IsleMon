@@ -19,7 +19,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   if (B.mgr && !paused) { if (o && (k === 't' || ((/^[1-4]$/.test(k) || k === 'n') && armed))) { if (!e.repeat) { if (k === 't') o.arm = armed ? 0 : B.t + 300; else held.brCmd = k === 'n' ? 'nolearn' : 'learn' + (+k - 1); } } else if (!e.repeat || /^arrow|^[wasd]$/.test(k)) brMgrKey(B, k); return true; } // the Pokemon screen is open: it takes every key (a move card over it takes T, then 1-4 or N, as the card says; a bare digit picks a pocket or a Pokemon and a bare N switches tabs, so neither costs a move: since 1.49.0 and 1.50.0)
   if (moveKey(k, 1)) return true;
   if (k === 'tab' || k === 'i' || k === 'b') { if (!e.repeat && !paused) brMgrOpen(B, k === 'b' ? 'bag' : 'mon'); return true; } // Tab or I: your Pokemon; B: your bag (since 1.48.0)
-  if (k === 'escape' || k === 'p') { if (!out && B.ph !== 'pick') togglePause(); else if (k === 'escape' && !e.repeat) { if (B.ph === 'pick') brQuit(); else if (B.specOn && !B.won) B.specOn = false; else if (brResUp(B)) brQuit(); } return true; }
+  if (k === 'escape' || k === 'p') { if (!out && B.ph !== 'pick') togglePause(); else if (k === 'escape' && !e.repeat) { if (B.ph === 'pick') brQuit(); else if (B.specOn && !B.won) { if (RN && RN.wa) brQuit(); else B.specOn = false; } else if (brResUp(B)) brQuit(); } return true; }
   if (paused) return false; const BK = { q: 'prev', e: 'next', g: 'ball', r: 'heal', x: 'use', v: 'rel', t: 'teach', n: 'nolearn', shift: 'lock', m: 'ride', f: 'fish' }; // F casts your rod; Q/E switch Pokemon, G throws a ball, R heals, X uses an item, V (twice) releases, T then 1-4 / N: a move on offer, Shift locks on, M rides
   if (k === 'enter' || (k === 'r' && out)) { if (out && brResUp(B) && !e.repeat && !(RN && B.specOn && !B.won)) brRestart(k === 'r'); }
   else if (k === 'h' && out && !B.specOn) { if (!e.repeat && brResUp(B)) hwOpen(B); }
@@ -56,7 +56,7 @@ function brPad(p) {
     return; }
   held.gx = ls ? ls.x : 0; held.gy = ls ? ls.y : 0; held.padAim = rs ? { x: rs.x, y: rs.y } : null; padRep.u = up ? -1e9 : 0; padRep.d = dn ? -1e9 : 0; padRep.l = lf ? -1e9 : 0; padRep.r = rt ? -1e9 : 0; // (since 1.121.0 a direction still held as a screen opens is no press in it until you let go: the D-pad left that brought up the flight map had also stepped to the next town, and a held stick moved the pause card's ring)
   if (!s.alive || B.won) { // out, or the winner: the result card, spectating, the map
-    if (B.specOn) { if (tap(4) || tap(14)) brSpecNext(B, -1); if (tap(5) || tap(15)) brSpecNext(B, 1); if (tap(1)) B.specOn = false; } else if (tap(2)) padKey(' ');
+    if (B.specOn) { if (tap(4) || tap(14)) brSpecNext(B, -1); if (tap(5) || tap(15)) brSpecNext(B, 1); if (tap(1)) { if (RN && RN.wa) { brQuit(); return; } B.specOn = false; } } else if (tap(2)) padKey(' ');
     if (tap(0)) padKey('Enter'); if (tap(3) && !B.specOn) padKey('r'); if (tap(9)) padKey('Escape'); if (tap(12)) padKey('h'); if (tap(8) || (!B.specOn && tap(15))) brMgrOpen(B, 'map'); return; }
   for (let j = 0; j < 4; j++) { const bi = PAD_MB[j]; if (armed) { if (tap(bi)) padKey(String(j + 1)); continue; } // with a move card armed, the move buttons answer it
     if (!b[bi]) { padRep['m' + j] = 0; continue; } const n = padRep['m' + j] = (padRep['m' + j] || 0) + 1;
