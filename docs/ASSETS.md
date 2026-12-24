@@ -47,6 +47,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | What | Source |
 |---|---|
 | Types, the type chart, base stats and moves (`DATA` in `js/core/data.js`) | [PokéAPI](https://pokeapi.co) |
+| Evolutions, level-up moves, TMs and weights of the 43 kinds that came with fishing (in `js/royale/items.js`, put there by `tools/add_kinds.js`) | [@pkmn/dex](https://github.com/pkmn/ps) (MIT), the main games' data as Pokémon Showdown keeps it |
 | Level-up learnsets, and the 40 TMs and HMs with who can learn them (`BR_LEARN`, `BR_TMS` in `js/royale/items.js`) | PokéAPI's FireRed/LeafGreen data for the first 151, with 174 level-up moves from its data on later games; for each of the 254 newer ones, the later game whose moves IsleMon has most of |
 | Mega forms (`MEGA_T` in `js/core/mega.js`) | PokéAPI, and Sprite Collab's list of forms |
 | Rules borrowed from the games | The Gen 3/4 catch formula with its wobbles, Gen 5's scaled experience formula |

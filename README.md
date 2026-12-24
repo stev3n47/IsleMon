@@ -24,11 +24,12 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Pokémon that behave.** The colour of a wild one's level says whether it attacks on sight, fights back or runs. Some sleep. Sneak up on one and it is easier to catch.
 - **Wild Pokémon with lives of their own.** Herds graze and go to the water together, Meowth stalks Rattata, two Eevee play tag. When it rains they look for a tree, and when the storm comes they run.
 - **Fifteen minutes or six.** A whole match with 24 trainers, or a quick one with 12.
-- **483 kinds from nine regions,** and every island has its own mix of them.
+- **526 kinds from nine regions,** and every island has its own mix of them.
 - **Real learnsets.** Moves come from the games, spaced to fit a match. A fifth move, or a TM, brings up a card: which one to forget?
 - **Moves that do what they are known for.** Solar Beam charges, Rollout builds up, Wrap holds, Fire Spin burns where it lies, Explosion is a last resort.
-- **Abilities.** Static stings whoever strikes up close, Levitate floats over an Earthquake, Swift Swim loves the rain. Every Pokémon has one of 95, and you see it work.
+- **Abilities.** Static stings whoever strikes up close, Levitate floats over an Earthquake, Swift Swim loves the rain. Every Pokémon has one of 98, and you see it work.
 - **Get around.** Fly on Charizard, surf on Lapras, gallop on Rapidash. Rides stand about for anyone, and sky taxis take you to any spot on the map.
+- **Fishing.** Cast at the shadows off the shore, wait for the float to go under, and pull. A big one runs before it gives in, and 43 kinds come only to your rod.
 - **Gym Leaders in the towns.** Beat Brock, Misty or one of nine others in their own Gym for a strong prize and a badge you keep.
 - **A ladder that grows with you.** Each win takes you a step up, from Poké Ball 1 to Champion, and the others get better with every step.
 - **A rival of your own.** One trainer is in every match, with a partner that beats yours and a memory of who won last time.

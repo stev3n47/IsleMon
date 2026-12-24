@@ -57,7 +57,7 @@ function brStart() {
   BR = { day: day, rank: ldFor(rule), dif: dif, fix: ldFix, rv: rv, rvMet: 0, rvTo: false, trIn: nt.length, t: 0, t0: -clock0, ph: 'pick', pickT: BR_PICK_T, seed: seed, rule: rule, plan: plan, lv0: lv0, sk: sk, wk: rule.wild === 'none' ? 0 : rule.wild === 'many' ? 1.5 : 1, clock0: clock0, mates: mates, offer: offer, map: M, self: self, others: others, tr: [self].concat(others), nt: nt, hum: nt.filter(function (t) { return t.hum; }), all: [], wilds: [], balls: [], loot: [], gyms: [], ui: [], hab: brHabitats(M), camX: ISL_W / 2, camY: ISL_W / 2, zoom: 1, zk: 0.62, proj: [], feed: [], txt: [], fx: [], shake: 0, won: false, wonSelf: false, wonT: 0, winnerDex: null, intro: { until: 0 }, zone: zone, town: -1, banner: null, centers: centers, ccIn: ccIn,
     raid: null, gz: [], place: 0, outT: 0, spec: null, specOn: false, specMx: 0, mnts: [], birds: [], mntN: null, ldX: 0, ldY: 0, touch: !matchMedia('(pointer:fine)').matches };
   ldFix = false; { const B = BR; brWith(brRng(seed, 2), function () { brShipInit(B); }); brWith(brRng(seed, 3), function () { brLootInit(B); }); brWith(brRng(seed, 13), function () { gyInit(B); }); brWith(brRng(seed, 9), function () { brMntInit(B); }); if (rule.at) { brWith(brRng(seed, 8), function () { brSpots(B); }); B.ship.t = B.ship.T + 400; } // (each from its own stream: see brRng)
-    const n = RN && !RN.host ? 0 : Math.min(120, brWildWant(B)); for (let k = 0; k < n; k++) brWith(brRng(seed, 1000 + k), function () { brWildSpawn(B, false); }); if (n) brWith(brRng(seed, 1500), function () { cvWildInit(B); }); // (and those in the caves)
+    const n = RN && !RN.host ? 0 : Math.min(120, brWildWant(B)); for (let k = 0; k < n; k++) brWith(brRng(seed, 1000 + k), function () { brWildSpawn(B, false); }); if (n) brWith(brRng(seed, 1500), function () { cvWildInit(B); }); fiInit(B); // (and those in the caves, and the shadows in the water)
     if (rule.at) { B.camX = self.dropX; B.camY = self.dropY; B.zk = 1; } else { B.camX = B.ship.x; B.camY = B.ship.y - BR_SHIP_Z * brShipCamK(B); } }
   vfx = []; parts = []; lights = []; lightsNext = []; delete hc.brMon; held.move = -1; held.moveT = 0; held.dodgeT = 0; mvHold.length = 0;
   matchShow(); $('battle').classList.add('br', 'brsky'); $('battle').classList.remove('brout', 'brmgr');
@@ -166,13 +166,13 @@ function brTrot(B, t, P) { // a trainer's Pokemon runs along beside it, unless a
   const M = B.map;
   if (t.ride) { P.x = t.x; P.y = t.y + 1; P.moving = Math.abs(t.vx) + Math.abs(t.vy) > 0.05; if (P.moving) { const l = Math.hypot(t.vx, t.vy); P.fx = t.vx / l; P.fy = t.vy / l; } }
   else if (P.hp > 0 && !P.act && !P.evo && !(P.cast && (P.cast.lx || P.cast.ly || (P.cast.mv.chg && !t.hum)))) {
-    const side = t.dir === 2 ? 24 : t.dir === 6 ? -24 : -24, px = t.x + side, py = t.y + 5, ox = P.x, oy = P.y, gr = brGripped(P), k = gr ? 0.02 : t.rollT > 0 ? 0.4 : P.gzT >= B.t - 1 ? 0.07 : P.kT > 0 ? 0.05 : 0.22; // (held, it hardly stirs; dragged by sand or a whirlpool, it lags behind you)
+    const side = t.fi ? (t.fx < 0 ? 24 : -24) : t.dir === 2 ? 24 : t.dir === 6 ? -24 : -24, px = t.x + side, py = t.y + 5, ox = P.x, oy = P.y, gr = brGripped(P), k = gr ? 0.02 : t.rollT > 0 ? 0.4 : P.gzT >= B.t - 1 ? 0.07 : P.kT > 0 ? 0.05 : 0.22; // (held, it hardly stirs; dragged by sand or a whirlpool, it lags behind you)
     let nx = P.x + (px - P.x) * k, ny = P.y + (py - P.y) * k;
     if (gr && !islFree(M, nx, ny)) { nx = P.x; ny = P.y; }
     if (!islFree(M, nx, ny)) { nx = P.x + (t.x - P.x) * k; ny = P.y + (t.y + 2 - P.y) * k; if (!islFree(M, nx, ny)) { if (!islFree(M, P.x, P.y) || Math.abs(P.x - t.x) + Math.abs(P.y - t.y) > 70) { nx = t.x; ny = t.y + 2; } else { nx = P.x; ny = P.y; } } }
     P.x = nx; P.y = ny;
     P.moving = Math.abs(P.x - ox) + Math.abs(P.y - oy) > 0.3;
-    if (P.aimT <= 0 && !P.cast && P.moving) { const vx = P.x - ox, vy = P.y - oy, l = Math.hypot(vx, vy) || 1; P.fx = vx / l; P.fy = vy / l; }
+    if (P.aimT <= 0 && !P.cast && P.moving) { const vx = P.x - ox, vy = P.y - oy, l = Math.hypot(vx, vy) || 1; P.fx = vx / l; P.fy = vy / l; } else if (t.fi && !P.moving && P.aimT <= 0 && !P.cast) { P.fx = t.fx; P.fy = t.fy; } // (since 2.23.0) while you fish it keeps out of the way of the rod, and watches the float
   } else P.moving = !!P.act;
   P.row = ((2 - Math.round(Math.atan2(P.fy, P.fx) / 0.7854)) % 8 + 8) % 8;
 }
@@ -180,8 +180,8 @@ function brStep(B, inp) {
   B.t++; B.navN = 0;
   if (B.ph === 'pick') { if (inp.move >= 0 && inp.move < B.offer.length) brPickStarter(B, inp.move); held.moveT = 0; held.dodgeT = 0; if (RN) rnPickStep(B); return; } // the world waits until you choose
   const s = B.self, M = B.map, Z = B.zone, all = B.all;
-  if (s.sky === 3) brHopStep(B, inp); if (s.sky === 2 || (B.ship && B.ship.t < B.ship.T + 300) || (RN && B.tr.some(function (t) { return t.sky === 2 && !t.net; }))) brSkyStep(B, inp); /* (sky 3: on a taxi. A jump off one glides down as off the airship. Since 1.123.0 the airship, and whoever is still on it or on the way down, goes on while you are on one: they had hung there till you got off) */ brMntStep(B); if (RN) rnPups(B);
-  if (inp.cmd && s.alive && !s.sky && !B.won) { const c = inp.cmd; if (c === 'prev' || c === 'next') brCycle(B, s, c === 'next' ? 1 : -1); else if (c === 'ball') brThrowSmart(B, s, null, true); else if (c === 'heal') brHealSmart(B, s); else if (c === 'use') brUseSmart(B, s); else if (c === 'rel') brRelease(B, s); else if (c === 'lock') brLock(B, s, inp.at); else if (c === 'ride') brRide(B, s);
+  if (s.sky === 3) brHopStep(B, inp); if (s.sky === 2 || (B.ship && B.ship.t < B.ship.T + 300) || (RN && B.tr.some(function (t) { return t.sky === 2 && !t.net; }))) brSkyStep(B, inp); /* (sky 3: on a taxi. A jump off one glides down as off the airship. Since 1.123.0 the airship, and whoever is still on it or on the way down, goes on while you are on one: they had hung there till you got off) */ brMntStep(B); if (RN) rnPups(B); if (s.fi) fiIn(B, s, inp);
+  if (inp.cmd && s.alive && !s.sky && !B.won) { const c = inp.cmd; if (c === 'prev' || c === 'next') brCycle(B, s, c === 'next' ? 1 : -1); else if (c === 'ball') brThrowSmart(B, s, null, true); else if (c === 'heal') brHealSmart(B, s); else if (c === 'use') brUseSmart(B, s); else if (c === 'rel') brRelease(B, s); else if (c === 'lock') { if (!inp.at || !fiTap(B, s, inp.at)) brLock(B, s, inp.at); } else if (c === 'fish') fiGo(B, s, useMouse && mouseAim ? brMousePt(B) : held.padAim ? fiStick(B, s, held.padAim) : null); else if (c === 'ride') brRide(B, s);
     else if (c === 'teach') { const o = B.learn && B.learn[0]; if (o) o.arm = o.arm > B.t ? 0 : B.t + 300; else { const nx = brTmNext(B, s); if (nx) brUse(B, s, nx); } } /* (no card up: T teaches your next TM) */ else if (c === 'nolearn') brLearnPick(B, s, -1); else if (c.slice(0, 5) === 'learn') brLearnPick(B, s, +c.slice(5)); }
   brLearnTick(B, s);
   if (!s.alive && !B.won) { // out: watch someone else (A / D or the arrows to change)
@@ -233,6 +233,7 @@ function brStep(B, inp) {
     if (B.raid && B.raid.alive && sgAway(B, t)) continue; // (since 2.9.0) a raid's own attack is coming its way
     if (t.rv && rvBot(B, t)) continue; // (since 2.14.0) your rival has seen you, and says so first
     if (B.boomT > B.t - 3 && !t.ride && brBoomOut(B, t)) continue; // (since 1.125.0) something close by is about to blow up
+    if (t.fi && fiBot(B, t, near, nd2, dz, zr)) continue; // (since 2.23.0) it is fishing
     if (t.zinT > 0) t.zinT--;
     t.goIn = false; if (t.room) { t.why = 'room'; if (t.room.cave) cvBot(B, t, near, nd2, hasPoke, lowPoke, bm); else if (!gyBot(B, t)) brBotRoom(B, t); } else { // indoors: its own errand
     const pc = (lowPoke || (P && P.st) || t.hp < t.mhp * 0.5) && t.pcCd <= 0 && !(near && hasPoke && nd2 < 200 * 200 && brThreat(B, t, near)) ? brCenterFor(B, t, zx, zy, zr) : null; // (with no Pokemon left it always goes: a Pokemon-less trainer can do nothing else)
@@ -269,7 +270,7 @@ function brStep(B, inp) {
     const dx = t.destX - t.x, dy = t.destY - t.y, d = Math.hypot(dx, dy);
     if (d < 4 || t.blk > 150 || brStuck(B, t, d, near)) { // arrived, boxed in, or no nearer in 4 s: wander to a fresh spot inside the safe circle
       const mq = ma && !ma.room ? ma : null, q = cvIn(t) ? cvSpot(t.room) : islLand(M, Math.random, mq ? mq.x : t.x + dzx / dz * Math.min(200, dz * 0.3), mq ? mq.y : t.y + dzy / dz * Math.min(200, dz * 0.3), mq ? 170 : 360, 16);
-      t.destX = q ? q.x : t.x; t.destY = q ? q.y : t.y; t.blk = 0; t.detT = 0; t.holdT = 50 + Math.floor(Math.random() * 180); t.vx = t.vy = 0; if (t.why === 'trip') t.trip = null; else if (!ma) brTripNew(B, t, zx, zy, zr); t.why = 'w'; continue;
+      t.destX = q ? q.x : t.x; t.destY = q ? q.y : t.y; t.blk = 0; t.detT = 0; t.holdT = 50 + Math.floor(Math.random() * 180); t.vx = t.vy = 0; if (t.why === 'trip') t.trip = null; else if (!ma) brTripNew(B, t, zx, zy, zr); t.why = 'w'; fiWant(B, t, near, zr, dz); continue;
     }
     if ((!t.ride && dz > zr + 160 && !(t.rideCd > 0) && !(t.rideNo > B.t) && !t.room) || (t.ride && !(t.downT > B.t))) { let tn = 1e12; for (let j = 0; j < B.tr.length; j++) { const o = B.tr[j]; if (brOwn(o, t) || !o.alive || o.sky) continue; const d2 = (o.x - t.x) * (o.x - t.x) + (o.y - t.y) * (o.y - t.y); if (d2 < tn) tn = d2; } // (the nearest trainer, whatever it is doing: a steady reason to get on or off)
       if (!t.ride) { if (tn > 320 * 320 && t.canRide !== false) brRide(B, t); } // far out in the storm: fly (or swim) back in
@@ -322,7 +323,7 @@ function brStep(B, inp) {
   }
   if (B.gz.length) brGzTick(B);
   brBallTick(B);
-  brStorm(B); wxStep(B); abTick(B); gyStep(B); glStep(B); hwStep(B); if (B.rv) rvTick(B);
+  brStorm(B); wxStep(B); abTick(B); fiStep(B); gyStep(B); glStep(B); hwStep(B); if (B.rv) rvTick(B);
   if (!B.raid && !B.raidAnnT && B.plan.raid && (!RN || RN.host) && (Z.phase >= 2 || (Z.state === 'off' && brClock(B) > 20100)) && B.ph === 'play' && !B.won) { B.raidAnnT = B.t + 900; brRaidScr(B, B.plan.raid.d); if (RN) rnEmit(['rd', 0, B.plan.raid.d]); } // (without a storm it comes when the second circle would have been marked)
   if (B.raidAnnT && B.t >= B.raidAnnT && !B.won) { B.raidAnnT = 0; brRaidSpawn(B); }
   if (B.t % 120 === 31 && B.self.bag && B.self.bag.key > 0 && B.self.party) B.self.party.forEach(function (P) { if (BR_MEGA[P.dex]) brMgFetch(P.dex); }); // (your Key Stone would work on it: its Mega form's sprites, cry and sounds, ahead of time)

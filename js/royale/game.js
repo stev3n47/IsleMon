@@ -20,7 +20,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   if (moveKey(k, 1)) return true;
   if (k === 'tab' || k === 'i' || k === 'b') { if (!e.repeat && !paused) brMgrOpen(B, k === 'b' ? 'bag' : 'mon'); return true; } // Tab or I: your Pokemon; B: your bag (since 1.48.0)
   if (k === 'escape' || k === 'p') { if (!out && B.ph !== 'pick') togglePause(); else if (k === 'escape' && !e.repeat) { if (B.ph === 'pick') brQuit(); else if (B.specOn && !B.won) B.specOn = false; else if (brResUp(B)) brQuit(); } return true; }
-  if (paused) return false; const BK = { q: 'prev', e: 'next', g: 'ball', r: 'heal', x: 'use', v: 'rel', t: 'teach', n: 'nolearn', shift: 'lock', m: 'ride' }; // Q/E switch Pokemon, G throws a ball, R heals, X uses an item, V (twice) releases, T then 1-4 / N: a move on offer, Shift locks on, M rides
+  if (paused) return false; const BK = { q: 'prev', e: 'next', g: 'ball', r: 'heal', x: 'use', v: 'rel', t: 'teach', n: 'nolearn', shift: 'lock', m: 'ride', f: 'fish' }; // F casts your rod; Q/E switch Pokemon, G throws a ball, R heals, X uses an item, V (twice) releases, T then 1-4 / N: a move on offer, Shift locks on, M rides
   if (k === 'enter' || (k === 'r' && out)) { if (out && brResUp(B) && !e.repeat && !(RN && B.specOn && !B.won)) brRestart(k === 'r'); }
   else if (k === 'h' && out && !B.specOn) { if (!e.repeat && brResUp(B)) hwOpen(B); }
   else if (k === 'c') held.sneak = 1;
@@ -30,7 +30,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   else if (B.ph === 'pick' && (k === '5' || k === '6')) { if (!e.repeat) press(+k - 1); }
   else if (k === '[' || k === ',' || k === ']' || k === '.') { if (!e.repeat) brTurn(B, k === '[' || k === ',' ? -1 : 1); }
   else if (k === '-' || k === '_' || k === '=' || k === '+') { if (!e.repeat) brCamStep(B, k === '=' || k === '+' ? 1 : -1); }
-  else if (k in MV_KEYS || k === 'f' || k === 'h') { if (!e.repeat) { const i = k in MV_KEYS ? MV_KEYS[k] : 0; press(i, k in MV_KEYS && held.rpt); if (e.isTrusted) mvHoldSet('k' + k, i); } }
+  else if (k in MV_KEYS || k === 'h') { if (!e.repeat) { const i = k in MV_KEYS ? MV_KEYS[k] : 0; press(i, k in MV_KEYS && held.rpt); if (e.isTrusted) mvHoldSet('k' + k, i); } }
   else if (k === ' ') held.dodgeT = 12; else return false;
   return true; }
 function brKeyUp(e, k) { mvHoldOff('k' + k); if (k === ' ') held.basic = false; else if (k === 'c') held.sneak = 0; }
@@ -61,7 +61,7 @@ function brPad(p) {
   for (let j = 0; j < 4; j++) { const bi = PAD_MB[j]; if (armed) { if (tap(bi)) padKey(String(j + 1)); continue; } // with a move card armed, the move buttons answer it
     if (!b[bi]) { padRep['m' + j] = 0; continue; } const n = padRep['m' + j] = (padRep['m' + j] || 0) + 1;
     if (n === 1 || (held.moveT === 0 && n % 8 === 0)) { held.aimDir = rs ? { x: rs.x, y: rs.y, f: clamp(rs.m * 1.1, 0.2, 1) } : null; held.rpt = n > 1; padKey(String(j + 1)); held.rpt = false; } }
-  if (tap(0)) padKey(' ');
+  if (tap(0)) { if (b[8] && padRep.vdown) { padKey('f'); padRep.vturn = 1; } else padKey(' '); } // (since 2.23.0: View held, then A, casts your rod)
   if (armed) { if (tap(1)) padKey('n'); if (tap(8)) padKey('t'); } else { if (tap(1)) padKey('r'); if (o) { if (tap(8)) padKey('t'); } else { if (tap(8)) padRep.vdown = 1; if (rel(8) && padRep.vdown && !padRep.vturn) padKey('Tab'); } } // (View opens the Pokémon screen as it lets go, unless it turned the camera while held)
   if (b[8] && padRep.vdown) { if (tap(4) || tap(5)) { brTurn(B, tap(4) ? -1 : 1); padRep.vturn = 1; } } else { if (tap(4)) padKey('q'); if (tap(5)) padKey('e'); } if (!b[8]) padRep.vturn = padRep.vdown = 0; // View held, then LB or RB: the stacked view's camera turns (since 1.62.0)
   if (tap(12)) padKey('g'); if (tap(13)) padKey('x'); if (tap(14)) padKey('m'); if (tap(15)) brMgrOpen(B, 'map');

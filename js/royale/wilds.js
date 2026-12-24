@@ -79,6 +79,7 @@ function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the
 function brWildTick(B, w) { // a wild Pokemon: dozes, ambles round its patch, and fights back (the aggressive ones start it)
   const P = w.poke, M = B.map; if (w.gym) { gyTick(B, w); return; }
   if (w.cap) { brCapTick(B, w); return; }
+  if (w.fish && fiWild(B, w)) return; // (since 2.23.0) fresh out of the water
   if (!w.awake || P.hp <= 0) return;
   brMonTick(B, w); if (P.hp <= 0 || !w.alive) return;
   if (w.mgW) brMgWake(B, w); if (P.evo) { w.vx = w.vy = 0; P.moving = false; return; }

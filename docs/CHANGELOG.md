@@ -2,6 +2,19 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.23.0: fishing
+
+- **Shadows swim off the shore:** in the sea, in lakes and ponds, in the Great Marsh, in cave pools, and under holes in the ice of Mt. Silver. You can tell from a shadow how big it is; now and then one leaps and shows you what it is, and one that glints is rare.
+- **Cast from the shore.** F on a computer (or hold View and press A on a controller), a tap on the shadow on a phone. It comes to look, nibbles once or twice, and then the float goes right under: pull before the ring round it closes.
+- **A big one runs.** The rod bends, the line cuts through the water. Let it run, and pull each time it tires, two or three times in all. Pull while it runs and the line strains, twice and it breaks.
+- **What you land flies out of the water** and lies dazed on the shore for a few seconds, about as strong as your best Pokémon: throw a ball at once. If nobody wants it, it hops back in. Now and then something else hangs on the hook.
+- **43 kinds are new to the island,** 526 in all: Corsola, Chinchou, Remoraid, Luvdisc, Buizel, Wailmer, Skrelp, Clauncher, Binacle, Relicanth, Tynamo, Chewtle, Arrokuda, Finizen, Tatsugiri, Veluza, Dondozo and what they grow into. All of them come only to your rod. The Pokédex says which water each one lives in.
+- **In the rain they bite sooner.** Walking away reels the line in, and a hit makes you let go.
+- **Rivals fish too.** With nobody about they stroll to the water and cast, and they lose one now and then as well.
+- **Online** everyone sees the same shadows, your line and your float. Two who cast at the same shadow don't both get it: it goes to whoever was first.
+- **A new goal** sends you to a shadow near you while your team is still small.
+- Two new abilities come with them: Mega Launcher (Clawitzer, Clauncher) and Zero to Hero (Palafin comes back stronger once you have called it back).
+
 ## 2.22.0: abilities
 
 - **Every Pokémon has an ability,** one it has in the main games, made to fit a fight without turns. All 483 kinds have one, and there are 95 of them.

@@ -87,7 +87,7 @@ function cvFloor(g, B, R, x0, y0, x1, y1) { // the ground under the view, then t
   const q = CVK_T * 2, a = Math.max(0, Math.floor((x0 - R.x) / q)), b = Math.min(Math.ceil(R.w / q) - 1, Math.floor((x1 - R.x) / q)), c = Math.max(0, Math.floor((y0 - R.y) / q)), d = Math.min(Math.ceil(R.h / q) - 1, Math.floor((y1 - R.y) / q)); CVF.spent = 0; CVF.shot = lights.slice();
   for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { const p = cvPieceAt(R, i, j, 14); if (p) g.drawImage(p, R.x + i * q, R.y + j * q, q, q); }
   if (CVF.spent < 1) { let done = false; for (let k = 0; k < 8 && !done; k++) { const i = [a - 1, b + 1, a - 1, b + 1, a, b, a, b][k], j = [c, c, d, d, c - 1, c - 1, d + 1, d + 1][k]; if (i < 0 || j < 0 || i * q >= R.w || j * q >= R.h || (R.pics && R.pics.has(j * 16 + i))) continue; cvPieceAt(R, i, j); done = true; } } // the next piece over, before it is needed
-  if (brWater(B, R, x0, y0, x1, y1)) wvDraw(g); cvUnder(g, B, R, x0, y0, x1, y1); }
+  const wv = brWater(B, R, x0, y0, x1, y1); fiUnder(g, B, R, x0, y0, x1, y1); if (wv) wvDraw(g); cvUnder(g, B, R, x0, y0, x1, y1); }
 function cvNear(B) { // on the island: the ground just inside a mouth you are coming to
   const s = B.self; if (!s.alive || s.sky || s.room) return; const L = B.map.rooms; for (let i = L.length - 1; i >= 0 && L[i].cave; i--) { const R = L[i], W = cvDoor(R, s.x, s.y); if (Math.abs(W.dx - s.x) > 340 || Math.abs(W.dy - s.y) > 300) continue; const q = CVK_T * 2, a = Math.floor((W.ex - R.x) / q), b = Math.floor((R.fy1 - R.y) / q); for (let k = 0; k < 9; k++) { const x = a + [0, 1, -1][k % 3], y = b - Math.floor(k / 3); if (x < 0 || x * q >= R.w || (R.pics && R.pics.has(y * 16 + x))) continue; cvPieceAt(R, x, y); return; } } }
 // ----- what stands there -----
