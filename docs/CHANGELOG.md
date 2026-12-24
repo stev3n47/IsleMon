@@ -10,6 +10,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 - **Somebody may be sitting up there.** In one tree in five a wild Pokémon was at home, and jumps down beside you: a Heracross, a Pinsir, a Pikachu, a Phantump.
 - Rivals with a hurt Pokémon go for the berries as well. Ripe trees are on both maps, and a new goal takes you to one when you have nothing left to heal with.
 - **Colour-blind help.** A new switch in Settings and on the pause card adds shapes wherever only a colour told you something: stripes on attacks and fires that can hurt you, an arrow on the numbers of strong and weak hits and on a rival's level, a sign before a friend's name, crosses, squares and diamonds on the maps, and a health bar that is notched below half and striped when it is low. A phone's move buttons also say each move's type.
+- Online: come back after your line dropped, and the berries, the trees and the fish are as everybody else has them. Until now some berries were gone for you, and some trees ripe too early.
 
 ## 2.27.0: money to spend
 

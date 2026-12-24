@@ -203,7 +203,7 @@ function play(name, log) {
       });
       Object.keys(d.W).forEach(function (id) { if (stays(!H.W[id], 'gh' + k + '-' + id, 3)) say('a wild Pokémon that is gone', s, d.W[id][3] + ' for ' + k); });
     }
-    Object.keys(Object.assign({}, H.L, d.L)).forEach(function (l) { if (stays(!H.L[l] !== !d.L[l], 'item' + k + '-' + l, 2)) say('an item on the ground', s, l + (d.L[l] ? ' only' : ' not') + ' for ' + k); }); // (each by itself: some item or other is on its way at every fifth look)
+    Object.keys(Object.assign({}, H.L, d.L)).forEach(function (l) { const h = !!H.L[l], q = !!d.L[l], a = stays(h && !q, 'item' + k + '-' + l, 2), b = stays(q && !h, 'gone' + k + '-' + l, 2); if (a || b) say('an item on the ground', s, l + (q ? ' only' : ' not') + ' for ' + k); }); // (each by itself: some item or other is on its way at every fifth look)
     if (O.raid && stays(H.sg[0] !== d.sg[0] || H.sg[1] !== d.sg[1], 'sg' + k, 3)) say("a raid's own attack", s, k + ': ' + d.sg.slice(0, 2).join(' ') + ', not ' + H.sg.slice(0, 2).join(' ')); if (O.raid && stays(H.sg[2] !== d.sg[2], 'open' + k, 3)) say('when a raid is open', s, k);
     if (stays(String(H.gy) !== String(d.gy), 'gy' + k, 3)) say('the Gyms', s, k + ': ' + d.gy + ', not ' + H.gy);
     if (stays(H.cl !== d.cl, 'cl' + k, 3)) say('the lamps in the caves', s, k + ': ' + d.cl + ', not ' + H.cl);
