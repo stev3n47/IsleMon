@@ -73,7 +73,7 @@ function brDrawMon(B, t) {
   if (!set) { if (P.hp > 0 && !(P.act && P.act.k === 'burrow')) { ctx.globalAlpha = 0.26; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(P.x, P.y, 9, 3.5, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 0.6; ctx.fillStyle = TCOL[P.m.ty[0]] || '#c5cde4'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 12 - P.z, 9, 11, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; } return; } // (since 1.74.0) its sprite not in yet: a shadow and a pale body stand in, and brRender marks its wind-up, so nothing attacks unseen // on screen: fetch its sprite (and cry) ahead of the rest
   const faintF = P.hp > 0 ? 1 : P.faintT / 30, SA = t.raid ? sgNow(t) : null; if (faintF <= 0 || (SA && SA.hide)) return; // (since 2.9.0 a raid can be up in the sky or under the ground: sgDraw shows where)
   const bur = P.act && P.act.k === 'burrow', near = brNear(B, P.x, P.y);
-  const rd = t.ride && t.alive && t.ride.P === P, sink = !bur && !P.evo && P.z < 3 ? (rd && t.ride.k !== 'land' ? (t.ride.k === 'surf' && islTerAt(B.map, P.x, P.y) <= TT.SHAL ? 7 : 0) : brHovers(P) ? 0 : islSinkPx(B.map, P.x, P.y, Math.min(10, (set.h || 30) * 1.3 * (P.big || 1) * 0.28))) : 0;
+  const rd = t.ride && t.alive && t.ride.P === P, lz = t.lk || t.lh ? lfZ(B, t) : 0, sink = !bur && !P.evo && P.z + lz < 3 ? (rd && t.ride.k !== 'land' ? (t.ride.k === 'surf' && islTerAt(B.map, P.x, P.y) <= TT.SHAL ? 7 : 0) : brHovers(P) ? 0 : islSinkPx(B.map, P.x, P.y, Math.min(10, (set.h || 30) * 1.3 * (P.big || 1) * 0.28))) : 0;
   const sy = sink; // in the water: sunk to the waterline
   if (!sink) { ctx.globalAlpha = 0.3 * faintF * Math.max(0.3, 1 - P.z / 110); pxEll(ctx, P.x, P.y, 9 * (P.big || 1) * Math.max(0.5, 1 - P.z / 160), 3.5 * (P.big || 1), '#121a36'); ctx.globalAlpha = 1; }
   if (P.hp > 0 && near && ((P.cast && P.cast.mv.chg) || P.restT > B.t)) brChgArc(B, P);
@@ -90,14 +90,14 @@ function brDrawMon(B, t) {
   const fr = P.st && P.st.k === 3, par = P.st && P.st.k === 1 && (B.t >> 2) % 4 === 0;
   const wash = B.t - P.mgB < 12 ? 'rgba(255,255,255,' + (1 - (B.t - P.mgB) / 12).toFixed(2) + ')' : P.hit > 4 ? 'rgba(255,255,255,1)' : P.hit > 0 ? 'rgba(255,255,255,.45)' : P.cast && P.cast.mv.boom ? brBoomWash(P.cast) : fr ? 'rgba(150,220,255,.55)' : par ? 'rgba(255,230,80,.45)' : P.power > 0 && (B.t >> 3) % 2 ? 'rgba(255,120,60,.22)' : null;
   const rw = P.act && P.act.k === 'roll' && P.act.t < P.act.mv.q.t && !RMQ.matches ? (P.row + (B.t >> 1)) % 8 : P.row; const pk = t.pfxK || (t.pfxK = 'b' + (++pfxSeq)), pstk = P.hp > 0 && near ? (P.st ? P.st.k : 0) : 0, pfast = P.hp > 0 && near && P.haste > 0 && P.moving && Math.abs(P.fx) > 0.35 ? Math.sign(P.fx) : 0;
-  const FL = rd && t.ride.k === 'fly' ? brFlap(set, P.dex, B.t, P.row) : null, dA = FL ? FL.an : P.an, dT = FL ? FL.tm : tm, dX = P.x + (FL ? FL.x * sc : 0), dY = P.y - P.z + hop + sy + (FL ? (FL.y - set.h * 0.5) * sc : 0); // (since 1.121.0 your own flier beats its wings too)
+  const FL = rd && t.ride.k === 'fly' ? brFlap(set, P.dex, B.t, P.row) : null, dA = FL ? FL.an : P.an, dT = FL ? FL.tm : tm, dX = P.x + (FL ? FL.x * sc : 0), dY = P.y - P.z - lz + hop + sy + (FL ? (FL.y - set.h * 0.5) * sc : 0); // (since 1.121.0 your own flier beats its wings too)
   const pv = pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'back');
   ctx.globalAlpha = faintF; if (pv > 0.5) { if (sink) { ctx.save(); ctx.beginPath(); ctx.rect(P.x - 160, P.y - 400, 320, 400); ctx.clip(); } if (FL) pxDraw(ctx, set, dA, dT, rw, dX, dY, sc, wash); else feelDraw(ctx, P, set, dA, dT, rw, dX, dY, sc, wash); if (sink) ctx.restore(); }
   if (sink) { ctx.globalAlpha = faintF; islWaterline(ctx, P.x, P.y + sy - sink, rd ? 17 : clamp((set.h || 30) * sc * 0.3, 6, 18)); }
   if (P.z < 4 && islTerAt(B.map, P.x, P.y) === TT.TALL) mdFront(ctx, P.x, P.y, 26 * Math.max(1, (P.big || 1) * 0.9));
   pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'front'); if (P.shiny && P.hp > 0) brShineFx(B, P, dX, dY - set.h * sc * 0.5); if (P.m.base && P.hp > 0) brMgGlow(B, P, dX, dY, set.h * sc); const pfx = pfxOn();
   if (P.guard > 0 && !SA && !xGuard('xg' + pk, P.dex, P.x, P.y - P.z)) { const a = 0.35 + Math.sin(B.t * 0.4) * 0.12; ctx.globalAlpha = a * 0.5; ctx.fillStyle = '#bfe6fa'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 14 - P.z, 22, 24, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = a + 0.3; ctx.strokeStyle = '#e8f8ff'; ctx.lineWidth = 2; ctx.stroke(); }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = 1; if (t.lh && near) lfDraw(B, t, P.x, dY - set.h * sc * 0.75);
   if (near && P.hp > 0 && P.st && tkN(9) && !pfx) { const k = P.st.k; if (k === 4) emit('fire', P.x, P.y, 14, 1, { spd: 0.4, up: 1, life: 18, s: 4, jx: 14, ty: 9 }); else if (k === 5) emit('magic', P.x, P.y, 12, 1, { spd: 0.4, up: 0.8, life: 22, s: 4, jx: 14, ty: 3 }); else if (k === 1) emit('elec', P.x, P.y, 14, 1, { spd: 0.5, life: 7, jx: 18, jz: 14, s: 3 }); }
   if (near && P.haste > 0 && P.moving && tkN(3) && !pfx) emit('wind', P.x, P.y, 10, 1, { spd: 1, life: 10, jx: 10 });
 }

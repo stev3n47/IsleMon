@@ -2,6 +2,18 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.15.0: wild Pokémon with lives of their own
+
+- **They have things to do.** Wild Pokémon graze, go down to the water to drink, and play tag with their own kind. Magikarp and the others in the water leap out of it.
+- **Herds stay together.** Tauros, Ponyta and Mareep move on to fresh grass one after another and go to drink together. Attack one, and the others bolt a little way.
+- **Some go after others.** Meowth creeps up on Rattata, Pidgey on Caterpie. The chase is on once it is seen, and the small one always gets away.
+- **Rain sends most of them under a tree,** and when it stops they shake themselves dry. Water, Electric and Bug types dance in it instead. In strong sun, Fire, Grass and Ground types lie down and bask.
+- **They notice you.** Walk up to a calm one from the front and it looks up. Sneak, or come from behind, and it does not.
+- **They run from the storm,** right past you.
+- **Some that have evolved have their young with them:** a Persian with a Meowth, a Butterfree with two Caterpie.
+- How strong they are, which ones attack, and how easily they are caught is as it was.
+- Everyone in a room needs this version.
+
 ## 2.14.0: a ladder, and a rival of your own
 
 - **A ladder that grows with you.** Thirteen steps, from Poké Ball 1 up to Champion. Every win takes you one step up, and the others get a little better each time. You never fall back. If a step is too tough, go one down yourself, and up again when you like.

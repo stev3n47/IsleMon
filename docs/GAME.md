@@ -123,6 +123,17 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 
 **Sneaking.** Hold C, or push the stick only part way, to walk at half speed. Sleeping Pokémon stay asleep, red and blue ones notice you from under half as far (about a third in tall grass), and rivals from about two thirds.
 
+**Lives of their own** (since 2.15.0, `life.js`). While nobody bothers a wild Pokémon it does something about half the time. A trainer's attack, a red one's own attack on you or a shy one's flight ends it at once.
+- **Eating** on grass and woodland floor, all but Ghost, Steel, Poison, Electric, Ice, Dark and Dragon types. **Drinking** at the nearest water within 190 pixels, all but Fire, Ghost, Steel, Rock and Ground types.
+- **Herds** (the kinds in `BR_PACK`) move on by 100 to 230 pixels now and then and go to the water together. When one is attacked, the others within 200 pixels run for up to a second.
+- **Tag:** two of the same line within 150 pixels, for up to five catches.
+- **Going after another** (`LF_PREY`, a dozen hunters such as Meowth, Ekans and Pidgey): it creeps up to 90 pixels, then chases for three seconds. It is always a little slower than its prey, which settles where it got to.
+- **Rain:** most look for a tree within 170 pixels, stay until it stops, and shake themselves. Those the rain brings out hop and splash. **Sun:** those it brings out bask, and a third of the others look for shade.
+- **Looking up:** a calm one that is not sneaked up on turns to a trainer who comes within 96 pixels from in front, once in 18 seconds. Tag and hunts stop when someone who isn't sneaking is within 110 pixels.
+- **The storm:** as a circle closes, those within 150 pixels of its edge run 220 pixels inwards.
+- **Young ones:** about one in four that have evolved, live on land and have no herd come with one or two of the first of their line, 2 to 8 levels below.
+- What it is doing never changes its HP, its temper or the chance to catch it.
+
 **Catching.** Weaken one and throw a ball. The roll is the games' Gen 3/4 formula made 1.5 times easier, with up to three wobbles. Within throwing range a little ball and a percentage under the Pokémon's level show your chance with the ball G would throw: green from 60%, yellow from 30%, red below. One that has not noticed you is twice as easy, more so from behind, and more again while you sneak through tall grass.
 
 - It never faints from the hit that would knock it out from above 1 HP. It holds on at 1 HP, and for three quarters of a second nothing takes it lower. Poison, burns and a confused one's own hits stop at 1 HP too.

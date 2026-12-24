@@ -68,7 +68,8 @@ function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the
     if (B.t && brNear(B, x, y)) { pfxPlay('spawn/poof', x, y + 2); brTxt(B, x, y - 40, '!', '#9fe0ff', true, y); } // (in sight, late on: it comes out of the grass; not while the match is being set up)
     if (pk && !w0.agg && !w0.aqua) { const gn = pk[0] + Math.floor(Math.random() * (pk[1] - pk[0] + 1)) - 1;
       for (let g = 0; g < gn; g++) { const px = x + (Math.random() * 2 - 1) * 26, py = y + (Math.random() * 2 - 1) * 26;
-        if (islFree(B.map, px, py) && islReach(B.map, px, py) && (px - cx) * (px - cx) + (py - cy) * (py - cy) <= zr * zr) { const gL = Math.max(2, L - Math.floor(Math.random() * 3)); const gw = brWild(B, brWildForm(base, gL), gL, Math.round(px), Math.round(py), false, ag); gw.group = w0; } } } // the rest of its flock or herd, a level or two off
+        if (islFree(B.map, px, py) && islReach(B.map, px, py) && (px - cx) * (px - cx) + (py - cy) * (py - cy) <= zr * zr) { const gL = Math.max(2, L - Math.floor(Math.random() * 3)); const gw = brWild(B, brWildForm(base, gL), gL, Math.round(px), Math.round(py), false, ag); gw.group = w0; (w0.herd || (w0.herd = [])).push(gw); } } } // the rest of its flock or herd, a level or two off
+    lfYoung(B, w0, L, cx, cy, zr);
     return w0;
   }
   return null;
@@ -87,7 +88,7 @@ function brWildTick(B, w) { // a wild Pokemon: dozes, ambles round its patch, an
   let F = w.foe; const hd2 = (P.x - w.hx) * (P.x - w.hx) + (P.y - w.hy) * (P.y - w.hy);
   if (F && (!F.alive || F.sky || F.room || (F.ride && F.ride.W) || F.shieldT > B.t || !(F.poke && F.poke.hp > 0) || brHid(B, F, P.x, P.y) || --w.foeT <= 0 || hd2 > w.leash * w.leash || (w.hunt && !w.warnT && brFarFrom(P, F, BR_HUNT_OFF)))) { // lost interest, gone indoors, nothing left to fight, too far from home, or (a fight it started) you got away
     if (w.hunt) w.calmT = B.t + 300; F = w.foe = null; w.hunt = false; if (w.warnT) { w.warnT = 0; if (!P.act) P.z = 0; } }
-  if (w.fleeCd > 0) w.fleeCd--;
+  if (w.fleeCd > 0) w.fleeCd--; if ((F || w.fleeT > 0) && (w.lp || w.lk)) lfEnd(w); else if ((B.t + (w.hx | 0)) % 10 === 6) lfMind(B, w); // (since 2.15.0 it has a life of its own while nobody bothers it: life.js)
   if ((B.t + (w.hx | 0) * 97) % 2400 === 1 && brNear(B, P.x, P.y)) cry(brVo(P), 1, 0.15); // now and then it calls out: you can hear the island's wildlife around you
   if (!F && w.agg && !(w.calmT > B.t) && (B.t + (w.hx | 0)) % 20 === 0) { const R = w.raid ? 300 : BR_AGG_R; let bd = R * R;
     for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (o.wild || !o.alive || o.sky || (o.ride && o.ride.W) || o.shieldT > B.t || !(o.poke && o.poke.hp > 0) || brHid(B, o, P.x, P.y) || (w.raid ? o.poke.lv <= P.lv - 5 : B.t - (o.landT || 0) < BR_AGG_GRACE || o.poke.lv < P.lv - 4)) continue; /* (just landed: left alone a while; nor does it pick on a Pokemon far weaker than itself) */ const tp = brTgtPt(o), d2 = (tp.x - P.x) * (tp.x - P.x) + (tp.y + 12 - P.y) * (tp.y + 12 - P.y); const e2 = d2 * (o.sneak ? (islTerAt(M, o.x, o.y) === TT.TALL ? 9 : 4.8) : 1); if (e2 < bd) { bd = e2; F = o; } } // (sneaking: under half the distance, a third of it in tall grass)
@@ -109,18 +110,20 @@ function brWildTick(B, w) { // a wild Pokemon: dozes, ambles round its patch, an
       if (zd > Z.r - 90) { ux += zx / zd * 1.3; uy += zy / zd * 1.3; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l; }
       if ((P.x - f.x) * (P.x - f.x) + (P.y - f.y) * (P.y - f.y) > 340 * 340) w.fleeT = 0; }
     if (w.fleeT <= 0) { w.hx = P.x | 0; w.hy = P.y | 0; w.wT = 60; w.fa = 0; } // safe: this is home now
+  } else if (w.lp && lfStep(B, w)) { ux = LF_V[0]; uy = LF_V[1]; sp = LF_V[2];
   } else if (hd2 > 60 * 60) { const d = Math.sqrt(hd2); ux = (w.hx - P.x) / d; uy = (w.hy - P.y) / d; sp = 0.9; } // amble home
-  else if (--w.wT <= 0) { w.wT = 120 + Math.floor(Math.random() * 300); const a = Math.random() * 6.2832, r = 12 + Math.random() * 46; w.wx = w.hx + Math.cos(a) * r; w.wy = w.hy + Math.sin(a) * r; if (w.aqua && islTerAt(M, w.wx, w.wy) > TT.SHAL) { w.wx = w.hx; w.wy = w.hy; } } // an aquatic one only wanders through water
+  else if (--w.wT <= 0 && lfPick(B, w)) w.wT = 0;
+  else if (w.wT <= 0) { w.wT = 120 + Math.floor(Math.random() * 300); const a = Math.random() * 6.2832, r = 12 + Math.random() * 46; w.wx = w.hx + Math.cos(a) * r; w.wy = w.hy + Math.sin(a) * r; if (w.aqua && islTerAt(M, w.wx, w.wy) > TT.SHAL) { w.wx = w.hx; w.wy = w.hy; } } // an aquatic one only wanders through water
   else { const dx = w.wx - P.x, dy = w.wy - P.y, d = Math.hypot(dx, dy); if (d > 3) { ux = dx / d; uy = dy / d; sp = 0.5; } }
   const ox = P.x, oy = P.y;
-  if (sp && !P.cast && !P.act && !P.evo && !brGripped(P) && !(P.st && (P.st.k === 2 || P.st.k === 3))) { sp *= (P.gzT >= B.t - 1 ? 0.45 : 1) * clamp(0.8 + P.m.st[5] / 260, 0.8, 1.3) * (P.st && P.st.k === 1 ? 0.75 : 1) * (P.haste > 0 ? 1.3 : 1) * (!brSwims(P) && islTerAt(M, P.x, P.y) === TT.SHAL ? 0.75 : 1); const blk = (w.aqua ? islMoveA : islMove)(M, P, ux * sp, uy * sp); if (w.fleeT > 0) w.fa = blk ? (w.fa + (w.dex & 1 ? 0.45 : -0.45)) % 6.2832 : w.fa * 0.97; if (blk && !F) w.wT = 0; if (blk && !F && hd2 > 3600) { if (++w.hb > 90) { w.hx = P.x | 0; w.hy = P.y | 0; w.hb = 0; } } else w.hb = 0; } // boxed in on the way home: this is home now
+  if (sp && !P.cast && !P.act && !P.evo && !brGripped(P) && !(P.st && (P.st.k === 2 || P.st.k === 3))) { sp *= (P.gzT >= B.t - 1 ? 0.45 : 1) * clamp(0.8 + P.m.st[5] / 260, 0.8, 1.3) * (P.st && P.st.k === 1 ? 0.75 : 1) * (P.haste > 0 ? 1.3 : 1) * (!brSwims(P) && islTerAt(M, P.x, P.y) === TT.SHAL ? 0.75 : 1); const blk = (w.aqua ? islMoveA : islMove)(M, P, ux * sp, uy * sp); if (w.lp) lfTurn(B, w, blk); if (w.fleeT > 0) w.fa = blk ? (w.fa + (w.dex & 1 ? 0.45 : -0.45)) % 6.2832 : w.fa * 0.97; if (blk && !F) w.wT = 0; if (blk && !F && hd2 > 3600) { if (++w.hb > 90) { w.hx = P.x | 0; w.hy = P.y | 0; w.hb = 0; } } else w.hb = 0; } // boxed in on the way home: this is home now
   w.vx = P.x - ox; w.vy = P.y - oy; P.moving = Math.abs(w.vx) + Math.abs(w.vy) > 0.15;
   if (P.aimT <= 0 && !P.cast && P.moving) { const l = Math.hypot(w.vx, w.vy) || 1; P.fx = w.vx / l; P.fy = w.vy / l; } else if (P.act) P.moving = P.act.k !== 'sg' || !!P.act.run;
   P.row = ((2 - Math.round(Math.atan2(P.fy, P.fx) / 0.7854)) % 8 + 8) % 8; w.x = P.x; w.y = P.y;
 }
 function brGang(B, w, F) { let n = 0; for (let i = 0; i < B.wilds.length; i++) { const o = B.wilds[i]; if (o !== w && o.alive && !o.raid && o.foe === F && (o.poke.cast || o.poke.act || B.t - (o.hitT || -999) < 50)) n++; } return n; } // how many other wild ones are going at F right now
 function brWildRile(B, w, t, T) { // a trainer's Pokemon picked a fight: most fight back; a shy one makes up its mind once whether to stand or run
-  if (w.net || w.gym) return; if (w.shy) { if (w.brave === null) w.brave = Math.random() < 0.35; if (!w.brave) { brWildFlee(B, w, t); return; }
+  if (w.net || w.gym) return; if (w.foe !== t && (w.group || w.herd)) lfScare(B, w, t); if (w.shy) { if (w.brave === null) w.brave = Math.random() < 0.35; if (!w.brave) { brWildFlee(B, w, t); return; }
     w.shy = false; if (brNear(B, w.poke.x, w.poke.y)) brTxt(B, w.poke.x, w.poke.y - 44, '!', '#ff7070', true, w.poke.y); }
   w.foe = t; w.foeT = T; w.awake = true; w.fleeT = 0; w.hunt = false; if (w.warnT) { w.warnT = 0; if (!w.poke.act) w.poke.z = 0; } // you started it (or carried on): no warning, no letting you go
 }
