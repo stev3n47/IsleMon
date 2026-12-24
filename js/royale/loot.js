@@ -50,7 +50,6 @@ function brRecord(B) { // your Royale record, kept in this browser: played, wins
   B.rec = { best: !R.n || B.place < R.best, first: !R.n, place: B.place };
   R.n++; if (B.place === 1) R.w++; if (!R.best || B.place < R.best) R.best = B.place; R.k += me.kills || 0; R.c += me.caught || 0; brDayDone(B); ldDone(B); rvDone(B); fmKeep(B); save(); brgoSub(); if (RN && ROOM) { ROOM.rec = [ROOM.got, B.rec]; rmKeep(); }
 }
-function brgoSub() { const s = $('brgo').lastElementChild, R = st.br; if (s) s.textContent = R && R.n ? (R.ld.on ? ldNm(R.ld.n) + ' · ' : '') + (R.w ? R.w + (R.w === 1 ? ' win · ' : ' wins · ') : '') + 'best #' + R.best + (R.ld.on ? '' : ' · ' + R.n + ' played') : '24 trainers'; if (s && (brSeedQ > 0 || brRuleQ)) s.textContent = brSeedQ > 0 ? brDayOf(brSeedQ, brRuleQ || {}) ? 'Today’s match' : 'Match ' + brSeedQ % 2147483647 : 'Your rules'; } // the menu button (a match from a link waits there until it is played: since 1.120.0)
 function brGone(B, t, src) { // a trainer is out: their bag falls where they stood, and your result is fixed
   for (let i = 0; i < t.party.length; i++) { const p = t.party[i]; if (p.held) { t.bag[p.held] = (t.bag[p.held] || 0) + 1; p.held = null; } } // what its Pokemon held falls with the bag
   let n = 0; const it = {}; for (const id in t.bag) if (t.bag[id] > 0) { it[id] = t.bag[id]; n++; } t.bag = {};

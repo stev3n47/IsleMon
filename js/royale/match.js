@@ -30,7 +30,7 @@ function brStart() {
   if (BR) return; // guard against double-enter from a stuck click
   const seed = brSeedQ > 0 ? brSeedQ % 2147483647 || 1 : Math.floor(Math.random() * 2147483646) + 1, rule = brRuleQ || {}; brSeedQ = 0; brRuleQ = null; // one number decides the match (see brRng); rule: what is not as usual
   const AT = BR_AT[rule.at || ''], late = AT[0], lv0 = brRuleV(rule, 'lv'), nf = brRuleV(rule, 'foes'), clk = brClk(rule), sk = rule.storm === 'fast' ? 0.5 : rule.at === 'quick' ? BR_QUICK : 1, offer = brStartOffer(seed).map(function (d) { return brWildForm(d, lv0); }); // (at a higher level the partners on offer are what they have become by then)
-  brAimReset();
+  brAimReset(); if (!RN) kpNewGo();
   matchOn(brGame);
   efkLoad(); efkStop(); pfxLoad(); pfxStop(); artImg(BR_IT_URL); artImg(GY_URL); for (let i = 0; i < offer.length; i++) { scGet(offer[i], true); brOw(offer[i]); }
   brMix = brMixOf(seed); offer.forEach(function (d) { cryLoad(d); }); // the first cries a match needs: the pick card, and below the raid's (since 1.74.0 asked after the cards' sprites, which come first)

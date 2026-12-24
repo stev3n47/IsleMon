@@ -10,7 +10,7 @@
 'use strict';
 const load = require('./load.js').load, player = require('./player.js');
 const MATCHES = { 3: {}, 41: { storm: 'mid' }, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
-const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'gyms', 'rival', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'fishing']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
+const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'gyms', 'rival', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'fishing', 'keep0', 'keep1', 'keep2', 'keep3']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
 const HUNTS = [5, 8, 21, 77], LONG = 27 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
@@ -363,6 +363,30 @@ function abilities() {
   console.log((bad.length ? 'FAIL ' : 'PASS ') + 'abilities: ' + r.kinds + ' kinds have ' + r.names + ' between them; ' + n + ' duels each way: ' + (w[0] / n * 100).toFixed(0) + '% won with, ' + (w[1] / n * 100).toFixed(0) + '% without (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s)'); bad.slice(0, 24).forEach(function (w) { console.log('     ' + w); }); return !bad.length;
 }
 
+// a match that is kept, brought back in a page of its own (keep.js), and played on in both: every value in it and on its island is the same, then and 20 seconds later
+const FLAT = `globalThis.FLAT = function () { const out = [], no = new Map(), q = [[BR, 'BR']]; no.set(BR, 0); while (q.length) { const e = q.shift(), o = e[0], p = e[1]; if (ArrayBuffer.isView(o)) { let h = 7; for (let i = 0; i < o.length; i++) h = (h * 31 + (o[i] * 1000 | 0)) | 0; out.push(p + ' = ' + h); continue; }
+  const put = function (k, v) { if (v && typeof v === 'object') { if (!no.has(v)) { no.set(v, no.size); q.push([v, p + '.' + k]); } v = 'number ' + no.get(v); } out.push(p + '.' + k + ' = ' + (typeof v === 'function' ? 'function' : Object.is(v, -0) ? 0 : v)); };
+  if (o instanceof Map) { let i = 0; o.forEach(function (v, k) { put('key' + i, k); put('value' + i++, v); }); continue; } if (o instanceof Set) { let i = 0; o.forEach(function (v) { put('in' + i++, v); }); continue; }
+  Object.keys(o).sort().forEach(function (k) { if (!(o === BR && (k === 'kpA' || KP_SKIP[k] && k !== 'map' && k !== 'hab')) && k !== 'lmK') put(k, o[k]); }); } return out; };`; // (lmK: what a room's light was last worked out for)
+// the game's tables that a match points at: by their place in the table, whichever copy it is
+const TABLES = `globalThis.TABLES = function (names) { const at = new Map(), seen = new Set([BR, BR.map, BR.hab, BR.kpA]), out = new Set(); names.forEach(function (n) { const q = [[n[1], n[0], 0]]; while (q.length) { const e = q.shift(); if (!e[0] || typeof e[0] !== 'object' || at.has(e[0]) || ArrayBuffer.isView(e[0]) || e[0] === BR || e[2] > 4) continue; at.set(e[0], e[1]); if (!(e[0] instanceof Map)) for (const k of Object.keys(e[0])) q.push([e[0][k], e[1] + '.' + k, e[2] + 1]); } });
+  const q = [BR]; while (q.length) { const o = q.shift(), go = function (v) { if (!v || typeof v !== 'object') return; if (at.has(v)) { out.add(at.get(v)); return; } if (!seen.has(v)) { seen.add(v); q.push(v); } }; if (ArrayBuffer.isView(o)) continue; if (o instanceof Map) o.forEach(function (v, k) { go(v); go(k); }); else Object.keys(o).forEach(function (k) { go(o[k]); }); } return Array.from(out).sort(); };`;
+function keep(which) {
+  const bad = [], t0 = Date.now(), fs = require('fs'), path = require('path'), names = new Set(), dir = path.join(__dirname, '..', 'js', 'royale'); let n = 0, kb = 0;
+  fs.readdirSync(dir).forEach(function (f) { for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/^const (.*)/gm)) for (const q of m[1].matchAll(/(?:^|, )([A-Z][A-Z_0-9]+) = [[{]/g)) names.add(q[1]); }); ['MONS', 'MOVES', 'BRM'].forEach(function (q) { names.add(q); });
+  const C = [[34, { storm: 'fast', bag: 'full' }, 330], [77, { at: 'quick', team: '2' }, 130], [41, {}, 200], [8, { at: 'final' }, 50]][which]; (function () {
+    const g = start(C[0], C[1], C[0] * 7919 + 13), step = function (q) { q.setNow(now); h ? h.run('RS = ' + q.rs) : 0; q.run('BR.zoom = brZoom(BR.zk); brStep(BR, PLAY(BR));'); if (h) q.rs = h.run('RS'); }; let now = 0, h = null; g.run(FLAT + TABLES + player(C[0] * 31 + 5, false, 400) + 'brPickStarter(BR, 1);');
+    for (let i = 0; i < C[2] * 60; i++) { now += 1000 / 60; step(g); } if (g.run('kpMay(BR)') !== true) { bad.push('match ' + C[0] + ' may not be kept'); return; }
+    const s = g.run('kpOut(BR)'), j = start(C[0], C[1], 5); j.ctx.TXT = s; j.setNow(now); j.run(FLAT + TABLES + "{ const i = TXT.indexOf('\\n'), K = JSON.parse(TXT.slice(i + 1)); BR = null; brSeedQ = K.seed; brRuleQ = K.rule; brStart(); kpIn(K); }"); kb = Math.max(kb, s.length / 1024); h = j; g.rs = h.rs = 4711;
+    const same = function (when) { const a = Array.from(g.run('FLAT()')), b = Array.from(h.run('FLAT()')), A = new Set(a), B = new Set(b), x = a.filter(function (q) { return !B.has(q); }), y = b.filter(function (q) { return !A.has(q); }); n = Math.max(n, a.length); if (x.length || y.length) bad.push('match ' + C[0] + ', ' + when + ': ' + x.length + ' values are not in the one brought back (' + x.slice(0, 3).join(', ') + '), ' + y.length + ' only there (' + y.slice(0, 3).join(', ') + ')'); return !x.length && !y.length; };
+    g.run('if (BR.tips) BR.tips = BR.tips.filter(function (T) { return !T.on; });'); if (!same('at once')) return; // (the hints that wait for something on screen are not kept)
+    [g, h].forEach(function (q) { q.ctx.NM = []; names.forEach(function (k) { try { q.run('NM.push(["' + k + '", ' + k + ']);'); } catch { /* not one of the game's own */ } }); }); const ta = g.run('TABLES(NM).join()'), tb = h.run('TABLES(NM).join()'); if (ta !== tb) bad.push('match ' + C[0] + ' points at copies of what stands in the tables (kpAt): ' + ta.split(',').filter(function (q) { return tb.split(',').indexOf(q) < 0; }).slice(0, 8).join(', '));
+    [g, h].forEach(function (q) { q.run(player(C[0] * 7 + 1, false, 0)); }); for (let i = 0; i < 1200; i++) { now += 1000 / 60; step(g); step(h); } same('20 seconds later');
+  })();
+  if (kb > 900) bad.push('it takes ' + Math.round(kb) + ' KB of the browser\'s room');
+  console.log((bad.length ? 'FAIL ' : 'PASS ') + 'keep: match ' + C[0] + ' brought back at ' + (C[2] / 60).toFixed(1) + ' minutes, ' + n + ' values, ' + Math.round(kb) + ' KB (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s)'); bad.slice(0, 8).forEach(function (w) { console.log('     ' + w.slice(0, 600)); }); return !bad.length;
+}
+
 const args = process.argv.slice(2), hash = args.indexOf('--hash') >= 0, one = args.filter(function (a) { return /^\d+$/.test(a); })[0];
 if (args.indexOf('mates') >= 0) process.exit(mates() ? 0 : 1);
 else if (args.indexOf('sky') >= 0) process.exit(sky() ? 0 : 1);
@@ -375,6 +399,8 @@ else if (args.indexOf('caves') >= 0) process.exit(caves() ? 0 : 1);
 else if (args.indexOf('rooms') >= 0) process.exit(rooms() ? 0 : 1);
 else if (args.indexOf('abilities') >= 0) process.exit(abilities() ? 0 : 1);
 else if (args.indexOf('fishing') >= 0) process.exit(fishing() ? 0 : 1);
+else if (args.indexOf('keep') >= 0) require('./many.js')(__filename, ['keep0', 'keep1', 'keep2', 'keep3']);
+else if (/^keep\d$/.test(args[0])) process.exit(keep(+args[0][4]) ? 0 : 1);
 else if (args.indexOf('regions') >= 0) process.exit(regions() ? 0 : 1);
 else if (args.indexOf('score') >= 0) process.exit(score() ? 0 : 1);
 else if (one) process.exit(play(+one, hash) ? 0 : 1);

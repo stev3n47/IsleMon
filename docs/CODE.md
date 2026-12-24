@@ -29,6 +29,7 @@ A name used where it may not be shows as "not defined".
 - **Who is who.** `BR.self` is you and `BR.others` the rivals: trainers `t` with a party `t.party`, a pen, a bag, and the Pokémon that is out, `t.poke`. `BR.wilds` are the wild ones. `BR.all` is everything that can be hit.
 - **Chance.** Each part of the setup draws from its own row of random numbers: `brWith(brRng(seed, k), f)`. That is why one number gives the same match everywhere. If you add something to the setup, give it a `k` nobody uses; a draw from another part's row changes every match after it.
 - **Moves.** `BRM` is the shared list `MOVES` as this game plays it: other ranges and speeds, and special kinds (charging, holding, building up, blowing up). Moves travel between browsers as their place in the list, so new ones go at the end.
+- **A match can be kept at any moment** (`keep.js`, since 2.25.0). So everything it consists of is plain data in `BR`: objects, lists, Maps, Sets, numbers, words. Pictures and functions may be in it only as something that is made again when it is missing. What stands in a table (`BRM`, `MONS`, `SG` …) is kept by name: add a new table to `kpAt`. The island is not kept but built again: what a match changes on it goes into `kpMap`. `node tests/match.js keep` finds what was forgotten.
 - **Looks only watch.** `meadow.js`, `feel.js` and `light.js` are stepped by `feelTick()`, once a step but outside `brStep()`. Where something inside a step calls them (`feelHit`, `mdMark`, `ltShake` …), they only take a note: no random numbers, no change to the match. That is what keeps one number the same match everywhere, and `node tests/match.js 8 --hash` shows it.
 - **Online.** `RN` holds an online match and is null in any other. Every browser runs the whole match, and for each thing one of them decides ([ONLINE.md](ONLINE.md)).
 
@@ -87,6 +88,7 @@ The second line of every file says what it is for. The game:
 | `match.js` | A match from start to end: `brStart`, one step of it (`brStep`), the storm, winning, leaving; and the camera |
 | `online.js` | The online match: everyone runs the same island, and tells the others what they do |
 | `hud.js` | Tips, buttons, the item bar, the party, choosing a partner, results and spectating |
+| `keep.js` | A match on your own is kept as you play and goes on later: everything in `BR` as JSON (`kpOut`), and put in the place of a fresh one of the same number (`kpIn`). Also what PLAY starts: how long, or CONTINUE |
 | `who.js` | Who you are: the trainers to choose from, what brings each one, their sheet, and how a choice goes into a match |
 | `draw.js` | Drawing Pokémon and trainers, items, balls, tags, the airship, water effects |
 | `pokemon.js`, `bag.js`, `map.js` | The three tabs of the screen behind Tab: your Pokémon, the bag, the map with its waypoints |
@@ -142,7 +144,7 @@ node tests/run.js
 
 | | What it does | Needs |
 |---|---|---|
-| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions, the caves, the rooms, the abilities and fishing | node 18 or newer |
+| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions, the caves, the rooms, the abilities and fishing; and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages | node |
 | `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection. `--shots <folder>` keeps pictures | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |

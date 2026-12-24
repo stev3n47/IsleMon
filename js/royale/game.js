@@ -88,13 +88,13 @@ function brBind() {
   window.addEventListener('gamepadconnected', function () { if (BR && BR.ph === 'play') brTip(BR, 'Controller ready: left stick moves, right stick aims, RT LT X Y are your moves, A rolls, B heals', true); });
   const sr = $('setrow'); if (GAMES.length > 1) sr.appendChild(el('h3', 'setsub', 'ROYALE')); sr.appendChild(brViewPill()); sr.appendChild(brCamPill()); sr.appendChild(brHudPill()); sr.appendChild(glPill()); if (buzzOk()) sr.appendChild(brBuzzPill()); // Settings: the view (stacked, since 1.37.0, or flat), the camera's distance, the size of the HUD (since 1.51.0)
   { const row = $('pzset'), b = brHudPill(), v = brViewPill(), c = brCamPill(), g = glPill(), s = el('button', 'pill on', 'SHARE THIS MATCH'); b.id = 'pzhud'; v.id = 'pzview'; c.id = 'pzcam'; s.id = 'pzshare'; s.type = 'button'; s.onclick = function () { brShOpen(true); }; [b, v, c, g, s].forEach(function (q) { q.classList.add('inbr'); row.appendChild(q); }); brHudPills(); } // and on its pause card (VIEW and CAMERA too since 1.62.0: Settings cannot be opened mid-match)
-  $('brgo').onclick = function () { brLaunch(); }; bindBrSheet(); bindRoom(); brgoSub(); }
+  $('brgo').onclick = brGoMain; [].forEach.call($('brlen').children, function (c) { c.onclick = function () { brLenPick(this.dataset.l); }; }); kpBind(); bindBrSheet(); bindRoom(); brgoSub(); }
 let quitArm = 0;
 function brQuitAsk() { // QUIT on the pause card; mid-match it asks first, and leaving counts as being out (since 1.55.0; on the airship and in the fall, before you land, it leaves at once and counts nothing, since 1.96.0)
   if (RN) { const n = rmLeft(BR), t0 = performance.now(); if (n && !(quitArm > t0)) { quitArm = t0 + 3000; $('quit').textContent = n === 2 ? 'LEAVE? ENDS IT FOR ALL' : 'LEAVE? COUNTS AS OUT'; setTimeout(function () { if (!(quitArm > performance.now())) $('quit').textContent = RN ? 'LEAVE' : 'QUIT'; }, 3050); return; } quitArm = 0; rmBack(); return; }
   const B = BR, mid = B.ph === 'play' && B.self.alive && !B.won, now = performance.now();
   if (mid && !(quitArm > now)) { quitArm = now + 3000; $('quit').textContent = 'LEAVE? COUNTS AS OUT'; setTimeout(function () { if (!(quitArm > performance.now()) && $('quit').textContent !== 'QUIT') $('quit').textContent = 'QUIT'; }, 3050); return; }
-  quitArm = 0; if (mid) { B.place = brPlcNow(B); brRecord(B); }
+  quitArm = 0; if (mid) { B.place = brPlcNow(B); brRecord(B); kpDrop(); }
   brQuit();
 }
 function brMonPage(m, box, live) { // on a Pokemon's page: how it grows here, level by level (since 1.116.0), and its shiny colours (since 1.124.0)
@@ -114,7 +114,7 @@ const brGame = addGame({
   bind: brBind, sets: brHudPills, mon: brMonPage, key: brKeyDn, keyUp: brKeyUp, pad: brPad, padKeys: { basic: 'B' }, down: brDown, moved: brMoved, held: mvHoldBtns, up: brUp,
   stick: function (u) { return u < 0.4 ? u * 1.25 : Math.min(1, 0.5 + (u - 0.4) * 2); }, // (since 1.69.0) full speed from two thirds of the way out, half speed (sneaking) up to 40%: a thumb at 70% walked slower than the bots, and 0 of 24 got away
   letGo: function () { mvHold.length = 0; held.sneak = 0; brAimReset(); },
-  pausing: function () { if (RN && RN.over) return false; brHudPills(); quitArm = 0; held.brCmd = null; brAimReset(); $('pzshare').classList.toggle('hid', !!RN); return true; },
+  pausing: function () { if (RN && RN.over) return false; brHudPills(); quitArm = 0; held.brCmd = null; brAimReset(); $('pzshare').classList.toggle('hid', !!RN); $('laterow').classList.toggle('hid', !kpMay(BR)); return true; },
   away: function () { return !RN && BR.ph !== 'pick' && BR.self.alive && !BR.won; }, quit: brQuitAsk,
   back: function () { if (BR.mgr) brMgrClose(BR); else if (BR.ph === 'pick' || !BR.self.alive || BR.won || (RN && RN.over)) brQuit(); else togglePause(); },
   saved: function (v) { return !!v.br && typeof v.br === 'object'; }, sum: function (v) { const r = v.br || {}; return plur(cnt(r.n), 'Royale match', 'Royale matches') + ' (' + plur(cnt(r.w), 'win') + ')' + (Array.isArray(r.dx) && r.dx.length ? ', ' + r.dx.length + ' in the Pokédex' : ''); }
@@ -147,7 +147,7 @@ function brFrame(now) {
   raf = requestAnimationFrame(brFrame); if (!BR) return; sfxN = 0; padPoll(); if (!BR) return; padLabels(); if (rsDue) { rsDue = false; resize(); } // (the sound cap counts per frame; padPoll: a controller, since 1.52.0; rsDue: a softer canvas, since 1.75.0)
   let dt = snapDt(now - last); last = now; if (dt > 100) dt = 100; fDt = dt;
   if (RN) { rnFrame(dt); if (!BR) return; }
-  else if (!paused && (!BR.mgr || brMapLive(BR))) { acc += feelPace(dt); let n = 0; while (acc >= TICK && n < 4) { acc -= TICK; n++; brMark(BR); brStep(BR, BR.mgr ? brMapInp(brInput()) : brInput()); if (!BR) return; tickParts(); gsStep(brDusty); feelTick(BR); } if (n === 4) acc = 0; }
+  else if (!paused && (!BR.mgr || brMapLive(BR))) { acc += feelPace(dt); let n = 0; while (acc >= TICK && n < 4) { acc -= TICK; n++; brMark(BR); brStep(BR, BR.mgr ? brMapInp(brInput()) : brInput()); if (!BR) return; tickParts(); gsStep(brDusty); feelTick(BR); kpTick(BR); } if (n === 4) acc = 0; }
   else if (BR.mgr) { acc = 0; if (!paused && BR.self.swapCd > 0) BR.self.swapCd -= dt / TICK; const c = held.brCmd; held.brCmd = null; if (c === 'nolearn') brLearnPick(BR, BR.self, -1); else if (c && c.slice(0, 5) === 'learn') brLearnPick(BR, BR.self, +c.slice(5)); } // the Pokemon screen: the match waits (a move card over it still takes its answer; since 1.98.0 the switch wait runs down, so a swap it refused goes through a second later: it had never run out while the screen was open)
   if (!!BR.mgr !== !!BR.mgrCls) { BR.mgrCls = !!BR.mgr; $('battle').classList.toggle('brmgr', BR.mgrCls); brStkT = -1e9; } // (the touch controls step aside)
   if (paused || BR.mgr) BR.uiHold = null; else brUiHoldTick(BR);

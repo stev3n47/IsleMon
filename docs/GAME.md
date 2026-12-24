@@ -28,7 +28,9 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 **Today's match.** Every day has a number of its own (`brDaySeed`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty, it does not move you on the ladder, and your own rival is not in it. It counts in the record like any other match. How the first try went (place, KOs, catches, time, and since 2.13.0 the team) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
 
-**Quick match.** A short match on the start screen: 12 trainers on the ground inside the first circle, at Lv 12 with two Pokémon each and the bag of a late start, and a storm that takes 0.6 of its usual time. In tests between rivals it took 5 to 6½ minutes, with half of the knockouts by about 4½. The raid is announced as it begins. It has a record of its own (`st.br.q`), and what you catch counts in your Pokédex.
+**How long.** Over PLAY you pick 25 minutes, 15 minutes (the shorter clock, below) or a quick match, and the page remembers it (`st.brn`, since 2.25.0). A match from a link is played as the link says, unless you pick a length after all.
+
+**Quick match.** 12 trainers on the ground inside the first circle, at Lv 12 with two Pokémon each and the bag of a late start, and a storm that takes 0.6 of its usual time. In tests between rivals it took 5 to 6½ minutes, with half of the knockouts by about 4½. The raid is announced as it begins. It has a record of its own (`st.br.q`), and what you catch counts in your Pokédex.
 
 **Teams of two.** With this rule everyone in the match is in a pair (`team.js`), and the last team with someone standing wins, both of them. The number of trainers is made even, four at least.
 - **Who is with whom.** People come first, in the order of the room's list, two by two. Whoever is left over gets a rival, and so do you when you play alone.
@@ -323,7 +325,7 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 
 **Overtime** begins at 23:40: the last circle closes to nothing by 25:10, and the storm takes 20 HP a second.
 
-**Two clocks** (`BR_CLK` in `rules.js`, since 2.24.0). Until then every match ran on the shorter one, 15 minutes long: circles marked at 1:05, 5:35, 7:50, 9:50, 11:25 and 12:50, overtime at 14:30. Nearly everyone was still in when the first circle had closed, and there was no time for caves, Gyms, fishing and the raid in one match. The time added is at the front, where the whole island is open and the circles are wide; the end is as quick as it was. The shorter clock is still that of the **15 min** storm (Royale your way, and rooms), and of everything that starts late: the quick match, halfway and the final circle. What goes with the clock: EXP is worth 0.8 of the shorter one's in a long match, wild Pokémon grow along with it, rivals leave trainers alone for the first three minutes after landing, and after that each is only up for a fight in turns of 40 seconds, about a third of the time until the second circle is marked and two thirds until the third is (`brKeen`); hit one, or come right up to it, and it fights at any time. They set out for the next circle two and a half minutes before the storm moves.
+**Two clocks** (`BR_CLK` in `rules.js`, since 2.24.0). Until then every match ran on the shorter one, 15 minutes long: circles marked at 1:05, 5:35, 7:50, 9:50, 11:25 and 12:50, overtime at 14:30. Nearly everyone was still in when the first circle had closed, and there was no time for caves, Gyms, fishing and the raid in one match. The time added is at the front, where the whole island is open and the circles are wide; the end is as quick as it was. The shorter clock is that of a 15 minute match (over PLAY, and as the **15 min** storm in Royale your way and rooms), and of everything that starts late: the quick match, halfway and the final circle. What goes with the clock: EXP is worth 0.8 of the shorter one's in a long match, wild Pokémon grow along with it, rivals leave trainers alone for the first three minutes after landing, and after that each is only up for a fight in turns of 40 seconds, about a third of the time until the second circle is marked and two thirds until the third is (`brKeen`); hit one, or come right up to it, and it fights at any time. They set out for the next circle two and a half minutes before the storm moves.
 
 **Supply drops.** Each time circles 2 to 6 are marked, 8, 6, 4, 3 and then 2 supply balls (0, 4, 4, 3 and 2 on the shorter clock) fall inside the next circle, each with a Revive on top of what a Center's ball holds. They show on the map.
 
@@ -426,7 +428,16 @@ If nobody left has a Pokémon that can fight or a way to get one, sudden death s
 
 When you are out, the camera pulls back over the island and a card shows your place, who knocked you out, KOs, catches, best level and time. Watch the rest, play again, or play the same match again. A knockout names everyone who hurt the trainer in the 15 seconds before.
 
-Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in the browser. QUIT during a match asks first and counts as out; before you land it counts nothing. A save code (Settings → Save code) carries all of it to another device.
+Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in the browser. QUIT during a match asks first and counts as out; before you land it counts nothing. LEAVE FOR NOW keeps the match instead (below). A save code (Settings → Save code) carries all of it to another device.
+
+## Going on later
+
+A match on your own is kept in the browser as you play (`keep.js`, since 2.25.0): about once a minute when nobody is fighting you, and whenever the page goes out of sight or is closed. The start screen then has a card with your trainer and team walking, how long the match has gone on and who is left, and PLAY turns into CONTINUE. It comes back paused, exactly as it was: the same dice would roll the same match on. New next to CONTINUE, today's match or Royale your way start another one; the last two ask first. A room neither uses nor replaces the kept match.
+
+- It is there from your landing until you are out or have won, and QUIT ends it. One is kept at a time.
+- A new version of the game can't go on with a match from an older one. The start screen says so once, and the match is gone; nothing of it had counted yet.
+- It takes 100 to 400 KB of the browser's storage. If there is no room, nothing is kept. The save code doesn't hold it.
+- Not kept: hints still waiting to be shown, and scorch marks on the ground.
 
 ## How your match went
 

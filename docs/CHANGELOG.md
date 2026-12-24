@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.25.0: your time, your match
+
+- **Pick how long you have, right over PLAY:** 25 minutes, 15 minutes or a quick match of about 6. The game remembers it. The 15 minutes used to hide under Royale your way.
+- **Pick up where you left off.** A match on your own is kept as you play. Close the tab, take a call, let the phone run out of battery: the start screen has your team walking on without you, and CONTINUE puts you back on the very spot, with everything as it was: your team and bag, every rival, the circle, the houses that fell. It waits until you press RESUME.
+- **LEAVE FOR NOW** on the pause card goes back to the start screen without counting as out. QUIT still counts.
+- One match at a time is kept, in the browser you play in. Starting another one asks first; Royale with friends leaves it alone. Once you are out or have won there is nothing left to go on with, and a match only goes on in the version it began in: after an update the start screen says so.
+
 ## 2.24.0: longer matches
 
 - **A whole match takes about 25 minutes, not 15.** With caves, Gyms, fishing, raids and a whole island of regions there was no time to see it all in one match.
