@@ -322,7 +322,7 @@ function brStep(B, inp) {
   }
   if (B.gz.length) brGzTick(B);
   brBallTick(B);
-  brStorm(B); wxStep(B); gyStep(B); glStep(B); if (B.rv) rvTick(B);
+  brStorm(B); wxStep(B); gyStep(B); glStep(B); hwStep(B); if (B.rv) rvTick(B);
   if (!B.raid && !B.raidAnnT && B.plan.raid && (!RN || RN.host) && (Z.phase >= 2 || (Z.state === 'off' && brClock(B) > 20100)) && B.ph === 'play' && !B.won) { B.raidAnnT = B.t + 900; brRaidScr(B, B.plan.raid.d); if (RN) rnEmit(['rd', 0, B.plan.raid.d]); } // (without a storm it comes when the second circle would have been marked)
   if (B.raidAnnT && B.t >= B.raidAnnT && !B.won) { B.raidAnnT = 0; brRaidSpawn(B); }
   if (B.t % 120 === 31 && B.self.bag && B.self.bag.key > 0 && B.self.party) B.self.party.forEach(function (P) { if (BR_MEGA[P.dex]) brMgFetch(P.dex); }); // (your Key Stone would work on it: its Mega form's sprites, cry and sounds, ahead of time)

@@ -23,6 +23,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   if (k === 'escape' || k === 'p') { if (!out && B.ph !== 'pick') togglePause(); else if (k === 'escape' && !e.repeat) { if (B.ph === 'pick') brQuit(); else if (B.specOn && !B.won) B.specOn = false; else if (brResUp(B)) brQuit(); } return true; }
   if (paused) return false; const BK = { q: 'prev', e: 'next', g: 'ball', r: 'heal', x: 'use', v: 'rel', t: 'teach', n: 'nolearn', shift: 'lock', m: 'ride' }; // Q/E switch Pokemon, G throws a ball, R heals, X uses an item, V (twice) releases, T then 1-4 / N: a move on offer, Shift locks on, M rides
   if (k === 'enter' || (k === 'r' && out)) { if (out && brResUp(B) && !e.repeat && !(RN && B.specOn && !B.won)) brRestart(k === 'r'); }
+  else if (k === 'h' && out && !B.specOn) { if (!e.repeat && brResUp(B)) hwOpen(B); }
   else if (k === 'c') held.sneak = 1;
   else if (k === 'n' && !armed) { if (!e.repeat) brMgrOpen(B, 'map'); }
   else if (armed && k in MV_KEYS) { if (!e.repeat) held.brCmd = 'learn' + MV_KEYS[k]; }
@@ -57,7 +58,7 @@ function brPad(p) {
   held.gx = ls ? ls.x : 0; held.gy = ls ? ls.y : 0; held.padAim = rs ? { x: rs.x, y: rs.y } : null; padRep.u = up ? -1e9 : 0; padRep.d = dn ? -1e9 : 0; padRep.l = lf ? -1e9 : 0; padRep.r = rt ? -1e9 : 0; // (since 1.121.0 a direction still held as a screen opens is no press in it until you let go: the D-pad left that brought up the flight map had also stepped to the next town, and a held stick moved the pause card's ring)
   if (!s.alive || B.won) { // out, or the winner: the result card, spectating, the map
     if (B.specOn) { if (tap(4) || tap(14)) brSpecNext(B, -1); if (tap(5) || tap(15)) brSpecNext(B, 1); if (tap(1)) B.specOn = false; } else if (tap(2)) padKey(' ');
-    if (tap(0)) padKey('Enter'); if (tap(3) && !B.specOn) padKey('r'); if (tap(9)) padKey('Escape'); if (tap(8) || (!B.specOn && tap(15))) brMgrOpen(B, 'map'); return; }
+    if (tap(0)) padKey('Enter'); if (tap(3) && !B.specOn) padKey('r'); if (tap(9)) padKey('Escape'); if (tap(12)) padKey('h'); if (tap(8) || (!B.specOn && tap(15))) brMgrOpen(B, 'map'); return; }
   for (let j = 0; j < 4; j++) { const bi = PAD_MB[j]; if (armed) { if (tap(bi)) padKey(String(j + 1)); continue; } // with a move card armed, the move buttons answer it
     if (!b[bi]) { padRep['m' + j] = 0; continue; } const n = padRep['m' + j] = (padRep['m' + j] || 0) + 1;
     if (n === 1 || (held.moveT === 0 && n % 8 === 0)) { held.aimDir = rs ? { x: rs.x, y: rs.y, f: clamp(rs.m * 1.1, 0.2, 1) } : null; held.rpt = n > 1; padKey(String(j + 1)); held.rpt = false; } }
@@ -76,6 +77,7 @@ function brDown(e) { // the mouse or a finger on the canvas
   e.preventDefault(); audio(); mouseAt(e); if (!on) return; if (e.button === 1) held.brCmd = 'ball'; else { const i = e.button === 2 ? 1 : 0; press(i); mvHoldSet('m' + e.button, i); } }
 function brUp(e) { const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) BR.dropHold = null; if (U && U.pid === e.pointerId) BR.uiHold = null; if (e.type === 'pointerup' && e.pointerType === 'mouse') mvHoldBtns(e.buttons); }
 function brBind() {
+  hwBind();
   for (let i = 0; i < 4; i++) { // a move goes on release: tap to aim by itself, or drag to aim
     const b = $('m' + i), end = function (e, ok) { const DS = brDrags(), D = DS[e.pointerId]; if (!D) return; delete DS[e.pointerId]; if (held.drag === D) held.drag = null; if (!ok || !BR || paused) return; const l = Math.hypot(D.dx, D.dy); if (D.on && l < 22) return; // dragged back onto the button: cancelled
       held.aimDir = D.on ? { x: D.dx / l, y: D.dy / l, f: clamp((l - 22) / 60, 0.2, 1) } : null; press(i); };

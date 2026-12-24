@@ -367,6 +367,17 @@ When you are out, the camera pulls back over the island and a card shows your pl
 
 Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in the browser. QUIT during a match asks first and counts as out; before you land it counts nothing. A save code (Settings → Save code) carries all of it to another device.
 
+## How your match went
+
+Since 2.16.0 (`story.js`). While you play, the game notes your trail (a step every 40 ticks, with the circle as it was) and up to 60 moments: where you landed, catches, evolutions, fights, knock-outs, Gym badges, the raid if you did most of it, and the end. It is kept until you leave the match, not in the save.
+
+- **A fight** is three hits or more between you and another trainer. The same trainer again within 20 seconds is the same fight. If you knock them out it becomes a knock-out, and the one that ends your match is only listed as the end.
+- **The map** shows the part of the island you were on. It sits beside the result, or in it on a phone held upright. Click it, tap it, press H or push the D-pad up, and it plays for 4 to 10 seconds. Pick a moment in the list to see where it was.
+- **The tip** goes by what was so as you went out. The most telling one wins: the storm got you (100), 2 or more Potions (84) or a Revive (82) left in your bag, 2 others landed close by and you were out within 2½ minutes (80), their Pokémon was 5 levels above your best (78), one Pokémon only (77), two trainers at once (74), 9 seconds or more in the storm just before (72), one type did most of the damage and your Pokémon was weak to it (70), your team was below 55% HP as the fight began (68), you never rolled (66), those left are 3 levels above you and you have no KO (64), room for a third Pokémon (62), only one or two left to beat (60). Then general ones.
+- The tip you had after your last match counts 25 less.
+- After a win: a Gym if you have no badge from this match, a fight if you knocked nobody out, the raid, or a new partner.
+- Noting it draws none of the match's random numbers, and changes nothing in a match.
+
 ## Royale your way, and links
 
 Change the rules for everyone in the match: teams (everyone alone, or teams of two), the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none), the weather (changing, always rain, always sun, always fair) and the difficulty. A fast storm halves every storm time and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty alone doesn't count as a change, and teams have a record of their own.

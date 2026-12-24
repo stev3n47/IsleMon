@@ -105,7 +105,7 @@ function brEvoDone(B, t, P, to) { if (to > MGA) { brMgDone(B, t, P); return; }
   const from = P.m.name, od = P.dex; P.evo = null; P.dex = to; P.m = BYDEX[to]; brLevel(P, P.lv); P.an = ''; // the cooldowns carry on: evolving is no free reset
   if (t.poke === P) t.pref = brPref(P);
   if (P === t.poke) brEvoFx(B, t, P);
-  if (t.self) { B.feed.push({ msg: from + ' evolved into ' + P.m.name + '!', col: '#ffe08a', life: 260, dex: t.dex }); if (P.shiny) brShinyGot(B, t); } // (each kind on the way counts for your shiny collection)
+  if (t.self) { hwAdd(B, 'evo', { m: from, d: to, s: P.shiny ? 1 : 0 }); B.feed.push({ msg: from + ' evolved into ' + P.m.name + '!', col: '#ffe08a', life: 260, dex: t.dex }); if (P.shiny) brShinyGot(B, t); } // (each kind on the way counts for your shiny collection)
   { const L = BR_LEARN[P.dex], O = BR_LEARN[od] || [], had = {}; for (let i = 0; i < O.length; i += 2) if (O[i] <= P.lv) had[O[i + 1]] = 1; // what the new form knows by now that the old one could not learn (Butterfree's Confusion, Charizard's Heat Wave and Wing Attack)
     if (L) for (let i = 0; i < L.length; i += 2) if (L[i] <= P.lv && !had[L[i + 1]]) brOffer(B, t, P, L[i + 1]); }
   const nx = P.hp > 0 && brEvoLv(P); if (nx) brEvolve(B, t, P, nx, P !== t.poke); // a big jump in level can be worth two stages

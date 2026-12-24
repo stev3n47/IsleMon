@@ -172,7 +172,7 @@ function brMvSnd(n, mv) { if (!msndPlay(mv.n, n)) sfx(n, mv.t); } // a move's My
 function brHitSnd(B, q, mv, n, gap) { if (q.sndT > B.t || !brNear(B, q.x, q.y)) return; q.sndT = B.t + gap; const m = mv && msndPlay(mv.n, 'hit'); sfx(n, m || !mv ? -1 : mv.t); } // (gap: frames before the next, so a beam's every tick doesn't thud)
 let RN = null; // the online Royale's room and connection, null offline
 function brHitFx(B, A, mv, tgt, mon, v, e, back, ax, ay) { // what a hit looks and sounds like: the number, the thud, the move's own impact and the words over it (mon: on the Pokemon, else on the trainer)
-  const o = mon ? tgt.poke : tgt, beam = mv.k === 'beam'; feelHit(B, A, mv, tgt, mon, v, e, back, ax, ay);
+  const o = mon ? tgt.poke : tgt, beam = mv.k === 'beam'; feelHit(B, A, mv, tgt, mon, v, e, back, ax, ay); hwHit(B, mv, tgt, mon, v, e);
   if (mon) { brTxt(B, o.x, o.y - 36, String(v), e > 1 ? '#ffd23f' : e < 1 ? '#aeb8d4' : '#ffffff', e > 1 || back, o.y); brHitSnd(B, o, mv, e > 1 ? 'super' : e < 1 ? 'weak' : 'hit', beam ? 24 : 6); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 14 - o.z, Math.atan2(o.y - ay, o.x - ax), e > 1, o, beam ? 10 : 0);
     if (back) brTxt(B, o.x, o.y - 54, 'BACK HIT!', '#ff9a5a', false, o.y); else if (e > 1) brTxt(B, o.x, o.y - 54, "IT'S SUPER EFFECTIVE!", '#ffd23f', false, o.y); return; }
   brTxt(B, o.x, o.y - 40, String(v), '#ff7070', back, o.y); brHitSnd(B, o, mv, 'hit', 8); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 18, Math.atan2(o.y - ay, o.x - ax), false, o, beam ? 10 : 0); if (back) brTxt(B, o.x, o.y - 58, 'BACK HIT!', '#ff9a5a', false, o.y);
@@ -278,7 +278,7 @@ function brHurtBy(B, tgt, src, A, dot) { // (since 1.99.0) a status move landing
   if (tgt.self && A && (!src.wild || tgt.room || !brOnScr(B, A.x, A.y, 8))) brUnderAttack(B, A, src);
 }
 function brOutSay(B, t, src, storm, L) { // that t is out, and by whom, in the feed (L: who helped)
-  const who = src && src !== t ? brName(src) : null, asN = L.length ? ' (assist: ' + L.map(brName).join(', ') + ')' : '';
+  hwOut(B, t, src, storm); const who = src && src !== t ? brName(src) : null, asN = L.length ? ' (assist: ' + L.map(brName).join(', ') + ')' : '';
   B.feed.push({ msg: storm ? (t.self ? 'The storm got you' : brName(t) + ' lost to the storm') + asN : t.self ? (who ? who + ' eliminated you' : 'You were eliminated') + asN : (who ? who + ' eliminated ' + brName(t) : brName(t) + ' was eliminated') + asN, col: t.self ? '#ff6060' : storm ? '#c98fff' : src && src.self ? '#ffd23f' : '#8fd0ff', life: 240, dex: t.dex }); if (t.tm) brTeamSay(B, t);
 }
 function brElim(B, t, src, storm) { // storm: lost to the storm (since 1.99.0 that comes here too)

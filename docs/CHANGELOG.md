@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.16.0: how your match went
+
+- **A map of your match.** After every match the result shows a map with your trail on it: where you landed, what you caught, whom you fought and knocked out, and where it ended. Click it, tap it or press H, and it plays from start to finish, with you walking along your trail and the storm closing in.
+- **The moments in a list,** with the time of each. Pick one, and the map shows where it was.
+- **One tip for next time,** chosen by what really happened: the Potions you still had, the two trainers who were on you at once, the type your Pokémon was weak to. It is not the same tip twice running, unless the storm got you again.
+- After a win the tip is something new to try.
+- It works in a room and in teams of two as well. Everyone sees their own.
+- Everyone in a room needs this version.
+
 ## 2.15.0: wild Pokémon with lives of their own
 
 - **They have things to do.** Wild Pokémon graze, go down to the water to drink, and play tag with their own kind. Magikarp and the others in the water leap out of it.

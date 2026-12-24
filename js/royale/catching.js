@@ -108,7 +108,7 @@ function brCaught(B, w, t) {
   if (t.self) { padRumble(160, 0.4, 0.4); buzz([24, 60, 45]); } // (it is yours: since 2.8.0 you feel it too)
   w.cap = null; w.alive = false; P.faintT = 0; P.hp = 0;
   const N = brMon(P.dex, P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid) N.mv = brRaidMv(B, P); if (P.shiny) N.shiny = 1; // (since 1.123.0: let go again, it still has its star; since 1.127.0 a raid keeps the moves it fought with)
-  t.caught = (t.caught || 0) + 1; const fresh = t.self && brDexGot(B, N.dex); // (even one there is no room for: you did catch it)
+  t.caught = (t.caught || 0) + 1; const fresh = t.self && brDexGot(B, N.dex); if (t.self) hwGot(B, N, w.raid); // (even one there is no room for: you did catch it)
   let pen = false;
   if (t.party.length < BR_PARTY) t.party.push(N);
   else if (t.self || rnKept(t)) { t.pen = t.pen || []; // you choose who goes: a catch with a full party waits in your pen (and one by the rival who plays on for a player who dropped out)

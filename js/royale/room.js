@@ -11,7 +11,7 @@ const RM_ERR = { 'peer-unavailable': 'No answer from that room. Check the code, 
 let ROOM = null; // null: in no room. { host, code, in (open, or let in), peer, conn (a guest's line to the host), nx (a guest's next line, being tried), seats (the host's list), tk, names ([name, 0 here, 1 playing, 2 line gone]), me, rule, diff, sn (a match number to play, 0: a new one), play (a match is on), mid (its count), got (the one you are in), rec (the one already in your record: [its count, B.rec]), q (what comes in for it while the island is built) }
 function rmName(v) { return Array.from(String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>]/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 12).join('').trim(); } // a name as it is shown: up to 12 characters
 // ----- the Royale's part of the save -----
-svIn({ stk: true, buzz: true, goal: true, gd: -1, cam: 'close', hudz: 'auto', br: { n: 0, w: 0, best: 0, k: 0, c: 0, sh: [], dx: [], bg: [], hf: [], ld: { on: true, n: 0, b: 0, c: 0, l: 0 }, rv: null, me: 0, ms: 0, day: null, q: { n: 0, w: 0, best: 0, k: 0, c: 0 }, t: { n: 0, w: 0, best: 0, k: 0, c: 0 } }, brr: '', nick: '', rmr: '' }, function (s) {
+svIn({ stk: true, buzz: true, goal: true, gd: -1, cam: 'close', hudz: 'auto', br: { n: 0, w: 0, best: 0, k: 0, c: 0, sh: [], dx: [], bg: [], hf: [], ld: { on: true, n: 0, b: 0, c: 0, l: 0 }, rv: null, tp: '', me: 0, ms: 0, day: null, q: { n: 0, w: 0, best: 0, k: 0, c: 0 }, t: { n: 0, w: 0, best: 0, k: 0, c: 0 } }, brr: '', nick: '', rmr: '' }, function (s) {
   svOn(s, ['stk', 'buzz']); if (s.hd === true) st.stk = true; delete s.hd; // (a save that had VIEW: 3D, taken out in 1.106.0: the Royale opens in the stacked view)
   if (s.hudz === 's' || s.hudz === 'm' || s.hudz === 'l') st.hudz = s.hudz; // (since 1.51.0) the size of its HUD; anything else is auto
   if (s.cam === 'close' || s.cam === 'mid' || s.cam === 'far') st.cam = s.cam; // (a save from before 1.38.0 has none: the camera starts close)
@@ -25,7 +25,7 @@ svIn({ stk: true, buzz: true, goal: true, gd: -1, cam: 'close', hudz: 'auto', br
   st.br.me = brWhoRead(b.me); st.br.ms = cnt(b.ms); // (since 2.8.0) the trainer you play as, and how many kinds you had when you last looked who there is
   const D = b.day; if (D && cnt(D.d) && cnt(D.p)) st.br.day = { d: cnt(D.d), p: cnt(D.p), k: cnt(D.k), c: cnt(D.c), s: cnt(D.s), n: Math.max(1, cnt(D.n)), m: TRAINER[D.m] ? D.m : 0, t: fmReadT(D.t) };
   st.br.ld = ldRead(b.ld, cnt, st.br.w + st.br.q.w + st.br.t.w); st.br.rv = rvRead(b.rv, cnt); // (since 2.14.0) your rung on the ladder, and your rival
-  st.br.hf = fmRead(b.hf, cnt); }); // (hf, since 2.13.0: the Hall of Fame, your wins, the first first) // (since 2.4.0) how your first try at the day's match went (brDayDone)
+  st.br.tp = typeof b.tp === 'string' ? b.tp.slice(0, 9) : ''; st.br.hf = fmRead(b.hf, cnt); }); // (hf, since 2.13.0: the Hall of Fame, your wins, the first first) // (since 2.4.0) how your first try at the day's match went (brDayDone)
 function rmNick(n, i) { return n || 'Player ' + (i + 1); }
 function rmTx(c, m) { if (c && c.open) try { c.send(typeof m === 'string' ? m : JSON.stringify(m)); } catch (e) { } }
 function rmTxt(d) { return typeof d === 'string' ? d : new TextDecoder().decode(d); }

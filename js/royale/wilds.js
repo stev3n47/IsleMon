@@ -184,5 +184,6 @@ function brRaidScr(B, dex) { // the roost is announced a moment before the bird 
   cry(dex % MGA, 0.9, 0.5); if (dex > MGA) brMgFetch(dex - MGA); B.feed.push({ msg: dex > MGA ? 'Mega energy is gathering somewhere on the island…' : 'A legendary cry echoes across the island…', col: '#ffd23f', life: 300 });
 }
 function brRaidWon(B, dex, src, top) { // and it is beaten: by whom, and whose the prize is
+  if (top && top.self) hwAdd(B, 'raid', { d: dex, r: 1 });
   const n = monOf(dex).name, by = src && !src.wild; B.feed.push({ msg: (by ? brName(src) + ' defeated ' + n : n + ' fainted') + '! It dropped a Master Ball' + (dex > MGA ? ' and a Key Stone' : '') + (top ? (top.self ? ' for you' : ' for ' + brName(top)) : ''), col: '#ffd23f', life: 300, dex: by ? src.dex : null });
 }
