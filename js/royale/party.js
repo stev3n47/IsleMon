@@ -63,7 +63,7 @@ function brSwap(B, t, j, force, scr) { // send out party member j (scr: from the
   N.x = t.x + (t.dir === 6 ? -24 : 24); N.y = t.y + 5; if (!islFree(B.map, N.x, N.y)) { N.x = t.x; N.y = t.y + 2; }
   N.cast = N.act = null; N.z = 0; N.faintT = 0; N.gcd = 20; N.an = ''; N.hit = 0; N.fx = t.fx || 0; N.fy = t.fy || 1;
   t.poke = N; t.act = j; t.swapCd = BR_SWAP_CD; t.sendT = 0; t.pref = brPref(N);
-  if (hw) sfx('cursor'); else if (brNear(B, N.x, N.y)) { sfx('swap'); pfxPlay('spawn/poof', N.x, N.y + 2); cry(brVo(N), 1, 0.22); if (N.shiny) brShine(B, N); }
+  if (hw) sfx('cursor'); else if (brNear(B, N.x, N.y)) { sfx('swap'); pfxPlay('spawn/poof', N.x, N.y + 2); cry(brVo(N), 1, 0.22); if (N.shiny) brShine(B, N); } abCome(B, t, N);
   if (t.self) { B.feed.push({ msg: hw ? N.m.name + ' comes out when you get down' : 'Go! ' + N.m.name + '!', col: '#9fe0ff', life: 150, dex: t.dex }); held.move = -1; held.moveT = 0; brAimReset(); }
   return true;
 }
@@ -164,7 +164,7 @@ function brUse(B, t, id, on) { // one item from the bag, on whichever Pokemon it
   if (K === 'held') { if (!Q || Q.evo) return false; brHold(B, t, Q, id); return true; } // to the Pokemon out (or the one chosen)
   if (K === 'tm') { const P2 = on ? (brTmFor(t, id, on) === on ? on : null) : brTmFor(t, id, P), mv = BR_TMS[v][1]; if (!P2) { if (t.self && !on) brTxt(B, t.x, t.y - 62, 'No one here can learn ' + BRM[mv].n, '#c5cde4', false, t.y); return false; } return brOffer(B, t, P2, mv, id, !on); } // spent only once the move is learned
   if (t.itemCd > 0 && !on) return false;
-  if (K === 'heal') { const fr = id === 'full'; if (Q && Q.hp > 0 && !Q.evo && (Q.hp < Q.mhp || (fr && (Q.st || Q.conf > 0 || Q.seed)))) { tgt = Q; const h = Math.min(Q.mhp - Q.hp, Math.ceil(Q.mhp * v)); Q.hp += h; msg = h ? '+' + h + ' HP' : 'CURED'; if (fr) { Q.st = null; Q.conf = 0; Q.seed = null; } } } // Full Restore: every HP and any condition
+  if (K === 'heal') { const fr = id === 'full'; if (Q && Q.hp > 0 && !Q.evo && (Q.hp < Q.mhp || (fr && (Q.st || Q.conf > 0 || Q.seed)))) { tgt = Q; const h = Math.min(Q.mhp - Q.hp, Math.ceil(Q.mhp * v * (abK(Q) === 'glut' ? 1.5 : 1))); Q.hp += h; if (h && abK(Q) === 'glut' && Q === t.poke) abSay(B, t, Q, 1); msg = h ? '+' + h + ' HP' : 'CURED'; if (fr) { Q.st = null; Q.conf = 0; Q.seed = null; } } } // Full Restore: every HP and any condition
   else if (K === 'cure') { if (Q && Q.hp > 0 && (Q.st || Q.conf > 0 || Q.seed)) { tgt = Q; Q.st = null; Q.conf = 0; Q.seed = null; msg = 'CURED'; } }
   else if (K === 'drink') { if ((!on || on === t) && brThirsty(t)) { tgt = t; const h = Math.min(t.mhp - t.hp, v); t.hp += h; msg = '+' + Math.round(h) + ' HP'; } else if (!on) { if (t.self) brTxt(B, t.x, t.y - 62, 'You have all your HP', '#c5cde4', false, t.y); return false; } }
   else if (K === 'vit') { if (Q && Q.hp > 0 && !Q.evo && (Q.vit ? Q.vit[v] : 0) < 3) { tgt = Q; Q.vit = Q.vit || [0, 0, 0, 0, 0, 0]; Q.vit[v]++; brLevel(Q, Q.lv); msg = BR_VITMSG[v]; } else if (Q && Q.hp > 0 && !Q.evo) { if (t.self && !on) brTxt(B, t.x, t.y - 62, Q.m.name + ' has had 3 ' + BR_IT[id][0] + ' already', '#c5cde4', false, t.y); return false; } }

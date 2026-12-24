@@ -229,6 +229,22 @@ About 220 item balls lie on an island: one in every building, some 45 in the str
 
 **Conditions.** Burn and poison drain, paralysis slows, sleep and freeze stop a Pokémon for a moment. Toxic grows every two seconds and doesn't wear off by itself. Confusion lasts four seconds: the aim wanders and a third of the moves hurt the user. After it, four seconds of immunity.
 
+**Abilities** (since 2.22.0, `ability.js`). Every kind has one of 95, and some of those do the same under another name (Vital Spirit does what Inner Focus does). It hangs on the kind, so it changes when a Pokémon evolves, and a Mega form keeps the one it had. A raid has none until it is caught.
+
+| What it is about | Which |
+|---|---|
+| Struck up close: 3 in 10 for a condition | Static, Flame Body, Poison Point, Effect Spore, Cute Charm. Rough Skin and Iron Barbs always take 11% of the HP of whoever strikes. Moves that strike several times count for less each time |
+| Struck at all | Cursed Body locks the move for 4 seconds, 1 time in 5. Pressure lets it recharge a quarter longer. Aftermath takes 35% off whoever knocks it out within 120 px. Run Away: both of you run 18% faster for 2.5 seconds |
+| Moves that do nothing | Levitate (Ground), Soundproof (sound), Flash Fire (Fire; its own Fire moves ×1.25 for 10 seconds), and those that heal it 9%: Volt Absorb, Lightning Rod, Motor Drive, Water Absorb, Sap Sipper, Wind Rider |
+| Takes less | Thick Fat ×0.5 from Fire and Ice, Filter and Solid Rock ×0.75 when super effective, Multiscale ×0.5 at full HP, Stance Change ×0.67 while it isn't attacking, Marvel Scale ×0.67 from physical moves with a condition, Shell Armor and Battle Armor nothing extra from behind. Disguise and Illusion: the first hit after it comes out does nothing. Sturdy: once, until it is healed, it stays up with 1 HP |
+| Hits harder | Overgrow, Blaze, Torrent and Swarm ×1.3 for that type below a third of its HP; Guts ×1.25 with a condition; Huge Power ×1.35 physical; Technician ×1.2 up to 60 power; Protean ×1.25 for moves not of its type; Adaptability, Tough Claws (also Reckless, Sheer Force, Sharpness, Strong Jaw), Iron Fist, Drizzle, Drought and Snow Warning ×1.15; Supreme Overlord 10% for each of yours that has fainted; Sniper and Super Luck double from behind (others half again); Moxie after a knock-out |
+| When a fight starts | Intimidate: the foe's physical moves ×0.75 for 10 seconds, once until there have been 10 seconds of peace. Download picks the weaker defence |
+| Where and when | Swift Swim, Chlorophyll, Sand Rush, Slush Rush: moves recharge 20 to 25% sooner, and the two of you are a little faster. Speed Boost: 5% sooner every two seconds, up to 30%. Rain Dish and Ice Body heal little by little. Sand Stream wears down foes close by. Air Lock: no weather in its fights |
+| Conditions | Inner Focus (Vital Spirit, Own Tempo, Oblivious, Clear Body): no sleep, no confusion, no push. Magic Guard: only moves hurt it. Magic Bounce sends status moves back. Synchronize shares. Shed Skin: over three times as fast. Shield Dust, Serene Grace, Corrosion as in the games |
+| In its ball, and besides | Regenerator heals ×3, Natural Cure ×2 and cures, Healer ×2 for the others. Gluttony: potions do half as much again. Pickup finds something now and then, Ball Fetch brings back a ball that missed. Keen Eye: the map shows trainers from 1,600 px instead of 900. Illuminate lights caves |
+
+Mold Breaker gets past whatever would shield the foe. `node tests/duel.js` plays each one against fifty others, with and without: together they are worth about 3 points in a hundred duels, none more than about ten. When one works, a plate with its name slides in over the Pokémon (`abShow`).
+
 **Moves that last.**
 
 - Fire Spin (burns), Sand Tomb (slows to half speed and drags you in), Whirlpool (drags) and Poison Gas (poisons whoever stays in it) lie on the ground for 5 to 6 seconds. A broken red edge can hurt you, a whole blue one is yours. A Water move puts fire out, a Flying one clears gas and smoke.

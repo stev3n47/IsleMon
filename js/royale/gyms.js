@@ -81,7 +81,7 @@ function gyTick(B, w) { // its turn: keep at its range, circle, and strike (a wi
   if (P.aimT <= 0 && !P.cast && F) { const D = F.poke, l = Math.hypot(D.x - P.x, D.y - P.y) || 1; P.fx = (D.x - P.x) / l; P.fy = (D.y - P.y) / l; } P.row = brRowOf(P.fx, P.fy); w.x = P.x; w.y = P.y; }
 function gyPotFx(B, P) { if (!brNear(B, P.x, P.y)) return; sfx('heal'); emit('spark', P.x, P.y - 10, 14, 10, { spd: 1.2, up: 1.8, life: 26 }); brTxt(B, P.x, P.y - 44, 'SUPER POTION', '#8fe8a8', true, P.y); }
 function gyDown(B, w, src) { // one of theirs fainted: experience for whoever did it, and who did how much is kept for the end
-  const G = w.gym, D = w.poke; D.hp = 0; D.faintT = 30; D.st = null; D.cast = D.act = null; D.z = 0; D.seed = D.grip = null; w.alive = false; w.gone = -2; brWildDownFx(B, w); G.down = 0; for (const k in w.dmg) G.hurt[k] = (G.hurt[k] || 0) + w.dmg[k];
+  const G = w.gym, D = w.poke; D.hp = 0; D.faintT = 30; D.st = null; D.cast = D.act = null; D.z = 0; D.seed = D.grip = null; w.alive = false; w.gone = -2; brWildDownFx(B, w); abOut(B, w, D, src); G.down = 0; for (const k in w.dmg) G.hurt[k] = (G.hurt[k] || 0) + w.dmg[k];
   if (src && !src.wild && src.poke) { const n = Math.round(brXpFor(D.lv, src.poke.lv) * GY_XP); brXp(B, src, n); brTeamXp(B, src, n); } if (gySee(B, G)) gySay(B, G, G.n === GY_N - 1 ? '…!' : D.m.name + ', well fought.', 70); }
 function gyPrize(G) { // what the winner takes home: the Gym's item ball, the Leader's TM, two Rare Candies and enough to go on
   const it = Object.assign({}, G.items), add = function (id, n) { if (id) it[id] = (it[id] || 0) + n; }; add(gyTmId(G.L), 1); add('candy', 2); add('revive', 1); add('hyper', 2); add('ultra', 2); return it; }

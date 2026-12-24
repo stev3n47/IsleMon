@@ -41,7 +41,7 @@ function brGzTick(B) { // the patches, once a tick: who is in them, and what it 
       if (!brGzOn(G, b)) { if (n) { if (n > 3) G.in.set(b, n - 3); else G.in.delete(b); } continue; }
       if (up && (D.z > 6 || D.evo || (D.act && D.act.k === 'burrow'))) continue; // up in the air, underground or evolving
       if (up && K.pull && !o.raid && !brHovers(D)) { D.gzT = B.t; if (o.wild && !D.act) brGzPull(G, D, K.pull, o.aqua ? islMoveA : islMove, M); }
-      if (up && D.guard > 0) { if (B.t % 40 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); continue; }
+      if (up && abK(D) === 'guard') continue; if (up && D.guard > 0) { if (B.t % 40 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); continue; }
       G.in.set(b, ++n);
       if (G.k === 'gas') { if (n === BR_GZ_PSN && up) { brGzFight(B, src, o); if (o.wild && !src.wild) brWildRile(B, o, src, 600); brStatus(B, D, 5, src); if (!o.wild) brHurtBy(B, o, src, G.P); } }
       else if (n >= BR_GZ_T0 && (n - BR_GZ_T0) % BR_GZ_DT === 0) brGzBite(B, G, o, up, n === BR_GZ_T0);
@@ -50,7 +50,7 @@ function brGzTick(B) { // the patches, once a tick: who is in them, and what it 
 function brGzPull(G, b, k, mv, M) { const dx = G.x - b.x, dy = G.y - b.y, d = Math.hypot(dx, dy); if (d > 6) mv(M, b, dx / d * k, dy / d * k); } // a step toward its middle
 function brGzFight(B, src, o) { if (!src.wild) { src.fightT = B.t; if (!o.wild) src.pvpT = o.pvpT = B.t; } if (!o.wild) o.fightT = B.t; } // both are in a fight now, as after a hit
 function brGzBite(B, G, o, mon, first) { const src = G.own, D = o.poke, r = brDmg(G.P, G.mv, BR_GZ_F, mon ? D : null); // one bite: a small hit of the move's own type
-  if (r.e === 0) { if (first) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return; }
+  if (r.e === 0) { if (!abSoak(B, o, D, G.mv, BR_GZ_F, G.P) && first) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return; }
   const b = mon ? D : o; if (brNear(B, b.x, b.y)) { emit(G.k === 'fire' ? 'fire' : G.k === 'whirl' ? 'water' : 'dust', b.x, b.y, 8, 5, G.k === 'fire' ? { spd: 0.8, up: 1.6, life: 20, s: 4, ty: T_FIRE } : { spd: 1.4, up: 1.6, life: 18, s: 3 }); brHitSnd(B, b, null, r.e < 1 ? 'weak' : 'hit', 20); }
   brNip(B, src, G.P, o, mon, Math.max(1, Math.round(r.v * (src.wild && !o.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1))), !mon ? '#ff7070' : r.e > 1 ? '#ffd23f' : r.e < 1 ? '#aeb8d4' : '#ffffff', first); }
 function brNip(B, src, A, o, mon, v, c, first) { // a hurt that is no blow (a patch's bite, a grip's squeeze, a seed's sap): it moves nobody and never counts as from behind, and it leaves a wild Pokemon its last HP, so that can still be caught. first: it counts as a hit, not as a hurt that goes on (brHurtBy). Returns the HP it took
@@ -86,7 +86,7 @@ function brGzWant(B, t, foe, D, mv, dd) { // how much a rival's or a wild one's 
   if (mv.z === 'smoke') return !t.wild && !foe.wild && dd < 300 && P.hp < P.mhp * 0.45 ? 150 : 0; // (hurt, and a trainer is close: it hides)
   if (dd > mv.q.reach + mv.q.r * 0.4) return 0;
   if (mv.z === 'gas') return D && !D.st && D.m.ty.every(function (x) { return STIMM[5].indexOf(x) < 0; }) ? 50 : 0;
-  return (mv.wo || mv.p * 1.5) * (D ? typeMul(mv.t, D.m) : 1) * (P.m.ty.indexOf(mv.t) >= 0 ? 1.3 : 1); }
+  return (mv.wo || mv.p * 1.5) * (D ? typeMul(mv.t, D.m) * abE(mv, D, P) : 1) * (P.m.ty.indexOf(mv.t) >= 0 ? 1.3 : 1); }
 // a hold (Wrap, Bind, Clamp): a close blow, and then a grip on whoever it caught, squeezing it every half second for 2.5 s. The one held
 // can still attack, but can't be called back or run; its trainer's roll shakes the grip off, and so does a hard hit on the one holding
 function brGripped(D) { const g = D && D.grip; return g && BR && D.hp > 0 && g.P.hp > 0 && g.P.act && g.P.act.k === 'hold' && g.P.act.D === D && BR.t - g.P.act.tk < 3 ? g : null; } // who has D in its grip, if anyone (only while that one's hold goes on, so whatever stops its move, or puts it away, frees D)
@@ -214,7 +214,7 @@ function brChgArc(B, P) { // under its feet: how far a charge has come, or how m
   ctx.globalAlpha = 0.95; ctx.strokeStyle = C ? (C.mv.boom ? '#ff7a3a' : TCOL[C.mv.t]) : '#8fa6c8'; ctx.beginPath(); ctx.ellipse(P.x, P.y + 1, 19 * g, 8 * g, 0, -1.5708, -1.5708 + 6.2832 * Math.min(1, k)); ctx.stroke(); ctx.globalAlpha = 1;
 }
 // Leech Seed: it saps the one it lands on every 2 s for 12 s, to whichever Pokemon its thrower has out
-function brSeed(B, D, src) { if (D.hp <= 0 || D.seed) return; if (D.m.ty.indexOf(T_GRASS) >= 0) { brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return; } D.seed = { t: 0, src: src }; brTxt(B, D.x, D.y - 56, 'SEEDED', BR_SEED_C, true, D.y); }
+function brSeed(B, D, src) { if (D.hp <= 0 || D.seed || !abBite(D)) return; if (D.m.ty.indexOf(T_GRASS) >= 0) { brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return; } D.seed = { t: 0, src: src }; brTxt(B, D.x, D.y - 56, 'SEEDED', BR_SEED_C, true, D.y); }
 function brSeedTick(B, t, D) { const S = D.seed, src = S.src, A = src.poke; if (!src.alive || src === t || ++S.t > BR_SEED_T) { D.seed = null; return; } if (S.t % 120 || (!t.wild && t.shieldT > B.t) || brTruce(B, src, t)) return;
   const v = brNip(B, src, A, t, true, Math.max(1, Math.round(D.mhp / (D.hpx || 1) / 16)), BR_SEED_C, false); if (v > 0 && A && A.hp > 0) { const h = Math.min(v, Math.max(1, Math.round(A.mhp / 16)), A.mhp - A.hp); if (h > 0) { if (src.net) rnHeal(B, src, h); else A.hp += h; brTxt(B, A.x, A.y - 40, '+' + h, '#6ae08a', false, A.y); } if (brNear(B, D.x, D.y)) B.fx.push({ k: 'sap', x: D.x, y: D.y - 12, P: A, life: 34, max: 34 }); } }
 // How they look: a disc of ground, drawn at 2 px a pixel as the island is, and Mystery Dungeon's own flames, puffs and coils standing on it.

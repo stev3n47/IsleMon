@@ -161,8 +161,8 @@ function brPadSnap(B, t, pt) { // aim help for a thumb: the rival nearest the st
   return best; }
 function brDmg(A, mv, frac, D) { // the main-series damage formula; D null is a trainer with no Pokemon in front of them
   const sp = mv.sp === undefined ? (A.spa > A.atk ? 1 : 0) : mv.sp, at = (sp ? A.spa : A.atk) * (A.power > 0 ? 1.3 : 1) * (!sp && A.st && A.st.k === 4 ? 0.75 : 1);
-  const df = D ? (sp ? D.sdf : D.def) : brSt(70, A.lv), e = D ? typeMul(mv.t, D.m) : 1, stab = A.m.ty.indexOf(mv.t) >= 0 ? 1.3 : 1, L = D ? A.lv : Math.min(A.lv, 25); // a trainer's 100 HP does not grow, so blows on one stop growing at Lv 25
-  return { v: ((2 * L / 5 + 2) * Math.max(10, brPw(mv, A, D)) * at / df / 50 + 2) * stab * (A.held === 'hb' + mv.t ? 1.2 : 1) * e * wxMul(mv, A) * frac * (0.85 + Math.random() * 0.15) * (D ? 1 : BR_EXPOSE) * (D && D.cast && D.cast.mv.tuck ? 0.6 : 1) * BR_DMGX, e: e };
+  const df = D ? (abK(A) === 'load' ? Math.min(D.def, D.sdf) : sp ? D.sdf : D.def) : brSt(70, A.lv), e = D ? typeMul(mv.t, D.m) * abE(mv, D, A) : 1, stab = A.m.ty.indexOf(mv.t) >= 0 ? 1.3 : 1, L = D ? A.lv : Math.min(A.lv, 25); // a trainer's 100 HP does not grow, so blows on one stop growing at Lv 25
+  return { v: ((2 * L / 5 + 2) * Math.max(10, brPw(mv, A, D)) * at / df / 50 + 2) * stab * (A.held === 'hb' + mv.t ? 1.2 : 1) * e * wxMul(mv, A) * abMul(A, mv, D, sp, stab, e) * frac * (0.85 + Math.random() * 0.15) * (D ? 1 : BR_EXPOSE) * (D && D.cast && D.cast.mv.tuck ? 0.6 : 1) * BR_DMGX, e: e };
 }
 function brBack(x, y, fx, fy, ax, ay) { const dx = x - ax, dy = y - ay; return dx * fx + dy * fy > 0.45 * Math.hypot(dx, dy); } // struck from behind: the blow travels the way the target faces
 // One hit from src's Pokemon on tgt, landing on its Pokemon (mon) or on the trainer; (ax, ay) is where it came from.
@@ -178,7 +178,7 @@ function brHitFx(B, A, mv, tgt, mon, v, e, back, ax, ay) { // what a hit looks a
   brTxt(B, o.x, o.y - 40, String(v), '#ff7070', back, o.y); brHitSnd(B, o, mv, 'hit', 8); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 18, Math.atan2(o.y - ay, o.x - ax), false, o, beam ? 10 : 0); if (back) brTxt(B, o.x, o.y - 58, 'BACK HIT!', '#ff9a5a', false, o.y);
 }
 function brKnock(tgt, D, A, mv, frac, ax, ay) { // (since 1.113.0) a hit knocks it back, harder for a stronger move; it runs back to its trainer's side. Not a raid boss, nor one in the middle of a move that carries it (since 1.122.0 a light one flies further than a heavy one)
-  if (tgt.raid || D.act || (D.cast && (D.cast.lx || D.cast.ly))) return; const kx = D.x - ax, ky = D.y - ay, kl = Math.hypot(kx, ky), kb = Math.min(18, 5 + brPw(mv, A, D) * 0.1) * Math.min(frac, 1.6) * (mv.k === 'flurry' ? 0.7 : mv.k === 'hold' ? 0 : 1) * clamp(Math.pow(60 / brKg(D), 0.25), 0.6, 1.4); if (kl > 1) { D.kx = (D.kx || 0) + kx / kl * kb; D.ky = (D.ky || 0) + ky / kl * kb; D.kT = 10; }
+  if (tgt.raid || D.act || (D.cast && (D.cast.lx || D.cast.ly)) || abD(D, A) === 'focus') return; const kx = D.x - ax, ky = D.y - ay, kl = Math.hypot(kx, ky), kb = Math.min(18, 5 + brPw(mv, A, D) * 0.1) * Math.min(frac, 1.6) * (mv.k === 'flurry' ? 0.7 : mv.k === 'hold' ? 0 : 1) * clamp(Math.pow(60 / brKg(D), 0.25), 0.6, 1.4); if (kl > 1) { D.kx = (D.kx || 0) + kx / kl * kb; D.ky = (D.ky || 0) + ky / kl * kb; D.kT = 10; }
 }
 function brDrain(A, mv, n) { // what a hit that took n HP gives back to the one that made it
   if (mv.drain && A.hp > 0) A.hp = Math.min(A.mhp, A.hp + Math.round(n * 0.5)); // half of what it really took
@@ -199,8 +199,9 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     if (!out || (!H && (D.z > 6 || (D.act && D.act.k === 'burrow'))) || D.evo) return false;
     if (tgt.wild) { D.nap = 0; if (!src.wild) brWildRile(B, tgt, src, 600); }
     if (D.guard > 0) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); if (tgt.raid) sgBack(B, tgt, src); return true; }
-    const r = H || brDmg(A, mv, frac, D); if (r.e === 0) { brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return true; }
-    const back = H ? H.back : !sgNow(src) && brBack(D.x, D.y, D.fx, D.fy, ax, ay); let v = H ? H.v : Math.max(1, Math.round(r.v * (back ? 1.5 : 1) * (src.wild && !tgt.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1) * sgHurt(tgt))); // a wild Pokemon hits a trainer's a little softer (a raid boss too, since 1.42.0); a raid that is open is hurt more (since 2.9.0)
+    const r = H || brDmg(A, mv, frac, D); if (r.e === 0) { if (!abSoak(B, tgt, D, mv, frac, A)) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return true; }
+    if (abVeil(D, A)) { abVeilHit(B, tgt, D); abMet(B, D, tgt, A, src); return true; } // (since 2.22.0)
+    const back = H ? H.back : !sgNow(src) && brBack(D.x, D.y, D.fx, D.fy, ax, ay); let v = H ? H.v : Math.max(1, Math.round(r.v * (back ? abBack(A, D) : 1) * (src.wild && !tgt.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1) * sgHurt(tgt))); // a wild Pokemon hits a trainer's a little softer (a raid boss too, since 1.42.0); a raid that is open is hurt more (since 2.9.0)
     if (!tgt.wild && D.hp >= D.mhp * 0.9) v = Math.min(v, Math.max(1, Math.round(D.mhp * BR_ONE_HIT))); // since 1.42.0 nothing knocks a trainer's Pokemon out in one hit from (nearly) full HP: a 4x Water Gun or a raid boss's best did
     const hp0 = D.hp; D.hp = Math.max(0, D.hp - v); D.hit = 8; D.hurtT = 14; brKnock(tgt, D, A, mv, frac, ax, ay);
     if (!src.wild) { const si = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); if (tgt.wild) { tgt.dmg = tgt.dmg || {}; tgt.dmg[si] = (tgt.dmg[si] || 0) + v; tgt.dmgAll = (tgt.dmgAll || 0) + v; } else { tgt.hurtBy = tgt.hurtBy || {}; tgt.hurtBy[si] = B.t; } } // who has been hitting whom: raid catch-share and kill assists both read this
@@ -208,12 +209,12 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     if (brSpare(tgt) && !src.wild && ((D.hp <= 0 && hp0 > 1) || D.holdT > B.t)) { // a wild Pokemon holds on at 1 HP instead of fainting (and for a moment after), so weakening it never costs the catch: hit it again to knock it out
       D.hp = Math.max(1, D.hp); if (!(D.holdT > B.t)) { D.holdT = B.t + BR_HOLD_T; brHoldSay(B, D, src.self); } }
     if (D.hp <= 0 && D.held === 'band' && hp0 > 1 && Math.random() < 0.1) { D.hp = 1; brTxt(B, D.x, D.y - 68, 'HUNG ON!', '#ffd23f', true, D.y); if (tgt.self) B.feed.push({ msg: D.m.name + ' hung on using its Focus Band!', col: '#ffe08a', life: 180, dex: tgt.dex }); } // Focus Band
-    if (D.st && D.st.k === 2 && D.st.t < BR_STT[2] - 60) D.st = null; // a hit wakes a sleeper
+    if (D.hp <= 0) abHold(B, tgt, D, A, hp0); if (D.st && D.st.k === 2 && D.st.t < BR_STT[2] - 60) D.st = null; // a hit wakes a sleeper
     if (D.act && D.act.k === 'hold' && v >= D.mhp * BR_HOLD_OFF) brUnhold(B, D, 'LET GO', true); // (since 1.122.0) a hard enough one makes it let go of whoever it holds
     brHitFx(B, A, mv, tgt, true, v, r.e, back, ax, ay); if (RN) rnHitOut(B, src, A, mv, tgt, true, v, r.e, back, ax, ay);
     if (!H && !(RN && src.net)) brDrain(A, mv, hp0 - D.hp); // (online its own machine does that: rnClaim, rnHitSeen)
-    if (mv.ail && D.hp > 0 && Math.random() < mv.ch / 100) brStatus(B, D, mv.ail === 5 && mv.n === 'Toxic' ? 6 : mv.ail, src);
-    if (mv.cf && D.hp > 0 && Math.random() * 100 < mv.cf) brConfuse(B, D, src);
+    const dc = abD(D, A) === 'dust' ? 0 : abK(A) === 'grace' ? 2 : 1; if (mv.ail && dc && D.hp > 0 && Math.random() < mv.ch * dc / 100) brStatus(B, D, mv.ail === 5 && mv.n === 'Toxic' ? 6 : mv.ail, src);
+    if (mv.cf && dc && D.hp > 0 && Math.random() * 100 < mv.cf * dc) brConfuse(B, D, src); if (dc !== 1 && (mv.ail || mv.cf)) abNow(B, dc ? src : tgt, dc ? A : D, 600); abStruck(B, src, A, mv, frac, tgt, D, r.e, back, hp0);
     if (tgt.self) { B.shake = Math.min(14, B.shake + 3); brBuzz(70, 0.15, 0.45); if (!src.wild || tgt.room || !brOnScr(B, A.x, A.y, 8)) brUnderAttack(B, A, src); } /* a wild one too when you can't see it (since 1.68.0): an arrow shows where it is */
     if (tgt.self && !src.wild && !B.tipOut && A.lv >= D.lv + 3 && D.hp > 0) { B.tipOut = 1; brTip(B, brName(src) + "'s " + A.m.name + ' is Lv ' + A.lv + ', well above yours. Run! ' + brKey(B, 'Space', 'A', 'DODGE') + ' rolls you out of its shots', 2, '', 240); } // (since 1.69.0) running at once got away 23 of 24 times; standing to fight, 5
     if (D.hp <= 0) brFaint(B, tgt, src);
@@ -222,7 +223,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
   }
   if (tgt.self) brUnderAttack(B, A, src);
   if (out || tgt.sendT > 0) { tgt.stagT = 22; tgt.hit = 8; if (tgt.self || B.t % 5 === 0) brTxt(B, tgt.x, tgt.y - 48, 'STAGGER', '#ffe08a', false, tgt.y); brHitSnd(B, tgt, null, 'weak', 12); return true; } // (since 1.69.0 also while the next Pokemon is on its way: the 0.8 s gap cost a player about half the trainer's HP a match)
-  const r = H || brDmg(A, mv, frac, null), back = H ? H.back : brBack(tgt.x, tgt.y, tgt.fx, tgt.fy, ax, ay), v = H ? H.v : Math.min(BR_TR_ONE, Math.max(1, Math.round(r.v * (back ? 1.5 : 1))));
+  const r = H || brDmg(A, mv, frac, null), back = H ? H.back : brBack(tgt.x, tgt.y, tgt.fx, tgt.fy, ax, ay), v = H ? H.v : Math.min(BR_TR_ONE, Math.max(1, Math.round(r.v * (back ? abBack(A, null) : 1))));
   tgt.hp = Math.max(0, tgt.hp - v); tgt.hit = 10; tgt.stagT = 14; brHitFx(B, A, mv, tgt, false, v, 1, back, ax, ay); if (RN) rnHitOut(B, src, A, mv, tgt, false, v, 1, back, ax, ay);
   if (!src.wild) { const si = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); tgt.hurtBy = tgt.hurtBy || {}; tgt.hurtBy[si] = B.t; }
   if (tgt.self) { B.shake = Math.min(16, B.shake + 7); brBuzz(130, 0.55, 0.5); }
@@ -233,16 +234,18 @@ function brHex(B, src, mv, o, mon, A, H) { // a status shot landing on o's Pokem
   const D = o.poke; if (!o.wild && o.shieldT > B.t) return 2; // (2: on a bubble, no impact is drawn)
   if (RN && !H) { const g = rnGate(src, o); if (g) return g === 1 ? rnHexClaim(B, src, mv, o, mon, A) : true; }
   if (!src.wild) { src.fightT = B.t; if (!o.wild) src.pvpT = o.pvpT = B.t; } if (!o.wild) { o.fightT = B.t; if (o.ride) brDismount(B, o, 1); } else if (!src.wild) brWildRile(B, o, src, 600);
+  if (mon && !(D.guard > 0) && abK(D) === 'bounce' && src.poke && src.poke === A) { abSay(B, o, D); if (mv.ail) abTo(B, src, o, mv.ail, 0); if (mv.cf) abTo(B, src, o, 7, 0); return true; } /* (since 2.22.0: Magic Bounce) */ if (mon && abSoak(B, o, D, mv, 0.5, A)) return true;
   if (mon && mv.n === 'Thunder Wave' && typeMul(mv.t, D.m) === 0) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); else if (mon && !(D.guard > 0)) { brStatus(B, D, mv.ail === 5 && mv.n === 'Toxic' ? 6 : mv.ail, src); if (mv.cf) brConfuse(B, D, src); if (mv.seed) brSeed(B, D, src); } else if (!mon && D && D.hp > 0) o.stagT = 22; if (!o.wild) { brHurtBy(B, o, src, A); if (RN && src !== o) rnNipOut(B, src, o, mon, 0, '', 3); } // (since 1.110.0 only Thunder Wave is stopped by type, as in the main games: Confuse Ray had never worked on a Normal type, nor Supersonic, Sing or Glare on a Ghost type)
   return true;
 }
-function brStatus(B, D, k, src) {
-  if (!k || D.st || D.hp <= 0) return; const im = STIMM[k]; if (im && im.some(function (ty) { return D.m.ty.indexOf(ty) >= 0; })) return;
+function brStatus(B, D, k, src, bk) { // bk: it comes back from an ability, so it goes no further
+  if (!k || D.st || D.hp <= 0) return; const im = STIMM[k]; if (im && !(k > 4 && src && abK(src.poke) === 'corr') && im.some(function (ty) { return D.m.ty.indexOf(ty) >= 0; })) return; if (abNo(B, D, k, src)) return;
   D.st = { k: k, t: BR_STT[k], src: src }; brTxt(B, D.x, D.y - 56, STAT[k].n, STAT[k].c, true, D.y); if (brNear(B, D.x, D.y)) sfx('st' + k);
   if (k === 2 || k === 3) { D.cast = null; if (D.act && D.act.k !== 'air' && D.act.k !== 'leap' && D.act.k !== 'burrow' && D.act.k !== 'sg') D.act = null; } // (a raid's own attack: sgAct sees it off) asleep or frozen: a move it was winding up never comes
+  if (!bk && src && abK(D) === 'sync') { const o = B.all.find(function (t) { return t.poke === D; }); if (o) abGive(B, o, D, k, src); }
 }
 function brConfuse(B, D, src) { // four seconds of confusion: its aim wanders and a third of its moves hurt itself instead; going back in its ball ends it. Then four seconds it can't be confused again
-  if (D.hp <= 0 || D.conf > 0 || D.confNo > B.t) return; D.conf = BR_CONF_T; D.confNo = B.t + BR_CONF_T + BR_CONF_NO; brTxt(B, D.x, D.y - 56, 'CONFUSED', STAT_CNF.c, true, D.y); if (brNear(B, D.x, D.y)) sfx('conf');
+  if (D.hp <= 0 || D.conf > 0 || D.confNo > B.t) return; if (abK(D) === 'focus') { abNo(B, D, 2, src); return; } D.conf = BR_CONF_T; D.confNo = B.t + BR_CONF_T + BR_CONF_NO; brTxt(B, D.x, D.y - 56, 'CONFUSED', STAT_CNF.c, true, D.y); if (brNear(B, D.x, D.y)) sfx('conf');
 }
 function brConfFx(P, T) { // three little stars circling its head
   const g = P.big || 1, y = P.y - P.z - 40 * g; ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(48,20,70,.75)'; for (let k = 0; k < 3; k++) { const a = T * 0.12 + k * 2.094; ctx.fillStyle = k ? '#ffe08a' : '#ffffff'; ctx.globalAlpha = 0.65 + 0.35 * Math.sin(a); const x = P.x + Math.cos(a) * 12 * g, yy = y + Math.sin(a) * 4 * g; ctx.beginPath(); for (let j = 0; j < 8; j++) { const r = (j % 2 ? 1.8 : 4.4) * Math.sqrt(g), b = j * 0.785 - 1.571; ctx.lineTo(x + Math.cos(b) * r, yy + Math.sin(b) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.globalAlpha = 1; // (over a big raid bird's head too, outlined to read on any ground)
@@ -261,7 +264,7 @@ function brFaint(B, t, src, boom) {
   const next = t.party.some(function (p) { return p.hp > 0; }) || !!brPenBest(t); if (next) t.sendT = BR_SEND_T; // (the pen's fighter counts: it swaps in)
   brFaintSay(B, t, src, next);
   if (src && src !== t && src.poke) { const n = brXpFor(D.lv, src.poke.lv); brXp(B, src, n); brTeamXp(B, src, n); } // (since 1.68.0 as for a wild one, not half again: the bots took 37-55% of their EXP from each other's Pokémon, and a player who trained on wild ones fell 15 levels behind by 11:00)
-  brFaintFx(B, D); if (RN) rnFaint(B, t, src, boom); if (D.m.base) brForm(D, false); // (a Mega form ends as it faints)
+  brFaintFx(B, D); if (RN) rnFaint(B, t, src, boom); abOut(B, t, D, src); if (D.m.base) brForm(D, false); // (a Mega form ends as it faints)
   if (t.self) { B.shake = 14; brBuzz(280, 0.8, 0.4); }
   if (t.hum && src && src !== t && !src.wild) { brMercyGo(B, t, src);
     if (t.self && (B.tipMercy || 0) < 2) { B.tipMercy = (B.tipMercy || 0) + 1; brTip(B, 'Rivals hold fire for a few seconds after beating your Pokémon: run, and ' + brKey(B, 'roll (Space)', 'roll (A)', 'tap DODGE') + ' to get away', 2, '', 240); }
@@ -343,7 +346,7 @@ function brFire(B, t, C) {
   if (k === 'shot' || k === 'hex' || k === 'multi') {
     const n = k === 'multi' ? q.count : 1; let hm = null;
     if (mv.hm) { let bd = 160 * 160; for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || (o.wild && t.wild) || brHid(B, o, P.x, P.y)) continue; const p = brTgtPt(o), e2 = (p.x - C.ax) * (p.x - C.ax) + (p.y - C.ay) * (p.y - C.ay); if (e2 < bd) { bd = e2; hm = o; } } } // never-miss moves curve onto whoever you pointed at
-    for (let i = 0; i < n; i++) { const b = a + (i - (n - 1) / 2) * 0.16; B.proj.push({ t0: B.t, x: P.x + Math.cos(b) * 16, y: P.y - 12 + Math.sin(b) * 16, vx: Math.cos(b) * q.spd, vy: Math.sin(b) * q.spd, r: q.r, life: q.life, mv: mv, own: t, frac: k === 'multi' ? 0.45 : 1, hex: k === 'hex', c: k === 'hex' && STAT[mv.ail] ? STAT[mv.ail].c : k === 'hex' && mv.cf ? STAT_CNF.c : TCOL[mv.t], small: k === 'multi', hm: hm, d: P.dex, P: P }); }
+    const sv = q.spd * (abK(P) === 'reach' ? 1.2 : 1); for (let i = 0; i < n; i++) { const b = a + (i - (n - 1) / 2) * 0.16; B.proj.push({ t0: B.t, x: P.x + Math.cos(b) * 16, y: P.y - 12 + Math.sin(b) * 16, vx: Math.cos(b) * sv, vy: Math.sin(b) * sv, r: q.r, life: q.life, mv: mv, own: t, frac: k === 'multi' ? 0.45 : 1, hex: k === 'hex', c: k === 'hex' && STAT[mv.ail] ? STAT[mv.ail].c : k === 'hex' && mv.cf ? STAT_CNF.c : TCOL[mv.t], small: k === 'multi', hm: hm, d: P.dex, P: P }); }
     if (near) brMvSnd(k === 'multi' ? 'pew' : 'shot', mv);
   } else if (k === 'melee') { const n = brStrike(B, t, mv, C.f || 1); if (mv.fc && !t.net) { if (n) { P.fcN = Math.min(2, (P.fcT > B.t ? P.fcN : 0) + 1); P.fcT = B.t + 240; } else P.fcN = P.fcT = 0; } }
   else if (k === 'flurry') P.act = { k: 'flurry', mv: mv, n: q.hits, gap: q.gap, t: 0 };
@@ -395,13 +398,13 @@ function brMonTick(B, t) { // timers, status, wind-up and moves for one trainer'
   if (P.hit > 0) P.hit--; if (P.hurtT > 0) P.hurtT--; if (P.faintT > 0) P.faintT--; if (P.aimT > 0) P.aimT--; if (P.fireT > 0) P.fireT--; if (P.gcd > 0) P.gcd--;
   if (P.cutT > 0) P.cutT--; if (P.kT > 0) { P.kT--; brMonMove(M, P, P.kx * 0.4, P.ky * 0.4); P.kx *= 0.6; P.ky *= 0.6; if (!P.kT) P.kx = P.ky = 0; } // knocked back (brHit)
   if (P.hp <= 0) return;
-  const rate = (P.st && P.st.k === 1 ? 0.6 : 1) * (P.vit ? 1 + 0.06 * P.vit[5] : 1); for (let i = 0; i < 4; i++) if (P.cds[i] > 0) P.cds[i] = Math.max(0, P.cds[i] - rate); // paralysis slows recharge
+  const rate = (P.st && P.st.k === 1 ? 0.6 : 1) * (P.vit ? 1 + 0.06 * P.vit[5] : 1) * (P.abR || 1); for (let i = 0; i < 4; i++) if (P.cds[i] > 0) P.cds[i] = Math.max(0, P.cds[i] - rate); // paralysis slows recharge
   if (P.guard > 0) P.guard--; if (P.haste > 0) P.haste--; if (P.power > 0) P.power--; if (P.conf > 0 && !--P.conf && P.hp > 0 && brNear(B, P.x, P.y)) brTxt(B, P.x, P.y - 56, 'SNAPPED OUT OF IT!', STAT_CNF.c, !!t.self, P.y);
   if (P.evo) { P.moving = false; if (++P.evo.t >= P.evo.T) brEvoDone(B, t, P, P.evo.to); return; } if (P.mgT > 0 && !--P.mgT) brMgEnd(B, t, P);
-  if (P.st) { const s = P.st; s.t--; if ((s.k === 4 || s.k === 3) && s.t > 1 && s.t % 120 !== 1 && wxHere(P) === (s.k === 4 ? 1 : 2)) s.t--; /* (since 2.10.0 rain cools a burn and strong sun thaws the frozen: twice as fast. Never past a tick on which it bites) */
-    if ((s.k === 4 || s.k === 5) && s.t > 0 && s.t % 120 === 0) { const v = Math.max(1, Math.round(P.mhp / (P.hpx || 1) / (s.k === 4 ? 16 : 20))); P.hp = Math.max(brSpare(t) ? 1 : 0, P.hp - v); P.hit = 6; brTxt(B, P.x, P.y - 36, String(v), STAT[s.k].c, false, P.y); if (RN) rnNipOut(B, s.src, t, true, v, STAT[s.k].c, 0); if (s.src && !s.src.wild && !t.wild) brHurtBy(B, t, s.src, null, true); if (P.hp <= 0) { brFaint(B, t, s.src); return; } } // (poison and burn leave a wild Pokemon at 1 HP: ready to catch)
+  if (P.st) { const s = P.st; s.t--; if (abK(P) === 'shed') { if (s.k === 6 && s.n > 2) s.t = 0; else for (let q = 0; q < 2; q++) if (s.t > 1 && s.t % 120 !== 1) s.t--; } /* (never past a tick on which it bites) */ if ((s.k === 4 || s.k === 3) && s.t > 1 && s.t % 120 !== 1 && wxHere(P) === (s.k === 4 ? 1 : 2)) s.t--; /* (since 2.10.0 rain cools a burn and strong sun thaws the frozen: twice as fast. Never past a tick on which it bites) */
+    if (s.k > 3 && !abBite(P)) { if (s.t % 120 === 0) abNow(B, t, P, 600); } /* (Magic Guard) */ else if ((s.k === 4 || s.k === 5) && s.t > 0 && s.t % 120 === 0) { const v = Math.max(1, Math.round(P.mhp / (P.hpx || 1) / (s.k === 4 ? 16 : 20))); P.hp = Math.max(brSpare(t) ? 1 : 0, P.hp - v); P.hit = 6; brTxt(B, P.x, P.y - 36, String(v), STAT[s.k].c, false, P.y); if (RN) rnNipOut(B, s.src, t, true, v, STAT[s.k].c, 0); if (s.src && !s.src.wild && !t.wild) brHurtBy(B, t, s.src, null, true); if (P.hp <= 0) { brFaint(B, t, s.src); return; } } // (poison and burn leave a wild Pokemon at 1 HP: ready to catch)
     else if (s.k === 6 && s.t > 0 && s.t % 120 === 0) { s.n = Math.min(8, (s.n || 0) + 1); const v = Math.max(1, Math.round(P.mhp / (P.hpx || 1) / 16 * s.n)); P.hp = Math.max(brSpare(t) ? 1 : 0, P.hp - v); P.hit = 6; brTxt(B, P.x, P.y - 36, String(v), STAT[6].c, false, P.y); if (RN) rnNipOut(B, s.src, t, true, v, STAT[6].c, 0); if (s.src && !s.src.wild && !t.wild) brHurtBy(B, t, s.src, null, true); if (P.hp <= 0) { brFaint(B, t, s.src); return; } } // badly poisoned: every tick bites deeper, up to half its HP each time
-    if (s.t <= 0) P.st = null; }
+    if (s.t <= 0) { P.st = null; if (abK(P) === 'shed') abSay(B, t, P, 1); } }
   if (P.held) brHeldTick(B, t, P);
   if (P.seed) { brSeedTick(B, t, P); if (P.hp <= 0) return; }
   if (P.cast && P.st && (P.st.k === 2 || P.st.k === 3)) P.cast = null; // fell asleep or froze mid wind-up
@@ -447,7 +450,7 @@ function brBotFight(B, t, foe) { // pick the best move for the range and fire it
     else if (k === 'haste') { ok = !P.haste; s = 50; }
     else { ok = !P.power && dd < 360; s = 70; }
     if (!ok || (far && (k === 'beam' || k === 'cone' || k === 'nova' || k === 'dash' || k === 'rage' || k === 'roll') && brScrAny(B, P.x, P.y - 12, -40 - (k === 'beam' ? q.len : k === 'cone' ? q.range : k === 'nova' ? q.r : k === 'rage' ? 200 : k === 'roll' ? 340 : q.spd * q.t))) || (far && (k === 'air' || k === 'leap' || k === 'burrow' || k === 'zone') && brScrAny(B, tp.x, tp.y, -40 - q.r))) continue; // (since 1.103.0) one you cannot see sends no lane, wedge, blast or charge that reaches onto your screen, even at someone else: you could be the first thing in its way; (since 1.107.0) nor a leap, flight or dig that comes down in a blast there
-    if (!s) s = (mv.wo || brPw(mv, P, D)) * wxMul(mv, P) * (D ? typeMul(mv.t, D.m) : 1) * (P.m.ty.indexOf(mv.t) >= 0 ? 1.3 : 1);
+    if (!s) s = (mv.wo || brPw(mv, P, D)) * wxMul(mv, P) * (D ? typeMul(mv.t, D.m) * (t.tier || t.wild ? abE(mv, D, P) : 1) : 1) * (P.m.ty.indexOf(mv.t) >= 0 ? 1.3 : 1);
     s *= 0.8 + Math.random() * 0.4; if (s > bs) { bs = s; best = i; } }
   if (best < 0) return;
   const mv = BRM[P.mv[best]], q = mv.q; let ax = tp.x, ay = tp.y;

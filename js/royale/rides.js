@@ -96,7 +96,7 @@ function brMntStep(B) { // once a tick: rides moving on ahead of the storm, taxi
   B.mntN = s.alive && !s.sky && !s.room && !s.ride && !B.won ? brMntNear(B, s, BR_MNT_R) : null;
 }
 function brBallIn(B, O) { // a Pokemon goes back into its ball: whatever it was doing stops, and its boosts end
-  O.cast = O.act = null; O.restT = O.fcT = 0; O.z = 0; O.guard = O.haste = O.power = 0; O.conf = 0; O.seed = O.grip = null; if (O.st && O.st.k === 6) O.st.n = 0; /* (since 1.110.0 badly poisoned starts again from the first bite after a rest in the ball, as in the main games: it had come back out at the bite it had reached and fainted in 8.7 s at full HP) */ if (O.hp > 0 && brNear(B, O.x, O.y)) { brBallPuff(O); sfx('recall'); }
+  O.cast = O.act = null; O.restT = O.fcT = 0; O.z = 0; O.guard = O.haste = O.power = 0; O.conf = 0; O.seed = O.grip = null; abIn(O); if (O.st && O.st.k === 6) O.st.n = 0; /* (since 1.110.0 badly poisoned starts again from the first bite after a rest in the ball, as in the main games: it had come back out at the bite it had reached and fainted in 8.7 s at full HP) */ if (O.hp > 0 && brNear(B, O.x, O.y)) { brBallPuff(O); sfx('recall'); }
 }
 function brBallPuff(P) { emit('mist', P.x, P.y + 2, 12, 9, { spd: 1.5, up: 0.7, life: 20, s: 4 }); emit('spark', P.x, P.y + 2, 14, 6, { spd: 2.2, up: 1.4, life: 12 }); } // a quick small puff: the big one that a switch gets hid you just as you got on
 function brBallOut(B, t, side) { // and out again, beside you

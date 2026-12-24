@@ -2,6 +2,21 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.22.0: abilities
+
+- **Every Pokémon has an ability,** one it has in the main games, made to fit a fight without turns. All 483 kinds have one, and there are 95 of them.
+  - **Strike it up close and something comes back:** Static, Flame Body, Poison Point, Effect Spore, Cute Charm, Rough Skin.
+  - **Some moves do nothing to it, or even heal it:** Levitate, Flash Fire, Volt Absorb, Water Absorb, Sap Sipper, Soundproof. Mold Breaker gets past them all.
+  - **A fight starts and it makes itself felt:** Intimidate makes the foe's close attacks weaker for a while, Pressure slows its moves down, Sand Stream whirls sand round.
+  - **It likes the weather or the ground:** Swift Swim in rain and in water, Chlorophyll in the sun, Sand Rush in the desert, Slush Rush in the snow.
+  - **It is at its best when things look bad:** Overgrow, Blaze, Torrent, Swarm, Guts, Sturdy, Marvel Scale.
+  - **It helps between fights:** Regenerator, Natural Cure, Healer, Pickup, Ball Fetch, Keen Eye, Gluttony; Illuminate lights the way in caves.
+- **You see it work.** A plate with its name slides in over the Pokémon and goes along with it, with sparks, leaves, embers or dust to match. The first time each one matters to you, a line says what it does.
+- **You find it** on the cards when you choose a partner, on your Pokémon's card in the corner, on the Pokémon screen (tap it to read what it does) and in the Pokédex, where you can search for one: type "intimidate".
+- **None of them decides a fight.** In thousands of duels between rivals, with an ability and without, the average one was worth 3 wins in a hundred, and the best about ten.
+- Rivals and wild Pokémon have them too, and rivals take them into account when they choose a move. The raid has none, it has attacks of its own instead; caught, it gets its ability.
+- On a phone, a long line at the bottom of the Pokémon screen is no longer cut off.
+
 ## 2.21.0: rooms that live, and break
 
 - **Every room is new.** The bare boxes are gone. There are kitchens with the table laid, bedrooms, living rooms with a fire and dens; and the Pokémon Center, the Mart, the Gyms, the museum, the lab, the school, the tower, the mansion and the rest each have a look of their own.

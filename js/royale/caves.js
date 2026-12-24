@@ -93,7 +93,7 @@ function cvExit(R, x) { return !R.ways ? R : Math.abs(R.ways[0].ex - x) <= Math.
 function cvStormy(B, R, x) { const Z = B.zone, a = R.ways[0], b = R.ways[1], k = cvK(R, x), X = a.dx + (b.dx - a.dx) * k - Z.cx, Y = a.dy + (b.dy - a.dy) * k - Z.cy; return Z.phase > 0 && Z.state !== 'off' && X * X + Y * Y > Z.r * Z.r; } // is the storm over that part of it?
 // ----- light and dark -----
 const CV_GLOW = new Set([35, 36, 120, 121, 249, 250, 607, 608, 609, 778]); // (these shine of themselves, a little)
-function cvBright(P) { return !!P && P.hp > 0 && !P.evo && !(P.act && P.act.k === 'burrow') && (P.m.ty.indexOf(T_FIRE) >= 0 || P.m.ty.indexOf(T_ELEC) >= 0); } // does it light the way?
+function cvBright(P) { return !!P && P.hp > 0 && !P.evo && !(P.act && P.act.k === 'burrow') && (P.m.ty.indexOf(T_FIRE) >= 0 || P.m.ty.indexOf(T_ELEC) >= 0 || abK(P) === 'lamp'); } // does it light the way?
 function cvLamp(R, x, y) { for (let i = 0; i < R.lamps.length; i++) { const L = R.lamps[i]; if (L.on && (L.x - x) * (L.x - x) + (L.y - y) * (L.y - y) < CV_LAMP * CV_LAMP) return true; } return false; }
 function cvLitAt(B, R, x, y) { // is it light at (x, y)? By a lamp, by daylight at a mouth, or by somebody's Pokémon
   for (let i = 0; i < 2; i++) { const w = R.ways[i]; if (Math.abs(w.ex - x) < 60 && y > R.fy1 - 110) return true; } if (cvLamp(R, x, y)) return true;

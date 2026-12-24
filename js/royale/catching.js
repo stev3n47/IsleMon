@@ -90,7 +90,7 @@ function brCapTick(B, w) {
     return;
   }
   if (C.t < end + 12) return;
-  w.cap = null; P.nap = 0; P.hit = 8; w.awake = true; w.dazeT = B.t + BR_DAZE_T; if (t && t.alive) brWildRile(B, w, t, 600); else w.foe = null; // broke free, and it is not happy (a shy one runs), once its head clears
+  w.cap = null; P.nap = 0; P.hit = 8; w.awake = true; w.dazeT = B.t + BR_DAZE_T; abFetch(B, t, C.id); if (t && t.alive) brWildRile(B, w, t, 600); else w.foe = null; // broke free, and it is not happy (a shy one runs), once its head clears
   if (brNear(B, P.x, P.y)) { sfx('breakout'); if (!pfxPlay('spawn/poof', P.x, P.y + 2)) emit('magic', P.x, P.y, 12, 10, { spd: 1.6, life: 14, s: 3, ty: 0 }); }
   brTxt(B, P.x, P.y - 48, ['Oh no! It broke free!', 'Aww! It appeared to be caught!', 'Aargh! Almost had it!', 'Gah! It was so close, too!'][C.sh], '#ffb060', true, P.y);
 }

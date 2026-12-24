@@ -123,7 +123,7 @@ function gdEvo(d) { // "From Charmeleon at Lv 25", "At Lv 24 or with a Thunder S
 function typeDots(m) { const w = el('i', 'dots'); m.ty.forEach(function (t) { const d = el('u'); d.style.background = TCOL[t]; d.title = TY[t]; w.appendChild(d); }); return w; }
 function gdText(m) { // what the search looks through: its name, types, moves and home
   if (m.gs) return m.gs; const L = BR_LEARN[m.dex] || [], t = [m.name].concat(m.ty.map(function (i) { return TY[i]; })); for (let i = 1; i < L.length; i += 2) t.push(BRM[L[i]].n); gdHome(m.dex).forEach(function (h) { t.push(GD_WHERE[h[0]]); });
-  if (gdRaid(m.dex)) t.push('raid' + (gdRaid(m.dex) > 1 ? ' mega' : ' legendary')); return (m.gs = t.join(' | ').toLowerCase()); }
+  if (AB_OF[m.dex]) t.push(AB_OF[m.dex].n); if (gdRaid(m.dex)) t.push('raid' + (gdRaid(m.dex) > 1 ? ' mega' : ' legendary')); return (m.gs = t.join(' | ').toLowerCase()); }
 function gdFilter() {
   const q = $('q').value.trim().toLowerCase(), num = /^#?\d+$/.test(q) ? +q.replace('#', '') : 0; let n = 0; $('qx').classList.toggle('hid', !q);
   const seen = {}; gdL.forEach(function (m) { const ok = (gdSet < 0 || GD_SETS[gdSet].has(m)) && (gdReg < 0 || gdRegOf(m.dex) === gdReg) && (gdType < 0 || m.ty.indexOf(gdType) >= 0) && (!q || (num ? m.dex === num : gdText(m).indexOf(q) >= 0)); gdCards[m.dex].classList.toggle('hid', !ok); if (ok) { n++; seen[gdRegOf(m.dex)] = 1; } }); gdHead.forEach(function (h, i) { h.classList.toggle('hid', !seen[i]); });
@@ -161,6 +161,7 @@ function gdOpen(m) {
   box.appendChild(el('div', 'grab')); { const x = el('button', 'shx', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = function () { closeSheet('detail'); }; box.appendChild(x); }
   { const top = el('div', 'dtop'), im = pimg(d, true), t = el('div'), g = el('div'); im.width = im.height = 80; t.appendChild(el('h2', '', m.name)); t.appendChild(el('span', 'num', '#' + String(d).padStart(3, '0'))); m.ty.forEach(function (k) { g.appendChild(tagEl(k)); }); t.appendChild(g); top.appendChild(im); top.appendChild(t); box.appendChild(top); }
   X('Pokédex', st.br.dx.indexOf(d) >= 0 ? 'Caught.' : brDexSet().has(d) ? 'Not caught yet.' : 'Nobody has ever met it on the island.');
+  { const A = AB_OF[d]; if (A) X('Ability', A.n + '. ' + A.s); } // (since 2.22.0)
   const wk = [], rs = [], im0 = []; for (let t = 0; t < TY.length; t++) { const e = typeMul(t, m); if (e === 0) im0.push(cap(TY[t])); else if (e > 1) wk.push(cap(TY[t]) + (e >= 4 ? ' ×4' : '')); else if (e < 1) rs.push(cap(TY[t]) + (e <= 0.25 ? ' ×¼' : '')); }
   X('Weak to', wk.join(', ')); X('Resists', rs.join(', ')); X('Immune to', im0.join(', '));
   const H = gdHome(d), sum = H.reduce(function (a, h) { return a + h[1]; }, 0), R = gdRaid(d), names = H.filter(function (h) { return h[1] >= sum * 0.08; }).map(function (h) { return GD_WHERE[h[0]]; });

@@ -64,6 +64,7 @@ The second line of every file says what it is for. The game:
 | `mega.js` | Mega Evolution on the island: the Key Stone, and the raid that changes in front of you |
 | `raid.js` | Each raid's big attack: the marks, what they do, how rivals get out of them, and how it looks |
 | `weather.js` | Rain and strong sun: when they come, what they change, and how they look and sound |
+| `ability.js` | Abilities: who has which, what they do in a blow, after it, with time and in the ball, and how they show |
 | `rain.js` | The falling rain and its splashes, and the rainbow after it |
 | `regionfx.js` | The regions in motion: snow, heat, tumbleweeds, embers, lava, fog, tracks |
 | `cavefx.js` | The caves' light, eyes in the dark, bats, drips and dust, the storm in there, and their small map |
@@ -116,7 +117,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves); in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it); in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -139,19 +140,21 @@ node tests/run.js
 
 | | What it does | Needs |
 |---|---|---|
-| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions, the caves and the rooms | node 18 or newer |
+| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions, the caves, the rooms and the abilities | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages | node |
 | `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection. `--shots <folder>` keeps pictures | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |
 | `run.js code` | Every script can be read, the big effects that play are fetched, names used where they may not be, and the usual slips (the layer check) | ESLint 9 for the last two |
 
-The rest of `tests/` is what these share: `load.js` puts the game into node, `player.js` is the stand-in player, `server.js` serves the page and brings rooms together, and `many.js` runs several cases side by side.
+The rest of `tests/` is what these share: `load.js` puts the game into node, `player.js` is the stand-in player, `duel.js` lets two rivals fight it out in an open field, `server.js` serves the page and brings rooms together, and `many.js` runs several cases side by side.
 
 What needs something that is not installed is skipped, and `run.js` says so. `node tests/run.js match` runs one part alone. For all of it: `npm install --no-save eslint@9 playwright && npx playwright install chromium`.
 
 **Did I change more than I meant to?** `node tests/match.js 8 --hash` prints one number for everything in the match, every five seconds. With `PAGE=<another copy's index.html>` it does so for another version: where the numbers are the same, the match is the same. The numbers part at the first second something is different.
 
 **What does the game really do?** `tests/load.js` puts it into any script of your own, so that a number can be asked for instead of looked up: `require('./tests/load.js').load().run('BR_STORM')`. The numbers in [GAME.md](GAME.md) were checked that way and against the code.
+
+**What is an ability worth?** `node tests/duel.js` plays every one against fifty others, with it and without, and prints how many more duels it wins. Use it when you change one or add one.
 
 **Fair to people.** `tools/humanbots/` plays with human reaction times and aim. Use it when you change how hard something hits, how fast it comes or how rivals think: being beaten by a machine that never blinks is no fun.
 
@@ -173,7 +176,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 ## Releasing a version
 
 1. Write what changed at the top of [CHANGELOG.md](CHANGELOG.md), for the people who play. If the game works differently now, change [GAME.md](GAME.md) and the game's own How to play (in `index.html`) with it; [ONLINE.md](ONLINE.md) for what travels between browsers, and [ASSETS.md](ASSETS.md) for a new picture or sound.
-2. `node tools/release.js 2.21.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
+2. `node tools/release.js 2.22.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
 3. `node tests/run.js`.
 4. Commit and push to `main`. GitHub Pages has it online a minute or two later, and an open page offers to update.
 

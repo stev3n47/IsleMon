@@ -31,7 +31,7 @@ function brWild(B, dex, L, x, y, raid, ag, nt) { // ag: its temper, when the spa
   const P = brMon(dex, L, x, y), w = { wild: true, raid: !!raid, dex: P.dex, x: x, y: y, vx: 0, vy: 0, fx: 0, fy: 1, dir: 0, step: 0, alive: true, hp: 1, mhp: 1, hit: 0, elimT: 0, stagT: 0, rollT: 0, rollCd: 0, kills: 0,
     poke: P, party: [P], act: 0, hx: x, hy: y, hb: 0, foe: null, foeT: 0, think: 10, wT: 30 + Math.floor(Math.random() * 200), wx: x, wy: y, awake: true, cap: null, leash: raid ? 440 : 300, pref: brPref(P),
     agg: !!raid || (ag !== undefined ? ag : brWildAgg(B, P.dex)), hunt: false, warnT: 0, warnD: 0, calmT: 0, shy: !raid && BR_SHY.has(P.dex), brave: null, tele: P.dex === 63 || P.dex === 64, fleeT: 0, fleeCd: 0, fleeFrom: null, fa: 0 };
-  if (raid) { P.hpx = BR_RHP[P.m.dex] || 3.5; P.mhp = Math.round(P.mhp * P.hpx); P.hp = P.mhp; P.big = 1.75; } else if (!nt && Math.random() < (w.tele ? 0.6 : 0.22)) P.nap = 1200 + Math.floor(Math.random() * 3600); // some are asleep in the grass: sneak up and throw
+  if (raid) { P.hpx = BR_RHP[P.m.dex] || 3.5; P.mhp = Math.round(P.mhp * P.hpx); P.hp = P.mhp; P.big = 1.75; P.noAb = 1; } else if (!nt && Math.random() < (w.tele ? 0.6 : 0.22)) P.nap = 1200 + Math.floor(Math.random() * 3600); // some are asleep in the grass: sneak up and throw
   if (!nt && !raid && (P.dex === 11 || P.dex === 14)) { w.cocoon = 1; P.nap = 1e9; } // a cocoon rests: a Metapod or Kakuna hangs dormant until struck (or caught — sleepers are the easiest)
   if (!nt && !raid && Math.random() < 1 / 300) { w.shiny = P.shiny = 1; scGet(P.dex + SHI); } // one in three hundred glitters: the same Pokemon in its shiny colours (since 1.124.0; before, only a gold star told it apart). brShinySeen greets it once it is on your screen
   P.fy = 1; B.wilds.push(w); B.all.push(w); if (RN && !nt) { w.wid = ++RN.wn; RN.W.set(w.wid, w); } return w;
@@ -144,7 +144,7 @@ function brWildDownFx(B, w) { const D = w.poke; feelOut(B, D, !!w.raid); if (brN
 function brWildDown(B, w, src) { // a wild Pokemon fainted: experience for whoever did it, and the raid's prize
   if (w.gym) { gyDown(B, w, src); return; }
   const D = w.poke; D.hp = 0; D.faintT = 30; D.st = null; D.cast = D.act = null; D.z = 0; D.nap = 0; D.seed = D.grip = null; w.alive = false; w.cap = null;
-  brWildDownFx(B, w); w.gone = -2;
+  brWildDownFx(B, w); w.gone = -2; abOut(B, w, D, src);
   let top = null, tb = 0; if (w.raid && w.dmg) for (const k in w.dmg) { const o = B.tr[k]; if (o && o.alive && w.dmg[k] > tb) { tb = w.dmg[k]; top = o; } } // (since 1.67.0) a raid's prize is for whoever did the most to it: the last hit had taken the double experience, and the Master Ball went to whoever walked over it first
   if (src && !src.wild && src.poke) { const n = brXpFor(D.lv, src.poke.lv) * (w.raid && (!top || top === src) ? 2 : 1); brXp(B, src, n); if (!top || !brOwn(top, src) || top === src) brTeamXp(B, src, n); } // (a partner who did most of it gets their own share, on the next line)
   if (top && top !== src && top.poke) brXp(B, top, brXpFor(D.lv, top.poke.lv) * 2);
