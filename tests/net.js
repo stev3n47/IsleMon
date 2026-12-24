@@ -56,7 +56,7 @@ function play(name, log) {
   console.error = function () { if (errs.length < 20) errs.push([].map.call(arguments, function (x) { return x && x.stack ? x.stack.split('\n').slice(0, 4).join(' | ') : String(x); }).join(' ').slice(0, 600)); };
   const say = function (what, s, k) { const b = bad[what] = bad[what] || { n: 0, first: k + ' at ' + s + ' s' }; b.n++; };
   // something is wrong only when it stays wrong: `times` looks in a row
-  let busy = 0; const since = {}, stays = function (yes, key, times) { since[key] = yes ? (since[key] || 0) + 1 : 0; return since[key] === times; };
+  let busy = 0; const saw = {}, since = {}, stays = function (yes, key, times) { since[key] = yes ? (since[key] || 0) + 1 : 0; return since[key] === times; };
 
   // ----- the line: messages arrive in order, a little late -----
   const line = function (a, b) {
@@ -114,7 +114,8 @@ function play(name, log) {
       if (i === k && H.away[k]) continue; // (a rival plays on for it)
       const a = D[theirs].R[i], b = theirs === k ? H.R[i] : d.R[i], key = i + '-' + (theirs === k ? 'host' : k), who = 'trainer ' + i + ' seen by ' + (theirs === k ? 0 : k); // its own trainer: what the host has of it
       if (stays(a[0] !== b[0], 'in' + key, 2)) say('who is still in', s, who); if (!a[0] || !b[0]) continue;
-      if (stays([3, 5, 6, 10, 11].some(function (q) { return String(a[q]) !== String(b[q]); }), 'st' + key, 3)) say('what a trainer is doing', s, who);
+      const sees = [3, 5, 6, 10, 11].map(function (q) { return b[q]; }).join(); if (saw[key] !== sees) since['st' + key] = 0; saw[key] = sees; // (it only counts while what they see stays the same: a swap, a take-off and a landing a second apart, each on its way for a tenth of a second, are not three seconds of one mistake)
+      if (stays([3, 5, 6, 10, 11].some(function (q) { return String(a[q]) !== String(b[q]); }), 'st' + key, 3)) say('what a trainer is doing', s, who + ': sky, room, kind, number, ride ' + sees + ', not ' + [3, 5, 6, 10, 11].map(function (q) { return a[q]; }));
       const me = d.R[k], close = theirs === k || (!me[3] && Math.abs(a[1] - me[1]) < 1300 && Math.abs(a[2] - me[2]) < 1300); if (a[3] || b[3] || !close) continue; // (far away ones are told about once a second)
       if (stays(Math.hypot(a[1] - b[1], a[2] - b[2]) > 110, 'at' + key, 2)) say('where a trainer is', s, who);
       const one = a[10] === b[10]; if (stays(one && a[6] && a[8] > 0 && b[8] > 0 && Math.hypot(a[14] - b[14], a[15] - b[15]) > 140, 'pk' + key, 2)) say('where a Pokémon is', s, who);
