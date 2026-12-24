@@ -31,7 +31,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   else if (k === '[' || k === ',' || k === ']' || k === '.') { if (!e.repeat) brTurn(B, k === '[' || k === ',' ? -1 : 1); }
   else if (k === '-' || k === '_' || k === '=' || k === '+') { if (!e.repeat) brCamStep(B, k === '=' || k === '+' ? 1 : -1); }
   else if (k in MV_KEYS || k === 'h') { if (!e.repeat) { const i = k in MV_KEYS ? MV_KEYS[k] : 0; press(i, k in MV_KEYS && held.rpt); if (e.isTrusted) mvHoldSet('k' + k, i); } }
-  else if (k === ' ') held.dodgeT = 12; else return false;
+  else if (k === ' ') { if (B.self.fi) held.rod = 1; else if (!e.repeat) held.rod = 0; if (!e.repeat || !held.rod) held.dodgeT = 12; /* (held down on a line, it pulls once: not again and again until the line breaks, nor a roll once the catch is out) */ } else return false;
   return true; }
 function brKeyUp(e, k) { mvHoldOff('k' + k); if (k === ' ') held.basic = false; else if (k === 'c') held.sneak = 0; }
 const PAD_MV = ['RT', 'LT', 'X', 'Y']; // the controller: left stick moves, right stick aims, RT / LT / X / Y the four moves (held, they fire again as soon as they can), A rolls (and jumps
