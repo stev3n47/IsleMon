@@ -185,7 +185,7 @@ function brRlAim(B, t, P, A) { // which way the next roll goes
 }
 function brRlAct(B, t, P, A) {
   const q = A.mv.q, near = brNear(B, P.x, P.y);
-  if (A.t < q.t) { let wall = false; for (let s = 0; s < 3 && !wall; s++) wall = !brMonMove(B.map, P, A.ux * q.spd / 3, A.uy * q.spd / 3); P.fx = A.ux; P.fy = A.uy; P.aimT = 20;
+  if (A.t < q.t) { let wall = false; for (let s = 0; s < 3 && !wall; s++) wall = !brMonMove(B.map, P, A.ux * q.spd / 3, A.uy * q.spd / 3); if (wall && P.x > ISL_W) fuBump(B, P, A.ux, A.uy, A.mv.p * 0.8); P.fx = A.ux; P.fy = A.uy; P.aimT = 20;
     const f = BR_RL_F[Math.min(A.n, 4)], bx = P.x - A.ux * 30, by = P.y - A.uy * 30;
     for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || (o.wild && t.wild)) continue; const D = o.poke, up = !!D && D.hp > 0, ly = brLy(o);
       if (up && A.hit.indexOf(o) < 0 && (D.x - P.x) * (D.x - P.x) + (D.y - ly - P.y) * (D.y - ly - P.y) < 26 * 26) { const g = D.guard > 0; if (brHit(B, t, A.mv, f, o, true, bx, by)) { A.hit.push(o); if (!g) A.got = 1; if (brNear(B, D.x, D.y)) brImp({ ty: A.mv.t, x: D.x, y: D.y - 14 - ly, vx: A.ux, vy: A.uy, big: true, pw: A.mv.p * f, d: P.dex, mn: A.mv.n, br: 1 }); if (t.self || o.self) B.shake = Math.min(14, B.shake + 3 + A.n); } }

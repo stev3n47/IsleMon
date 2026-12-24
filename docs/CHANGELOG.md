@@ -2,6 +2,21 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.21.0: rooms that live, and break
+
+- **Every room is new.** The bare boxes are gone. There are kitchens with the table laid, bedrooms, living rooms with a fire and dens; and the Pokémon Center, the Mart, the Gyms, the museum, the lab, the school, the tower, the mansion and the rest each have a look of their own.
+- **Houses fit the country round them:** log cabins with a fire in the snow, tiles and clay in the desert, stone by the volcano, bare boards in the swamp.
+- **Daylight falls in through the windows,** cut by their bars and by whatever stands in the way. The patches wander across the floor and turn golden as the day goes on. Where there is no wall to spare, the light comes through the roof.
+- **You can see what it is like outside:** clouds, rain on the glass, snow, the evening, the storm.
+- **Lamps, candles and fires** take over as it gets dark. Shots and Fire Pokémon light the room as they do a cave.
+- **Everything throws a shadow** on the floor, away from the windows: furniture, trainers and Pokémon.
+- **What stands there takes part in a fight.** It leans and hops when something lands near it, and drops things when it is hit. Shots, beams, blasts and charges wear it down until it falls to pieces, and then the way is open and there is nothing to hide behind. A strong move breaks most things in a hit or two, a weak one takes a few. Only fireplaces and the Center's counter stand whatever comes.
+- **What was in it lies about afterwards:** books, potions, plates, planks, glass, feathers. Moves leave their marks on the floor and dents in the wall.
+- **Windows break too.** Then the curtains flap, and the rain or the snow comes in.
+- Small things to find: four programmes on the television, steam over a pan, a clock that swings, Nurse Chansey at work behind her counter.
+- **Online** everybody sees the same things broken, also someone who comes back later.
+- Tall furniture goes see-through while you stand behind it.
+
 ## 2.20.0: caves you can walk into
 
 - **Four caves to explore:** Mt. Moon, Rock Tunnel, Victory Road and Cerulean Cave. Until now the first two were only names on the map. Each is a real place under the ground now, with halls, side chambers and winding passages, new in every match.

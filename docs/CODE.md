@@ -51,6 +51,7 @@ The second line of every file says what it is for. The game:
 | `light.js` | The storm's wall and rain, the time of day, lamps, trees that shake, smoke, sparrows, butterflies and fireflies |
 | `places.js` | Building interiors, walls and doors, walking, finding a way for the rivals, and ground kept ready in chunks |
 | `caves.js` | The caves: where their mouths are, their shape, light and dark, lamps, who lives there, and how rivals go about in one |
+| `furnish.js` | What stands in every room, and how it wears down, breaks and leaves the way open |
 | `sea.js` | The surf, the sea's crests, and water that ripples round whatever moves in it |
 | `props.js` | What floats on the water, buildings and other props, trees that sway |
 | `combat.js` | Fights: levels, strength, aiming, hits, status and knockback |
@@ -66,6 +67,7 @@ The second line of every file says what it is for. The game:
 | `rain.js` | The falling rain and its splashes, and the rainbow after it |
 | `regionfx.js` | The regions in motion: snow, heat, tumbleweeds, embers, lava, fog, tracks |
 | `cavefx.js` | The caves' light, eyes in the dark, bats, drips and dust, the storm in there, and their small map |
+| `roomfx.js` | The light in a room, its windows, and furniture that shakes, spills and falls apart |
 | `score.js` | Which music plays when, and the island's own sounds: wind, waves, birds |
 | `party.js` | Your party and pen: swapping, riding, releasing; and using what is in the bag |
 | `catching.js` | Throwing a ball, and what happens next |
@@ -88,6 +90,7 @@ The second line of every file says what it is for. The game:
 | `stacked.js` | Sprite stacking: trees, houses and the airship built from layers, so the view can turn |
 | `regionkit.js` | The regions' own models: pines, palms, cactus, crystals, mushrooms, and the four landmarks |
 | `cavekit.js` | The caves' rock, floors and pools, painted piece by piece, what stands in them, and their mouths outside |
+| `roomkit.js` | Floors, walls and windows of every kind of room, and the furniture's models: whole, battered and in pieces |
 | `render.js` | One picture of the match (`brRender`) |
 | `room.js` | What the game keeps in the save, and the room: who plays online, and when |
 | `lobby.js` | Royale your way: where a match starts, by what rules, or one from a number |
@@ -113,7 +116,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas); in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves); in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -136,7 +139,7 @@ node tests/run.js
 
 | | What it does | Needs |
 |---|---|---|
-| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions and the caves | node 18 or newer |
+| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions, the caves and the rooms | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages | node |
 | `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection. `--shots <folder>` keeps pictures | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |
@@ -170,7 +173,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 ## Releasing a version
 
 1. Write what changed at the top of [CHANGELOG.md](CHANGELOG.md), for the people who play. If the game works differently now, change [GAME.md](GAME.md) and the game's own How to play (in `index.html`) with it; [ONLINE.md](ONLINE.md) for what travels between browsers, and [ASSETS.md](ASSETS.md) for a new picture or sound.
-2. `node tools/release.js 2.20.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
+2. `node tools/release.js 2.21.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
 3. `node tests/run.js`.
 4. Commit and push to `main`. GitHub Pages has it online a minute or two later, and an open page offers to update.
 

@@ -31,9 +31,9 @@ function brRender(B) {
   if (SO && !VR) STK.shadows(G, M, x0, y0, x1, y1); // the stacks' shadows
   if (!VR) { const f = wxCloud(); if (f > 0.02) clDraw(G, x0, y0, x1, y1, performance.now() / 1000, f); } // cloud shadows drifting over
   if (turned) { STK.groundEnd(); ground(); if (wvOn) brDrawFloats(B); }
-  if (VR) { ctx.fillStyle = '#07090f'; ctx.fillRect(x0 - 8, y0 - 8, x1 - x0 + 16, y1 - y0 + 16); const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; const cv = VR.cave ? null : islRoomCv(VR); if (cv) ctx.drawImage(cv, VR.x, VR.y, VR.w, VR.h); else cvFloor(ctx, B, VR, x0, y0, x1, y1);
+  if (VR) { ctx.fillStyle = '#07090f'; ctx.fillRect(x0 - 8, y0 - 8, x1 - x0 + 16, y1 - y0 + 16); const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; if (VR.cave) cvFloor(ctx, B, VR, x0, y0, x1, y1); else fuFloor(ctx, B, VR);
     if (VR.gy) gyRoom(B, VR.gy);
-    if (VR.kind === 'center') { const f = VR.furn[0], set = brSet(113); if (set) { scDraw(ctx, set, 'Idle', B.t, 0, f.x + f.w / 2 + 8, f.y - 1, 1.5); ctx.drawImage(cv, f.cx - 1, f.cy - 4, f.cw + 2, f.ch + 5, f.x - 2, f.y - 8, f.w + 4, f.h + 10); } } // Nurse Chansey, behind her counter
+    if (VR.kind === 'center') { const f = VR.furn[0], set = brSet(113); if (set) scDraw(ctx, set, 'Idle', B.t, 0, f.x + f.w / 2 + 8, f.y + 6, 1.5); } // Nurse Chansey, behind her counter (which is drawn over her: fuPiece)
     ctx.imageSmoothingEnabled = sm; }
   fxFrame(cx, cy, z, 0.5, SA); drawLights(); // (the particles step with the game, in brFrame, not once per drawn frame)
   dfxV = turned ? { up: up, a: SA, h: 0 } : null; dfxDraw(ctx, true); if (dfxV) dfxV.h = 12; // Mystery Dungeon effects that play behind the Pokemon (turned: standing upright, as the bodies do)
@@ -60,7 +60,7 @@ function brRender(B) {
   if (!VR) for (let i = 0; i < B.mnts.length; i++) { const W = B.mnts[i]; if (!W.who && !W.away && Math.abs(W.x - cx) < halfW && Math.abs(W.y - cy) < halfH) ents.push({ e: 2, y: W.y, t: W }); } // the rides nobody is on
   if (!VR) for (let i = 0; i < B.gyms.length; i++) { const F = B.gyms[i].fl; if (!F.G.R.dead && Math.abs(F.x - cx) < halfW && Math.abs(F.y - cy) < halfH) ents.push({ e: 3, y: F.y, t: F, gy: 2 }); } // the banner beside a Gym's door
   if (VR && VR.gy && VR.gy.st !== 'shut') ents.push({ e: 3, y: VR.gy.y, t: VR.gy, gy: 1 }); // (since 2.12.0) the Gym's Leader
-  if (!VR) rgfEnts(ents, x0, y0, x1, y1); else if (VR.cave) cvEnts(ents, B, VR, x0, y0, x1, y1); if (B.fm) fmEnts(B, ents, VR); // (since 2.13.0) you have won: your team, round you
+  if (!VR) rgfEnts(ents, x0, y0, x1, y1); else if (VR.cave) cvEnts(ents, B, VR, x0, y0, x1, y1); else fuEnts(ents, B, VR); if (B.fm) fmEnts(B, ents, VR); // (since 2.13.0) you have won: your team, round you
   if (B.gz.length) { if (turned) ground(); brDrawGz(B, VR, cx, cy, halfW, halfH, ents); } // the patches: their ground here, their flames and puffs in the list
   if (!VR && B.raid && B.raid.alive && (sgNow(B.raid) || B.raid.sgE) && Math.abs(B.raid.poke.x - cx) < halfW + 400 && Math.abs(B.raid.poke.y - cy) < halfH + 400) { if (turned) ground(); sgDraw(B, B.raid, ents); } // (since 2.9.0) a raid's own attack: its marks, and what comes of them
   if (SO) { for (let i = 0; i < ents.length; i++) { const e = ents[i]; let x, y, k = 0; // stacked: sorted by how far down the turned screen each stands (a model from where it stands)
@@ -68,7 +68,7 @@ function brRender(B) {
       e._k = sn * (x - cx) + cs * (y - cy) + k; }
     ents.sort(function (a, b) { return a._k - b._k; }); }
   else ents.sort(function (a, b) { return a.y - b.y; });
-  if (SO && !VR) feelShades(B, ents, cs, sn, up); for (let i = 0; i < ents.length; i++) { const t = ents[i].t, P = ents[i].e === 2 ? t.poke : null; if (P && P.hp > 0 && (!brOwn(t, B.self) || brOwnTell(P)) && !t.cap && !t.mnt && (P.cast || (P.act && (P.act.k === 'rage' || P.act.k === 'roll')))) brTell(B, t); } pxTells(ctx); // every wind-up, marked on the ground under everybody (since 1.122.0 with the camera turned too: the marks had pointed the way they would with it straight)
+  if (VR ? !VR.cave : SO) feelShades(B, ents, cs, sn, up, VR); for (let i = 0; i < ents.length; i++) { const t = ents[i].t, P = ents[i].e === 2 ? t.poke : null; if (P && P.hp > 0 && (!brOwn(t, B.self) || brOwnTell(P)) && !t.cap && !t.mnt && (P.cast || (P.act && (P.act.k === 'rage' || P.act.k === 'roll')))) brTell(B, t); } pxTells(ctx); // every wind-up, marked on the ground under everybody (since 1.122.0 with the camera turned too: the marks had pointed the way they would with it straight)
   if (turned) body(); else ctx.setTransform(zd, 0, 0, zd, ox, oy);
   B.mntTag = null; let meHid = false, meDr = null; const swT = performance.now() / 1000, mdx = me.x - cx, mdy = me.y - cy, msx = cs * mdx - sn * mdy, msy = sn * mdx + cs * mdy;
   const hi = (me.ride && me.ride.k === 'fly') || (me.sky && me.z > 60); // up in the air nothing stands in front of you (since 1.121.0 on a sky taxi and on the way down too: houses had gone see-through under you)
@@ -97,7 +97,7 @@ function brRender(B) {
       else if (peek.length && (e.tall || e.k === 'bld' || B.fm)) { const w = islPropW(e), h = islPropH(e); for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.y < e.y - 2 && q.y > e.y - h + 12 && Math.abs(q.x - e.x) < w * 0.5 + 12) { fade = true; break; } } }
       islDrawProp(ctx, e, B.t, fade); continue;
     }
-    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.fm) fmMon(B, e.t); else if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.rg) rgfPiece(e); else if (e.cv) cvPiece(e, B); else if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
+    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.fm) fmMon(B, e.t); else if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.rg) rgfPiece(e); else if (e.cv) cvPiece(e, B); else if (e.fu) fuPiece(e, B); else if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
     if (e.e === 2) { const P = e.t.poke; if (turned) up(P.x, P.y); if (B.mntN && B.mntN === e.t) brMntRing(B, P);
       monRow(P, function () { if (e.t.cap) brDrawCap(B, e.t); else { const g = P && P.grip ? brGripped(P) : null; if (g) brGripFx(B, P, g, true); brDrawMon(B, e.t); if (g) brGripFx(B, P, g, false); if (P && P.hp > 0) { if (P.seed) brSeedFx(B, P); if (P.conf > 0) brConfFx(P, B.t); } } }); continue; }
     const t = e.t, set = scGet(t.dex); if (!set) continue; if (turned) up(t.x, t.y); const tdir = B.fm && t === B.fm.T ? 0 : turned ? STK.rowFor(t.dir || 0, SA) : t.dir;
@@ -132,7 +132,7 @@ function brRender(B) {
       ctx.lineCap = 'butt'; ctx.globalAlpha = 1; } }
   rsWatch(); feelWatch();
   if (meHid && meDr && me.alive) { if (turned) up(me.x, me.y); ctx.globalAlpha = 0.8; scDraw(ctx, meDr[0], meDr[1], B.t, meDr[2], meDr[5], meDr[3], meDr[4], 'rgba(255,236,150,.35)'); ctx.globalAlpha = 1; } // x-ray of you through the canopy
-  if (VR && VR.cave) { cvLight(B, VR); ctx.setTransform(zd, 0, 0, zd, ox, oy); } if (!VR) { ltDraw(B, ents, up, x0, y0, x1, y1); if (turned) body(); else ctx.setTransform(zd, 0, 0, zd, ox, oy); } // smoke, wings, the light of the hour
+  if (VR) { (VR.cave ? cvLight : fuLight)(B, VR); ctx.setTransform(zd, 0, 0, zd, ox, oy); } if (!VR) { ltDraw(B, ents, up, x0, y0, x1, y1); if (turned) body(); else ctx.setTransform(zd, 0, 0, zd, ox, oy); } // smoke, wings, the light of the hour
   // moves: shots, beams and the shared effect layers
   brDrawBalls(B, turned ? up : null); if (turned) body();
   for (let i = 0; i < B.proj.length; i++) { const p = B.proj[i]; if (Math.abs(p.x - cx) < halfW && Math.abs(p.y - cy) < halfH) drawShot(p, B.t); }

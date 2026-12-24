@@ -217,7 +217,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     if (tgt.self) { B.shake = Math.min(14, B.shake + 3); brBuzz(70, 0.15, 0.45); if (!src.wild || tgt.room || !brOnScr(B, A.x, A.y, 8)) brUnderAttack(B, A, src); } /* a wild one too when you can't see it (since 1.68.0): an arrow shows where it is */
     if (tgt.self && !src.wild && !B.tipOut && A.lv >= D.lv + 3 && D.hp > 0) { B.tipOut = 1; brTip(B, brName(src) + "'s " + A.m.name + ' is Lv ' + A.lv + ', well above yours. Run! ' + brKey(B, 'Space', 'A', 'DODGE') + ' rolls you out of its shots', 2, '', 240); } // (since 1.69.0) running at once got away 23 of 24 times; standing to fight, 5
     if (D.hp <= 0) brFaint(B, tgt, src);
-    const qb = brBldAt(B.map, tgt.x, tgt.y, 26); if (qb) brBldHit(B, qb, Math.round(v * 0.5)); // collateral: walls catch half of what lands beside them
+    const qb = tgt.room ? null : brBldAt(B.map, tgt.x, tgt.y, 26); if (qb) brBldHit(B, qb, Math.round(v * 0.5)); else if (tgt.room) fuHit(B, fuAt(tgt.room, tgt.x, tgt.y, 26), v * 0.5, tgt.x - ax, tgt.y - ay); // collateral: walls catch half of what lands beside them
     return true;
   }
   if (tgt.self) brUnderAttack(B, A, src);
@@ -299,7 +299,7 @@ function brMonMove(M, P, dx, dy) { // Pokemon stop at water and walls: whole fee
 function brIn(x, y, r, a, half, px, py) { const dx = px - x, dy = py - y, d2 = dx * dx + dy * dy; if (d2 > r * r) return false; if (!half || d2 < 144) return true; let da = Math.atan2(dy, dx) - a; while (da > Math.PI) da -= 6.2832; while (da < -Math.PI) da += 6.2832; return Math.abs(da) <= half; }
 function brFlatD(B, dx, dy) { const a = B.sa || 0, c = Math.cos(a), s = Math.sin(a); return Math.hypot(c * dx - s * dy, (s * dx + c * dy) / 0.66); } // how far out that is in a ring lying flat on your screen, 0.66 as tall as wide (since 1.122.0 level with the screen when the camera is turned)
 function brArea(B, t, mv, frac, x, y, r, a, half) { // every rival Pokemon and trainer inside a circle, or inside a wedge of it when half > 0
-  const P = t.poke, M = B.map; let n = 0; if (B.gz.length) { const u = half ? r * 0.5 : 0; brGzDouse(B, t, mv.t, x + Math.cos(a) * u, y + Math.sin(a) * u, half ? r * 0.5 : r); }
+  const P = t.poke, M = B.map; let n = 0; if (B.gz.length) { const u = half ? r * 0.5 : 0; brGzDouse(B, t, mv.t, x + Math.cos(a) * u, y + Math.sin(a) * u, half ? r * 0.5 : r); } if (x > ISL_W) fuBlast(B, mv, frac, x, y, r, a, half);
   for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || (o.wild && t.wild)) continue; const D = o.poke, up = D && D.hp > 0, el = !half && o.self; /* (since 1.73.0 a ring finds you, and your Pokemon, in the 0.66-tall ellipse it is drawn as, not a circle: 23% of ring hits had landed past the drawn edge, up to 66 px on a phone; your own rings keep the wider circle) */
     if (up && brIn(x, y, r + BR_PR, a, half, el ? x + brFlatD(B, D.x - x, D.y - brLy(o) - y) : D.x, el ? y : D.y - brLy(o)) && brLos(M, x, y - 12, D.x, D.y - 12) && brHit(B, t, mv, frac, o, true, P.x, P.y)) { n++; if (brNear(B, D.x, D.y)) brImp({ ty: mv.t, x: D.x, y: D.y - 14, vx: D.x - P.x, vy: D.y - P.y, big: true, pw: mv.p, hit: true, d: P.dex, mn: mv.n, br: 1, ar: mv.k !== 'melee' && mv.k !== 'flurry' && (mv.k !== 'rage' || !!mv.ring) }); }
     if (up && D.hp <= 0) continue; // the blow that knocked the Pokemon out does not carry on into its trainer
@@ -368,7 +368,7 @@ function brAct(B, t) { // a move that plays out over several ticks
   if (A.k === 'sg') { sgAct(B, t, P, A); return; } if (A.k === 'hold') brHoldAct(B, t, P, A); else if (A.k === 'rage') brRageAct(B, t, P, A); else if (A.k === 'roll') brRlAct(B, t, P, A);
   else if (A.k === 'flurry') { if (A.t % A.gap === 0) { brMonMove(M, P, P.fx * 5, P.fy * 5); brStrike(B, t, A.mv, 0.45); if (--A.n <= 0) P.act = null; } A.t++; }
   else if (A.k === 'dash') {
-    let stop = false; for (let s = 0; s < 3 && !stop; s++) if (!brMonMove(M, P, A.ux * A.sp / 3, A.uy * A.sp / 3)) stop = true; if (B.gz.length) brGzDouse(B, t, A.mv.t, P.x, P.y, 14);
+    let stop = false; for (let s = 0; s < 3 && !stop; s++) if (!brMonMove(M, P, A.ux * A.sp / 3, A.uy * A.sp / 3)) stop = true; if (stop && P.x > ISL_W) fuBump(B, P, A.ux, A.uy, A.mv.p * 0.8); if (B.gz.length) brGzDouse(B, t, A.mv.t, P.x, P.y, 14);
     for (let i = 0; i < B.all.length && !stop; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || (o.wild && t.wild)) continue; const D = o.poke, ly = brLy(o), bx = P.x - A.ux * 30, by = P.y - A.uy * 30; // (since 1.102.0 a flier is met up where it is drawn, as by every other hit: a dash from the side had passed under it)
       if (D && D.hp > 0 && A.hit.indexOf(o) < 0 && (D.x - P.x) * (D.x - P.x) + (D.y - ly - P.y) * (D.y - ly - P.y) < 26 * 26 && brHit(B, t, A.mv, 1, o, true, bx, by)) { A.hit.push(o); stop = true; if (brNear(B, D.x, D.y)) brImp({ ty: A.mv.t, x: D.x, y: D.y - 14 - ly, vx: A.ux, vy: A.uy, big: true, pw: A.mv.p, d: P.dex, mn: A.mv.n, br: 1 }); if (t.self || o.self) B.shake = Math.min(14, B.shake + 5); }
       else if (A.hitT.indexOf(o) < 0 && (o.x - P.x) * (o.x - P.x) + (o.y - ly - P.y) * (o.y - ly - P.y) < 22 * 22 && brHit(B, t, A.mv, 1, o, false, bx, by)) A.hitT.push(o); }
@@ -376,7 +376,7 @@ function brAct(B, t) { // a move that plays out over several ticks
     if (stop || --A.t <= 0) { P.act = null; if (near && Math.hypot(P.x - A.x0, P.y - A.y0) > 50) brScar(B, 'trail', A.x0, A.y0, 8, { x2: P.x, y2: P.y, ty: A.mv.t }); }
   } else if (A.k === 'beam') {
     const sx = P.x + A.ux * 12, sy = P.y - 12 + A.uy * 12; let ex = sx, ey = sy, hitO = null, hitMon = false;
-    for (let d = 8; d <= A.len && !hitO; d += 8) { ex = sx + A.ux * d; ey = sy + A.uy * d; if (islSol(M, ex, ey + 12) === 2) break; if (B.gz.length && d % 40 === 0) brGzDouse(B, t, A.mv.t, ex, ey + 12, A.w);
+    for (let d = 8; d <= A.len && !hitO; d += 8) { ex = sx + A.ux * d; ey = sy + A.uy * d; if (islSol(M, ex, ey + 12) === 2) { if (ex > ISL_W && (A.dur - A.t) % A.every === 0) fuHit(B, fuAt(t.room || B.map.rooms[0], ex, ey + 12, 10), A.mv.p * A.every / A.dur, A.ux, A.uy); break; } if (B.gz.length && d % 40 === 0) brGzDouse(B, t, A.mv.t, ex, ey + 12, A.w);
       for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || (o.wild && t.wild)) continue; const D = o.poke, rm = BR_PR + A.w * 0.5, rt = BR_TR + A.w * 0.4, ly = brLy(o);
         if (D && D.hp > 0 && D.z < 6 && !(D.act && D.act.k === 'burrow') && (D.x - ex) * (D.x - ex) + (D.y - 12 - ly - ey) * (D.y - 12 - ly - ey) < rm * rm) { hitO = o; hitMon = true; break; }
         if (!o.wild && !t.wild && o.rollT <= 0 && (o.x - ex) * (o.x - ex) + (o.y - 14 - ly - ey) * (o.y - 14 - ly - ey) < rt * rt) { hitO = o; break; } } }

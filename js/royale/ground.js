@@ -239,7 +239,8 @@ const BMK_R = [null, ['#3c4c6e', '#7b92b8', '#ffffff', '#b9cde6'], ['#6b4022', '
 let bmkS = 1; const bmkRnd = function () { bmkS = (bmkS * 16807) % 2147483647; return (bmkS - 1) / 2147483646; }; // (its own dice: a match's stay as they were)
 function brScar(B, k, x, y, r, e) { // a hit asks for a mark at (x, y); e: a streak's other end (x2, y2) and its type
   if (x < BR_MAP_W && brNear(B, x, y)) mdMark(B, k, x, y, r, e); // (and what grows there feels it)
-  const q = B.mkQ || (B.mkQ = []); if (q.length >= 8 || x > BR_MAP_W || !brNear(B, x, y)) return; // (indoors, east of the island: none)
+  if (x > BR_MAP_W) { if (brNear(B, x, y)) fuScar(B, { k: k, x: x, y: y, r: r, e: e || null }); return; } // (since 2.21.0 a room's floor takes marks too)
+  const q = B.mkQ || (B.mkQ = []); if (q.length >= 8 || !brNear(B, x, y)) return;
   const t = islTerAt(B.map, x, y); if (t === TT.DEEP || t === TT.SHAL) return;
   if (t === TT.BRIDGE && (k === 'crater' || k === 'hole' || k === 'quake')) k = 'splinter';
   q.push({ k: k, x: x, y: y, r: r, e: e || null, t: t, g: rgAt(B.map, x, y) }); }

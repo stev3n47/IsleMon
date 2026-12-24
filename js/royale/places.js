@@ -16,55 +16,11 @@ function islRooms(M) { // the room behind each door: walls, a doorway, furniture
     for (let u = du - 1; u <= du + 1; u++) set(u, H + 3, 0);
     const R = { i: k, kind: p.kind, b: p, W: W, H: H, x: X(0), y: Y(0), w: (W + 2) * 16, h: (H + 4) * 16, fx0: X(1), fy0: Y(3), fx1: X(W + 1), fy1: Y(H + 3),
       ex: X(du) + 8, inX: X(du) + 8, inY: Y(H + 3) - 14, dx: p.x, dy: p.y, outX: p.x, outY: p.y + 12, furn: [], lx: X(du) + 8, ly: Y(6) + 8 };
-    const furn = function (f, c0, r0, cw, rh, solid) { R.furn.push({ k: f, cx: (1 + c0) * 8, cy: (3 + r0) * 8, cw: cw * 8, ch: rh * 8, x: X(1 + c0), y: Y(3 + r0), w: cw * 16, h: rh * 16 }); if (solid !== false) for (let v = r0; v < r0 + rh; v++) for (let u = c0; u < c0 + cw; u++) set(1 + u, 3 + v, 2); };
-    if (p.kind === 'center') { furn('counter', mid - 4, 0, 8, 2); furn('pc', W - 3, 0, 2, 1); furn('plant', 0, 0, 1, 1); furn('plant', W - 1, 0, 1, 1); furn('bench', 1, H - 2, 3, 1); R.heal = { x: X(1 + mid), y: Y(5) + 9 }; R.lx = X(W - 2) + 8; R.ly = Y(H) + 8; }
-    else if (p.kind === 'mart') { furn('shelf', 2, 0, 4, 2); furn('shelf', W - 6, 0, 4, 2); furn('shelf', 2, 4, 4, 1); furn('shelf', W - 6, 4, 4, 1); furn('till', 0, 2, 1, 3); furn('plant', W - 1, 0, 1, 1); }
-    else if (p.kind === 'gym') { furn('arena', 3, 3, W - 6, H - 5, false); furn('statue', 1, 0, 1, 2); furn('statue', W - 2, 0, 1, 2); furn('statue', 1, H - 3, 1, 2); furn('statue', W - 2, H - 3, 1, 2); R.ly = Y(4) + 8; }
-    else if (p.sty === 'shop' || p.sty === 'dept' || p.sty === 'station') { furn('shelf', 1, 0, 4, 2); furn('shelf', W - 5, 0, 4, 2); furn('till', mid + 2, 3, 1, 2); furn('plant', 0, H - 1, 1, 1); furn('bench', W - 4, H - 2, 3, 1); } // (a town's landmark, furnished as what it is: since 1.46.0)
-    else if (p.sty === 'museum' || p.sty === 'tower') { for (let u = 1; u < W - 1; u += 3) furn('statue', u, 0, 1, 2); furn('statue', 1, 4, 1, 2); furn('statue', W - 2, 4, 1, 2); furn('rug', mid - 2, 3, 4, 2, false); }
-    else if (p.sty === 'lab') { furn('pc', 0, 0, 2, 1); furn('pc', 3, 0, 2, 1); furn('books', W - 4, 0, 2, 1); furn('books', W - 2, 0, 2, 1); furn('table', mid + 2, 3, 3, 1); furn('plant', 0, H - 1, 1, 1); }
-    else if (p.sty === 'school') { for (let r = 2; r < H - 1; r += 2) for (const u of [1, 4, W - 6, W - 3]) furn('table', u, r, 2, 1); furn('books', mid - 1, 0, 2, 1); furn('plant', W - 1, 0, 1, 1); }
-    else if (p.sty === 'gate' || p.sty === 'dock') { furn('counter', mid - 3, 0, 6, 2); furn('bench', 0, H - 2, 3, 1); furn('bench', W - 3, H - 2, 3, 1); furn('plant', 0, 0, 1, 1); furn('plant', W - 1, 0, 1, 1); }
-    else { furn('rug', mid - 2, 3, 4, 2, false); furn('bed', 0, 0, 2, 3); furn('books', W - 4, 0, 2, 1); furn('plant', W - 1, 0, 1, 1); furn(p.sty === 'mansion' ? 'statue' : 'tv', mid - 1, 0, p.sty === 'mansion' ? 1 : 2, p.sty === 'mansion' ? 2 : 1); furn('table', mid + 2, 3, 2, 1); }
+    fuRoom(M, R, p); // (what stands in it: furnish.js)
     p.room = k; M.rooms.push(R); }
   for (let i = 0; i < M.loot.length; i++) { const L = M.loot[i]; if (L.bi == null || M.props[L.bi].room == null) continue; const R = M.rooms[M.props[L.bi].room]; L.x = R.lx; L.y = R.ly; L.room = R.i; } // a building's item ball waits inside
   cvRooms(M);
 }
-function islRoomCv(R) { // a room drawn once: floor, back wall, side and front walls with the doorway mat, furniture
-  if (R.cv) return R.cv;
-  const c = document.createElement('canvas'); c.width = R.w / 2; c.height = R.h / 2; const g = c.getContext('2d'), W = c.width, H = c.height, ol = '#2a2230', fw = R.W * 8, fh = R.H * 8;
-  const GL = R.gy ? R.gy.L : null, fl = GL ? GL.fl : { center: ['#fbeef0', '#ffffff'], mart: ['#e3ecf7', '#ffffff'], gym: ['#9aa0ae', '#a7adbb'] }[R.kind]; // (GL: since 2.12.0 a Gym with a Leader is in their colours)
-  if (fl) { for (let y = 0; y < fh; y += 16) for (let x = 0; x < fw; x += 16) { g.fillStyle = ((x + y) / 16) % 2 ? fl[0] : fl[1]; g.fillRect(8 + x, 24 + y, 16, 16); } }
-  else { g.fillStyle = '#c4945c'; g.fillRect(8, 24, fw, fh); g.fillStyle = '#a97a46'; for (let y = 0; y < fh; y += 8) { g.fillRect(8, 24 + y + 7, fw, 1); for (let x = (y / 8) % 2 ? 12 : 28; x < fw; x += 32) g.fillRect(8 + x, 24 + y, 1, 7); } } // wooden boards
-  const face = GL ? GL.wall : { center: '#f6dede', mart: '#dbe6f4', gym: '#7d8394' }[R.kind] || '#efe0c2', stripe = GL ? GL.tone : { center: '#e8453c', mart: '#3f74d0', gym: '#c89a2a' }[R.kind] || '#c8a878';
-  g.fillStyle = face; g.fillRect(8, 8, W - 16, 16); g.fillStyle = mix(face, -0.22); g.fillRect(8, 21, W - 16, 3);
-  if (R.kind === 'house' || R.kind === 'center') for (let x = 22; x < W - 30; x += 40) { g.fillStyle = ol; g.fillRect(x - 1, 9, 16, 9); g.fillStyle = '#7cc4ec'; g.fillRect(x, 10, 14, 7); g.fillStyle = '#d8f2ff'; g.fillRect(x + 1, 11, 4, 2); } // windows
-  g.fillStyle = stripe; g.fillRect(8, 18, W - 16, 2);
-  if (R.kind === 'mart') { g.fillStyle = ol; g.fillRect(W / 2 - 17, 9, 34, 10); g.fillStyle = '#3f74d0'; g.fillRect(W / 2 - 16, 10, 32, 8); g.fillStyle = '#fff'; g.font = '900 7px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('MART', W / 2, 17); }
-  g.fillStyle = 'rgba(0,0,0,.13)'; g.fillRect(8, 24, W - 16, 4); // the wall's shadow on the floor
-  g.fillStyle = ol; g.fillRect(0, 0, W, 8); g.fillRect(0, 0, 8, H); g.fillRect(W - 8, 0, 8, H); g.fillRect(0, H - 8, W, 8); // wall tops
-  g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(6, 8, 2, H - 16); g.fillRect(W - 8, 8, 2, H - 16); g.fillRect(8, H - 8, W - 16, 1);
-  const mx = (R.ex - R.x) / 2 - 12; g.fillStyle = '#9a3a32'; g.fillRect(mx, H - 8, 24, 8); g.fillStyle = '#d0645a'; g.fillRect(mx + 2, H - 7, 20, 6); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(mx + 12, H - 2); g.lineTo(mx + 8, H - 6); g.lineTo(mx + 16, H - 6); g.closePath(); g.fill(); // the way out
-  const box = function (x, y, w, h, th, top, front) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + 2, y + h - 2, w, 4); g.fillStyle = ol; g.fillRect(x - 1, y - th - 1, w + 2, h + th + 2); const tp = Math.round(h * 0.45); g.fillStyle = top; g.fillRect(x, y - th, w, th + tp); g.fillStyle = front; g.fillRect(x, y + tp, w, h - tp); };
-  R.furn.forEach(function (f) { const x = f.cx, y = f.cy, w = f.cw, h = f.ch;
-    if (f.k === 'counter') { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + 2, y + h - 2, w, 4); g.fillStyle = ol; g.fillRect(x - 1, y - 4, w + 2, h + 5); g.fillStyle = '#f4f0ea'; g.fillRect(x, y - 3, w, 7); g.fillStyle = '#fff'; g.fillRect(x, y - 3, w, 1); g.fillStyle = '#e8453c'; g.fillRect(x, y + 4, w, h - 4); g.fillStyle = '#c8352e'; g.fillRect(x, y + 4, w, 1); // a low counter: Nurse Chansey stands behind it
-      g.fillStyle = ol; g.fillRect(x + 3, y - 7, 20, 7); g.fillStyle = '#5a6078'; g.fillRect(x + 4, y - 6, 18, 5); for (let k = 0; k < 3; k++) { g.fillStyle = '#ff6a5a'; g.beginPath(); g.arc(x + 8 + k * 5, y - 3.5, 1.8, 0, 6.2832); g.fill(); } // the healing machine
-      g.fillStyle = '#fff'; g.fillRect(x + w / 2 - 5, y + 9, 10, 3); g.fillRect(x + w / 2 - 1.5, y + 6, 3, 9); }
-    else if (f.k === 'pc') { box(x, y, w, h, 12, '#b8bcc8', '#8a8fa0'); g.fillStyle = '#7cc4ec'; g.fillRect(x + 3, y - 9, w - 6, 7); }
-    else if (f.k === 'plant') { g.fillStyle = ol; g.fillRect(x + 1, y + 1, 6, 7); g.fillStyle = '#b4683a'; g.fillRect(x + 2, y + 2, 4, 5); g.fillStyle = '#3f8a3a'; g.beginPath(); g.arc(x + 4, y - 2, 5, 0, 6.2832); g.fill(); g.fillStyle = '#62b04e'; g.beginPath(); g.arc(x + 3, y - 4, 3, 0, 6.2832); g.fill(); }
-    else if (f.k === 'bench') box(x, y, w, h, 3, '#c89a5a', '#8a5a34');
-    else if (f.k === 'shelf') { box(x, y, w, h, 14, '#a8784a', '#8a5a34'); const cs = ['#e8453c', '#3f74d0', '#f0c030', '#5aa654', '#9a5ec0']; for (let r = 0; r < 2; r++) for (let k = 0; k * 6 + 2 < w - 2; k++) { g.fillStyle = cs[(k + r * 2) % cs.length]; g.fillRect(x + 2 + k * 6, y - 12 + r * 9, 4, 6); } }
-    else if (f.k === 'till') { box(x, y, w, h, 6, '#d8dce6', '#9aa0b0'); g.fillStyle = '#3a3f52'; g.fillRect(x + 3, y - 4, 9, 6); }
-    else if (f.k === 'statue') { box(x + 2, y + 4, w - 4, h - 4, 4, '#b0b4c0', '#80869a'); g.fillStyle = ol; g.beginPath(); g.arc(x + w / 2, y - 4, 7, 0, 6.2832); g.fill(); g.fillStyle = '#e8453c'; g.beginPath(); g.arc(x + w / 2, y - 4, 6, 3.1416, 6.2832); g.fill(); g.fillStyle = '#f4f0ea'; g.beginPath(); g.arc(x + w / 2, y - 4, 6, 0, 3.1416); g.fill(); g.fillStyle = ol; g.fillRect(x + w / 2 - 6, y - 5, 12, 2); }
-    else if (f.k === 'arena') { if (GL) gyFloor(g, R.gy, x, y, w, h); g.strokeStyle = GL ? gyLine(GL) : 'rgba(255,255,255,.75)'; g.lineWidth = 2; g.strokeRect(x, y, w, h); g.beginPath(); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.stroke(); g.beginPath(); g.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.18, 0, 6.2832); g.stroke(); }
-    else if (f.k === 'bed') { box(x, y, w, h, 4, '#8a5a34', '#6a4024'); g.fillStyle = '#f4f0ea'; g.fillRect(x + 2, y - 2, w - 4, 6); g.fillStyle = '#5a8ad8'; g.fillRect(x + 2, y + 5, w - 4, h - 9); g.fillStyle = '#7aa6ec'; g.fillRect(x + 2, y + 5, w - 4, 2); }
-    else if (f.k === 'books') { box(x, y, w, h, 14, '#a8784a', '#8a5a34'); const cs = ['#e8453c', '#3f74d0', '#f0c030', '#5aa654']; for (let k = 0; k * 3 + 2 < w - 2; k++) { g.fillStyle = cs[k % cs.length]; g.fillRect(x + 2 + k * 3, y - 11, 2, 8); } }
-    else if (f.k === 'tv') { box(x, y, w, h, 8, '#3a3f52', '#2a2e3e'); g.fillStyle = '#7cc4ec'; g.fillRect(x + 2, y - 7, w - 4, 6); }
-    else if (f.k === 'table') { box(x, y, w, h, 4, '#c89a5a', '#8a5a34'); g.fillStyle = '#f4f0ea'; g.fillRect(x + 4, y - 3, 4, 3); }
-    else if (f.k === 'rug') { g.fillStyle = '#b8423a'; g.fillRect(x, y, w, h); g.fillStyle = '#d86a5a'; g.fillRect(x + 3, y + 3, w - 6, h - 6); g.fillStyle = '#f0c030'; g.fillRect(x + 6, y + h / 2 - 1, w - 12, 2); } });
-  return (R.cv = c);
-}
-
 function islTerAt(M, x, y) { const cx = Math.floor(x / ISL_C), cy = Math.floor(y / ISL_C); if (cx >= ISL_RX && M.rter && cx < ISL_RX + ISL_RN && cy >= 0 && cy < ISL_RH) return M.rter[cy * ISL_RN + cx - ISL_RX]; return cx < 0 || cy < 0 || cx >= ISL_N || cy >= ISL_N ? TT.DEEP : M.ter[cy * ISL_N + cx]; } // (since 2.20.0 a cave has a ground of its own: rock, and pools; a house's floor is still DEEP, which nobody asks about)
 function islFree(M, x, y) { return !islSol(M, x - 6, y) && !islSol(M, x + 6, y) && !islSol(M, x, y - 3) && !islSol(M, x, y + 3); } // the feet are a flat 12x6 oval
 function islMove(M, e, dx, dy) { // slide along walls one axis at a time; returns true when something stopped us

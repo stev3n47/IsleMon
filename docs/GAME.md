@@ -125,6 +125,10 @@ The town goes there when the land allows it. Three item balls lie round each lan
 
 **Buildings.** Up to 89 on an island, and every one can be entered: walk up into the door, and down through the doorway to leave. Each holds an item ball. A Pokémon Center has a heal mat. Fights stay inside a room, the storm reaches you indoors by where the door is, and wild Pokémon give up a chase when you go in. The camera frames the room.
 
+**Furniture** (`furnish.js`, since 2.21.0). Each kind of building has its own, and a house is a bedroom, a kitchen, a living room or a den (in the snow always one with a fire). A piece stops shots and feet. Each has HP of its own, from 18 (a plant, a lamp, candles) over 50 (a table, a display case) and 80 to 100 (books, a sofa, a fridge, a statue) to 120 (a desk): a shot takes its power off, a beam a share of it at a time, a blast or a swing 60% of it, a charge 80%, and half of the HP somebody loses close beside it. Under 55% it looks battered; at 0 it is in pieces, and you can walk and shoot where it stood. A fireplace and the counter of a Pokémon Center never break. The way from the door to the item ball is always clear.
+
+**Light in a room** (`roomfx.js`): the sun comes in at the back windows, or through panes in the roof, at the slant and in the colour of the hour, and fades in rain and in the storm; lamps, candles and fires matter more as it gets dark. A window breaks when a shot hits the wall there, or a big blast goes off under it. None of this changes a fight.
+
 **Wrecking them.** Shots that hit a wall and hits that land beside one wear it down: it cracks in four stages, then comes down. Its item ball, and any bag dropped inside, land in the rubble, and anyone inside is thrown out of the door.
 
 **Water.** The lighter blue between the beach and the drop-off is shallow. Trainers wade at 72% speed, deeper the further out; Pokémon at 75%, except Water types (full speed) and those that fly or float. In deep water you swim at 55% speed and can't sneak. Rivals cut through the shallows when that saves a good deal of walking.

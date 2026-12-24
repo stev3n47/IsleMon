@@ -39,6 +39,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **An island in slices.** Trees, houses and the airship are little voxel models, cut into slices and stacked up off the ground. Turn the camera and they turn with it.
 - **Water that answers.** Wade, swim, surf or shoot across it, and it makes waves.
 - **A meadow that answers too.** Every blade of grass bends out of your way and springs back. Fire burns it, slashing moves mow it, ice freezes it, and it grows again.
+- **Rooms that take part in the fight.** Sun through the windows, a fire in the hearth, and furniture that shakes, spills and breaks.
 - **A day that passes.** Morning when you land, dusk by the last circle: the lamps come on and the fireflies come out.
 - **Friends in the same match.** One of you makes a room and shares its code. Play against each other, or in teams of two. If someone's line drops, a rival plays on for them until they are back.
 - **It plays offline** once you have opened it online.
