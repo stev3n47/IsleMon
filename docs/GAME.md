@@ -430,4 +430,8 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **Pokémon and moves.** Sprite Collab's sprites, with their own walk, attack, shoot, hurt and sleep animations. Moves look and sound as they do in Pokémon Mystery Dungeon (MOVE ART: MYSTERY DUNGEON); CLASSIC draws them another way.
 
-**Sound.** Every sound plays what Pokémon Emerald plays for the same thing: the ball's throw, bounces, shakes and click, hits by how effective they were, each condition, fainting, doors, level-ups and the rest. Pokémon cry when they come out, are caught, evolve or faint. The music is xDeviruchi's.
+**Sound.** Every sound plays what Pokémon Emerald plays for the same thing: the ball's throw, bounces, shakes and click, hits by how effective they were, each condition, fainting, doors, level-ups and the rest. Pokémon cry when they come out, are caught, evolve or faint.
+
+**Music** (`score.js`, since 2.18.0) follows what happens to you, or to the one you watch: calm (`town`), in the air and in a fight with a trainer (`battle1` and `battle2` in turn, on Hard `decisive1` and `decisive2`), near the raid while it fights (`decisive`), in a Gym, and for the last circle or the last three (`final`). A fight's music goes on for 13 seconds after the last blow. Nothing changes before a blow has landed, so the music never tells of a rival you have not seen. The next track is fetched while the old one still plays. The calm one plays through once (97 seconds) and rests for 35. A filter makes it softer indoors, duller in the storm and at 25 HP or less.
+
+**The island's own sounds** lie under it, at a sixth of its loudness or less: wind and waves from one long hiss through two filters, and calls made of a few notes each: small birds by day (others in the woods), gulls by the sea, crickets and an owl at dusk, frogs in the rain. They stop during a fight and mean nothing.

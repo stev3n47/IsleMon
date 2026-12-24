@@ -10,7 +10,7 @@
 'use strict';
 const load = require('./load.js').load, player = require('./player.js');
 const MATCHES = { 3: {}, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
-const ORDER = [3, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'gyms', 'rival', 'life', 'story']; // (the long ones first: the first is a match as it usually is, the whole fifteen minutes)
+const ORDER = [3, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'gyms', 'rival', 'life', 'story', 'score']; // (the long ones first: the first is a match as it usually is, the whole fifteen minutes)
 const HUNTS = [5, 8, 21, 77], LONG = 20 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
@@ -92,6 +92,18 @@ function sky() {
   const o = JSON.parse(g.run(SKY)); eq(o.Surf, [1, 1.3, 0.7], 'Water moves'); eq(o.Flamethrower, [1, 0.7, 1.3], 'Fire moves'); eq(o.Thunderbolt, [1, 1, 1], 'other moves'); eq(o['Solar Beam'], [1, 0.7, 1], 'Solar Beam'); eq(o['Surf hurts'], [1, 1.3, 0.7], 'what Surf does'); eq(o['Flamethrower hurts'], [1, 0.7, 1.3], 'what Flamethrower does');
   if (!(o.fire[1] < o.fire[0] * 0.45 && o.fire[2] > o.fire[0] * 1.3)) bad.push('a fire lasts ' + o.fire); eq(o.heal, [0.5, 0.33, 0.67], 'Synthesis'); eq(o.charge, [1, 1, 0.33], 'charging Solar Beam'); eq(o.indoors, 1, 'indoors'); eq(o.out, ['1,1', '2.5,1', '1,2.5'], 'who comes out'); eq(o.raid, [1, 2, 0, 0], 'what the raids bring');
   console.log((bad.length ? 'FAIL ' : 'PASS ') + 'weather: ' + both[1] + ' showers and ' + both[2] + ' sunny spells in 199 matches, a fire lasts ' + o.fire.map(function (n) { return (n / 60).toFixed(1); }).join(', ') + ' s (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.slice(0, 12).forEach(function (w) { console.log('     ' + w); }); return !bad.length;
+}
+
+// the music: which track plays in which situation, that a rival close by changes nothing before the first blow, that a fight's music goes on for a while and the calm
+// track rests; and what it does to the match: nothing
+const SCORE = `(function () { const B = BR, s = B.self, o = B.others[0], R = [], calm = function () { Object.assign(B.zone, { state: 'calm', phase: 0, cx: s.x, cy: s.y, r: 9000, left: 1e9 }); B.raid = null; s.sky = 0; s.room = null; s.hp = 100; s.pvpT = undefined; B.others.forEach(function (q) { q.x = s.x + 5000; q.y = s.y; q.sky = 0; }); BGM.sc = 'calm'; BGM.at = B.t; BGM.q = 0; BGM.want = 'town'; music('town'); }, go = function (n) { for (let i = 0; i < n; i++) { B.t++; bgmTick(B); } return musWant; }, see = function (what, set, n, want) { calm(); if (set) set(); const got = go(n); R.push([what, got, want.test(got)]); };
+  B.wxT = -1; B.plan.wx = []; see('nothing going on', null, 600, /^town$/); see('a rival beside you', function () { o.x = s.x + 40; o.y = s.y; o.fightT = B.t; }, 600, /^town$/); see('a blow', function () { s.pvpT = B.t; }, 20, /^battle[12]$/); see('8 s after it', function () { s.pvpT = B.t; go(20); }, 480, /^battle[12]$/); see('20 s after it', function () { s.pvpT = B.t; go(20); }, 1200, /^town$/);
+  see('in the air', function () { s.sky = 2; }, 20, /^battle[12]$/); see('the raid is after someone here', function () { B.raid = { alive: true, foe: o, x: s.x + 200, y: s.y }; }, 20, /^decisive[12]$/); see('it is far off', function () { B.raid = { alive: true, foe: o, x: s.x + 2000, y: s.y }; }, 20, /^town$/); see('the last circle', function () { B.zone.state = 'wait'; B.zone.phase = B.zone.maxPhase; }, 20, /^final$/);
+  see('the calm track has been through', null, Math.round(bgmLen('town')) + 60, /^$/); see('it has rested', null, Math.round(bgmLen('town')) + BGM_REST + 60, /^town$/); see('a blow while it rests', function () { go(Math.round(bgmLen('town')) + 60); s.pvpT = B.t; }, 20, /^battle[12]$/); calm(); const G = B.gyms.find(function (q) { return q.R; }); if (G) see('in a Gym', function () { s.room = G.R; G.st = 'fight'; }, 20, /^decisive[12]$/); s.room = null;
+  const a = musWant; const two = [0, 1].map(function () { calm(); s.pvpT = B.t; go(20); return musWant; }); R.push(['one fight after another', two.join(), two[0] !== two[1]]); B.rule.diff = 'hard'; see('a hard match', function () { s.pvpT = B.t; }, 20, /^decisive[12]$/); B.others.forEach(function (q, i) { q.alive = i < 2; }); see('three left', null, 20, /^final$/); B.won = true; music('victory'); go(300); R.push(['a win', musWant, musWant === 'victory']); return JSON.stringify(R); })()`;
+function score() {
+  const t0 = Date.now(), g = start(7, { at: 'land' }, 4242); g.run('brPickStarter(BR, 0); BR.zoom = brZoom(BR.zk); BR.ph = "play";'); const h = g.run('HASH(BR)'); g.run('for (let i = 0; i < 900; i++) bgmTick(BR);'); const same = h === g.run('HASH(BR)'), R = JSON.parse(g.run(SCORE)), bad = R.filter(function (r) { return !r[2]; }).map(function (r) { return r[0] + ': the music is ' + (r[1] || 'silent'); }); if (!same) bad.push('the music changes the match');
+  console.log((bad.length ? 'FAIL ' : 'PASS ') + 'music: ' + R.length + ' situations (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.forEach(function (w) { console.log('     ' + w); }); return !bad.length;
 }
 
 // the goals: one situation after another, each on its own, and what the card should say then; then a first match's steps, one by one
@@ -209,5 +221,6 @@ else if (args.indexOf('gyms') >= 0) process.exit(gyms() ? 0 : 1);
 else if (args.indexOf('rival') >= 0) process.exit(rival() ? 0 : 1);
 else if (args.indexOf('life') >= 0) process.exit(life() ? 0 : 1);
 else if (args.indexOf('story') >= 0) process.exit(story() ? 0 : 1);
+else if (args.indexOf('score') >= 0) process.exit(score() ? 0 : 1);
 else if (one) process.exit(play(+one, hash) ? 0 : 1);
 else require('./many.js')(__filename, ORDER, hash ? ['--hash'] : []);

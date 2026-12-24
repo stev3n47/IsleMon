@@ -62,6 +62,7 @@ The second line of every file says what it is for. The game:
 | `raid.js` | Each raid's big attack: the marks, what they do, how rivals get out of them, and how it looks |
 | `weather.js` | Rain and strong sun: when they come, what they change, and how they look and sound |
 | `rain.js` | The falling rain and its splashes, and the rainbow after it |
+| `score.js` | Which music plays when, and the island's own sounds: wind, waves, birds |
 | `party.js` | Your party and pen: swapping, riding, releasing; and using what is in the bag |
 | `catching.js` | Throwing a ball, and what happens next |
 | `wilds.js` | Wild Pokémon: who lives where, how they behave, and the raid |
@@ -106,7 +107,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -163,7 +164,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 ## Releasing a version
 
 1. Write what changed at the top of [CHANGELOG.md](CHANGELOG.md), for the people who play. If the game works differently now, change [GAME.md](GAME.md) and the game's own How to play (in `index.html`) with it; [ONLINE.md](ONLINE.md) for what travels between browsers, and [ASSETS.md](ASSETS.md) for a new picture or sound.
-2. `node tools/release.js 2.17.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
+2. `node tools/release.js 2.18.0` sets the number, the date and the `?v=` of every file. Never change a file the game loads on `main` without this: browsers would play a mix of old and new. (`docs/`, `tests/` and `tools/` are free: the page loads none of them.) And a room lets in only people with the same version.
 3. `node tests/run.js`.
 4. Commit and push to `main`. GitHub Pages has it online a minute or two later, and an open page offers to update.
 

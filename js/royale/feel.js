@@ -16,7 +16,7 @@ function feelTick(B) { if (FEEL.B !== B) feelReset(B); brWith(FEEL.R, function (
   for (let i = 0; i < B.all.length; i++) { const o = B.all[i], P = o.poke, sn = out && !o.room && !brUnseen(B, o); /* (one hidden from you in smoke leaves no trace either: no grass that parts, no prints, no birds that fly up) */ if (!o.wild && o.alive && !o.sky && brNear(B, o.x, o.y)) feelTr(B, o, sn); if (P && (P.hp > 0 || P.faintT > 0) && brNear(B, P.x, P.y)) feelMon(B, o, P, sn); }
   if (out) { for (let i = 0; i < B.proj.length; i++) { const p = B.proj[i]; if (brNear(B, p.x, p.y)) mdPush(p.x, p.y + 12, p.small ? 12 : 17, p.vx * 0.3, p.vy * 0.3, 0.25); } // a shot skims over the grass
     for (let i = 0; i < B.fx.length; i++) { const f = B.fx[i]; if (f.k !== 'slash' || FEEL.cut.has(f)) continue; FEEL.cut.add(f); const ux = Math.cos(f.a), uy = Math.sin(f.a); if (FEEL_CUT.test(f.n || '')) mdMow(B, f.x - ux * 8, f.y + 12, f.a, f.r * 1.05); mdPush(f.x + ux * f.r * 0.5, f.y + 12 + uy * f.r * 0.5, f.r * 0.8, ux * 2.4 - uy, uy * 1.8 + ux, 0.2); } }
-  mdTick(B); ltTick(B); wxTick(B); lfTick(B); });
+  mdTick(B); ltTick(B); wxTick(B); lfTick(B); bgmTick(B); });
 }
 function feelNew(B, s, o, z) { s.x = o.x; s.y = o.y; s.z = z; s.sq = s.sv = s.jx = s.jy = s.jvx = s.jvy = s.jt = s.pp = s.ht = 0; s.hp = s.hl = o.hp; s.mv = false; s.hit = 9; } // first seen, or seen again: at rest
 function feelSpring(s, to) { s.sv = (s.sv + (to - s.sq) * 0.24) * 0.74; s.sq += s.sv; if (s.sq > 0.42) s.sq = 0.42; else if (s.sq < -0.34) s.sq = -0.34; if (!to && Math.abs(s.sq) < 0.012 && Math.abs(s.sv) < 0.01) s.sq = s.sv = 0;

@@ -61,7 +61,7 @@ function brStart() {
     if (rule.at) { B.camX = self.dropX; B.camY = self.dropY; B.zk = 1; } else { B.camX = B.ship.x; B.camY = B.ship.y - BR_SHIP_Z * brShipCamK(B); } }
   vfx = []; parts = []; lights = []; lightsNext = []; delete hc.brMon; held.move = -1; held.moveT = 0; held.dodgeT = 0; mvHold.length = 0;
   matchShow(); $('battle').classList.add('br', 'brsky'); $('battle').classList.remove('brout', 'brmgr');
-  audio(); music(brTrack()); paused = false; held.up = held.dn = held.lf = held.rt = 0; held.sx = held.sy = 0; held.sneak = 0; held.brCmd = null; held.basicT = 0;
+  audio(); bgmStart(BR); paused = false; held.up = held.dn = held.lf = held.rt = 0; held.sx = held.sy = 0; held.sneak = 0; held.brCmd = null; held.basicT = 0;
   { const b = $('basic'); if (b.dataset.was === undefined) b.dataset.was = b.innerHTML; } $('basic').innerHTML = '<b>HEAL</b><span>best item</span><i class="key">R</i>'; // on touch: the Royale's R key
   resize(); BR.zoom = brZoom(BR.zk); last = performance.now(); acc = 0; GS.length = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(brFrame);
 }

@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.18.0: music that follows the match
+
+- **The music knows what is going on.** It is calm while you look about. It picks up with the first blow between you and another trainer, turns darker near the raid once it fights, and grand for the last circle or the last three. Before, one track went round and round for the whole match.
+- **It never gives anyone away.** A rival close by changes nothing until one of you is hit.
+- The calm track plays through and then rests for half a minute.
+- **The island has sounds of its own:** wind that swells, waves near the sea, small birds, gulls on the shore, crickets and an owl at dusk, frogs in the rain. They are quiet, and stop while you fight.
+- Indoors the music is softer, in the storm dull, and far away when you are nearly out.
+- MUSIC and SOUND in Settings work as before: the island's sounds go with SOUND.
+
 ## 2.17.0: rain that falls, and a rainbow that lives
 
 - **The rain is new.** Every drop comes down on a spot of its own and splashes there: a crown on streets and roofs, rings on the water, less in the grass. It comes in sheets, and they sweep across with the wind. It bounces off trainers and Pokémon. There is a lot more of it, too. Before, a drop jumped so far from one picture to the next that it looked like flicker.

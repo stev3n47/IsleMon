@@ -38,7 +38,7 @@ function gyCan(B, G, o) { return !o.wild && o.alive && !o.sky && o.room === G.R 
 function gyTmId(L) { const i = BR_TMS.findIndex(function (T) { return BRM[T[1]].n === L.tm; }); return i < 0 ? null : 'tm' + i; }
 // ----- the challenge: idle, a word, a ball, the fight, the next ball... until they are beaten, or whoever came has nobody left -----
 function gyStep(B) { // every tick (a guest hears of it all from the host)
-  gyMus(B); if (RN && !RN.host) return;
+  if (RN && !RN.host) return;
   for (let i = 0; i < B.gyms.length; i++) { const G = B.gyms[i], T = B.t - G.t; if (G.st === 'won' || G.st === 'shut') continue; if (G.R.dead) { gyGone(B, G); gySet(B, G, 'shut'); continue; }
     if (G.st === 'idle' && (B.t + i * 3) % 10) continue; let who = null, on = null; for (let k = 0; k < B.tr.length; k++) { const o = B.tr[k]; if (o.room !== G.R || !gyCan(B, G, o)) continue; who = who || o; if (gyOn(G, o)) on = on || o; } if (who) G.seen = B.t;
     if (G.st === 'idle') { if (on) { G.by = on; G.n = 0; G.pot = 1; G.hurt = {}; G.lv = gyLv(B); gySet(B, G, 'talk'); } else if (!who) { const Z = B.zone; if (Math.hypot(G.R.dx - Z.cx, G.R.dy - Z.cy) > Z.r + 60) gySet(B, G, 'shut'); } continue; } // (the storm is at the door: the Leader has gone home)
@@ -93,8 +93,6 @@ function gyWonFx(B, G, top, L) { // the word of it, and your badge
   if (top && !mine) B.feed.push({ msg: brName(top) + ' beat ' + G.L.n + ' in ' + gyTown(B, G), col: G.L.tone, life: 240, dex: top.dex }); if (!mine) return;
   const R = st.br, had = R.bg[G.L.k] || 0, prac = brRuleAny(B.rule); if (!prac) { R.bg[G.L.k] = had + 1; save(); } const n = R.bg.filter(Boolean).length;
   B.badge = { k: G.L.k, t: B.t }; s.badges = (s.badges || 0) + 1; hwAdd(B, 'badge', { m: G.L.n + ': ' + G.L.badge }); B.banner = { name: G.L.badge, t: B.t }; B.feed.push({ msg: 'You beat ' + G.L.n + '! ' + (prac ? 'A fine win (practice: no badge)' : had ? 'That makes ' + (had + 1) + ' times' : 'The ' + G.L.badge + ' is yours: ' + n + ' of ' + GY_LEAD.length), col: '#ffd23f', life: 420 }); brBuzz(160, 0.4, 0.7); }
-function gyMus(B) { // the music picks up while you are in it
-  const s = B.self, G = s.alive && s.room ? s.room.gy : null, on = !!G && (G.st === 'talk' || G.st === 'send' || G.st === 'fight') && !B.won; if (on === !!B.gyMu) return; B.gyMu = on; if (B.won || !s.alive) return; music(on ? (ldHard(brRuleV(B.rule, 'diff')) ? 'final' : 'decisive' + (1 + G.i % 2)) : brTrack()); }
 function gyBall(B, t) { const G = t.room && t.room.gy; if (!G || !G.w || !G.w.alive) return false; if (t.self) { brTxt(B, t.x, t.y - 62, 'Not theirs! A Leader’s Pokémon can’t be caught', '#ffb060', false, t.y); sfx('deny'); } return true; } // a ball in here? (it stays in your bag)
 // ----- rivals: some go for a badge too -----
 function gyWant(B, t, zx, zy, zr) { // a Gym this rival would take on: near, open, nobody in it, and it is strong enough
