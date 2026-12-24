@@ -92,6 +92,7 @@ function browser() {
     innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1, scrollY: 0, isSecureContext: false, screen: { width: 1280, height: 720, orientation: null },
     history: { state: null, length: 1, pushState: nothing, replaceState: nothing, back: nothing, go: nothing },
     getComputedStyle: function () { return { getPropertyValue: function () { return ''; }, visibility: 'visible' }; },
+    ImageData: function (w, h) { this.width = w; this.height = h; this.data = new Uint8ClampedArray(w * h * 4); }, // (a tree shaken near a player builds its model)
     Blob: blank, Response: blank, Event: blank, CustomEvent: blank
   };
   w.window = w.self = w.globalThis = w;
