@@ -33,7 +33,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **A win worth keeping.** Your team celebrates with you as the storm clears, takes its place in the Hall of Fame, and there is a picture to send to your friends.
 - **A raid in the middle.** One of 21 great Pokémon, from Articuno to Giratina and Mega Rayquaza. Each has a big attack of its own to dodge, and is wide open right after it.
 - **Goals that help you win.** One card always shows what would help you most right now, points the way, and pays in what you are short of. In your first match it shows you how to play.
-- **Weather that matters.** Rain makes Water moves stronger and puts out fires, strong sun helps Fire, and each brings out other Pokémon. After rain there is a rainbow.
+- **Weather that matters.** Rain makes Water moves stronger and puts out fires, strong sun helps Fire, and each brings out other Pokémon. The rain comes in sheets and splashes where it lands, and after it a rainbow runs across the sky.
 - **An island in slices.** Trees, houses and the airship are little voxel models, cut into slices and stacked up off the ground. Turn the camera and they turn with it.
 - **Water that answers.** Wade, swim, surf or shoot across it, and it makes waves.
 - **A meadow that answers too.** Every blade of grass bends out of your way and springs back. Fire burns it, slashing moves mow it, ice freezes it, and it grows again.
