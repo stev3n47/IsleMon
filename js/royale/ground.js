@@ -37,7 +37,10 @@ const GRD = (function () {
   const SN = new Float32Array(4096); for (let i = 0; i < 4096; i++) SN[i] = Math.sin(i * Math.PI / 2048);
   const fs = function (a) { return SN[(a * 651.8986469) & 4095]; }; // (a sine from a table: plenty for wobbles and ripples)
   const CL = [0, 0, 1, 2, 2, 2, 1, 1, 1, 3]; // 0 water, 1 bare ground, 2 grass, 3 bridge
-  const RP = [R.sea, R.sea, R.sand, R.grass, R.tall, R.forest, R.rock, R.dirt, R.stone, R.wood], RQ = RP.map(function (r) { return Uint32Array.from(r.map(pk)); }), KQ = {};
+  const RP = [R.sea, R.sea, R.sand, R.grass, R.tall, R.forest, R.rock, R.dirt, R.stone, R.wood], KQ = {};
+  // (since 2.19.0) what lies under a texel is a number: the terrain, and ten times the region it is in (regions.js): 13 is a snowfield, 56 lava. BT gives the terrain back, SNW the ones that are snow
+  const BT = [], SNW = []; for (let c = 0; c < 70; c++) { const t = c % 10; BT.push(t); if (c > 9) { CL.push(RG_CL[c] || CL[t]); RP.push(RG_RAMP[c] ? rp(RG_RAMP[c]) : RP[t]); } SNW.push(c === 13 || c === 14 || c === 15 ? 1 : 0); }
+  const RQ = RP.map(function (r) { return Uint32Array.from(r.map(pk)); });
   const TWQ = [R.stone, R.sandst, R.slate, R.bluec, R.brick, R.tile, R.lava].map(function (r) { return Uint32Array.from(r.map(pk)); }); // (a town's paving, by style)
   const course = function (H, bx, by, sw, sh, off, sd) { // a course of stones sw x sh texels, each course off along: lit top and left, shaded bottom and right, a dark joint
     const ry = Math.floor(by / sh), oy = by - ry * sh, sx = bx + (ry & 1) * off, rx = Math.floor(sx / sw), ox = sx - rx * sw, hs = H(rx, ry, sd);
@@ -64,47 +67,83 @@ const GRD = (function () {
       if (dd < d1) { d2 = d1; d1 = dd; h1 = H(cx, cy, 23); dx1 = bx - px; dy1 = by - py; } else if (dd < d2) d2 = dd; }
     return [Math.sqrt(d2) - Math.sqrt(d1), h1, dx1 + dy1 > 0];
   }
+  // (since 2.19.0) the regions' own: snow lumps, paw prints and sticks; pebbles, a bleached rib; cinders; roots and mud
+  ST[13] = [[4, ['5']], [2, ['2..', '..2', '2..', '..2']], [1, ['.55.', '4554', '.33.']], [1, ['l..', '.ll']]]; ST[15] = [[3, ['l.', '.o']], [2, ['.5.', '454', '.2.']], [2, ['..l', '.l.', 'l..']]]; ST[16] = [[4, ['.5.', '553', '.21']], [3, ['55', '31']], [2, ['5.5', '3.2', '.1.']]]; ST[17] = ST[PA]; ST[12] = ST[27] = ST[37] = ST[47] = ST[PA];
+  ST[22] = [[4, ['5', '1']], [2, ['54.', '321']], [2, ['.4.4', '3.3.']], [1, ['sss.', '..ts']], [2, ['.1..', '1.11', '..1.']]]; ST[26] = ST[RK]; ST[25] = [[3, ['.4.', '434', '.2.']], [2, ['5', '2']]]; ST[32] = [[4, ['5', '1']], [3, ['54', '21']]];
+  ST[33] = [[5, ['4', '1']], [4, ['54.', '321', '.1.']], [3, ['.1.', '1.1', '..1']], [1, ['n', '1']]]; ST[35] = [[4, ['0..', '.00']], [3, ['4', '1']], [2, ['..0', '00.']], [1, ['r', '0']]]; ST[36] = ST[RK];
+  ST[42] = [[3, ['.1.', '141']], [2, ['54', '21']], [2, ['l.', '.l']]]; ST[43] = [[4, ['.1.', '101', '.4.']], [3, ['4.4', '.2.']], [1, ['.w.', 'wyw', '.w2']]]; ST[45] = [[4, ['l..', '.ll', '...l']], [3, ['.t.', 'tst', '.2.']], [3, ['m.', '.l', 'o.']]]; ST[46] = ST[RK];
   const PICK = {}; for (const t in ST) { const a = ST[t]; let s = 0; a.forEach(function (e) { s += e[0]; }); PICK[t] = { a: a, s: s }; }
-  const STP = [0, 0, 0.45, 0.55, 0, 0.6, 0.5, 0.3, 0, 0]; // the share of stamp cells that get one, by terrain
+  const STP = [0, 0, 0.45, 0.55, 0, 0.6, 0.5, 0.3, 0, 0]; for (const t in ST) if (t > 9) STP[t] = { 13: 0.2, 22: 0.2, 33: 0.4, 43: 0.3 }[t] || 0.45; // the share of stamp cells that get one, by terrain
   function pickOf(pk, h) { let r = h * pk.s; for (let i = 0; i < pk.a.length; i++) { r -= pk.a[i][0]; if (r < 0) return i; } return pk.a.length - 1; }
   function clear(ter, t, ax, ay, sw, sh) { // is the stamp clear of its terrain's edge?
     for (let j = -1; j <= sh; j += sh + 1) for (let i = -1; i <= sw; i += 2) if (ter(ax + i, ay + j) !== t) return false; return ter(ax - 1, ay + (sh >> 1)) === t && ter(ax + sw, ay + (sh >> 1)) === t; }
   // what grows with its root in the n x n texels from (bx0, by0), as [left, top, stamp] in turn: first TC's clumps in the tall grass (on a jittered grid of
   // 6 x 4 texels, odd ones mirrored: 0 to 5), then the lawn's stamps (from GROW on, in ST's order)
-  const GROW = TC.length * 2;
+  // Since 2.19.0 a stamp's number has 32 times its region added. The snow's, the dry grass's and the marsh's lawns have only tufts (LAWN: how often), and some of the marsh's and the desert's tall
+  // clumps are others: cattails, and grass gone to seed (TC2, numbered on from the lawn's last)
+  const GROW = TC.length * 2, LAWN = [1, 0.3, 0.75, 0, 0.8], TC2 = [['..l...', '..l...', '..4..l', '4.4..l', '.434.4', '.334.4', '43343.', '33334.', '32332.', '.2112.'], ['...l.', '...l.', '.l.4.', '.l.44', '.4.4.', '443.4', '33434', '33333', '.2212'], ['..q..q', '.q4.4.', '.4.434', '434334', '333333', '.2112.']], GR2 = GROW + ST[G].length;
   function grows(bx0, by0, n, ter, sol, H) {
     const out = [], bx1 = bx0 + n, by1 = by0 + n, C = 9;
     for (let cy = Math.floor((by0 - 9) / 4); cy <= Math.floor(by1 / 4); cy++) for (let cx = Math.floor((bx0 - 8) / 6); cx <= Math.floor(bx1 / 6); cx++) {
       const h = H(cx, cy, 5), k = h < 0.4 ? 0 : h < 0.75 ? 1 : 2, sh = TC[k], ax = cx * 6 + Math.floor(H(cx, cy, 6) * 4), ay = cy * 4 + Math.floor(H(cx, cy, 14) * 3), rx = ax + (sh[0].length >> 1), ry = ay + sh.length - 1;
-      if (rx < bx0 || rx >= bx1 || ry < by0 || ry >= by1 || ter(rx, ry) !== TL) continue; out.push(ax, ay, k * 2 + (H(cx, cy, 15) < 0.5 ? 0 : 1)); } // (rooted in the tall grass)
+      if (rx < bx0 || rx >= bx1 || ry < by0 || ry >= by1) continue; const q = ter(rx, ry), z = q / 10 | 0; if (BT[q] !== TL) continue; const h2 = z > 1 ? H(cx, cy, 16) : 1; if (z === 4 && h2 < 0.17) out.push(ax, ay - 3, GR2 + (h2 < 0.09 ? 0 : 1) + 128); else if (z === 2 && h2 < 0.3) out.push(ax, ay, GR2 + 2 + 64); else out.push(ax, ay, k * 2 + (H(cx, cy, 15) < 0.5 ? 0 : 1) + z * 32); } // (rooted in the tall grass)
     const pk = PICK[G]; for (let cy = Math.floor((by0 - 8) / C); cy <= Math.floor(by1 / C); cy++) for (let cx = Math.floor((bx0 - 8) / C); cx <= Math.floor(bx1 / C); cx++) {
-      const ax = cx * C + Math.floor(H(cx, cy, 32) * (C - 2)), ay = cy * C + Math.floor(H(cx, cy, 33) * (C - 2)); if (ax < bx0 || ax >= bx1 || ay < by0 || ay >= by1 || H(cx, cy, 31) > STP[G] || ter(ax, ay) !== G || sol(ax, ay)) continue;
-      const i = pickOf(pk, H(cx, cy, 34)), rows = pk.a[i][1]; if (clear(ter, G, ax, ay, rows[0].length, rows.length)) out.push(ax, ay, GROW + i); }
+      const ax = cx * C + Math.floor(H(cx, cy, 32) * (C - 2)), ay = cy * C + Math.floor(H(cx, cy, 33) * (C - 2)); if (ax < bx0 || ax >= bx1 || ay < by0 || ay >= by1 || H(cx, cy, 31) > STP[G]) continue; const t = ter(ax, ay), z = t / 10 | 0; if (BT[t] !== G || sol(ax, ay) || H(cx, cy, 31) > STP[G] * LAWN[z]) continue;
+      const i = z ? Math.floor(H(cx, cy, 34) * 4) : pickOf(pk, H(cx, cy, 34)), rows = pk.a[i][1]; if (clear(ter, t, ax, ay, rows[0].length, rows.length)) out.push(ax, ay, GROW + i + z * 32); }
     return out;
   }
+  // ----- the regions' own grounds (since 2.19.0): the tone of texel (bx, by) of code t; m the slow noise there. A colour of its own goes into gC -----
+  let gC = 0; const LAV = RQ[56];
+  function far(H, bx, by) { const gx = Math.floor(bx / 30), gy = Math.floor(by / 22); let d1 = 1e9, d2 = 1e9, h1 = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const cx = gx + i, cy = gy + j, px = cx * 30 + H(cx, cy, 71) * 30, py = cy * 22 + H(cx, cy, 72) * 22, dd = (bx - px) * (bx - px) + (by - py) * (by - py); if (dd < d1) { d2 = d1; d1 = dd; h1 = H(cx, cy, 73); } else if (dd < d2) d2 = dd; } gF = h1; return Math.sqrt(d2) - Math.sqrt(d1); } // (plates as wide as a house: how near a crack between two of them; gF: the plate's own number)
+  let gF = 0;
+  function own(t, bx, by, m, H) {
+    const h = H(bx, by, 9); switch (t) {
+      case 13: { const p = by * 0.075 + 2.1 * fs(bx * 0.019 + 1.4 * fs(by * 0.013)) + m * 6, s = fs(p), r = fs(by * 0.55 + 2.4 * fs(bx * 0.061) + m * 8); let n = s > 0.5 ? 4.5 : s < -0.72 ? 3 : s < -0.35 ? 3.5 : 4; if (s > 0.965) n = 5; else if (r > 0.94 && fs(bx * 0.083 + by * 0.031) > 0) n -= 0.5; return h > 0.997 ? 5 : h < 0.03 ? n - 0.5 : n; } // drifts, a fine crust of wind marks on them, a glitter
+      case 15: return h < 0.07 ? 2 : h > 0.95 ? 4 : m > 0.55 ? 3.5 : 3;
+      case 16: { const v = plate(H, bx, by), w = plate(H, bx - 1, by - 1), sn = v[1] < 0.42 || m > 0.6; return v[0] < 1.1 ? (sn ? 3 : 0.5) : w[0] < 1.1 ? 5 : sn ? (v[0] < 2.2 && v[2] ? 4 : h < 0.1 ? 4 : 4.5) : v[1] > 0.75 ? 2.5 : 2; } // (some plates under snow, some blown bare)
+      case 12: case 42: return h < 0.12 ? 2 : h > 0.93 ? 4 : m > 0.58 ? 3.5 : m < 0.4 ? 2.5 : 3;
+      case 66: { const c = far(H, bx + 3 * fs(by * 0.3), by), q = fs((bx + by * 1.8) * 0.085 + m * 5); if (c < 0.75) return 5; if (c < 1.6) return 2.5; if (m > 0.63 && h < (m - 0.6) * 9) return 5; return q > 0.93 ? 4.5 : q > 0.72 ? 3.5 : gF < 0.4 ? 2.5 : 3; } // ice: long cracks, a sheen across it, snow blown over it
+      case 22: { const p = by * 0.043 + 1.7 * fs(bx * 0.0135 + 1.1 * fs(by * 0.009)) + m * 3.4, f = p / 6.2831853 - Math.floor(p / 6.2831853), r = fs(by * 0.8 + 2.2 * fs(bx * 0.07) + m * 10), d = ((bx + by) & 1) * 0.045; // dunes: a long lit slope, a sharp crest, a short one in the shade
+        let n = f < 0.02 ? 5 : f > 0.86 + d ? 2 : f > 0.74 + d ? 2.5 : f > 0.55 + d ? 3 : f > 0.25 + d ? 3.5 : 4; if (r > 0.92 && f > 0.02 && fs(bx * 0.055 + m * 9) > -0.2) n -= 0.5; return h > 0.997 ? 5 : n; }
+      case 26: { const v = plate(H, bx, by), w = plate(H, bx - 1, by - 1), l = Math.floor((by + 3 * fs(bx * 0.045) + m * 14) / 4); return v[0] < 1 ? 1 : w[0] < 1 ? 4.5 : [2.5, 3, 3.5, 3, 2][((l % 5) + 5) % 5]; } // (red rock in layers)
+      case 32: { const s = fs(by * 0.6 + 3 * fs(bx * 0.09) + m * 5); return s > 0.92 ? 4 : s < -0.93 ? 2 : h > 0.985 ? 5 : 3; }
+      case 33: { const c = Math.abs(fs(bx * 0.057 + 2.3 * fs(by * 0.041)) + fs(by * 0.071 + 2.1 * fs(bx * 0.052))); if (c < 0.05) { if (m > 0.58) gC = LAV[c < 0.022 ? 7 : 4]; return 0.5; } if (c < 0.12 && m > 0.58) return 2; return h < 0.08 ? 2 : h > 0.965 ? 4 : m > 0.62 ? 3.5 : m < 0.38 ? 2.5 : 3; } // ash, with cracks in it that glow here and there
+      case 35: if (h > 0.9975) gC = LAV[6]; return h < 0.12 ? 1.5 : h > 0.92 ? 3.5 : m > 0.55 ? 3 : 2.5;
+      case 36: { const v = plate(H, bx, by), w = plate(H, bx - 1, by - 1); if (v[0] < 1.1) { if (m > 0.5) gC = LAV[m > 0.6 ? 7 : m > 0.55 ? 5 : 3]; return 0; } return w[0] < 1.1 ? 4 : v[0] < 2.2 && v[2] ? 2 : v[1] < 0.3 ? 2 : v[1] > 0.75 ? 3 : 2.5; }
+      case 56: { const v = plate(H, bx * 0.72 + 2 * fs(by * 0.2), by * 0.8 + 2 * fs(bx * 0.17)); return v[0] < 1 ? 5 : v[0] < 1.9 ? 4 : v[0] < 2.8 ? 3 : v[1] < 0.45 ? 1 : v[1] < 0.8 ? 1.5 : 2; } // lava: a dark skin, broken into plates, the melt between them
+      case 46: { const v = plate(H, bx, by), w = plate(H, bx - 1, by - 1); return v[0] < 1.1 ? 0.5 : w[0] < 1.1 ? 4 : v[1] < 0.4 ? 2 : 3; }
+      default: return h < 0.03 ? 2 : m > 0.64 ? 3.5 : m < 0.36 ? 2.5 : 3; } } // (the paths)
+  const DUCK = [pk(hx('#5d7a35')), pk(hx('#7e9a42')), pk(hx('#a3bd58'))];
+  function murk(bx, by, m, H) { // a pool in the marsh: brown-green water, a skin of duckweed over parts of it, a glint here and there
+    const w = fs(bx * 0.061 + 2.2 * fs(by * 0.047 + 0.8)) + fs(by * 0.093 + 1.8 * fs(bx * 0.039)) + (H(bx, by, 74) - 0.5) * 0.5; if (w > 0.62) { const h = H(bx, by, 75); gC = DUCK[h < 0.3 ? 0 : h < 0.85 ? 1 : 2]; return 2; } if (w > 0.45 && H(bx, by, 76) < 0.3) { gC = DUCK[1]; return 2; }
+    return m > 0.5 && fs(by * 0.21 + 3 * fs(bx * 0.031)) > 0.95 ? 4 : m > 0.6 ? 2.5 : m < 0.4 ? 1.5 : 2; }
   // o: B (texels a side), X0/Y0 (the chunk's corner, world px), P (pad of tq), tq (terrain under each texel, B + 2P a side, warped),
   // ter(bx, by) (terrain under any texel, the same warp), sol(bx, by) (something solid stands there), mot(x, y) (slow noise 0..1 at a
   // texel of the chunk), hv(wx, wy) (the sea's depth 0..255), H(x, y, s) (hash 0..1), d (the ImageData's bytes)
   function paint(o) {
     const B = o.B, P = o.P, W = B + 2 * P, tq = o.tq, d = new Uint32Array(o.d.buffer), H = o.H, bx0 = o.X0 >> 1, by0 = o.Y0 >> 1;
     for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) {
-      const k = (y + P) * W + x + P, t = tq[k], cl = CL[t], bx = bx0 + x, by = by0 + y, wx = bx * 2, wy = by * 2;
+      const k = (y + P) * W + x + P, t = tq[k], bt = BT[t], cl = CL[t], bx = bx0 + x, by = by0 + y, wx = bx * 2, wy = by * 2;
       const up = tq[k - W], dn = tq[k + W], lf = tq[k - 1], rt = tq[k + 1], up2 = tq[k - 2 * W];
       let ramp = RQ[t], n = 3, col = 0;
       if (cl === 2) { // ----- grass, tall grass, forest floor
         const m = o.mot(x, y);
-        if (t === TL) { const h = H(bx, by >> 1, 7); n = h < 0.3 ? 0.5 : h > 0.8 ? 1.5 : 1; } // (the dark at the roots: the clumps stand over it)
-        else { n = t === F ? (m > 0.55 ? 3 : 2.5) : m > 0.66 ? 4 : m > 0.57 ? 3.5 : m < 0.34 ? 2.5 : 3;
+        if (bt === TL) { const h = H(bx, by >> 1, 7); n = h < 0.3 ? 0.5 : h > 0.8 ? 1.5 : 1; } // (the dark at the roots: the clumps stand over it)
+        else if (t === 13 || t === 15) { n = own(t, bx, by, m, H); if (BT[up] === TL || BT[lf] === TL) n -= 1; }
+        else { n = bt === F ? (m > 0.55 ? 3 : 2.5) : m > 0.66 ? 4 : m > 0.57 ? 3.5 : m < 0.34 ? 2.5 : 3;
           if (H(bx, by, 7) < 0.06) n -= 1; else if (H(bx, by + 1, 7) < 0.06) n += 1; // (a blade: a lit tip over a dark base)
           else if (H(bx, by, 8) > 0.996) n = 5;
-          if (t !== TL && (up === TL || lf === TL)) n = 1; else if (t === G && (up2 === TL || tq[k - 2] === TL)) n = Math.min(n, 2); } // (tall grass throws a short shadow, away from the sun)
+          if (BT[up] === TL || BT[lf] === TL) n = 1; else if (bt === G && (BT[up2] === TL || BT[tq[k - 2]] === TL)) n = Math.min(n, 2); } // (tall grass throws a short shadow, away from the sun)
         const cd = CL[dn], cu = CL[up];
-        if (cd === 0 || cd === 1) n = 1; // (the dark side of grass standing over the ground below it)
+        if (SNW[t]) { if (cd !== 2 || !SNW[dn]) n = 2; else if (cu !== 2 || !SNW[up]) n = 5; else if (!SNW[lf] || !SNW[rt]) n = 3; } /* (snow lies on top of whatever it ends at: a blue edge below, a bright one above) */
+        else if (SNW[up]) n = Math.max(1, n - 1);
+        else if (cd === 0 || cd === 1) n = 1; // (the dark side of grass standing over the ground below it)
         else if (cu === 0 || cu === 1) n = Math.min(5, n + 1); // (its sunlit top edge)
         else if (CL[lf] === 0 || CL[lf] === 1 || CL[rt] === 0 || CL[rt] === 1) n = Math.max(1, n - 1);
       } else if (cl === 1) { // ----- bare ground: sand, dirt paths, rock, paving
         const m = o.mot(x, y);
-        if (t === SAND) { const w0 = fs(wx * 0.045) * 3 + m * 5, s = fs(wy * 0.3 + w0), s2 = fs((wy + 2) * 0.3 + w0);
+        if (t > 9 && bt !== TW) { gC = 0; n = own(t, bx, by, m, H); col = gC; }
+        else if (t === SAND) { const w0 = fs(wx * 0.045) * 3 + m * 5, s = fs(wy * 0.3 + w0), s2 = fs((wy + 2) * 0.3 + w0);
           n = s > 0.92 ? 2 : s2 > 0.92 ? 4 : 3; if (n !== 3 && fs(wx * 0.06 + fs(wy * 0.045) * 2.5 + m * 3) < -0.15) n = 3; if (H(bx, by, 9) > 0.997) n = 5; } // (ripples: a shaded trough under a lit crest, broken into lengths so they don't run the whole beach like a map's contours)
         else if (t === PA) { n = m > 0.64 ? 3.5 : m < 0.36 ? 2.5 : 3; if (H(bx, by, 9) < 0.03) n = Math.max(1, n - 1); }
         else if (t === RK) { const v = plate(H, bx, by), v2 = plate(H, bx - 1, by - 1); n = v[0] < 1.1 ? 1 : v2[0] < 1.1 ? 4 : v[0] < 2.2 && v[2] ? 2.5 : v[1] < 0.3 ? 2.5 : v[1] > 0.75 ? 3.5 : 3; } // (plates split by cracks, each crack lit on its far lip)
@@ -114,32 +153,35 @@ const GRD = (function () {
           if (sv <= 1) n = course(H, bx, by, 7, 5, 3, 4); else if (sv === 2) n = course(H, bx, by, 11, 7, 5, 24); else if (sv === 3) n = course(H, bx, by, 10, 6, 3, 25);
           else if (sv === 4) n = course(H, bx, by, 5, 4, 2, 26); else if (sv === 5) n = course(H, bx, by, 6, 3, 3, 27);
           else if (sv === 6) { const ox = bx % 6, oy = by % 6; n = ox === 5 || oy === 5 ? 1.5 : ox === 0 || oy === 0 ? 4 : ((bx / 6 | 0) + (by / 6 | 0)) & 1 ? 3.5 : 3; }
-          else { const v = plate(H, bx, by), v2 = plate(H, bx - 1, by - 1); n = v[0] < 1.1 ? 0.5 : v2[0] < 1.1 ? 3.5 : v[1] < 0.35 ? 2 : v[1] > 0.7 ? 3 : 2.5; } }
+          else { const v = plate(H, bx, by), v2 = plate(H, bx - 1, by - 1); n = v[0] < 1.1 ? 0.5 : v2[0] < 1.1 ? 3.5 : v[1] < 0.35 ? 2 : v[1] > 0.7 ? 3 : 2.5; }
+          if (t > 9 && t < 40) { const w = fs(bx * 0.071 + 2.1 * fs(by * 0.053)) + fs(by * 0.11 + 1.9 * fs(bx * 0.047)) + (H(bx, by, 74) - 0.5) * 0.6; if (w > (t === 18 ? 0.25 : 0.75)) { ramp = RQ[t === 28 ? 22 : t - 5]; n = t === 18 ? (w > 0.5 ? 4 : 3.5) : 3; } } } // (a dusting of the region's own over it: snow, sand, ash)
         const g1 = CL[dn] === 2 ? dn : 0, gu = CL[up] === 2, gu2 = CL[up2] === 2;
-        if (g1 && H(bx, by, 11) < 0.5) { ramp = RQ[g1]; n = 4; } // (blade tips of the grass below poke up over the ground)
+        if (g1 && H(bx, by, 11) < 0.5) { ramp = RQ[g1]; n = 4; col = 0; } // (blade tips of the grass below poke up over the ground)
+        else if (t === 56 || t === 66) { const e = up !== t || lf !== t || dn !== t || rt !== t, e2 = up2 !== t || tq[k - 2] !== t || tq[k + 2 * W] !== t || tq[k + 2] !== t; if (t === 66) n = e ? 5 : e2 ? 4.5 : n; else if (e) n = 0; else if (e2) n = 2.5; } /* (a rim of snow round the ice; a dark crust along the lava's bank) */
         else if (gu) n = Math.max(0, n - 2); else if (gu2) n = Math.max(0, n - 1); // (the grass above throws a short shadow)
         else if (CL[lf] === 2 || CL[rt] === 2) n = Math.max(0, n - 1);
-        if (t === TW && (CL[up] === 2 || CL[lf] === 2 || CL[rt] === 2 || CL[dn] === 2) && H(bx, by, 12) < 0.35) { ramp = RQ[G]; n = 3; } // (moss in the joints by the grass)
+        if (bt === TW && (CL[up] === 2 || CL[lf] === 2 || CL[rt] === 2 || CL[dn] === 2) && H(bx, by, 12) < 0.35) { ramp = RQ[CL[up] === 2 ? up : CL[lf] === 2 ? lf : CL[rt] === 2 ? rt : dn]; n = 3; } // (moss in the joints by the grass)
         const wd = CL[up] === 0 || CL[dn] === 0 || CL[lf] === 0 || CL[rt] === 0 ? 1 : CL[up2] === 0 || CL[tq[k + 2 * W]] === 0 || CL[tq[k - 2]] === 0 || CL[tq[k + 2]] === 0 ? 2 : 0;
-        if (wd && !(g1 && ramp !== RQ[t])) { ramp = RQ[t]; n = wd === 1 ? 1 : Math.min(n, 2); } // (wet by the water)
+        if (wd && !(g1 && ramp !== RQ[t])) { ramp = RQ[t]; col = 0; n = wd === 1 ? 1 : Math.min(n, 2); } // (wet by the water)
       } else if (cl === 0) { // ----- the sea
         const hv = o.hv(wx, wy), m = o.mot(x, y);
+        if (t > 39 && t < 43) { gC = 0; n = murk(bx, by, m, H); col = gC; const w = CL[up] && CL[lf] && CL[rt] && CL[dn] ? 0 : CL[up] ? 1 : CL[dn] || CL[lf] || CL[rt] ? 2 : 0; if (w) { col = 0; n = w === 1 ? 0.5 : 1; } else if (CL[up2]) { col = 0; n = 1; } } else { // (the marsh's pools: the bank's shade on the water, no surf)
         const dz = ([0, 0.5, 0.75, 0.25][(bx & 1) | ((by & 1) << 1)] - 0.375) * 6; n = t === S ? 3 : hv + dz < 35 ? 0 : hv + dz < 75 ? 1 : 2; // (a checker where one depth meets the next)
         if (t === S && (up === D || dn === D || lf === D || rt === D)) n = 4; // (a pale rim along the drop-off)
         if (m > 0.52 && fs(wy * 0.17 + fs(wx * 0.027) * 4) > 0.95) n = Math.min(5, n + 1); // (a slow swell; the crests and their sparkles are drawn over it: islCrests)
         const land = function (q) { return CL[q] === 1 || CL[q] === 2; }, br = up === BR || dn === BR || lf === BR || rt === BR;
         if (!br && (land(up) || land(dn) || land(lf) || land(rt))) col = KQ.f; // (foam on the shore)
-        else if (!br && (land(up2) || land(tq[k + 2 * W]) || land(tq[k - 2]) || land(tq[k + 2]))) n = 5;
+        else if (!br && (land(up2) || land(tq[k + 2 * W]) || land(tq[k - 2]) || land(tq[k + 2]))) n = 5; }
       } else { // ----- a bridge: planks across, rails along the water
         n = by % 4 === 0 ? 1 : H(bx, Math.floor(by / 4), 13) < 0.2 ? 2 : 3; if (by % 4 === 1) n = 4;
-        if (CL[lf] === 0 || CL[rt] === 0 || CL[up] === 0 || CL[dn] === 0) n = (bx + by) & 2 ? 0 : 2; }
+        if (CL[lf] === 0 || CL[rt] === 0 || CL[up] === 0 || CL[dn] === 0) n = (bx + by) & 2 ? 0 : 2; else if (t === 19 && o.mot(x, y) > 0.5 && by % 4 !== 0) { ramp = RQ[13]; n = 4; } }
       d[y * B + x] = col || ramp[n < 0 ? 0 : n > 5 ? 10 : Math.round(n * 2)];
     }
     // stamps on a jittered grid of 9-texel cells; a stamp is drawn where every texel under it (and a texel round it) is its terrain
     const C = 9, cx0 = Math.floor((bx0 - 8) / C), cx1 = Math.floor((bx0 + B) / C), cy0 = Math.floor((by0 - 8) / C), cy1 = Math.floor((by0 + B) / C);
     for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
       const ax = cx * C + Math.floor(H(cx, cy, 32) * (C - 2)), ay = cy * C + Math.floor(H(cx, cy, 33) * (C - 2)), t = o.ter(ax, ay), pk = PICK[t];
-      if (!pk || t === G || H(cx, cy, 31) > STP[t] || o.sol(ax, ay)) continue; // (the lawn's grow: see grows)
+      if (!pk || t === G || t === 23 || H(cx, cy, 31) > STP[t] || o.sol(ax, ay)) continue; // (the lawn's grow: see grows)
       const rows = pk.a[pickOf(pk, H(cx, cy, 34))][1], sh = rows.length, sw = rows[0].length, ramp = RQ[t]; if (!clear(o.ter, t, ax, ay, sw, sh)) continue;
       for (let j = 0; j < sh; j++) { const yy = ay + j - by0; if (yy < 0 || yy >= B) continue; const row = rows[j];
         for (let i = 0; i < sw; i++) { const xx = ax + i - bx0, ch = row.charCodeAt(i); if (xx < 0 || xx >= B || ch === 46) continue;
@@ -149,15 +191,15 @@ const GRD = (function () {
     const FB = ['.c..', 'cqc.', '.cl.', '..l.'];
     if (o.deco) for (let q = 0; q < o.deco.length; q++) { const e = o.deco[q], cs = e.c || 'wyp', ex0 = e.x0 * 4, ey0 = e.y0 * 4, ex1 = e.x1 * 4 + 3, ey1 = e.y1 * 4 + 3, mx = (ex0 + ex1 + 1) / 2, my = (ey0 + ey1 + 1) / 2;
       for (let by = Math.max(ey0, by0); by <= Math.min(ey1, by0 + B - 1); by++) for (let bx = Math.max(ex0, bx0); bx <= Math.min(ex1, bx0 + B - 1); bx++) {
-        if (e.skip && (bx >> 2) >= e.skip[0] && (bx >> 2) <= e.skip[1]) continue; if (o.ter(bx, by) !== G) continue;
+        if (e.skip && (bx >> 2) >= e.skip[0] && (bx >> 2) <= e.skip[1]) continue; const gt = o.ter(bx, by); if (BT[gt] !== G) continue;
         if (e.round) { const u = (bx + 0.5 - mx) / ((ex1 - ex0 + 1) / 2), v = (by + 0.5 - my) / ((ey1 - ey0 + 1) / 2); if (u * u + v * v > 1) continue; }
         const iy = by >> 2, ix = (bx + (iy & 1) * 2) >> 2, ch = FB[by & 3].charAt((bx + (iy & 1) * 2) & 3), pc = cs.charAt((ix * 7 + iy * 3) % cs.length);
-        d[(by - by0) * B + bx - bx0] = ch === 'c' ? KQ[pc] : ch === 'q' ? (pc === 'y' ? KQ.n : KQ.q) : ch === 'l' ? RQ[G][2] : RQ[G][4]; }
+        d[(by - by0) * B + bx - bx0] = ch === 'c' ? KQ[pc] : ch === 'q' ? (pc === 'y' ? KQ.n : KQ.q) : ch === 'l' ? RQ[G][2] : RQ[gt][gt === 13 ? 7 : 4]; }
     }
   }
-  return { R: R, K: K, paint: paint, fs: fs, ramp: function (t) { return RP[t]; }, grows: grows, GROW: GROW, stamps: TC.concat(ST[G].map(function (e) { return e[1]; })), words: KQ, pk: pk, rp: rp, tones: RQ };
+  return { R: R, K: K, paint: paint, fs: fs, ramp: function (t) { return RP[t]; }, grows: grows, GROW: GROW, stamps: TC.concat(ST[G].map(function (e) { return e[1]; }), TC2), tall2: TC.length + ST[G].length, words: KQ, pk: pk, rp: rp, tones: RQ };
 })();
-const ISL_PAL = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (t) { const r = GRD.ramp(t), b = t === TT.DEEP ? 2 : t === TT.FOREST ? 5 : 6; return [r[b], r[b - 2], r[b + 2]]; }); // each terrain's colours (base, dark, light), for the minimap
+const ISL_PAL = []; for (let c = 0; c < 70; c++) { const t = c % 10, r = GRD.ramp(c), b = t === TT.DEEP ? 2 : t === TT.FOREST ? 5 : 6; ISL_PAL.push([r[b], r[b - 2], r[b + 2]]); } // each terrain's colours (base, dark, light), for the minimap; since 2.19.0 each region's too
 function islBuild(seed) {
   const M = islMake(seed), N = M.N; islRooms(M); M.wet = islWetDepth(M); M.fbins = islFloats(M);
   M.chunks = {}; M.bins = []; for (let i = 0; i < ISL_NCH * ISL_NCH; i++) M.bins.push([]);
@@ -167,8 +209,9 @@ function islBuild(seed) {
   const T0 = M.towns[0]; M.reach = T0 ? islFlow(M, T0.x, T0.y) : null; // spots cut off from the main island (islets, walled-in pockets) are never used
   islNavBuild(M);
   const mc = document.createElement('canvas'); mc.width = mc.height = N / 2; const mg = mc.getContext('2d'), mi = mg.createImageData(N / 2, N / 2), md = mi.data;
-  for (let y = 0; y < N / 2; y++) for (let x = 0; x < N / 2; x++) { const i = (y * 2) * N + x * 2, t = M.ter[i], c = M.sol[i] === 2 && t !== TT.FOREST ? [70, 60, 56] : ISL_PAL[t][t === TT.FOREST ? 1 : 0], o = (y * (N / 2) + x) * 4; md[o] = c[0]; md[o + 1] = c[1]; md[o + 2] = c[2]; md[o + 3] = 255; }
+  for (let y = 0; y < N / 2; y++) for (let x = 0; x < N / 2; x++) { const i = (y * 2) * N + x * 2, t = M.ter[i], q = M.reg[i], c = M.sol[i] === 2 && t !== TT.FOREST ? (q === 1 ? [92, 106, 132] : [70, 60, 56]) : ISL_PAL[q * 10 + t][t === TT.FOREST && (!q || q === 4) ? 1 : 0], o = (y * (N / 2) + x) * 4; md[o] = c[0]; md[o + 1] = c[1]; md[o + 2] = c[2]; md[o + 3] = 255; }
   mg.putImageData(mi, 0, 0);
+  rgMini(mg, M);
   M.props.forEach(function (p) { if (p.k === 'bld') { mg.fillStyle = p.roof; mg.fillRect(Math.round((p.x - p.w / 2) / 16), Math.round((p.y - p.d) / 16), Math.max(2, Math.round(p.w / 16)), Math.max(2, Math.round(p.d / 16))); } });
   M.mini = mc;
   return M;
@@ -192,13 +235,14 @@ function islSol(M, x, y) { const cx = Math.floor(x / ISL_C), cy = Math.floor(y /
 const BMK_MAX = 40, BMK_T = 5400, BMK_F = 600;
 const BMK_D = (function () { const q = function (a) { return a.map(scRGB); }, soil = q(['#2e1d10', '#4d3320', '#d0a870', '#94703f']), sand = q(['#5a4024', '#7a5a34', '#fbe8b4', '#c8a468']), rock = q(['#2a2622', '#46403a', '#cfc6b8', '#8a8278']), o = {};
   o[TT.SAND] = sand; o[TT.ROCK] = o[TT.TOWN] = rock; o[TT.GRASS] = o[TT.TALL] = o[TT.FOREST] = o[TT.PATH] = o[TT.BRIDGE] = soil; return o; })(); // the pit, its wall, its lit rim and the loose dirt, by ground
+const BMK_R = [null, ['#3c4c6e', '#7b92b8', '#ffffff', '#b9cde6'], ['#6b4022', '#96602f', '#ffe6b0', '#d8a266'], ['#8c1c0c', '#231c22', '#ff9a2c', '#4a4045'], ['#141c18', '#2a3424', '#6f8a4a', '#40372a']].map(function (a) { return a && a.map(scRGB); }); // (since 2.19.0 the regions': blue in the snow, melt at the bottom by the volcano)
 let bmkS = 1; const bmkRnd = function () { bmkS = (bmkS * 16807) % 2147483647; return (bmkS - 1) / 2147483646; }; // (its own dice: a match's stay as they were)
 function brScar(B, k, x, y, r, e) { // a hit asks for a mark at (x, y); e: a streak's other end (x2, y2) and its type
   if (x < BR_MAP_W && brNear(B, x, y)) mdMark(B, k, x, y, r, e); // (and what grows there feels it)
   const q = B.mkQ || (B.mkQ = []); if (q.length >= 8 || x > BR_MAP_W || !brNear(B, x, y)) return; // (indoors, east of the island: none)
   const t = islTerAt(B.map, x, y); if (t === TT.DEEP || t === TT.SHAL) return;
   if (t === TT.BRIDGE && (k === 'crater' || k === 'hole' || k === 'quake')) k = 'splinter';
-  q.push({ k: k, x: x, y: y, r: r, e: e || null, t: t }); }
+  q.push({ k: k, x: x, y: y, r: r, e: e || null, t: t, g: rgAt(B.map, x, y) }); }
 function brScarHit(B, mv, x, y, r) { brScar(B, mv.k === 'burrow' ? (mv.t === T_GHOST ? 'burn2' : mv.t === T_WATER ? 'puddle' : 'hole') : mv.k === 'nova' && mv.t === T_GROUND ? 'quake' : scarKind(mv.t), x, y, r); }
 function brScarGround(B, a) { // the first frame: how far the mark reaches, and the ground under it. Returns what the second one needs, or null for no mark
   let k = a.k; const M = B.map, L = B.marks || (B.marks = []), drg = k === 'scorchD', streak = k === 'trail'; if (drg) k = 'scorch';
@@ -212,8 +256,8 @@ function brScarPaint(B, J) { // the second: the mark itself
   for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { const p = (j * bw + i) * 3, q = ((y0 + j - gy) * S0 + x0 + i - gx) * 4; base[p] = gd[q]; base[p + 1] = gd[q + 1]; base[p + 2] = gd[q + 2]; }
   for (let m = 0; m < L.length; m++) { const o = L[m], i0 = Math.max(x0, o.x0), i1 = Math.min(x1, o.x0 + o.w), j0 = Math.max(y0, o.y0), j1 = Math.min(y1, o.y0 + o.h); if (i0 >= i1 || j0 >= j1) continue; // (over an earlier mark: it goes on top of what that one left)
     for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { const q = ((j - o.y0) * o.w + i - o.x0) * 4; if (!o.d[q + 3]) continue; const p = ((j - y0) * bw + i - x0) * 3; base[p] = o.d[q]; base[p + 1] = o.d[q + 1]; base[p + 2] = o.d[q + 2]; } }
-  out.set(base); scarPaint(J.k, -1, J.streak ? a.e.ty : undefined, J.streak, J.cx, J.cy, J.ax, J.ay, J.R, x0, y0, bw, bh, base, out, set, BMK_D[a.t] || BMK_D[TT.GRASS], bmkRnd);
-  const im = new ImageData(bw, bh), d = im.data; for (let p = 0; p < n; p++) if (set[p]) { const t = G.tq[(y0 + (p / bw | 0) - gy + G.P) * G.W + x0 + p % bw - gx + G.P]; if (t === TT.DEEP || t === TT.SHAL) continue; const q = p * 4; d[q] = out[p * 3]; d[q + 1] = out[p * 3 + 1]; d[q + 2] = out[p * 3 + 2]; d[q + 3] = 255; } // (it stops at the water's edge)
+  out.set(base); scarPaint(J.k, -1, J.streak ? a.e.ty : undefined, J.streak, J.cx, J.cy, J.ax, J.ay, J.R, x0, y0, bw, bh, base, out, set, (a.t === TT.TOWN || a.t === TT.BRIDGE ? null : BMK_R[a.g]) || BMK_D[a.t] || BMK_D[TT.GRASS], bmkRnd);
+  const im = new ImageData(bw, bh), d = im.data; for (let p = 0; p < n; p++) if (set[p]) { const t = G.tq[(y0 + (p / bw | 0) - gy + G.P) * G.W + x0 + p % bw - gx + G.P] % 10; if (t === TT.DEEP || t === TT.SHAL) continue; const q = p * 4; d[q] = out[p * 3]; d[q + 1] = out[p * 3 + 1]; d[q + 2] = out[p * 3 + 2]; d[q + 3] = 255; } // (it stops at the water's edge)
   const c = document.createElement('canvas'); c.width = bw; c.height = bh; c.getContext('2d').putImageData(im, 0, 0);
   L.push({ x: a.x, y: a.y, r: J.r, s: J.streak, x0: x0, y0: y0, w: bw, h: bh, d: d, c: c, t0: B.t }); if (L.length > BMK_MAX) L.shift().c.width = 0; }
 function brScars(g, B, x0, y0, x1, y1) { // draw them on the ground just drawn

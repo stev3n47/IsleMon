@@ -10,7 +10,7 @@
 'use strict';
 const load = require('./load.js').load, player = require('./player.js');
 const MATCHES = { 3: {}, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
-const ORDER = [3, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'gyms', 'rival', 'life', 'story', 'score']; // (the long ones first: the first is a match as it usually is, the whole fifteen minutes)
+const ORDER = [3, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'gyms', 'rival', 'life', 'story', 'score', 'regions']; // (the long ones first: the first is a match as it usually is, the whole fifteen minutes)
 const HUNTS = [5, 8, 21, 77], LONG = 20 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
@@ -213,6 +213,22 @@ function story() {
   console.log((bad.length ? 'FAIL ' : 'PASS ') + 'how it went: a flight, a match by the book, two wins and 18 tips (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.slice(0, 16).forEach(function (w) { console.log('     ' + w); }); return !bad.length;
 }
 
+// the regions of six islands: all four are there and as big as they should be, nothing in them is cut off, nobody and nothing lies in the lava, each has its own wild Pokémon and its great landmark with
+// three balls round it, and there is ice for the Ice types
+const LAND = `(function () { const B = BR, M = B.map, N = M.N, bad = [], ok = function (y, what) { if (!y) bad.push(what); }, n = [0, 0, 0, 0, 0], fam = {}, free = new Uint8Array(N * N), seen = new Uint8Array(N * N);
+  RG_K.forEach(function (k) { if (!k) return; const S = fam[k] = new Set(), add = function (d) { if (S.has(d)) return; S.add(d); const e = brEvoNext(d); if (e) add(e[0]); }; BR_HAB[k].forEach(function (q) { add(q[0]); }); });
+  for (let i = 0; i < N * N; i++) { if (M.ter[i] > TT.SHAL) n[RG_OF[M.reg[i]]]++; free[i] = !M.sol[i] && M.ter[i] !== TT.DEEP ? 1 : 0; if (M.reg[i] === RG.LAVA && free[i]) free[i] = 2; } const all = n.reduce(function (a, b) { return a + b; }), per = n.map(function (v) { return Math.round(v / all * 1000) / 10; }); ok(per.slice(1).every(function (v) { return v > 8 && v < 16; }), 'their shares of the land: ' + per); ok(!free.some(function (v) { return v === 2; }), 'you can walk on lava');
+  const T = M.towns.find(function (t) { return !t.small; }), q = [], put = function (i) { if (free[i] && !seen[i]) { seen[i] = 1; q.push(i); } }; for (let r = 0; r < 12 && !q.length; r++) for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) put((Math.floor(T.y / 8) + y) * N + Math.floor(T.x / 8) + x); while (q.length) { const i = q.pop(); put(i - 1); put(i + 1); put(i - N); put(i + N); } let cut = 0; for (let i = 0; i < N * N; i++) if (M.reg[i] && M.ter[i] > TT.SHAL && free[i] && !seen[i]) cut++; ok(cut < all * 0.002, cut + ' cells of them cannot be reached');
+  ok(M.rgb.length === 4 && M.rgc.length === 4, M.rgb.length + ' landmarks in ' + M.rgc.length + ' regions'); M.rgb.forEach(function (b) { const L = B.loot.filter(function (l) { return !l.room && Math.hypot(l.x - b.x, l.y - b.y) < 190; }); ok(rgAt(M, b.x, b.y) === b.k, RG_N[b.k] + ': the landmark is elsewhere'); ok(L.length >= 3, RG_N[b.k] + ': ' + L.length + ' balls at the landmark'); });
+  M.rgc.forEach(function (c) { let near = false; for (let j = -4; j < 5; j++) for (let i = -4; i < 5; i++) if (rgAt(M, c.x + i * 60, c.y + j * 60) === c.k) near = true; ok(near, RG_N[c.k] + ': its name is written elsewhere'); }); B.loot.forEach(function (l) { if (!l.room) ok(M.reg[Math.floor(l.y / 8) * N + Math.floor(l.x / 8)] !== RG.LAVA, 'a ball in the lava'); });
+  const w = [0, 0, 0, 0, 0], own = [0, 0, 0, 0, 0]; let ice = 0; B.wilds.forEach(function (o) { const P = o.poke, k = rgAt(M, P.x, P.y); if (P.m.ty.indexOf(T_ICE) >= 0) ice++; if (o.raid || o.aqua) return; ok(M.reg[Math.floor(P.y / 8) * N + Math.floor(P.x / 8)] !== RG.LAVA, P.m.name + ' stands in lava'); w[k]++; if (k && fam[RG_K[k]].has(P.dex)) own[k]++; }); for (let k = 1; k < 5; k++) { ok(w[k] >= 3, RG_N[k] + ' has ' + w[k] + ' wild Pokémon'); ok(own[k] >= w[k] * 0.8, RG_N[k] + ': ' + own[k] + ' of ' + w[k] + ' belong there'); }
+  return JSON.stringify({ bad: bad, ice: ice, per: per, w: w, town: ['Pewter City', 'Cinnabar Island'].map(function (n) { const t = M.towns.find(function (t) { return t.name === n; }); return rgAt(M, t.x, t.y); }) }); })()`;
+function regions() {
+  const t0 = Date.now(), bad = []; let ice = 0, home = 0; [7, 42, 99, 3, 21, 1234].forEach(function (seed, i) { const r = JSON.parse(start(seed, {}, 50 + i).run(LAND)); r.bad.slice(0, 5).forEach(function (w) { bad.push('island ' + seed + ': ' + w); }); if (r.ice < 3) bad.push('island ' + seed + ' has ' + r.ice + ' Ice types'); ice += r.ice; home += (r.town[0] === 1 ? 1 : 0) + (r.town[1] === 3 ? 1 : 0); });
+  if (ice < 36) bad.push('six islands have ' + ice + ' Ice types'); if (home < 9) bad.push('Pewter City in the snow and Cinnabar Island by the volcano: ' + home + ' of 12');
+  console.log((bad.length ? 'FAIL ' : 'PASS ') + 'regions: six islands, ' + ice + ' wild Ice types, ' + home + ' of 12 towns where they belong (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s)'); bad.slice(0, 14).forEach(function (w) { console.log('     ' + w); }); return !bad.length;
+}
+
 const args = process.argv.slice(2), hash = args.indexOf('--hash') >= 0, one = args.filter(function (a) { return /^\d+$/.test(a); })[0];
 if (args.indexOf('mates') >= 0) process.exit(mates() ? 0 : 1);
 else if (args.indexOf('sky') >= 0) process.exit(sky() ? 0 : 1);
@@ -221,6 +237,7 @@ else if (args.indexOf('gyms') >= 0) process.exit(gyms() ? 0 : 1);
 else if (args.indexOf('rival') >= 0) process.exit(rival() ? 0 : 1);
 else if (args.indexOf('life') >= 0) process.exit(life() ? 0 : 1);
 else if (args.indexOf('story') >= 0) process.exit(story() ? 0 : 1);
+else if (args.indexOf('regions') >= 0) process.exit(regions() ? 0 : 1);
 else if (args.indexOf('score') >= 0) process.exit(score() ? 0 : 1);
 else if (one) process.exit(play(+one, hash) ? 0 : 1);
 else require('./many.js')(__filename, ORDER, hash ? ['--hash'] : []);

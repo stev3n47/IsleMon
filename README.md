@@ -18,11 +18,12 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 ## What makes it its own
 
 - **A new island every match.** Up to ten towns with the character of their Kanto namesakes, up to fourteen landmarks, beaches, woods and open sea. Every house has rooms you can walk into, and walls that come down when a fight gets out of hand.
+- **Four regions with a life of their own.** Snow falls on Mt. Silver and keeps your tracks, the air shimmers over the Desert Resort, lava bubbles round Mt. Ember, and fog drifts through the Great Marsh. Each has its own wild Pokémon.
 - **One number is a whole match.** It decides the island, the partners, the rivals, the items, the storm and the raid. Send a friend the number and you play the same match.
 - **Pokémon that behave.** The colour of a wild one's level says whether it attacks on sight, fights back or runs. Some sleep. Sneak up on one and it is easier to catch.
 - **Wild Pokémon with lives of their own.** Herds graze and go to the water together, Meowth stalks Rattata, two Eevee play tag. When it rains they look for a tree, and when the storm comes they run.
 - **Fifteen minutes or six.** A whole match with 24 trainers, or a quick one with 12.
-- **409 kinds from nine regions,** and every island has its own mix of them.
+- **483 kinds from nine regions,** and every island has its own mix of them.
 - **Real learnsets.** Moves come from the games, spaced to fit a match. A fifth move, or a TM, brings up a card: which one to forget?
 - **Moves that do what they are known for.** Solar Beam charges, Rollout builds up, Wrap holds, Fire Spin burns where it lies, Explosion is a last resort.
 - **Get around.** Fly on Charizard, surf on Lapras, gallop on Rapidash. Rides stand about for anyone, and sky taxis take you to any spot on the map.

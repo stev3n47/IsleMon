@@ -54,7 +54,7 @@ function brLink(seed, r) { return location.href.split(/[?#]/)[0] + '?seed=' + se
 let brRuleQ = (function () { const r = brRuleRead(QS); return Object.keys(r).length ? r : null; })(); // the next match's rules, when a link or the sheet set any
 function brTeamAt(d, L, n, not) { // a team as it stands at level L: d, or what it has become by then, and wild-caught ones a little below it (none that is in the list not)
   const T = [brMon(brWildForm(d, L), L, 0, 0)];
-  for (let k = 0; k < 60 && T.length < n; k++) { const q = Math.max(2, L - 1 - Math.floor(Math.random() * 3)), f = brWildForm(brWildPick(['tall', 'forest', 'rock', 'shore'][Math.floor(Math.random() * 4)], 1), q); if (!T.some(function (P) { return P.dex === f; }) && !(not && not.indexOf(f) >= 0)) T.push(brMon(f, q, 0, 0)); }
+  for (let k = 0; k < 60 && T.length < n; k++) { const q = Math.max(2, L - 1 - Math.floor(Math.random() * 3)), f = brWildForm(brWildPick(['tall', 'forest', 'rock', 'shore', 'snow', 'desert', 'volcano', 'swamp'][Math.floor(Math.random() * 8)], 1), q); if (!T.some(function (P) { return P.dex === f; }) && !(not && not.indexOf(f) >= 0)) T.push(brMon(f, q, 0, 0)); }
   return T; }
 function brRaidPick(R, L) { const N = L.filter(function (d) { return d > 245; }); L = L.concat(N); return L[Math.floor(R() * L.length)]; } // (since 2.9.0) the newer ones come twice as often as the first thirteen: about every second raid is one of the eight
 function brPlan(M, seed, z0, rule) { // the storm's six circles, each inside the one before, and the raid (its number: a Mega's from MGA up) with its landing spot in the second (in a match that starts halfway, the third)

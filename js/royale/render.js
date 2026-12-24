@@ -8,7 +8,7 @@ function brRender(B) {
   const zt = B.zoom, shk = st.shake && (!paused || RN) && !B.mgr ? B.shake : 0, KC = paused && !RN ? { x: 0, y: 0 } : feelCam(), shkX = shakeX(shk) + KC.x, shkY = shakeY(shk) + KC.y; // SHAKE OFF holds the camera still here too
   const VR = B.vr = !B.self.alive && !B.specOn && !B.won && B.outT > 0 ? null : (!B.self.alive && B.spec ? B.spec : B.self).room || null; // the room on screen, if any (none while the camera pulls back over the island when you are out)
   const z = zt;
-  const SO = !!st.stk, SA = SO && !VR ? B.ca || 0 : 0, turned = SA !== 0; B.sa = SA; gsOff = turned; if (SO) { STK.frame(B.ca || 0, B.caT || 0); if (B.ph !== 'play' || B.self.sky) STK.prebake(M, 8); if (B.ship && B.ph === 'pick') STK.ship(B.ship.a); } // the stacked view, and how far its camera is turned (indoors: never)
+  const SO = !!st.stk, SA = SO && !VR ? B.ca || 0 : 0, turned = SA !== 0; B.sa = SA; gsOff = turned; if (!SO) STK.frame(0, 0); if (SO) { STK.frame(B.ca || 0, B.caT || 0); if (B.ph !== 'play' || B.self.sky) STK.prebake(M, 8); if (B.ship && B.ph === 'pick') STK.ship(B.ship.a); } // the stacked view, and how far its camera is turned (indoors: never)
   const DG = Math.hypot(vw, vh) / 2, cx = B.camX + shkX, cy = B.camY + shkY, halfW = (turned ? DG : vw / 2) / z + 40, halfH = (turned ? DG : vh / 2) / z + 40, x0 = cx - halfW, x1 = cx + halfW, y0 = cy - halfH, y1 = cy + halfH; // (turned: the whole circle the screen sweeps)
   const ox = Math.round((vw / 2 - cx * z) * dpr), oy = Math.round((vh * 0.5 - cy * z) * dpr);
   const cs = Math.cos(SA), sn = Math.sin(SA), zd = z * dpr, gE = (vw / 2 - z * (cs * cx - sn * cy)) * dpr, gF = (vh * 0.5 - z * (sn * cx + cs * cy)) * dpr; // (unturned, all three below are the plain world transform)
@@ -21,7 +21,7 @@ function brRender(B) {
   ctx.setTransform(z * dpr, 0, 0, z * dpr, ox, oy); ctx.imageSmoothingEnabled = false;
   const G = turned ? STK.groundBegin(cs, sn, zd, cx, cy) : ctx; // (turned, the ground goes through a buffer, so its pixels stay square)
   islGround(G, M, x0, y0, x1, y1, turned ? Math.max(1, Math.round(zd)) / zd : 0); if (B.ph !== 'play' || B.self.sky) islPrebake(M);
-  if (!VR) { brScarTick(B); brScars(G, B, x0, y0, x1, y1); } // what the fights have done to it
+  if (!VR) { rgfHeat(G, B, M, x0, y0, x1, y1); brScarTick(B); brScars(G, B, x0, y0, x1, y1); rgfGround(G, B, M, x0, y0, x1, y1); } // what the fights have done to it
   if (GS.length && !VR && !turned) gsFloor(ctx, function (g, a, b, c, d) { islGround(g, M, a, b, c, d); brScars(g, B, a, b, c, d); }); // big hits heave the ground
   islCrests(G, M, B.t, x0, y0, x1, y1); islWaves(G, M, B.t, x0, y0, x1, y1); // the sea's crests and the surf
   const wq = turned ? Math.max(vw, vh) / (2 * z) + 40 : 0, wvOn = turned ? brWater(B, VR, cx - wq, cy - wq, cx + wq, cy + wq) : brWater(B, VR, x0, y0, x1, y1); if (wvOn) wvDraw(G); // ripples and wakes
@@ -60,7 +60,7 @@ function brRender(B) {
   if (!VR) for (let i = 0; i < B.mnts.length; i++) { const W = B.mnts[i]; if (!W.who && !W.away && Math.abs(W.x - cx) < halfW && Math.abs(W.y - cy) < halfH) ents.push({ e: 2, y: W.y, t: W }); } // the rides nobody is on
   if (!VR) for (let i = 0; i < B.gyms.length; i++) { const F = B.gyms[i].fl; if (!F.G.R.dead && Math.abs(F.x - cx) < halfW && Math.abs(F.y - cy) < halfH) ents.push({ e: 3, y: F.y, t: F, gy: 2 }); } // the banner beside a Gym's door
   if (VR && VR.gy && VR.gy.st !== 'shut') ents.push({ e: 3, y: VR.gy.y, t: VR.gy, gy: 1 }); // (since 2.12.0) the Gym's Leader
-  if (B.fm) fmEnts(B, ents, VR); // (since 2.13.0) you have won: your team, round you
+  if (!VR) rgfEnts(ents, x0, y0, x1, y1); if (B.fm) fmEnts(B, ents, VR); // (since 2.13.0) you have won: your team, round you
   if (B.gz.length) { if (turned) ground(); brDrawGz(B, VR, cx, cy, halfW, halfH, ents); } // the patches: their ground here, their flames and puffs in the list
   if (!VR && B.raid && B.raid.alive && (sgNow(B.raid) || B.raid.sgE) && Math.abs(B.raid.poke.x - cx) < halfW + 400 && Math.abs(B.raid.poke.y - cy) < halfH + 400) { if (turned) ground(); sgDraw(B, B.raid, ents); } // (since 2.9.0) a raid's own attack: its marks, and what comes of them
   if (SO) { for (let i = 0; i < ents.length; i++) { const e = ents[i]; let x, y, k = 0; // stacked: sorted by how far down the turned screen each stands (a model from where it stands)
@@ -97,7 +97,7 @@ function brRender(B) {
       else if (peek.length && (e.tall || e.k === 'bld' || B.fm)) { const w = islPropW(e), h = islPropH(e); for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.y < e.y - 2 && q.y > e.y - h + 12 && Math.abs(q.x - e.x) < w * 0.5 + 12) { fade = true; break; } } }
       islDrawProp(ctx, e, B.t, fade); continue;
     }
-    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.fm) fmMon(B, e.t); else if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
+    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.fm) fmMon(B, e.t); else if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.rg) rgfPiece(e); else if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
     if (e.e === 2) { const P = e.t.poke; if (turned) up(P.x, P.y); if (B.mntN && B.mntN === e.t) brMntRing(B, P);
       monRow(P, function () { if (e.t.cap) brDrawCap(B, e.t); else { const g = P && P.grip ? brGripped(P) : null; if (g) brGripFx(B, P, g, true); brDrawMon(B, e.t); if (g) brGripFx(B, P, g, false); if (P && P.hp > 0) { if (P.seed) brSeedFx(B, P); if (P.conf > 0) brConfFx(P, B.t); } } }); continue; }
     const t = e.t, set = scGet(t.dex); if (!set) continue; if (turned) up(t.x, t.y); const tdir = B.fm && t === B.fm.T ? 0 : turned ? STK.rowFor(t.dir || 0, SA) : t.dir;
@@ -375,8 +375,8 @@ function brRender(B) {
     ctx.globalAlpha = Math.max(0, a); ctx.font = '900 26px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'center';
     const tw = ctx.measureText(nm).width, bw = tw + 90, bx = cw / 2 - bw / 2, by = (touch ? (vh < 500 ? vh - 60 * bs - 64 : Math.min(vh * 0.6, (narrow ? vh - 236 : vh - 52) - 50 * bs - 8)) / bs : 72) - (1 - Math.min(1, k / 0.12)) * 14;
     hudRound(ctx, bx, by, bw, 50, 12); ctx.fillStyle = 'rgba(14,20,40,.84)'; ctx.fill();
-    ctx.fillStyle = '#ffd23f'; ctx.fillRect(bx + 18, by + 25, 22, 2); ctx.fillRect(bx + bw - 40, by + 25, 22, 2);
-    ctx.lineWidth = 4; ctx.strokeStyle = '#16203a'; ctx.strokeText(nm, cw / 2, by + 35); ctx.fillStyle = '#f4f6ff'; ctx.fillText(nm, cw / 2, by + 35);
+    ctx.fillStyle = B.banner.col || '#ffd23f'; ctx.fillRect(bx + 18, by + 25, 22, 2); ctx.fillRect(bx + bw - 40, by + 25, 22, 2);
+    ctx.lineWidth = 4; ctx.strokeStyle = '#16203a'; ctx.strokeText(nm, cw / 2, by + 35); ctx.fillStyle = B.banner.col || '#f4f6ff'; ctx.fillText(nm, cw / 2, by + 35);
     ctx.textAlign = 'left'; ctx.globalAlpha = 1; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   if (B.fadeT > 0) { ctx.globalAlpha = Math.min(1, B.fadeT / 12); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, vw, vh); ctx.globalAlpha = 1; B.fadeT -= fDt / TICK; } // through a door

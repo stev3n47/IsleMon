@@ -43,7 +43,11 @@ const STK = (function () {
   Vox.prototype.disk = function (cx, cy, z, r, m, fn) { for (let y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) for (let x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, rr = fn ? fn(Math.atan2(dy, dx), r) : r; if (dx * dx + dy * dy <= rr * rr) this.set(x, y, z, m); } };
   // ---- the light, baked: each voxel gets a step of its material's ramp from the faces it shows ----
   const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
-  function bake(M, seed, L) { // (L: where the sun is in the model's own frame, when that is not the world's: the airship)
+  let SNW = false; // (since 2.19.0: what is being built stands in the snow)
+  function cap(M, seed, cover, name, rmp) { // lays snow (moss, sand) on whatever of a model has nothing above it: cover of it, in patches, a second layer where it lies thickest, none on water, glass or a lamp
+    const W = M.W, D = M.D, m = M.mat(name, rmp, { noise: 0.05 }) + 1, rnd = hash(seed + 71), a = rnd() * 6, b = rnd() * 6; for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) { let z = M.H - 1; while (z >= 0 && !M.a[M.i(x, y, z)]) z--; if (z < 0) continue; const i = M.i(x, y, z), v = M.a[i]; if (M.mats[v - 1].flat >= 0.5) continue;
+      const n = 0.5 + 0.25 * Math.sin(x * 0.52 + a + 1.7 * Math.sin(y * 0.31 + b)) + 0.25 * Math.sin(y * 0.6 + b + 1.5 * Math.sin(x * 0.27 + a)) + (rnd() - 0.5) * 0.12; if (n > cover) continue; M.a[i] = m; M.tint[i] = 0; if (n < cover - 0.3 && z > 1 && M.a[i - W * D]) { M.a[i - W * D] = m; M.tint[i - W * D] = 0; } } }
+  function bake(M, seed, L) { if (SNW) cap(M, seed || 1, 0.74, 'snow', RGK.R.snow); // (L: where the sun is in the model's own frame, when that is not the world's: the airship)
     const W = M.W, D = M.D, H = M.H, rnd = hash(seed || 1), slices = [], SU = L || SUN, id = new ImageData(W, D), px = id.data; // (one image reused for every layer, each kept cropped to what it holds)
     for (let z = 0; z < H; z++) { let x0 = W, x1 = -1, y0 = D, y1 = -1;
       for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) {
@@ -53,7 +57,7 @@ const STK = (function () {
         if (!open && !M.lit) s = 0.15; // inside: never seen (a boulder lights them as the face they lie under: the stacked view shows a row of them between layers)
         else { const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; const q = M.nf && M.nf(x, y, z); if (q) { nx = q[0]; ny = q[1]; nz = q[2]; } // (a smooth body can say its own normal: no stair-step bands)
           const d = Math.max(0, nx * SU[0] + ny * SU[1] + nz * SU[2]);
-          let occ = 0; for (let dz = 1; dz <= 3; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (M.get(x + dx, y + dy, z + dz) && M.get(x + dx, y + dy, z + dz) !== 255) occ++; // what hangs over it
+          let occ = 0; if (open || M.lit !== 2) for (let dz = 1; dz <= 3; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (M.get(x + dx, y + dy, z + dz) && M.get(x + dx, y + dy, z + dz) !== 255) occ++; // what hangs over it
           s = 0.18 + 0.78 * d - 0.022 * occ + (nz > 0.5 ? 0.06 : 0);
           s = s * (1 - mt.flat) + 0.62 * mt.flat; }
         s += mt.lift + (rnd() - 0.5) * mt.noise + M.tint[M.i(x, y, z)] * 0.12;
@@ -76,9 +80,9 @@ const STK = (function () {
   }
   function hash(seed) { let a = seed >>> 0 || 1; return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   // ---- the models ----
-  function mkTree(seed, big) { // HGSS's pine: a trunk and four scalloped tiers, each narrower than the one under it
+  function mkTree(seed, big, col, then) { // HGSS's pine: a trunk and four scalloped tiers, each narrower than the one under it
     const k = big ? 1 : 0.76, r0 = 16 * k, W = Math.ceil(r0 * 2 + 4), H = Math.round(31 * k), M = new Vox(W, W, H), rnd = hash(seed), c = W / 2;
-    const leaf = M.mat('leaf', R.leaf, { noise: 0.16 }), trunk = M.mat('trunk', R.trunk, { noise: 0.1 });
+    const leaf = M.mat('leaf', col || R.leaf, { noise: 0.16 }), trunk = M.mat('trunk', R.trunk, { noise: 0.1 });
     M.box(Math.floor(c - 2), Math.floor(c - 2), 0, Math.ceil(c + 2), Math.ceil(c + 2), Math.round(6 * k), trunk);
     const tiers = 4, ph = rnd() * 6.28, lobes = 7 + Math.floor(rnd() * 3);
     for (let t = 0; t < tiers; t++) {
@@ -88,10 +92,10 @@ const STK = (function () {
       for (let a = 0; a < 6.28; a += 0.21) { const x = Math.round(c + Math.cos(a) * (rb - 0.6)), y = Math.round(c + Math.sin(a) * (rb - 0.6)); if (M.in(x, y, zb)) M.tint[M.i(x, y, zb)] = -2; } // the tier's dark lower rim
     }
     for (let z = H - 3; z < H; z++) M.disk(c, c, z, (H - z) * 0.9, leaf);
-    return bake(M, seed);
+    if (then) then(M); return bake(M, seed); // (since 2.19.0 col, then: a region's colours, and what lies on it)
   }
-  function mkRock(seed, s) { // a boulder cut into flat faces: half an egg trimmed by a few planes, each face lit as one (stacked discs lit layer by layer read as a beehive), a crack or two over the top
-    const r0 = 7.5 * s, W = Math.ceil(r0 * 2 + 3), H = Math.round(8.5 * s), M = new Vox(W, W, H), rnd = hash(seed), c = W / 2, m = M.mat('rock', R.rock, { noise: 0.05 });
+  function mkRock(seed, s, col, then) { // a boulder cut into flat faces: half an egg trimmed by a few planes, each face lit as one (stacked discs lit layer by layer read as a beehive), a crack or two over the top
+    const r0 = 7.5 * s, W = Math.ceil(r0 * 2 + 3), H = Math.round(8.5 * s), M = new Vox(W, W, H), rnd = hash(seed), c = W / 2, m = M.mat('rock', col || R.rock, { noise: 0.05 });
     const ax = 0.86 + rnd() * 0.14, ay = 0.86 + rnd() * 0.14, P = [], nP = 8 + Math.floor(rnd() * 3), a0 = rnd() * 6.2832;
     for (let i = 0; i < nP; i++) { const a = a0 + i * 2.39996 + (rnd() - 0.5) * 0.5, el = i === 0 ? 1.4 : i < 3 ? 0.8 + rnd() * 0.3 : 0.35 + rnd() * 0.45; // (the first cut is the top's flat; then two high shoulders, then the sides)
       const n = [Math.cos(a) * Math.cos(el), Math.sin(a) * Math.cos(el), Math.sin(el)]; P.push([n[0], n[1], n[2], i === 0 ? 0.8 + rnd() * 0.08 : 0.74 + rnd() * 0.16]); }
@@ -102,9 +106,9 @@ const STK = (function () {
       let t = 0; if (q[0] > -0.14 && q[4] > 0.35) for (let i = 0; i < cr.length; i++) { const d = Math.abs(q[2] * cr[i][1] - q[3] * cr[i][0] - cr[i][2]); if (d < 0.05) t = -3; else if (d < 0.11 && q[2] * cr[i][1] - q[3] * cr[i][0] - cr[i][2] > 0 && t === 0) t = 1; } // (dark in the crack, lit on its far lip)
       M.set(x, y, z, m, t); }
     M.lit = true; M.nf = function (x, y, z) { const q = at(x, y, z), k = q[1]; let n = k < 0 ? [q[2] / (r0 * ax), q[3] / (r0 * ay), q[4] / H] : [P[k][0] / (r0 * ax), P[k][1] / (r0 * ay), P[k][2] / H]; const l = Math.hypot(n[0], n[1], n[2]) || 1; return [n[0] / l, n[1] / l, n[2] / l]; };
-    return bake(M, seed);
+    if (then) then(M); return bake(M, seed);
   }
-  function mkTuft(seed) { const M = new Vox(7, 6, 4), rnd = hash(seed), m = M.mat('tuft', R.tuft, { noise: 0.25, lift: 0.1 });
+  function mkTuft(seed, col) { const M = new Vox(7, 6, 4), rnd = hash(seed), m = M.mat('tuft', col || R.tuft, { noise: 0.25, lift: 0.1 });
     for (let i = 0; i < 6; i++) { const x = 1 + Math.floor(rnd() * 5), y = 1 + Math.floor(rnd() * 4), h = 2 + Math.floor(rnd() * 2); for (let z = 0; z < h; z++) M.set(x + (z === h - 1 ? (rnd() < 0.5 ? -1 : 1) * (rnd() < 0.5 ? 1 : 0) : 0), y, z, m); }
     return bake(M, seed); }
   function mkLantern() { const M = new Vox(9, 9, 19), s = M.mat('stone', R.stone, { noise: 0.06 }), l = M.mat('lamp', R.lamp, { flat: 0.8, lift: 0.25 });
@@ -243,14 +247,15 @@ const STK = (function () {
   const MODELS = {};
   function model(p) {
     if (p.gone) return null; // (a fallen building: rubble, drawn the 2D way)
-    if (p._s !== undefined) return p._s; let S = null;
-    if (p.k === 'bld') { const key = 'b:' + p.kind + p.w + 'x' + p.d + p.roof + (p.sty || '') + (p.fl || 1) + (p.wall || '') + (p.sign || ''); S = MODELS[key] || (MODELS[key] = mkBld(p)); }
+    if (p._s !== undefined) return p._s; let S = null; const sn = p.sn ? 's' : ''; SNW = !!p.sn;
+    if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') S = rgModel(p); // (since 2.19.0 a region's own: regionkit.js)
+    else if (p.k === 'bld') { const key = 'b' + sn + ':' + p.kind + p.w + 'x' + p.d + p.roof + (p.sty || '') + (p.fl || 1) + (p.wall || '') + (p.sign || ''); S = MODELS[key] || (MODELS[key] = mkBld(p)); }
     else if (p.k === 'hg_tree' || /tree/.test(p.k)) { const big = (p.s || 1) >= 2, v = ((p.x * 7 + p.y * 13) >>> 3) & 3, key = 't' + big + v; S = MODELS[key] || (MODELS[key] = mkTree(101 + v * 17 + (big ? 5 : 0), big)); }
     else if (/rock/.test(p.k)) { const v = ((p.x * 5 + p.y * 3) >>> 3) % 3, key = 'r' + v; S = MODELS[key] || (MODELS[key] = mkRock(31 + v * 7, 1 + v * 0.12)); }
-    else if (p.k.charAt(2) === '_' && p.k.charAt(0) === 't' && p.k.charAt(1) === 'w') { const key = 'p:' + p.k; if (MODELS[key] === undefined) MODELS[key] = mkTown(p.k); S = MODELS[key]; }
+    else if (p.k.charAt(2) === '_' && p.k.charAt(0) === 't' && p.k.charAt(1) === 'w') { const key = 'p' + sn + ':' + p.k; if (MODELS[key] === undefined) MODELS[key] = mkTown(p.k); S = MODELS[key]; }
     else if (/tuft/.test(p.k)) { const v = ((p.x + p.y) >>> 3) % 3, key = 'u' + v; S = MODELS[key] || (MODELS[key] = mkTuft(77 + v)); }
-    else { const k = p.k, key = 'p:' + k; if (MODELS[key] === undefined) MODELS[key] = k === 'cp_lantern' ? mkLantern() : k === 'cp_barrel' ? mkBarrel() : k === 'cp_crate' ? mkCrate(16) : k === 'cp_crate2' ? mkCrate(13) : /chest/.test(k) ? mkChest() : k === 'cp_pillar' ? mkPillar(34) : k === 'cp_pillar2' ? mkPillar(25) : k === 'cp_statue' ? mkStatue() : null; S = MODELS[key]; }
-    return (p._s = S);
+    else { const k = p.k, key = 'p' + sn + ':' + k; if (MODELS[key] === undefined) MODELS[key] = k === 'cp_lantern' ? mkLantern() : k === 'cp_barrel' ? mkBarrel() : k === 'cp_crate' ? mkCrate(16) : k === 'cp_crate2' ? mkCrate(13) : /chest/.test(k) ? mkChest() : k === 'cp_pillar' ? mkPillar(34) : k === 'cp_pillar2' ? mkPillar(25) : k === 'cp_statue' ? mkStatue() : null; S = MODELS[key]; }
+    SNW = false; return (p._s = S);
   }
   function mkTown(k) { // a town's street furniture (since 1.46.0), as the 2D sprites draw it (tools/town): fences two cells long that meet end to end,
     // a mailbox, a signboard, a street lamp, a bench, a planter of flowers and the square's fountain
@@ -274,7 +279,7 @@ const STK = (function () {
     return bake(M, k.length * 13 + W[0]);
   }
   function footX(p) { return p.x; }
-  function footY(p) { return p.k === 'bld' ? p.y - p.d / 2 : p.k === 'tw_fount' ? p.y - 8 : p.y - 4; } // where a model stands: a building's middle, the foot of anything else
+  function footY(p) { return p.k === 'bld' ? p.y - p.d / 2 : p.k === 'tw_fount' ? p.y - 8 : p.big ? p.y - p.bd / 2 : p.y - 4; } // where a model stands: a building's middle, the foot of anything else
   // ---- a stack seen from one camera angle ----
   // At rest the camera faces one of 8 ways (45 degrees apart): each model keeps its picture for each, two pixels a voxel. While the
   // camera turns, a model is drawn afresh for each new angle at one pixel a voxel (a quarter of the work), into canvases it reuses.
@@ -341,5 +346,5 @@ const STK = (function () {
   function rowFor(row, ang) { const a = (90 - 45 * row) * Math.PI / 180, b = a + ang; return ((Math.round((Math.PI / 2 - b) / (Math.PI / 4)) % 8) + 8) % 8; }
   // the island's models, built a few at a time while there is time (the starter card, the airship)
   function prebake(M, ms) { if (M.stkDone) return; const t0 = performance.now(), P = M.props; let i = M.stkI || 0; while (i < P.length && performance.now() - t0 < ms) model(P[i++]); M.stkI = i; if (i >= P.length) M.stkDone = true; }
-  return { draw: draw, model: model, footX: footX, footY: footY, pic: pic, frame: frame, shadows: shadows, forget: forget, groundBegin: groundBegin, groundEnd: groundEnd, rowFor: rowFor, prebake: prebake, V: V, SH: SH, ship: ship, shipPic: shipPic };
+  return { kit: { Vox: Vox, bake: bake, hash: hash, cap: cap, tree: mkTree, rock: mkRock, tuft: mkTuft }, draw: draw, model: model, footX: footX, footY: footY, pic: pic, frame: frame, shadows: shadows, forget: forget, groundBegin: groundBegin, groundEnd: groundEnd, rowFor: rowFor, prebake: prebake, V: V, SH: SH, ship: ship, shipPic: shipPic };
 })();

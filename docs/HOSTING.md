@@ -45,7 +45,7 @@ mv    <name>.ogg                 every name in MSND_F, js/core/sound.js
 mfx   Particle/<name>.dir, Beam/<name>.beam     every name in MFX_F, js/core/movefx.js
 ```
 
-`NNNN` is the Pokédex number with four digits, `N` without zeros. For the island's 409 Pokémon that is well over ten thousand files. Don't copy a whole archive in: they hold far more than the game uses.
+`NNNN` is the Pokédex number with four digits, `N` without zeros. For the island's 483 Pokémon that is well over ten thousand files. Don't copy a whole archive in: they hold far more than the game uses.
 
 **The trade-off.** Today this repository points at other people's archives. With their files in it, it becomes the one hosting them. Sprite Collab's fan art may be shared with credit and without commercial use (CC BY-NC 4.0). Sprites credited CHUNSOFT, the cries, and the sounds and effects of Mystery Dungeon are official game assets that no licence covers: hosting them is a larger exposure than linking to them. Either way the game must stay non-commercial.
 

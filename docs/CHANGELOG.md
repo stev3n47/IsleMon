@@ -2,6 +2,24 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.19.0: four regions
+
+- **The island has four regions now,** in a new place every match. Together they cover nearly half of the land. Before, more than four fifths of it was green grass and woods.
+  - **Mt. Silver:** snow, frozen lakes and pines with snow on them, and a peak of rock and ice.
+  - **The Desert Resort:** dunes, red rock, cactus, bones and palms, and a stepped ruin.
+  - **Mt. Ember:** ash, black rock with glowing cracks, pools of lava, and a volcano that smokes and now and then throws sparks. Nobody can walk on lava.
+  - **The Great Marsh:** pools full of duckweed, reeds, giant mushrooms and trees on tall roots, and one very old tree.
+- **Each is alive in its own way.** Snow falls, you see your breath, and a pine that is hit sheds its snow. The air shimmers over the sand, and tumbleweeds roll by and bounce off your shins. Embers rise and lava bubbles. Fog drifts through the marsh, and fireflies glow there by day.
+- **You leave tracks.** They stay in the snow for three quarters of a minute, yours and everybody else's, so you can follow somebody. Ash and mud keep them for a while too.
+- **Each has its own wild Pokémon,** 74 kinds of them new to the island: Snorunt, Snover, Cubchoo and Cetoddle in the snow, Trapinch and Hippopotas in the desert, Slugma, Numel and Torkoal by the volcano, Lotad, Croagunk and Tympole in the marsh. Ice types finally have a home: a match starts with about 15 of them instead of 3 at most.
+- **The Pokédex counts to 483.**
+- **At the foot of each landmark** lie three good item balls.
+- Pewter City likes to be in the snow, with snow on its roofs, Cinnabar Island by the volcano and Fuchsia City by the marsh.
+- The regions' names are on the big map, and one comes up as you walk in.
+- In rain it snows on Mt. Silver. The wind whistles there, the volcano rumbles, and frogs call in the marsh.
+- With less motion set on your device the shimmer and the tumbleweeds stay away, and the rest goes slowly.
+- A match number from an earlier version gives another island now. Everyone in a room needs this version.
+
 ## 2.18.0: music that follows the match
 
 - **The music knows what is going on.** It is calm while you look about. It picks up with the first blow between you and another trainer, turns darker near the raid once it fights, and grand for the last circle or the last three. Before, one track went round and round for the whole match.

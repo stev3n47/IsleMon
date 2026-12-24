@@ -386,6 +386,7 @@ function brStep(B, inp) {
   if (B.t % 15 === 0 && s.alive && !s.sky && !s.room) { // "Pewter City" pops up as you walk into a town (not again on the way out of a house)
     let ti = -1; for (let i = 0; i < M.towns.length; i++) { if (brInTown(M.towns[i], s.x, s.y)) { ti = i; break; } }
     if (ti !== B.town) { B.town = ti; if (ti >= 0) { B.banner = { name: M.towns[ti].name, t: B.t, ti: ti }; gyHint(B, ti); } }
+    const rk = rgAt(M, s.x, s.y); if (rk && rk !== B.rgn && M.rgd[Math.floor(s.y / 8) * ISL_N + Math.floor(s.x / 8)] > 8 && ti < 0 && !(B.banner && B.t - B.banner.t < 200)) { B.rgn = rk; B.banner = { name: RG_N[rk], t: B.t, col: RG_C[rk] }; } else if (!rk && B.rgn && B.t % 600 < 15) B.rgn = 0; // (since 2.19.0) and so does a region
   }
   let fx = s.x, fy = s.y, high = 0; const sa = B.sa || 0, sn = Math.sin(sa), cs = Math.cos(sa); // the camera: the airship, you on the way down, you, or whoever you are watching (high: how far up the screen from there it looks)
   const pull = !s.alive && !B.specOn && !B.won && B.outT > 0; // just knocked out: the camera pulls back over the island, between you and whoever did it, and the result comes up over it

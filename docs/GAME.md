@@ -95,6 +95,17 @@ A card under your party shows one goal: the thing that would help you most just 
 - Fuchsia City: the Safari Zone Gate, a pond, pink roofs, rail fences and a tree.
 - Cinnabar Island: the Old Mansion, with cracked walls and boarded windows, dark volcanic paving and boulders.
 
+**Regions** (since 2.19.0, `regions.js`). Four of them, in a new place on every island, each about an eighth of the land; the rest is home ground, green as ever.
+
+| | Ground and scenery | At its heart | Town |
+|---|---|---|---|
+| **Mt. Silver** | snow, frozen lakes, snowy pines, ice crystals | a peak of rock and ice | Pewter City |
+| **Desert Resort** | dunes, red rock, cactus, palms at the few pools | a stepped ruin | |
+| **Mt. Ember** | ash, basalt with glowing cracks, lava, burnt trees, vents | a volcano | Cinnabar Island |
+| **Great Marsh** | shallow pools, reeds, trees on tall roots, giant mushrooms | a very old tree | Fuchsia City |
+
+The town goes there when the land allows it. Three item balls lie round each landmark, one of them of the best kind. Lava cannot be walked on, though shots and fliers cross it. Snow and ice are only ground: nobody slides, and nobody freezes. Every footprint in the snow stays for 45 seconds, in ash and mud for 25, whoever made it. The region's name is on the big map and comes up as you walk in.
+
 **Landmarks** are named after Kanto places by what is round them: ruins in the rocks (Mt. Moon, Rock Tunnel), docks on the shore (S.S. Anne Dock, Bill's Cottage), camps in the woods (Viridian Forest, Safari Zone) and halls in the open (Fighting Dojo, Silph Co.). Each has better item balls, and most have a building to enter.
 
 **Buildings.** Up to 89 on an island, and every one can be entered: walk up into the door, and down through the doorway to leave. Each holds an item ball. A Pokémon Center has a heal mat. Fights stay inside a room, the storm reaches you indoors by where the door is, and wild Pokémon give up a chase when you go in. The camera frames the room.
@@ -107,9 +118,9 @@ A card under your party shows one goal: the thing that would help you most just 
 
 ## Wild Pokémon
 
-About 190 roam the island once it has filled up, in the long grass, woods, rocks, shore and open water, some in packs, none right beside a trainer.
+About 190 roam the island once it has filled up, in the long grass, woods, rocks, shore, open water and the four regions, some in packs, none right beside a trainer.
 
-**The mix.** 409 kinds from nine regions live on the islands: the first 151 (but Ditto and Mew) and 260 newer ones, chosen line by line because they grow into something worth having. Each island has its own mix, drawn from the match's number (`brMixOf`): about half the lines, and at least a third of what usually lives in each habitat. So the grass of one match is full of Shinx and Mareep, and of the next one of Fletchling and Rockruff. Where a line parts, as Poliwhirl's or Kirlia's does, a wild one may have gone any of the ways. A wild Eevee from about Lv 24 has evolved into one of its eight.
+**The mix.** 483 kinds from nine generations live on the islands: the first 151 (but Ditto and Mew) and 334 newer ones, chosen line by line because they grow into something worth having. Each island has its own mix, drawn from the match's number (`brMixOf`): about half the lines, and at least a third of what usually lives in each habitat. So the grass of one match is full of Shinx and Mareep, and of the next one of Fletchling and Rockruff. Where a line parts, as Poliwhirl's or Kirlia's does, a wild one may have gone any of the ways. A wild Eevee from about Lv 24 has evolved into one of its eight.
 
 **Levels** keep pace with the trainers. About half of the new ones come out within 900 pixels of you, from 2 levels below your best Pokémon to 1 above it. While fewer than four fair fights are that close, all of them do, so there is always something to train on. The others are at most 3 levels above the median level of the trainers still standing (4 after about five minutes). Those left far below are cleared away out of sight, a fresh one coming in their place.
 
@@ -141,7 +152,7 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 
 **Shiny Pokémon.** About one in 300. It wears its real shiny colours and keeps them when it is caught, sent out, ridden and evolved. Stars circle it and a sound plays when you first see it. It is as strong as any other. Each kind you have had shiny joins your collection in the Pokédex.
 
-**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 409, in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 254 newer ones. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
+**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 483, in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 334 newer ones. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
 
 **Your trainer.** Eight of the 26 are there from the start; each of the others comes at a number of kinds in your Pokédex: 5, 10, 15, 20, 30, 40, 50, 65, 80, 100, 120, 145, 170, 200, 240, 290, 340 and all of them. Which comes when is `BR_WHO_AT` in `who.js`. It is only a look. A match number gives the same rivals with the same Pokémon whoever you are: if one of them looked like you, they take the face you would have had. *Anyone* is the trainer the match gives you, and that can be one you have not unlocked.
 
@@ -414,7 +425,9 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **The meadow** grows on top of it, blade by blade, and is drawn anew for every picture. Long grass and flowers lean with the wind, part around anyone who walks through and spring back. A roll, a landing or a blast sends a ring through them. Fire burns grass down to black stubble that glows at first, cutting moves mow it, ice freezes it, and all of it grows back within about half a minute. None of this changes who can be seen: tall grass hides you as before, cut or not.
 
-**Weight.** Trainers and Pokémon squash and stretch as they start, stop, land and are hit, cast their own shadow in the stacked view, leave prints on sand and kick up what they walk on. A strong hit holds the picture for a few hundredths of a second and kicks the camera along the blow; in an online match only the camera moves, because the match cannot wait.
+**Weight.** Trainers and Pokémon squash and stretch as they start, stop, land and are hit, cast their own shadow in the stacked view, leave prints on sand, snow, ash and mud and kick up what they walk on. A strong hit holds the picture for a few hundredths of a second and kicks the camera along the blow; in an online match only the camera moves, because the match cannot wait.
+
+**The regions** each have a light and an air of their own (`regionfx.js`). What falls or rises belongs to a spot on the island, so the snow stops where the snow on the ground does, and rain turns to thick snow there. Over the sand, rows of the ground are laid down again a pixel to one side, in waves that climb: that is the heat. A pine that is hit sheds its snow and stands bare for about a minute. Lava breathes, swells and pops, lights what is round it at dusk, and the volcano's smoke leans with the wind. All of it is for the eye: nothing here slows, hurts or hides anyone. With less motion there is no shimmer and no tumbleweed, and the rest goes slowly; on a device that can't keep up most of it goes.
 
 **The time of day** follows the storm: morning before the first circle, dusk by the last. At dusk street lamps and doorways glow and fireflies come out. Sparrows and butterflies keep out of everyone's way, chimneys smoke, and trees shake and lose leaves when something hits beside them. None of these can be hit or give anyone away.
 

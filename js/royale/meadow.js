@@ -10,7 +10,7 @@
 // grass is as well hidden as before, so it never burns away wholly.
 const MD = (function () {
   const n = 65536, w = GRD.words, S = GRD.stamps.map(function (rows, k) { // the stamps, as numbers: -1 nothing, 0 to 10 a tone of the ramp, from 100 on a colour of its own
-    const W = rows[0].length, H = rows.length, a = new Int16Array(W * H), K = Object.keys(w); let fl = false; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const ch = rows[j].charAt(i); a[j * W + i] = ch === '.' ? -1 : /\d/.test(ch) ? +ch * 2 : 100 + K.indexOf(ch); if (/[a-z]/.test(ch)) fl = true; } return { W: W, H: H, a: a, fl: fl, tall: k < 3 }; });
+    const W = rows[0].length, H = rows.length, a = new Int16Array(W * H), K = Object.keys(w); let fl = false; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const ch = rows[j].charAt(i); a[j * W + i] = ch === '.' ? -1 : /\d/.test(ch) ? +ch * 2 : 100 + K.indexOf(ch); if (/[a-z]/.test(ch)) fl = true; } return { W: W, H: H, a: a, fl: fl && k < GRD.tall2, tall: k < 3 || k >= GRD.tall2 }; });
   const ST = []; for (let k = 0; k < 3; k++) { const s = S[k], m = new Int16Array(s.a.length); for (let j = 0; j < s.H; j++) for (let i = 0; i < s.W; i++) m[j * s.W + i] = s.a[j * s.W + s.W - 1 - i]; ST.push(s, { W: s.W, H: s.H, a: m, fl: false, tall: true }); }
   const q = function (a) { return Uint32Array.from(GRD.rp(a).map(GRD.pk)); }, F = function () { return new Float32Array(n); };
   return { S: ST.concat(S.slice(3)), K: Uint32Array.from(Object.keys(w).map(function (k) { return w[k]; })), n: n, ux: F(), uy: F(), vx: F(), vy: F(), pr: F(), kt: F(), key: new Int32Array(n).fill(-1), kind: new Uint8Array(n), on: new Uint8Array(n), act: new Int32Array(n), na: 0,
@@ -37,8 +37,10 @@ function mdMark(B, k, x, y, r, e) { // what a hit does to what grows there (brSc
 function mdMow(B, x, y, a, r) { // a blade through it: the arc in front is cut, and what is cut flies
   const t = B.t; mdOver(x, y, r, function (i, dx, dy, d) { let da = Math.abs(Math.atan2(dy, dx) - a) % 6.2832; if (da > Math.PI) da = 6.2832 - da; if (da > 1.2 || (MD.kind[i] && MD.kind[i] !== 1 && t - MD.kt[i] < 600)) return; MD.kind[i] = 1; MD.kt[i] = t; }); if (MD.bits.length < 24) MD.bits.push([x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.5, 9]); }
 const MD_BITS = ['#5ca553', '#8cc65f', '#3f874a', '#76bb5f'], MD_PET = ['#f7f4ec', '#ee8db0', '#f3c544', '#88b0ec', '#f2944e'];
+const MD_RB = [null, ['#ffffff', '#dceafa', '#9cc4cc'], ['#dcc270', '#b8983e', '#f0e0a0'], ['#8a5630', '#c0824a', '#2a2228', '#ff9a3a'], ['#7d8c4a', '#5a6c38', '#a2ae66']]; // (since 2.19.0 what comes loose in each region)
 function mdBit(M, x, y, k) { // a leaf or a petal knocked loose at (x, y), if anything grows there
-  const t = islTerAt(M, x, y); if (t === TT.TALL) emit('leaf', x, y, 4 + Math.random() * 8, 1, { spd: 1.3 * k, up: 1.7 * k, life: 34, s: 2.6, c: MD_BITS[(Math.random() * 4) | 0] });
+  const t = islTerAt(M, x, y), z = rgAt(M, x, y); if (z) { if (t < TT.GRASS || t > TT.FOREST || (t !== TT.TALL && Math.random() < 0.5)) return; const L = MD_RB[z]; emit('leaf', x, y, 3 + Math.random() * 6, 1, { spd: 1.2 * k, up: 1.5 * k, life: 32, s: 2.5, c: L[(Math.random() * L.length) | 0] }); return; }
+  if (t === TT.TALL) emit('leaf', x, y, 4 + Math.random() * 8, 1, { spd: 1.3 * k, up: 1.7 * k, life: 34, s: 2.6, c: MD_BITS[(Math.random() * 4) | 0] });
   else if (t === TT.GRASS && Math.random() < 0.5) emit('leaf', x, y, 2, 1, { spd: 1.1 * k, up: 1.4 * k, life: 30, s: 2.4, c: Math.random() < 0.4 ? MD_PET[(Math.random() * 5) | 0] : MD_BITS[(Math.random() * 4) | 0] });
   else if (t === TT.FOREST && Math.random() < 0.4) emit('leaf', x, y, 2, 1, { spd: 1.1 * k, up: 1.2 * k, life: 30, s: 2.4, c: Math.random() < 0.5 ? '#857538' : '#6e5a32' }); }
 function mdTick(B) { // one step of the field, after the match's own (from brFrame and rnFrame, never from brStep: nothing here may touch a match)
@@ -57,7 +59,7 @@ function mdDraw(g, B, M, x0, y0, x1, y1, now) { // every stamp in view, the ones
   const Z = B.zone, edge = Z.phase > 0 ? Math.hypot(B.camX - Z.cx, B.camY - Z.cy) - Z.r : -1e9; MD.gust += (Math.max(edge > -300 ? 1.7 : 1, 1 + 0.6 * WX.c) - MD.gust) * 0.02; const G = MD.gust; // (it blows harder by the storm)
   for (let cj = Math.max(0, Math.floor(y0 / ISL_CH)); cj <= Math.min(ISL_NCH - 1, Math.floor((y1 + 16) / ISL_CH)); cj++) for (let ci = Math.max(0, Math.floor(x0 / ISL_CH)); ci <= Math.min(ISL_NCH - 1, Math.floor(x1 / ISL_CH)); ci++) {
     const ch = M.chunks[cj * ISL_NCH + ci]; if (!ch) continue; const gr = ch.gr || (ch.gr = mdGrows(M, ci, cj));
-    for (let k = 0; k < gr.length; k += 3) { const s = S[gr[k + 2]], wx = gr[k] * 2 + s.W, wy = (gr[k + 1] + s.H) * 2 - 1; if (wx < x0 || wx > x1 || wy < y0 || wy > y1 + 16) continue;
+    for (let k = 0; k < gr.length; k += 3) { const s = S[gr[k + 2] & 31], wx = gr[k] * 2 + s.W, wy = (gr[k + 1] + s.H) * 2 - 1; if (wx < x0 || wx > x1 || wy < y0 || wy > y1 + 16) continue;
       const lx = Math.round((cs * wx - sn * wy - s.W) / 2) - L.l, ly = Math.round((sn * wx + cs * wy - 1) / 2) - L.t; if (lx < -10 || lx > W + 2 || ly < 0 || ly >= H + 12) continue;
       if (m >= MD.cap) { const o = [MD.nx, MD.X, MD.Y, MD.I, MD.B, MD.R, MD.T, MD.C]; mdGrow(MD.cap * 2); [MD.nx, MD.X, MD.Y, MD.I, MD.B, MD.R, MD.T, MD.C].forEach(function (a, j) { a.set(o[j]); }); }
       let b = 0, v = 0, hs = 1, tone = 0, kind = 0, a = 0;
@@ -70,7 +72,7 @@ function mdDraw(g, B, M, x0, y0, x1, y1, now) { // every stamp in view, the ones
   MD.m = m; MD.si = 0; if (!m) return; for (let y = 0; y < H + 12; y++) for (let k = MD.head[y]; k >= 0; k = MD.nx[k]) mdStamp(L.d, W, H, k, 0, 0); pxShow(L, g);
 }
 function mdStamp(d, W, H, k, ox, oy) { // one stamp into d (W x H texels, its corner at (ox, oy) of the layer)
-  const s = MD.S[MD.I[k]], b = MD.B[k], n = MD.R[k], w = s.W, h = s.H, a = s.a, kind = MD.C[k], x0 = MD.X[k] - ox, y0 = MD.Y[k] - oy, up = MD.T[k], R = kind === 2 || kind === 5 ? MD.char : kind === 4 ? MD.curse : kind === 3 ? MD.frost : GRD.tones[s.tall ? TT.TALL : TT.GRASS], bare = kind && kind !== 3 && s.fl;
+  const s = MD.S[MD.I[k] & 31], b = MD.B[k], n = MD.R[k], w = s.W, h = s.H, a = s.a, kind = MD.C[k], x0 = MD.X[k] - ox, y0 = MD.Y[k] - oy, up = MD.T[k], R = kind === 2 || kind === 5 ? MD.char : kind === 4 ? MD.curse : kind === 3 ? MD.frost : GRD.tones[(s.tall ? TT.TALL : TT.GRASS) + (MD.I[k] >> 5) * 10], bare = kind && kind !== 3 && s.fl;
   for (let j = 0; j < n; j++) { const y = y0 - j; if (y < 0) break; if (y >= H) continue; const f = j / (h - 1), o = Math.round(b * f * (0.45 + 0.55 * f)), sr = (h - 1 - Math.floor(j * h / n)) * w, lit = up > 0 && j < 3 ? 0 : up;
     for (let i = 0; i < w; i++) { const c = a[sr + i]; if (c < 0) continue; const x = x0 + i + o; if (x < 0 || x >= W) continue;
       if (c >= 100) { if (!bare) d[y * W + x] = kind === 3 ? R[c & 1 ? 9 : 7] : MD.K[c - 100]; continue; } // (a flower burnt or mown has lost its head)
@@ -80,6 +82,6 @@ function mdFront(g, x, y, w) { // what stands in front of the feet at (x, y), ag
   if (!MD.m || !MD.head) return; const L = MD.L, X = (PV.cs * x - PV.sn * y) / 2 - L.l, Y = Math.round((PV.sn * x + PV.cs * y) / 2) - L.t, hw = w / 4 + 2, x0 = Math.floor(X - hw) - 6, W = 64, H = 24, y0 = Y - 12; if (Y < 0 || Y + 2 >= L.H) return;
   let q = MD.slot[MD.si]; if (!q) { const c = document.createElement('canvas'); c.width = W; c.height = H; const sg = c.getContext('2d', { willReadFrequently: true }), im = sg.createImageData(W, H); q = MD.slot[MD.si] = { c: c, g: sg, im: im, d: new Uint32Array(im.data.buffer) }; } else q.d.fill(0); MD.si = Math.min(23, MD.si + 1);
   let any = false;
-  for (let r = Y + 1; r <= Math.min(L.H + 11, Y + 8); r++) for (let k = MD.head[r]; k >= 0; k = MD.nx[k]) { const mx = MD.X[k] + MD.S[MD.I[k]].W / 2; if (mx < X - hw || mx > X + hw) continue; mdStamp(q.d, W, H, k, x0, y0); any = true; }
+  for (let r = Y + 1; r <= Math.min(L.H + 11, Y + 8); r++) for (let k = MD.head[r]; k >= 0; k = MD.nx[k]) { const mx = MD.X[k] + MD.S[MD.I[k] & 31].W / 2; if (mx < X - hw || mx > X + hw) continue; mdStamp(q.d, W, H, k, x0, y0); any = true; }
   if (!any) return; const cl = clAt(x, y, performance.now() / 1000), a = (cl > 0.56 ? 0.2 : cl > 0.44 ? 0.1 : 0) * wxCloud(), d = q.d; if (a) for (let i = 0; i < d.length; i++) { const v = d[i]; if (v) d[i] = (0xff000000 | (((v >> 16 & 255) * (1 - a) + 54 * a) << 16) | (((v >> 8 & 255) * (1 - a) + 22 * a) << 8) | ((v & 255) * (1 - a) + 12 * a)) >>> 0; } // (under a cloud it is as dark as what is round it: clTile's shade)
   q.g.putImageData(q.im, 0, 0); g.save(); pxAt(g); g.imageSmoothingEnabled = false; g.drawImage(q.c, (x0 + L.l) * 2, (y0 + L.t) * 2, W * 2, H * 2); g.restore(); }

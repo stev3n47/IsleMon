@@ -95,7 +95,7 @@ function filmStart() {
   if (document.readyState === 'complete') go(); else addEventListener('load', go); }
 
 // ===== THE POKÉDEX: the island's Pokemon, what each is like there, and how it grows =====
-const GD_WHERE = { tall: 'long grass', forest: 'the woods', rock: 'rocky ground', shore: 'beaches and shallows', grass: 'open grass', water: 'the open sea' };
+const GD_WHERE = { tall: 'long grass', forest: 'the woods', rock: 'rocky ground', shore: 'beaches and shallows', grass: 'open grass', water: 'the open sea', snow: 'Mt. Silver', desert: 'the Desert Resort', volcano: 'Mt. Ember', swamp: 'the Great Marsh' };
 const GD_RIDE = { fly: 'It carries you over anything on the island.', surf: 'It carries you across the water.', land: 'You can ride it, faster than on foot.' };
 const GD_SETS = [
   { n: 'Caught', c: '#8fe0ff', dex: 1, has: function (m) { return st.br.dx.indexOf(m.dex) >= 0; } },
@@ -109,7 +109,7 @@ const GD_REG = [['Kanto', 151], ['Johto', 251], ['Hoenn', 386], ['Sinnoh', 493],
 function gdRegOf(d) { return GD_REG.findIndex(function (r) { return d <= r[1]; }); }
 function gdRaid(d) { return BR_LEGEND.indexOf(d) >= 0 ? 1 : BR_MEGA[d] ? 2 : 0; } // 1 a legendary bird or beast, 2 one that Mega Evolves
 let gdHomes = null; function gdHome(dex) { // where it lives, the likeliest place first, and its share of all the wild ones that come (what it grew from counts: a wild one of a higher level has evolved)
-  if (!gdHomes) { gdHomes = {}; BR_HABW.forEach(function (h) { const L = BR_HAB[h[0]], w = L.map(function (e) { const p = BR_PACK[e[0]]; return e[1] / (p ? (p[0] + p[1]) / 2 : 1); }), sum = w.reduce(function (a, b) { return a + b; }, 0);
+  if (!gdHomes) { gdHomes = {}; const land = function (q) { return q[0] !== 'water' && q[0] !== 'shore'; }, all = BR_HABW.filter(land).reduce(function (a, q) { return a + q[1]; }, 0); /* (since 2.19.0 the regions take their share of the land) */ BR_HABW.map(function (q) { return [q[0], land(q) ? q[1] * (1 - RG_LAND) : q[1]]; }).concat(RG_K.slice(1).map(function (k) { return [k, all * RG_LAND / 4]; })).forEach(function (h) { const L = BR_HAB[h[0]], w = L.map(function (e) { const p = BR_PACK[e[0]]; return e[1] / (p ? (p[0] + p[1]) / 2 : 1); }), sum = w.reduce(function (a, b) { return a + b; }, 0);
     L.forEach(function (e, i) { const put = function (d, v) { const o = gdHomes[d] || (gdHomes[d] = {}), E = BR_EVO[d]; o[h[0]] = (o[h[0]] || 0) + v; if (E) E.forEach(function (n) { put(n[0], v / E.length); }); }; put(e[0], h[1] * e[1] / sum); }); }); }
   const o = gdHomes[dex] || {}; return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).map(function (k) { return [k, o[k]]; }); }
 function gdTemper(d) { return d === 11 || d === 14 ? 'Hangs still until it is hit.' : d === 63 || d === 64 ? 'Teleports away when you come close. It is often asleep.' : BR_AGG.has(d) ? 'Attacks your Pokémon on sight.' : BR_SHY.has(d) ? 'Runs away when you come close.' : 'Fights back once you start it.'; }
