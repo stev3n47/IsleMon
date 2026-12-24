@@ -7,6 +7,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 - **The rain is new.** Every drop comes down on a spot of its own and splashes there: a crown on streets and roofs, rings on the water, less in the grass. It comes in sheets, and they sweep across with the wind. It bounces off trainers and Pokémon. There is a lot more of it, too. Before, a drop jumped so far from one picture to the next that it looked like flicker.
 - **The rainbow is new.** When the rain stops it runs across the sky with a spark at its head. Light travels along its colours, stars twinkle on it, and the ground glows where it touches down. A paler one hangs outside it. You see its colours in the puddles, and the sun comes through and glitters on the water. After 25 seconds it dissolves from its feet up.
 - **Fixed:** on a device set to less motion ("Reduce Motion") the rain hung still in the air. It falls there too now, slowly and without gusts.
+- **Fixed:** the ▲ and ▼ on your moves in rain or sun covered the move's power on a small window.
 - Only the looks changed. What rain does in a fight is the same.
 - Everyone in a room needs this version.
 
