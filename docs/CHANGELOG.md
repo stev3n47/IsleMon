@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.28.0: berries, and shapes for every colour
+
+- **Berry trees.** About forty of them stand on the open ground. Walk up to one and shake it (F, or a tap), roll into it, or hit it with a shot, and its berries drop. Walk over one and your Pokémon eats it on the spot.
+- **Five kinds.** Oran heals a Pokémon a little, Sitrus a lot, Lum cures any condition, Leppa makes its moves ready again, and Pecha heals you. You see from afar which tree is which.
+- Nobody eats a berry they don't need: it stays on the ground for a while, for whoever does. A shaken tree is bare, has green berries after a minute and a half and ripe ones after three.
+- **Somebody may be sitting up there.** In one tree in five a wild Pokémon was at home, and jumps down beside you: a Heracross, a Pinsir, a Pikachu, a Phantump.
+- Rivals with a hurt Pokémon go for the berries as well. Ripe trees are on both maps, and a new goal takes you to one when you have nothing left to heal with.
+- **Colour-blind help.** A new switch in Settings and on the pause card adds shapes wherever only a colour told you something: stripes on attacks and fires that can hurt you, an arrow on the numbers of strong and weak hits and on a rival's level, a sign before a friend's name, crosses, squares and diamonds on the maps, and a health bar that is notched below half and striped when it is low. A phone's move buttons also say each move's type.
+
 ## 2.27.0: money to spend
 
 - **Beat a trainer and they pay you.** Coins fly out of their pockets and over to you: more for a higher level, plus half of what they had on them. Gym Leaders pay well for a badge. You start with ₽500, and what you have is on your card.

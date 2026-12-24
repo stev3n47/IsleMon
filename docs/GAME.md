@@ -71,6 +71,7 @@ A card under your party shows one goal: the thing that would help you most just 
 | **Take on the raid**, **take its prize**, **get the supply drop** | you are not behind the others, within four levels of the raid and healthy; the drop is within reach |
 | **Fish up a Pokémon** (since 2.23.0) | early on, with room in your team and a ball to throw, when a shadow swims off a shore near you |
 | **Stock up at a Poké Mart** (since 2.27.0) | you have money, a Mart that is open is near and safe to walk to, and it has what you lack: balls, a Revive, a stone that evolves one of yours, medicine, a Rare Candy |
+| **Shake a berry tree** (since 2.28.0) | what is out is hurt, you carry nothing for it, and a ripe tree of the right kind is near |
 | **Beat a rival** | one close by that you are clearly stronger than: by level, number of Pokémon and how hurt it is. The later in the match, the bolder. With three left, whoever is there |
 | **Keep away** from a rival or the raid | a rival near you is four levels or more above you; the raid is right beside you and you can't win it yet |
 | **Be first in the middle** | late in the match |
@@ -188,6 +189,18 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 | The shadow after that | Landed: another one comes after a minute. Lost: the same one is back after 8 seconds |
 
 Walking off or throwing a ball reels the line in; a hit, a fall or a ride ends it. Your partner steps to the dry side of you and watches the float. Rivals with nobody near and no storm to flee walk to a shadow and fish, about ten casts between them in the first minutes, and pull in time about 7 times in 8.
+
+**Berry trees** (since 2.28.0, `berry.js`, drawn by `berrykit.js`). Up to 42 stand on open ground in the green country and the Great Marsh, at least 420 px apart; where, and what grows on each, comes from the match's number. One on an islet that nobody can walk to stays bare and does not count.
+
+| Berry | What it does | How many fall | How often |
+|---|---|---|---|
+| Oran | gives a Pokémon 22% of its HP | 3 | 14 in 44 |
+| Sitrus | 38% | 2 | 9 in 44 |
+| Lum | cures any condition, and 12% | 2 | 6 in 44 |
+| Leppa | makes all its moves ready, and 12% | 2 | 7 in 44 |
+| Pecha | gives you, the trainer, 25 HP | 3 | 8 in 44 |
+
+F or a tap shakes the tree you stand beside; so does a roll into it, and any shot that hits it. The berries come down on your side and lie there for a minute and a half. Whoever walks over one eats it if it helps: the Pokémon that is out first, else the one of the party that is worst off; a Pokémon that walks over one itself takes it too. Whoever is well leaves it. The tree is ripe again after three minutes and shows green berries after half of that. In one tree in five sat a wild Pokémon (`BR_HAB.tree`), a level or two below your best at most; it jumps down beside you and needs a second and a half to find its feet. A rival whose Pokémon is below 62% walks to a berry within 260 px or a tree within 520, when nobody is near.
 
 **The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 526, in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 377 newer ones. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
 
@@ -504,6 +517,8 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **The regions** each have a light and an air of their own (`regionfx.js`). What falls or rises belongs to a spot on the island, so the snow stops where the snow on the ground does, and rain turns to thick snow there. Over the sand, rows of the ground are laid down again a pixel to one side, in waves that climb: that is the heat. A pine that is hit sheds its snow and stands bare for about a minute. Lava breathes, swells and pops, lights what is round it at dusk, and the volcano's smoke leans with the wind. All of it is for the eye: nothing here slows, hurts or hides anyone. With less motion there is no shimmer and no tumbleweed, and the rest goes slowly; on a device that can't keep up most of it goes.
 
+**Berry trees** (`berrykit.js`) are built like the other trees, a voxel at a time, with every fruit rounded by itself, in three stages: bare, green, ripe. One that is shaken leans over and swings back, drops leaves, and its berries bounce where they land. Whoever shakes it throws themselves against the trunk.
+
 **Fishing** (`fishkit.js`). A shadow is drawn texel by texel in 16 headings with four beats of the tail, under the waves (`fiUnder`), so the swell goes over it. Small and middling ones leap once every 43 seconds and show their real picture. The rod bends with the pull (`fiLean`), the line hangs slack or stands taut, and the float dips, bobs and is dragged about; every pull and every leap pushes the water itself (`wvPush`). The ring closes round the float exactly in the time you have.
 
 **The caves** are drawn dark (`cavefx.js`). Everything that shines throws its light on a layer of its own, a quarter of the screen's pixels in size; light stops at the rock, which is found with 144 rays, and climbs the faces behind. That layer is multiplied over the finished picture, so rock keeps its own colours. Fire is warm and flickers, electricity is cold, and each shot lights the walls in the colour of its type. Two points of light in the dark are the eyes of a wild Pokémon that you can't make out yet. With less motion nothing flickers, and there is no dust in the light and no dripping water.
@@ -517,6 +532,22 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 **Big hits shake the ground:** a ridge runs out through the floor and lifts what stands on it. Cloud shadows drift with the wind. The storm's edge is a wall of violet flame, and the next circle a ring of white dashes. In and near the storm the picture greys over, rain falls and lightning strikes along the wall.
 
 **Motion.** The rules run 60 times a second and the picture is drawn part way between the last two steps, so it glides on any screen rate. SHAKE OFF turns off the camera shake and kick, the held frames, the ridges and the rumble. With reduced motion in the system's settings the grass, trees and bodies keep still too. Where pictures come slower than about 37 a second, the game leaves out the small extras (smoke, wings, the shadows of bodies).
+
+**Colour-blind help** (since 2.28.0, `shapes.js`; off at first, in Settings and on the pause card) puts a shape beside every colour that tells you something:
+
+| | By colour | With the help on |
+|---|---|---|
+| A health bar | green, yellow, red | whole above half, notched below it, striped at 22% or less |
+| What an attack is about to cover | blue yours, red theirs | theirs is striped, with an edge that runs light and dark |
+| Fire, gas and the like on the ground | a blue ring, a broken red one | the same stripes on what can hurt you |
+| The number over a hit | yellow, white, grey | ▲ very effective, ▼ not very effective |
+| A rival's level | red three or more above yours, green three or more below | ▲ and ▼ |
+| A name | green, orange | ♥ your partner, ◆ another person, × your rival |
+| On the maps | a red diamond, a blue dot | a cross for a rival, a square for a wild Pokémon that runs from you; Gyms keep the diamond |
+| A rival's party | white and grey pips | the fainted ones are a dash |
+| A move | its colour alone on a phone and on some cards | the first three letters of its type |
+
+It changes only what you see; nobody else in the match notices.
 
 **The buzz.** On Android the phone buzzes where a controller rumbles. A phone knows only how long, not how strong: about 12 ms for a light hit on you, 37 for a hard one, 100 when your Pokémon faints and 190 when you are out. A hard blow of yours is 15 to 20 ms, a catch is two short ones. Light ones never run together. BUZZ in Settings shows only where the phone can do it.
 

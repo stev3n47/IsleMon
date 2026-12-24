@@ -68,6 +68,9 @@ The second line of every file says what it is for. The game:
 | `ability.js` | Abilities: who has which, what they do in a blow, after it, with time and in the ball, and how they show |
 | `fish.js` | Fishing: where the shadows are, the cast, the bite and the pull, what comes ashore, and how rivals do it |
 | `fishkit.js` | How fishing looks and sounds: shadows, leaps, the rod, the line, the float and its ring |
+| `berry.js` | Berry trees: where they stand, what falls, who eats it, who was sitting up there, and how rivals use them |
+| `berrykit.js` | How berry trees look and sound: the trees in three stages, the berries, the word beside a tree, the marks on the maps |
+| `shapes.js` | Colour-blind help: the shapes, stripes and signs that stand beside a colour |
 | `rain.js` | The falling rain and its splashes, and the rainbow after it |
 | `regionfx.js` | The regions in motion: snow, heat, tumbleweeds, embers, lava, fog, tracks |
 | `cavefx.js` | The caves' light, eyes in the dark, bats, drips and dust, the storm in there, and their small map |
@@ -125,7 +128,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `kp` a match that is kept, `ag` a second chance, `wa` watching, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `cb` colour-blind help, `kp` a match that is kept, `ag` a second chance, `wa` watching, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -148,7 +151,7 @@ node tests/run.js
 
 | | What it does | Needs |
 |---|---|---|
-| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions, the caves, the rooms, the abilities, fishing and the Marts; and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
+| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees and the Marts; and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages, knock-outs, money paid while a line is down, and people who watch | node |
 | `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection. `--shots <folder>` keeps pictures | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |

@@ -59,7 +59,7 @@ function kpOut(B) { // the match as text: a line about it for the start screen, 
 function kpSay(B) { return { v: VERSION, t: brClock(B), n: B.tr.filter(function (t) { return t.alive; }).length, of: B.tr.length, m: B.self.dex, p: B.self.party.map(function (P) { return [P.dex, P.lv, P.hp > 0 ? 1 : 0, P.shiny ? 1 : 0]; }) }; }
 function kpIn(K) { // K: what kpOut wrote, read. The match has just been built anew (brStart), and becomes the one that was kept
   const B = BR, M = B.map, hab = B.hab, touch = B.touch; kpMapIn(B, K.D); const Q = kpOpen(K.B, M); for (const k in B) delete B[k]; Object.assign(B, Q); B.map = M; B.hab = hab; B.touch = touch; B.ui = []; B.uiP = [];
-  M.rooms.forEach(function (R) { R.gy = null; }); B.gyms.forEach(function (G) { G.R.gy = G; }); M.rooms.forEach(function (R) { R.mt = null; }); B.marts.forEach(function (S) { S.R.mt = S; }); B.zone.flow = B.zone.flow ? islFlow(M, B.zone.tcx, B.zone.tcy) : null;
+  M.rooms.forEach(function (R) { R.gy = null; }); B.gyms.forEach(function (G) { G.R.gy = G; }); M.rooms.forEach(function (R) { R.mt = null; }); B.marts.forEach(function (S) { S.R.mt = S; }); B.bTr.forEach(function (b) { beShow(M.props[b.p], beStage(B, b)); }); B.zone.flow = B.zone.flow ? islFlow(M, B.zone.tcx, B.zone.tcy) : null;
   B.all.forEach(function (o) { if (o.poke) { scGet(o.poke.dex, 1); brOw(o.poke.dex); } }); const s = B.self; s.party.forEach(function (P) { cryLoad(P.dex); }); if (s.poke) { msndWantMv(s.poke.mv); brMfxWant(s.poke.mv); }
   $('battle').classList.toggle('brsky', !!s.sky); bgmStart(B); B.zoom = brZoom(B.zk); kpT = B.t;
 }

@@ -30,6 +30,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Abilities.** Static stings whoever strikes up close, Levitate floats over an Earthquake, Swift Swim loves the rain. Every Pokémon has one of 98, and you see it work.
 - **Get around.** Fly on Charizard, surf on Lapras, gallop on Rapidash. Rides stand about for anyone, and sky taxis take you to any spot on the map.
 - **Fishing.** Cast at the shadows off the shore, wait for the float to go under, and pull. A big one runs before it gives in, and 43 kinds come only to your rod.
+- **Berry trees.** Shake one for a quick heal in the field. In some of them a wild Pokémon is sitting.
 - **Gym Leaders in the towns.** Beat Brock, Misty or one of nine others in their own Gym for a strong prize and a badge you keep.
 - **Money and real Poké Marts.** Every trainer you beat pays you. Spend it at the counter on balls, medicine, TMs and the stone your Eevee is waiting for.
 - **A ladder that grows with you.** Each win takes you a step up, from Poké Ball 1 to Champion, and the others get better with every step.

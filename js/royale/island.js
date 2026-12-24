@@ -231,6 +231,7 @@ function islMake(seed) {
   }
   // wild loot in the wilds: fewer, rarer
   for (let k = 0; k < 60; k++) { const cx = Math.floor(rnd() * N), cy = Math.floor(rnd() * N), t = ter[cy * N + cx]; if ((t === TT.FOREST || t === TT.ROCK || t === TT.TALL || (t >= TT.SAND && t <= TT.TALL && X.reg[cy * N + cx])) && !sol[cy * N + cx]) loot.push({ x: cx * C + C / 2, y: cy * C + C / 2, tier: rnd() < 0.15 ? 2 : rnd() < 0.4 ? 1 : 0, town: -1 }); }
+  beTrees(seed, N, ter, sol, X, towns, props, loot); // (since 2.28.0) the berry trees: berry.js
   // shoreline wave spots for the animated surf
   const waves = [];
   for (let cy = 1; cy < N - 1; cy++) for (let cx = 1; cx < N - 1; cx++) { const t = ter[cy * N + cx]; if (t !== TT.SHAL || X.reg[cy * N + cx]) continue; let sand = false; for (let o = 0; o < 4 && !sand; o++) { const u = at(cx + [1, -1, 0, 0][o], cy + [0, 0, 1, -1][o]); if (u === TT.SAND || u === TT.GRASS) sand = true; } if (sand && !islInTown(towns, cx, cy) && islHash(cx, cy, seed + 5) < 0.3) waves.push({ x: cx * C + C / 2, y: cy * C + C / 2, ph: islHash(cy, cx, seed) * 6.28 }); }
