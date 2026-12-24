@@ -132,7 +132,7 @@ function play(name, log) {
     if (O.raid && stays(H.sg[0] !== d.sg[0] || H.sg[1] !== d.sg[1], 'sg' + k, 3)) say("a raid's own attack", s, k + ': ' + d.sg.slice(0, 2).join(' ') + ', not ' + H.sg.slice(0, 2).join(' ')); if (O.raid && stays(H.sg[2] !== d.sg[2], 'open' + k, 3)) say('when a raid is open', s, k);
     if (stays(String(H.gy) !== String(d.gy), 'gy' + k, 3)) say('the Gyms', s, k + ': ' + d.gy + ', not ' + H.gy);
     if (stays(H.wx !== d.wx, 'wx' + k, 3)) say('the weather', s, k + ': ' + d.wx + ', not ' + H.wx);
-    if (stays(H.Z[0] !== d.Z[0] || H.Z[1] !== d.Z[1] || Math.abs(H.Z[2] - d.Z[2]) > 60, 'storm' + k, 2)) say('the storm', s, k);
+    if (!H.won && !d.won && stays(H.Z[0] !== d.Z[0] || H.Z[1] !== d.Z[1] || Math.abs(H.Z[2] - d.Z[2]) > 60, 'storm' + k, 2)) say('the storm', s, k);
     H.M.forEach(function (a) { const b = d.M.find(function (m) { return m[0] === a[0]; }); if (stays(!b || a[3] !== b[3] || (a[3] < 0 && Math.hypot(a[1] - b[1], a[2] - b[2]) > 40), 'ride' + k + '-' + a[0], 3)) say('a ride', s, a[0] + ' for ' + k); });
   }
 

@@ -26,7 +26,7 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 **The match's number.** One number decides everything that is settled before the first step: the island, the six partners, the 23 rivals with their skill, Pokémon and landing spots, the airship's path, every item ball and what is in it, the 130 or so wild Pokémon that are there from the start, the six storm circles, the supply drops, and the raid with its landing spot. Each of these is drawn from its own stream of random numbers (`brRng`), so changing one, such as fewer rivals, leaves the others as they were. What happens during the match is not repeated. The number is in the corner of the partner card and of the result. SAME MATCH on the result plays it again, and PLAY AGAIN draws a new one.
 
-**Today's match.** Every day has a number of its own (`brDaySeed`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty. It counts in the record like any other match. How the first try went (place, KOs, catches, time) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
+**Today's match.** Every day has a number of its own (`brDaySeed`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty. It counts in the record like any other match. How the first try went (place, KOs, catches, time, and since 2.13.0 the team) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
 
 **Quick match.** A short match on the start screen: 12 trainers on the ground inside the first circle, at Lv 12 with two Pokémon each and the bag of a late start, and a storm that takes 0.6 of its usual time. In tests between rivals it took 5 to 6½ minutes, with half of the knockouts by about 4½. The raid is announced as it begins. It has a record of its own (`st.br.q`), and what you catch counts in your Pokédex.
 
@@ -279,6 +279,14 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 | **A stance.** It waits, with three Aura Spheres circling it. Whoever hits it is struck from behind | Don't hit it. Wait until it has nothing left | Lucario |
 
 **Wide open.** When it is over, the raid stands still for nearly two seconds (Lucario for almost three if nobody fell for its stance), with stars over its head, and every hit does 35% more. Putting it to sleep or freezing it cuts the attack short and leaves it open too, unless it is out of reach just then. Rivals get out of the way as well as their rank lets them, and the better ones see through Lucario's stance. A Pokémon's page in the Pokédex says what its big attack is.
+
+## Winning
+
+Since 2.13.0 a win has a scene of its own (`fame.js`), for 6½ seconds or until you tap. It starts in `brWin` and changes nothing that counts.
+- **The storm's circle runs outwards** as soon as the match is decided, whoever won.
+- **Your team** (party and pen, six at most) stands around you: who fought last at your side, the biggest behind you. In a team of two it is around the one of you still standing. The camera comes a little closer. The result card waits until it is over.
+- **The Hall of Fame** (`st.br.hf`, on the start screen) keeps the last 60 wins: the day, your trainer, the team with levels and shinies, KOs, catches, time and the kind of match. Practice matches don't count.
+- **The picture to share** is drawn by the same painter as the podium (`fmPaint`), 1200 by 630. A win is a podium at sunrise, any other place a meadow by day. Phones get it through their own share sheet. Where that takes no pictures, only the words and the link are sent.
 
 ## Gym Leaders
 

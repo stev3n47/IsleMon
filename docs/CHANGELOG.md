@@ -2,6 +2,14 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.13.0: a win worth remembering
+
+- **Win, and the match ends as it should.** The storm runs off, the sun comes through, and your whole team comes out of its balls and jumps for joy around you, fainted ones too. Tap, or press Enter, to go on to the result.
+- **The Hall of Fame** on the start screen keeps your last 60 wins: your team on a podium at sunrise, the day, and how the match went. Tap an older win to see that team again. Wins from before this version could not be kept, because the game did not note who was with you.
+- **A picture to share.** SHARE on the result, on today's match and in the Hall of Fame now sends a picture of you and your team with the words. On a computer you can save it. In a match with friends SHARE is there too.
+- The letters W, G and # in the game's pixel font are easier to read.
+- Everyone in a room needs this version.
+
 ## 2.12.0: Gym Leaders
 
 - **Someone is waiting in the Gyms.** Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine and Giovanni, Professor Oak in Pallet Town, Agatha in Lavender Town and the Karate King in the Fighting Dojo. Each island has about six of them.

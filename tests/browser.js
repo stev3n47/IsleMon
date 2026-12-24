@@ -1,7 +1,7 @@
 // The game in a real browser, as people use it: with a mouse and keys, with a finger, with a friend, and without a connection.
 //
-//   node tests/browser.js                      all five, two at a time
-//   node tests/browser.js phone                only this one: desk, phone, room, offline, day
+//   node tests/browser.js                      all seven, two at a time
+//   node tests/browser.js phone                only this one: desk, phone, day, who, fame, room, offline
 //   node tests/browser.js phone --shots out    and a picture of every step in the folder out
 //
 // It needs Playwright, and says SKIP without it:  npm install --no-save playwright && npx playwright install chromium
@@ -141,6 +141,25 @@ const PARTS = {
   },
 
   // two people in one room: the code, the start, one island, one of them leaves
+  // a win: the scene, the Hall of Fame, and the picture to share
+  fame: async function (T) {
+    const p = await T.open('phone', '&sw=0', { br: { n: 9, w: 2, best: 1, k: 8, c: 20, sh: [], dx: [4, 6, 130] } }), hof = function () { return p.evaluate(function () { return document.getElementById('hof').innerText.replace(/\s+/g, ' '); }); };
+    T.ok(/you and your team stand here/.test(await hof()) && /won 2 times/.test(await hof()), 'the empty hall says ' + await hof());
+    const win = async function (kills) { await p.evaluate(function () { brSeedQ = 5; }); await p.tap('#brgo'); await T.until(p, 'the choice of a partner', function () { return BR && BR.ph === 'pick' && BR.t > 30; }); await T.press(p, 'brPickStarter', true); await T.until(p, 'the airship', function () { return BR.ph !== 'pick' && BR.self.party.length === 1; });
+      await p.evaluate(function (k) { const B = BR, s = B.self, P = B.map.towns[0]; s.sky = 0; s.z = 0; s.x = P.x; s.y = P.y + 70; s.party = [[6, 42], [130, 39], [25, 36]].map(function (e) { return brMon(e[0], e[1], s.x + 20, s.y); }); s.poke = s.party[0]; s.party[1].hp = 0; s.kills = k; B.ph = 'play'; Object.assign(B.zone, { phase: 5, state: 'hold', cx: s.x, cy: s.y, r: 260, left: 9999 }); B.others.forEach(function (t) { t.alive = false; t.hp = 0; t.elimT = 0; t.outAt = B.t - 60; }); }, kills); await T.until(p, 'the win', function () { return BR.won && BR.wonSelf; }); };
+    await win(5); T.ok(await p.evaluate(function () { return !!BR.fm && BR.fm.L.length === 3 && fmOn(BR) && !brResUp(BR) && st.br.hf.length === 1 && st.br.w === 3; }), 'no scene after a win'); await T.until(p, 'the team', function () { return BR.t - BR.fm.t > 100; }); await T.shot(p, 'scene'); T.ok(await p.evaluate(function () { return BR.zone.r > 1500 && brEnts.filter(function (e) { return e.fm; }).length === 3; }), 'the storm still stands, or the team is not there');
+    await p.touchscreen.tap(195, 420); await T.until(p, 'the result after a tap', function () { return brResUp(BR) && BR.ui.some(function (u) { return /brRestart/.test(String(u.f)); }); }, undefined, 4); await T.shot(p, 'result'); await T.press(p, 'brShOpen', true); await T.until(p, 'the picture', function () { return document.querySelector('#brset.open') && !document.getElementById('brspic').disabled && !!fmGot(brSh.R); }); await T.shot(p, 'sheet');
+    T.ok(await p.evaluate(function () { const c = document.getElementById('brsc'), d = c.getContext('2d').getImageData(0, 0, 1200, 630).data, S = new Set(); for (let i = 0; i < d.length; i += 4000) S.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return c.width === 1200 && S.size > 20 && fmGot(brSh.R).size > 5000; }), 'the picture is empty'); await p.tap('#brsx'); await sleep(400);
+    await p.evaluate(function () { brQuit(); }); await T.until(p, 'the start screen again', function () { return !BR && !document.getElementById('menu').classList.contains('hid'); }); await p.reload(); await T.ready(p); T.ok(/1 win/.test(await hof()) && /5 KOs/.test(await hof()) && /Charizard Lv 42 · Gyarados Lv 39 · Pikachu Lv 36/.test(await hof()), 'after a win the hall says ' + await hof());
+    await p.locator('#hof').scrollIntoViewIfNeeded(); await T.until(p, 'everybody on the podium', function () { return hofStage.ok; }); await T.fits(p, 'the Hall of Fame'); await T.shot(p, 'hall');
+    const got = function () { return p.evaluate(function () { let g = null; navigator.share = function (o) { g = o; return Promise.resolve(); }; document.getElementById('hofsh').click(); return { n: (g.files || []).map(function (f) { return f.name + ' ' + f.type; }).join(), t: g.text, u: g.url || '' }; }); }; await T.until(p, 'the picture of the last win', function () { return !!fmGot(hofStage.R); });
+    await p.evaluate(function () { navigator.canShare = function () { return true; }; }); const a = await got(); T.ok(a.n === 'islemon-win.png image/png' && /#1 of 24 · 5 KOs/.test(a.t) && /My team: Charizard 42, Gyarados 39, Pikachu 36/.test(a.t) && /http/.test(a.t) && !a.u, 'what is shared: ' + JSON.stringify(a)); await p.evaluate(function () { navigator.canShare = function () { return false; }; }); const b = await got(); T.ok(!b.n && /http/.test(b.u) && !/http/.test(b.t), 'where no picture can go: ' + JSON.stringify(b));
+    await win(2); await T.until(p, 'the end of the scene by itself', function () { return brResUp(BR); }); T.ok(await p.evaluate(function () { return BR.t - BR.wonT > 380; }), 'the scene is cut short'); await p.evaluate(function () { brQuit(); }); await T.until(p, 'the start screen again', function () { return !BR && !document.getElementById('menu').classList.contains('hid'); });
+    T.ok(/2 wins/.test(await hof()) && /2 KOs/.test(await hof()), 'after a second win the hall says ' + await hof()); await p.locator('#hofl button').nth(1).scrollIntoViewIfNeeded(); await p.tap('#hofl button:nth-child(2)'); T.ok(/5 KOs/.test(await hof()), 'the win before it says ' + await hof()); await T.shot(p, 'before');
+    const q = await T.open('desk', '&sw=0', { br: { n: 1, w: 1, best: 1, k: 0, c: 0, sh: [], dx: [4], hf: [{ d: 20446, p: 1, n: 24, m: 30002, t: [[4, 20, 1], [9999, 1, 0], 'x'], k: 1, c: 2, s: 600, w: 0 }, { d: 1 }, 7] } }); T.ok(await q.evaluate(function () { return st.br.hf.length === 1 && st.br.hf[0].t.length === 1; }), 'a broken win was read'); await q.evaluate(function () { delete Navigator.prototype.share; }); await q.click('#hofsh'); await T.until(q, 'the picture on a computer', function () { return document.querySelector('#brset.open') && !document.getElementById('brspic').disabled; });
+    const [d] = await Promise.all([q.waitForEvent('download'), q.click('#brspic')]); T.ok(d.suggestedFilename() === 'islemon-win.png', 'the file is called ' + d.suggestedFilename()); await T.shot(q, 'save');
+  },
+
   room: async function (T) {
     const A = await T.open('desk', '', { nick: 'Ann' }), B = await T.open('phone', '', { nick: 'Ben', br: { dx: [], sh: [], me: 30002 } }), IN = function () { return ROOM && ROOM.in; };
     await A.click('#rmb'); await A.click('#rmhostb'); await T.until(A, 'a room', IN); const code = await A.evaluate(function () { return ROOM.code; }); T.ok(/^[A-Z2-9]{5}$/.test(code), 'the code is ' + code);

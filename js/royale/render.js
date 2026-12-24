@@ -55,10 +55,12 @@ function brRender(B) {
     if (o.wild) { const P = o.poke; if ((o.room || null) === VR && (P.hp > 0 || P.faintT > 0 || o.cap) && Math.abs(P.x - cx) < halfW && Math.abs(P.y - cy) < halfH) ents.push({ e: 2, y: P.y, t: o }); continue; }
     if ((!o.alive && o.elimT <= 0) || (o.room || null) !== VR) continue; // (indoors you see who is in the room; outdoors, nobody who is in one)
     if (Math.abs(o.x - cx) < halfW && Math.abs(o.y - cy) < halfH) ents.push({ e: 1, y: o.ride && o.alive && o.ride.k === 'fly' ? o.y + 1e5 : o.y, t: o, self: !!o.self }); // (a flier is drawn over everything)
+    if (B.fm && o === B.fm.T) continue; // (its team stands round it: fmEnts)
     const P = o.poke; if (P && !(o.ride && o.alive) && (P.hp > 0 || P.faintT > 0) && Math.abs(P.x - cx) < halfW && Math.abs(P.y - cy) < halfH) ents.push({ e: 2, y: P.y, t: o }); }
   if (!VR) for (let i = 0; i < B.mnts.length; i++) { const W = B.mnts[i]; if (!W.who && !W.away && Math.abs(W.x - cx) < halfW && Math.abs(W.y - cy) < halfH) ents.push({ e: 2, y: W.y, t: W }); } // the rides nobody is on
   if (!VR) for (let i = 0; i < B.gyms.length; i++) { const F = B.gyms[i].fl; if (!F.G.R.dead && Math.abs(F.x - cx) < halfW && Math.abs(F.y - cy) < halfH) ents.push({ e: 3, y: F.y, t: F, gy: 2 }); } // the banner beside a Gym's door
   if (VR && VR.gy && VR.gy.st !== 'shut') ents.push({ e: 3, y: VR.gy.y, t: VR.gy, gy: 1 }); // (since 2.12.0) the Gym's Leader
+  if (B.fm) fmEnts(B, ents, VR); // (since 2.13.0) you have won: your team, round you
   if (B.gz.length) { if (turned) ground(); brDrawGz(B, VR, cx, cy, halfW, halfH, ents); } // the patches: their ground here, their flames and puffs in the list
   if (!VR && B.raid && B.raid.alive && (sgNow(B.raid) || B.raid.sgE) && Math.abs(B.raid.poke.x - cx) < halfW + 400 && Math.abs(B.raid.poke.y - cy) < halfH + 400) { if (turned) ground(); sgDraw(B, B.raid, ents); } // (since 2.9.0) a raid's own attack: its marks, and what comes of them
   if (SO) { for (let i = 0; i < ents.length; i++) { const e = ents[i]; let x, y, k = 0; // stacked: sorted by how far down the turned screen each stands (a model from where it stands)
@@ -71,8 +73,8 @@ function brRender(B) {
   B.mntTag = null; let meHid = false, meDr = null; const swT = performance.now() / 1000, mdx = me.x - cx, mdy = me.y - cy, msx = cs * mdx - sn * mdy, msy = sn * mdx + cs * mdy;
   const hi = (me.ride && me.ride.k === 'fly') || (me.sky && me.z > 60); // up in the air nothing stands in front of you (since 1.121.0 on a sky taxi and on the way down too: houses had gone see-through under you)
   const peek = []; // rivals and Pokemon near the middle of the screen: a tall tree or a house over one of them goes see-through too, so nothing fights you unseen (since 1.55.0; a sneaking trainer stays hidden)
-  for (let i = 0; i < ents.length && peek.length < 12; i++) { const q = ents[i]; if (!q.e || q.self) continue; const t = q.t;
-    const o = q.e === 1 ? (t.alive && !t.sneak && !(t.ride && t.ride.k === 'fly') ? t : null) : (t.poke && t.poke.hp > 0 ? t.poke : null); if (!o || Math.abs(o.x - cx) > 400 || Math.abs(o.y - cy) > 400) continue;
+  for (let i = 0; i < ents.length && peek.length < 12; i++) { const q = ents[i]; if (!q.e || (q.self && !B.fm)) continue; const t = q.t;
+    const o = q.fm ? t : q.e === 1 ? (t.alive && !t.sneak && !(t.ride && t.ride.k === 'fly') ? t : null) : (t.poke && t.poke.hp > 0 ? t.poke : null); if (!o || Math.abs(o.x - cx) > 400 || Math.abs(o.y - cy) > 400) continue;
     const dx = o.x - cx, dy = o.y - cy; peek.push({ x: o.x, y: o.y, sx: cs * dx - sn * dy, sy: sn * dx + cs * dy }); }
   for (let i = 0; i < ents.length; i++) {
     const e = ents[i];
@@ -92,22 +94,22 @@ function brRender(B) {
       if (turned) up(e.x, e.y);
       let fade = false; if (me.alive && !hi && (e.tall || e.k === 'bld') && me.y < e.y - 2) { const w = islPropW(e), h = islPropH(e); fade = me.y > e.y - h + 12 && Math.abs(me.x - e.x) < w * 0.5 + 12; }
       if (fade) meHid = true;
-      else if (peek.length && (e.tall || e.k === 'bld')) { const w = islPropW(e), h = islPropH(e); for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.y < e.y - 2 && q.y > e.y - h + 12 && Math.abs(q.x - e.x) < w * 0.5 + 12) { fade = true; break; } } }
+      else if (peek.length && (e.tall || e.k === 'bld' || B.fm)) { const w = islPropW(e), h = islPropH(e); for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.y < e.y - 2 && q.y > e.y - h + 12 && Math.abs(q.x - e.x) < w * 0.5 + 12) { fade = true; break; } } }
       islDrawProp(ctx, e, B.t, fade); continue;
     }
-    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
+    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.fm) fmMon(B, e.t); else if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
     if (e.e === 2) { const P = e.t.poke; if (turned) up(P.x, P.y); if (B.mntN && B.mntN === e.t) brMntRing(B, P);
       monRow(P, function () { if (e.t.cap) brDrawCap(B, e.t); else { const g = P && P.grip ? brGripped(P) : null; if (g) brGripFx(B, P, g, true); brDrawMon(B, e.t); if (g) brGripFx(B, P, g, false); if (P && P.hp > 0) { if (P.seed) brSeedFx(B, P); if (P.conf > 0) brConfFx(P, B.t); } } }); continue; }
-    const t = e.t, set = scGet(t.dex); if (!set) continue; if (turned) up(t.x, t.y); const tdir = turned ? STK.rowFor(t.dir || 0, SA) : t.dir;
+    const t = e.t, set = scGet(t.dex); if (!set) continue; if (turned) up(t.x, t.y); const tdir = B.fm && t === B.fm.T ? 0 : turned ? STK.rowFor(t.dir || 0, SA) : t.dir;
     const elimF = !t.alive && t.elimT > 0 ? t.elimT / 45 : 1, lift = brRideLift(t);
     const sink = !t.alive || lift ? 0 : islSinkPx(M, t.x, t.y, 8), sy = sink; // wading: down to the waterline (a rider: see brDrawRide)
     if (!sink && !lift) { ctx.globalAlpha = 0.34 * elimF; pxEll(ctx, t.x, t.y, 10, 4, '#121a36'); ctx.globalAlpha = 1; }
-    if (e.self && t.alive) pxRing(ctx, t.x, t.y + 1, lift ? 25 : 17, lift ? 9 : 6, '#ffd23f', RMQ.matches ? undefined : B.t / 5);
+    const fm = !!B.fm && t === B.fm.T; if (e.self && t.alive && !fm) pxRing(ctx, t.x, t.y + 1, lift ? 25 : 17, lift ? 9 : 6, '#ffd23f', RMQ.matches ? undefined : B.t / 5);
     const moving = !lift && Math.abs(t.vx) + Math.abs(t.vy) > 0.02, roll = t.rollT > 0;
     ctx.globalAlpha = elimF * (t.sneak && t.alive ? 0.6 : 1);
     const wash = !t.alive ? 'rgba(255,60,60,.8)' : t.hit > 6 ? 'rgba(255,255,255,1)' : t.hit > 0 ? 'rgba(255,90,90,.6)' : t.stagT > 0 && (B.t >> 1) % 2 ? 'rgba(255,240,180,.55)' : roll ? 'rgba(200,235,255,.35)' : null;
     const trAnim = set.an.Idle || set.an.Walk, trSc = pxSc(trAnim && trAnim.fw >= 32 ? 1.25 : 2), trPhase = t.dex * 0.6;
-    const hopY = !t.alive ? 0 : roll ? -Math.sin((1 - t.rollT / BR_ROLL_T) * Math.PI) * 8 : moving ? -Math.abs(Math.sin(B.t * 0.35 + trPhase)) * 2.2 : Math.sin(B.t * 0.08 + trPhase) * 0.6;
+    const hopY = !t.alive ? 0 : fm ? sink ? 0 : -fmHop(B, 0) : roll ? -Math.sin((1 - t.rollT / BR_ROLL_T) * Math.PI) * 8 : moving ? -Math.abs(Math.sin(B.t * 0.35 + trPhase)) * 2.2 : Math.sin(B.t * 0.08 + trPhase) * 0.6;
     let tx = t.x, tyD = t.y + hopY + sy, tr0 = tdir; if (lift) { const D = brDrawRide(B, t, set, turned ? SA : 0, trSc, wash, elimF); tx = D.x; tyD = D.y; tr0 = D.row; const h = t.y - tyD; t.rdH = t.rdH === undefined || Math.abs(t.rdH - h) > 60 ? h : t.rdH + (h - t.rdH) * 0.2; } /* its ride, and it in the saddle */ else {
     const clip = !!sink; if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(t.x - 120, t.y - 400, 240, 400); ctx.clip(); }
     feelDraw(ctx, t, set, moving ? 'Walk' : 'Idle', roll ? B.t * 3 : B.t, tdir, t.x, tyD, trSc, wash);
@@ -166,7 +168,7 @@ function brRender(B) {
   // less than the world does (lk): each one is drawn about its own anchor (ax, ay), so it stays where it belongs
   const lk = brLabK(B), lab = function (x, y, ax, ay) { if (turned) up(x, y); else ctx.setTransform(zd, 0, 0, zd, ox, oy); if (lk !== 1) { ctx.translate(ax, ay); ctx.scale(lk, lk); ctx.translate(-ax, -ay); } }, wHide = brWildHide(B, ents, lk, cs, sn);
   for (let i = 0; i < ents.length; i++) {
-    const e = ents[i]; if (!e.e || e.e === 3) continue; const t = e.t; if (!t.alive || t.cap || brUnseen(B, t)) continue; // (no labels on one hidden in smoke)
+    const e = ents[i]; if (!e.e || e.e === 3 || fmOn(B)) continue; const t = e.t; if (!t.alive || t.cap || brUnseen(B, t)) continue; // (no labels on one hidden in smoke)
     if (e.e === 2) { // the Pokemon's level and health
       const P = t.poke; if (P.hp <= 0 || (P.act && P.act.k === 'burrow')) continue; if (P.m.base) brMgWords(B, t, P, lab);
       if (t.mnt) { brMntTag(B, t, lab); continue; } if (!brPk(P)) continue; if (t.wild) { brWildTag(B, t, function (ax, ay) { lab(P.x, P.y, ax, ay); }, wHide.has(t)); continue; } const by = P.y + 6, pkf = P.hp / P.mhp, BW = 26, bx = P.x - BW / 2 + 6; // under its feet, clear of the trainer's nameplate
@@ -210,7 +212,7 @@ function brRender(B) {
   // ===== HUD, screen space =====
   { const K = brHudK(); if (K !== brDomK) { brDomK = K; $('battle').style.setProperty('--hk', String(K)); } if (K !== 1) { brKs = [vw, vh, dpr, mouseAim]; brK = K; vw /= K; vh /= K; dpr *= K; if (mouseAim) mouseAim = { x: mouseAim.x / K, y: mouseAim.y / K }; } } // (since 1.51.0) the HUD size: the rest is drawn on a screen K times smaller, K times bigger
   try {
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false; if (fmOn(B)) { fmFront(B); return; }
   if (me.alive && !me.sky && B.ph === 'play' && (!mp || mp.hp <= 0 || me.hp < me.mhp * 0.3)) { const a = (mp && mp.hp > 0 ? 0.34 : 0.5) + throb(B.t * 0.1) * 0.1, g = ctx.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.3, vw / 2, vh / 2, Math.hypot(vw, vh) * 0.52); g.addColorStop(0, 'rgba(210,24,24,0)'); g.addColorStop(1, 'rgba(210,24,24,' + a.toFixed(3) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, vw, vh); } // exposed or nearly out: the edges glow red
   let aliveN = 0; for (let i = 0; i < B.tr.length; i++) if (B.tr[i].alive) aliveN++;
   const mmW = B.touch ? (vw < 640 ? 104 : 132) : 180, mmX = vw - mmW - 16, mmY = B.touch ? 16 : vh - mmW - 16;
@@ -410,7 +412,7 @@ function brRender(B) {
   if (feedLow && fPick && tipTop >= 0 && !bannerUp) { const y = (tipTop || vh - 240) - 32 + (tipTop ? 0 : 6); if (y >= vh * 0.5 + 24) { const pzb = touch && narrow ? brPzBox() : null; let l = 12, r = vw - 12; if (pzb && pzb.t < y + 26 && pzb.b > y - 15) { if (pzb.l > vw / 2) r = pzb.l - 8; else l = pzb.r + 8; } const w = Math.min(fW, r - l); feedRows(Math.round(Math.max(l, Math.min(r - w, (vw - w) / 2))), y + 26 - feedLn(fPick, w).h, [fPick], w); } } // (not with a learn card up, nor where it would reach you)
   if (B.ph === 'pick') brDrawPick(B); if (RN) rnDrawNote(B);
   // results: when you are out (unless you are spectating) and when the match is decided
-  { const aW = B.won ? clamp((B.t - B.wonT - 45) / 15, 0, 1) : 0, aO = !me.alive && !B.specOn ? RN && RN.over ? 1 : clamp((B.t - B.outT - 75) / 18, 0, 1) : 0, aR = Math.max(aW, aO); // (out: after the camera has pulled back. Whichever fade is further on: before 1.63.0 a rival winning while your card was up faded it out and in again)
+  { const aW = B.won ? clamp((B.t - (B.fm ? B.fm.t + B.fm.end : B.wonT + 45)) / 15, 0, 1) : 0, aO = !me.alive && !B.specOn ? RN && RN.over ? 1 : clamp((B.t - B.outT - 75) / 18, 0, 1) : 0, aR = Math.max(aW, aO); // (out: after the camera has pulled back. Whichever fade is further on: before 1.63.0 a rival winning while your card was up faded it out and in again)
     if (aR > 0) { ctx.globalAlpha = aR; brDrawRes(B); ctx.globalAlpha = 1; } else if (!me.alive && B.specOn) brSpecChip(B); }
   if (RN && RN.over && me.alive && !B.won) rnDrawOver(B);
   if (B.mgr) { brDrawMgr(B, touch, narrow); if (B.mgr && B.learn && B.learn.length) brLearnCard(B, touch, narrow, !!st.left); } // the Pokemon screen, with a move card (from a TM used there) over it

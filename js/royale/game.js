@@ -16,6 +16,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   const B = BR, o = B.learn && B.learn[0], armed = !!o && o.arm > B.t, out = !B.self.alive || B.won; if (e.target.tagName === 'INPUT') return false; // (o: a move on offer; armed: its card waits for 1-4 or N)
   if (RN && RN.over && !out) { if ((k === 'enter' || k === 'escape' || k === ' ') && !e.repeat) brQuit(); return true; } // (an online match that has ended without a winner)
   if (pauseKey(e, k)) return false;
+  if (fmOn(B)) { if ((k === 'enter' || k === 'escape' || k === ' ') && !e.repeat) fmSkip(B); return true; } // (since 2.13.0) the scene after a win
   if (B.mgr && !paused) { if (o && (k === 't' || ((/^[1-4]$/.test(k) || k === 'n') && armed))) { if (!e.repeat) { if (k === 't') o.arm = armed ? 0 : B.t + 300; else held.brCmd = k === 'n' ? 'nolearn' : 'learn' + (+k - 1); } } else if (!e.repeat || /^arrow|^[wasd]$/.test(k)) brMgrKey(B, k); return true; } // the Pokemon screen is open: it takes every key (a move card over it takes T, then 1-4 or N, as the card says; a bare digit picks a pocket or a Pokemon and a bare N switches tabs, so neither costs a move: since 1.49.0 and 1.50.0)
   if (moveKey(k, 1)) return true;
   if (k === 'tab' || k === 'i' || k === 'b') { if (!e.repeat && !paused) brMgrOpen(B, k === 'b' ? 'bag' : 'mon'); return true; } // Tab or I: your Pokemon; B: your bag (since 1.48.0)
@@ -40,6 +41,7 @@ function brPad(p) {
   const B = BR, s = B.self, o = B.learn && B.learn[0], armed = !!o && o.arm > B.t, b = p.b, tap = p.tap, rel = p.rel, rep = p.rep, ls = p.ls, rs = p.rs, up = p.up, dn = p.dn, lf = p.lf, rt = p.rt;
   if (paused) { padPause(p); return; }
   if (RN && RN.over && s.alive && !B.won) { if (tap(0) || tap(1) || tap(9)) brQuit(); return; }
+  if (fmOn(B)) { if (tap(0) || tap(1) || tap(9)) fmSkip(B); return; }
   if (B.ph === 'pick') { const n = B.offer.length; if (!(B.pickSel >= 0)) B.pickSel = 0;
     if (rep('l', lf)) B.pickSel = (B.pickSel + n - 1) % n; if (rep('r', rt)) B.pickSel = (B.pickSel + 1) % n; if (rep('u', up)) B.pickSel = (B.pickSel + n - (B.pickCols || 3)) % n; if (rep('d', dn)) B.pickSel = (B.pickSel + (B.pickCols || 3)) % n;
     if (tap(0) && B.t > 20) brPickStarter(B, B.pickSel); else if (tap(9)) padKey('Escape'); return; }
@@ -148,5 +150,5 @@ function brFrame(now) {
   else if (BR.mgr) { acc = 0; if (!paused && BR.self.swapCd > 0) BR.self.swapCd -= dt / TICK; const c = held.brCmd; held.brCmd = null; if (c === 'nolearn') brLearnPick(BR, BR.self, -1); else if (c && c.slice(0, 5) === 'learn') brLearnPick(BR, BR.self, +c.slice(5)); } // the Pokemon screen: the match waits (a move card over it still takes its answer; since 1.98.0 the switch wait runs down, so a swap it refused goes through a second later: it had never run out while the screen was open)
   if (!!BR.mgr !== !!BR.mgrCls) { BR.mgrCls = !!BR.mgr; $('battle').classList.toggle('brmgr', BR.mgrCls); brStkT = -1e9; } // (the touch controls step aside)
   if (paused || BR.mgr) BR.uiHold = null; else brUiHoldTick(BR);
-  const B = BR, idle = (paused && !RN) || (B.won && B.t - B.wonT > 240); brCamTurn(B, dt); if (!(idle && now - restAt < 100 && restRs === rsGen)) { restAt = now; restRs = rsGen; brLerp(B, (paused || (B.mgr && !brMapLive(B))) && !RN ? 1 : acc / TICK); try { brRender(B); } finally { brUnlerp(B); if (brLoadEl && brLoadEl.old !== B) { brLoadEl.remove(); brLoadEl = null; } } } brCursor(B); /* (paused, the island is drawn 10 times a second, not 60: since 1.83.0, as in Battle; since 1.102.0 also 4 s after the match is decided, as Battle's result card) */ // (the new match's first frame: PLAY AGAIN's old match draws on till then)
+  const B = BR, idle = (paused && !RN) || (B.won && B.t - B.wonT > (B.fm ? B.fm.end : 0) + 240); brCamTurn(B, dt); if (!(idle && now - restAt < 100 && restRs === rsGen)) { restAt = now; restRs = rsGen; brLerp(B, (paused || (B.mgr && !brMapLive(B))) && !RN ? 1 : acc / TICK); try { brRender(B); } finally { brUnlerp(B); if (brLoadEl && brLoadEl.old !== B) { brLoadEl.remove(); brLoadEl = null; } } } brCursor(B); /* (paused, the island is drawn 10 times a second, not 60: since 1.83.0, as in Battle; since 1.102.0 also 4 s after the match is decided, as Battle's result card) */ // (the new match's first frame: PLAY AGAIN's old match draws on till then)
 }
