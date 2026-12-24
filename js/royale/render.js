@@ -199,7 +199,7 @@ function brRender(B) {
   }
   if (VR && VR.gy && VR.gy.st !== 'shut') gyWords(B, VR.gy, lab); if (B.badge) { lab(me.x, me.y, me.x, me.y - 84); gyPop(B); } if (B.rvW) rvWords(B, lab);
   if (turned && B.self && B.self.alive && !B.self.room && !B.self.sky && B.map.rooms) { const s0 = B.self, RS = B.map.rooms; // the camera is turned, so a building can stand in front of its own door: mark each doorway near you, with an arrow the way in
-    for (let i = 0; i < RS.length; i++) { const R = RS[i]; if (R.dead || (R.dx - s0.x) * (R.dx - s0.x) + (R.dy - s0.y) * (R.dy - s0.y) > 150 * 150) continue;
+    for (let i = 0; i < RS.length; i++) { const R = cvDoor(RS[i], s0.x, s0.y); if (R.dead || (R.dx - s0.x) * (R.dx - s0.x) + (R.dy - s0.y) * (R.dy - s0.y) > 150 * 150) continue;
       const qx = R.dx, qy = R.dy + 5, bob = RMQ.matches ? 0 : Math.sin(B.t / 9) * 1.5, ux = sn, uy = -cs, vx = -uy, vy = ux; up(qx, qy);
       ctx.beginPath(); ctx.arc(qx, qy, 8, 0, 6.2832); ctx.fillStyle = 'rgba(14,20,40,.8)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffd23f'; ctx.stroke();
       const tx = qx + ux * (4 + bob), ty = qy + uy * (4 + bob), bx = qx - ux * (2 - bob), by = qy - uy * (2 - bob);

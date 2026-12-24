@@ -106,7 +106,22 @@ A card under your party shows one goal: the thing that would help you most just 
 
 The town goes there when the land allows it. Three item balls lie round each landmark, one of them of the best kind. Lava cannot be walked on, though shots and fliers cross it. Snow and ice are only ground: nobody slides, and nobody freezes. Every footprint in the snow stays for 45 seconds, in ash and mud for 25, whoever made it. The region's name is on the big map and comes up as you walk in.
 
-**Landmarks** are named after Kanto places by what is round them: ruins in the rocks (Mt. Moon, Rock Tunnel), docks on the shore (S.S. Anne Dock, Bill's Cottage), camps in the woods (Viridian Forest, Safari Zone) and halls in the open (Fighting Dojo, Silph Co.). Each has better item balls, and most have a building to enter.
+**Landmarks** are named after Kanto places by what is round them: ruins in the rocks (Mt. Moon, Rock Tunnel, Victory Road, Cerulean Cave), docks on the shore (S.S. Anne Dock, Bill's Cottage), camps in the woods (Viridian Forest, Safari Zone) and halls in the open (Fighting Dojo, Silph Co.). Each has better item balls, and most have a building to enter.
+
+**Caves** (since 2.20.0, `caves.js`). Mt. Moon, Rock Tunnel, Victory Road and Cerulean Cave are places to walk into. A cave has two mouths 50 to 125 cells apart, a great hall in the middle, four smaller halls and four side chambers, joined by winding passages; its shape comes from the match number. It lies past the island's east edge, where the rooms are, so nothing outside reaches in.
+
+| | Looks | Who lives there | The treasure |
+|---|---|---|---|
+| **Mt. Moon** | blue rock, moonstones, moonlight on the treasure | Zubat, Geodude, Clefairy, Paras, fossils | a Moon Stone, 2 Rare Candies, 2 Ultra Balls |
+| **Rock Tunnel** | a mine: rails, carts, ore | Machop, Onix, Cubone, Aron, Tinkatink | a Thunder Stone, a Max Revive, 4 Great Balls |
+| **Victory Road** | old paving and pillars | Larvitar, Gible, Axew, Deino, Bagon, Beldum | 3 Rare Candies, a Max Revive, a Key Stone |
+| **Cerulean Cave** | pools and crystals | Dratini, Slowpoke, Gastly, Goomy, Lapras, Porygon | 4 Ultra Balls, a Full Restore, 2 Rare Candies |
+
+- *Light.* In the dark you see somebody within 150 px, as in long grass, and whoever has just struck. In the light you see them as far as the screen shows. Light comes from a Fire or Electric Pokémon that is out (216 px round it; a wild one's reaches 96), from lamps (150 px) and from daylight at the mouths. The same rule holds for you, the rivals and wild Pokémon that would attack, and it is the same on every machine: how bright the picture is has no part in it.
+- *Lamps* come on when a Fire or Electric Pokémon passes within 74 px, and stay on for the rest of the match.
+- *Wild Pokémon.* Up to nine and the one that keeps the treasure. On Victory Road and in Cerulean Cave they are two levels higher than outside. New ones come in where nobody is looking.
+- *The storm.* Every spot in a cave stands for a spot on the line between its two mouths. The storm hurts where that spot lies outside the circle, so it moves through the cave from one end to the other.
+- *Rivals* turn half as far again out of their way for an item ball in a cave as for one outside. Inside they fight what they can see, take what lies there, stay about a minute, and leave by the mouth that suits the next circle, or away from whoever is after them.
 
 **Buildings.** Up to 89 on an island, and every one can be entered: walk up into the door, and down through the doorway to leave. Each holds an item ball. A Pokémon Center has a heal mat. Fights stay inside a room, the storm reaches you indoors by where the door is, and wild Pokémon give up a chase when you go in. The camera frames the room.
 
@@ -118,7 +133,7 @@ The town goes there when the land allows it. Three item balls lie round each lan
 
 ## Wild Pokémon
 
-About 190 roam the island once it has filled up, in the long grass, woods, rocks, shore, open water and the four regions, some in packs, none right beside a trainer.
+About 190 roam the island once it has filled up, in the long grass, woods, rocks, shore, open water, the four regions and the caves, some in packs, none right beside a trainer.
 
 **The mix.** 483 kinds from nine generations live on the islands: the first 151 (but Ditto and Mew) and 334 newer ones, chosen line by line because they grow into something worth having. Each island has its own mix, drawn from the match's number (`brMixOf`): about half the lines, and at least a third of what usually lives in each habitat. So the grass of one match is full of Shinx and Mareep, and of the next one of Fletchling and Rockruff. Where a line parts, as Poliwhirl's or Kirlia's does, a wild one may have gone any of the ways. A wild Eevee from about Lv 24 has evolved into one of its eight.
 
@@ -428,6 +443,8 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 **Weight.** Trainers and Pokémon squash and stretch as they start, stop, land and are hit, cast their own shadow in the stacked view, leave prints on sand, snow, ash and mud and kick up what they walk on. A strong hit holds the picture for a few hundredths of a second and kicks the camera along the blow; in an online match only the camera moves, because the match cannot wait.
 
 **The regions** each have a light and an air of their own (`regionfx.js`). What falls or rises belongs to a spot on the island, so the snow stops where the snow on the ground does, and rain turns to thick snow there. Over the sand, rows of the ground are laid down again a pixel to one side, in waves that climb: that is the heat. A pine that is hit sheds its snow and stands bare for about a minute. Lava breathes, swells and pops, lights what is round it at dusk, and the volcano's smoke leans with the wind. All of it is for the eye: nothing here slows, hurts or hides anyone. With less motion there is no shimmer and no tumbleweed, and the rest goes slowly; on a device that can't keep up most of it goes.
+
+**The caves** are drawn dark (`cavefx.js`). Everything that shines throws its light on a layer of its own, a quarter of the screen's pixels in size; light stops at the rock, which is found with 144 rays, and climbs the faces behind. That layer is multiplied over the finished picture, so rock keeps its own colours. Fire is warm and flickers, electricity is cold, and each shot lights the walls in the colour of its type. Two points of light in the dark are the eyes of a wild Pokémon that you can't make out yet. With less motion nothing flickers, and there is no dust in the light and no dripping water.
 
 **The time of day** follows the storm: morning before the first circle, dusk by the last. At dusk street lamps and doorways glow and fireflies come out. Sparrows and butterflies keep out of everyone's way, chimneys smoke, and trees shake and lose leaves when something hits beside them. None of these can be hit or give anyone away.
 

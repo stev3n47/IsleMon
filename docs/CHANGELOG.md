@@ -2,6 +2,22 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.20.0: caves you can walk into
+
+- **Four caves to explore:** Mt. Moon, Rock Tunnel, Victory Road and Cerulean Cave. Until now the first two were only names on the map. Each is a real place under the ground now, with halls, side chambers and winding passages, new in every match.
+- **Every cave has two mouths,** far apart on the island. Go in at one and come out at the other, or slip away from somebody who follows you in.
+- **It is dark in there.** You make out what is right beside you, and past that only eyes that glint. A Fire or Electric Pokémon at your side lights up the rock around it, and shots light it for a moment.
+- **Old lamps** stand where the ways meet. Bring a Fire or Electric Pokémon near one and it comes on, and stays on for everybody.
+- **The dark hides people too.** Without a light nobody sees you until they are close. With one you see far, and everybody sees you.
+- **Pokémon you rarely meet outside:** Clefairy and fossils in Mt. Moon, Cubone, Aron and Tinkatink in Rock Tunnel, young dragons on Victory Road, Dratini and Lapras by the pools of Cerulean Cave.
+- **A treasure in the great hall** of each, and a strong Pokémon that keeps it. Good item balls lie in the side chambers.
+- **Each looks its own way:** moonlight through the roof and glowing moonstones, a mine with rails and carts, old paving and pillars, still water between crystals. Water drips, dust floats in the light, and bats take off when you come too near.
+- **The storm comes in from the side of the mouth it has reached,** so the other way out may still be safe.
+- The small map shows the cave while you are in it, and fills in as you see more. The big map shows every mouth.
+- The rivals know the caves as well: they go in for the item balls, look about, and leave by either end.
+- A new goal sends you after the treasure when you are strong enough for it.
+- A match number from an earlier version gives another island now. Everyone in a room needs this version.
+
 ## 2.19.0: four regions
 
 - **The island has four regions now,** in a new place every match. Together they cover nearly half of the land. Before, more than four fifths of it was green grass and woods.

@@ -28,9 +28,9 @@ addEventListener('error', function (e) {
   if (document.body) say(); else addEventListener('DOMContentLoaded', say);
 }, true);
 </script>
-<link rel="stylesheet" href="css/core.css?v=2.19.0">
-<link rel="stylesheet" href="css/royale.css?v=2.19.0">
-<link rel="stylesheet" href="css/page.css?v=2.19.0">
+<link rel="stylesheet" href="css/core.css?v=2.20.0">
+<link rel="stylesheet" href="css/royale.css?v=2.20.0">
+<link rel="stylesheet" href="css/page.css?v=2.20.0">
 </head>
 <body class="boot">
 <main id="menu" aria-busy="true">
@@ -118,6 +118,7 @@ addEventListener('error', function (e) {
   <section id="h-catch"><h3>Catching and growing</h3>
     <p>Wild Pokémon live in the grass, the woods, on rocks, along the shore and in the sea, and keep pace with the trainers' levels. The colour of the level says how one behaves: red with ▲ attacks your Pokémon on sight, green only fights back, blue with » runs off. Some are asleep.</p>
     <p><b>Four regions.</b> Every island has a snowy Mt. Silver, a Desert Resort, a volcano, Mt. Ember, and a Great Marsh, each with Pokémon of its own: Ice types live in the snow, Fire types round the lava. The big map shows where they are. Three good item balls lie at the landmark in the middle of each. Footprints stay in the snow for a while, so you can follow somebody, and they can follow you.</p>
+    <p><b>Caves.</b> Mt. Moon, Rock Tunnel, Victory Road and Cerulean Cave can be entered: the big map shows their mouths, two for each cave. It is dark inside. A Fire or Electric Pokémon at your side lights the way, and turns on the old lamps it passes. Without a light you are hard to see, too. A treasure lies in the great hall, with a strong Pokémon beside it, and good item balls lie in the side chambers.</p>
     <p>Weaken one, then throw a Poké Ball. It is easier when the Pokémon has not noticed you, so sneak up from behind. You have up to 3 with you, and 3 more wait in your pen.</p>
     <p><b>Levels.</b> Pokémon learn moves and evolve as they level up. The card in the corner says what comes next. They earn more experience while they are below the other trainers' level. When a fifth move comes along, or you find a TM, a card asks which move to forget.</p>
     <p><b>Your Pokédex.</b> There are 483 kinds from nine regions, and each island has its own mix of about half of them. Every kind you catch, start with or evolve stays in it from match to match. NEW beside the chance to catch one means that you haven't had that kind yet. A match with changed rules adds nothing.</p>
@@ -246,7 +247,7 @@ addEventListener('error', function (e) {
 // ===== THE PAGE =====
 // The version shown in Settings. "node tools/release.js 2.1.0" sets it with every release, with its date and the ?v= of every file
 // below. Settings fetches the live page and compares, so a player can see whether the copy they are playing is the newest one.
-const VERSION = '2.19.0', VDATE = '24 December 2026';
+const VERSION = '2.20.0', VDATE = '24 December 2026';
 const SITE = { id: 'im', name: 'IsleMon', save: 'islemon-v1', cache: 'islemon-assets-v1', room: 'islemon-v1-' }; // this page's own names: what it keeps in the browser, and its rooms, go by them, so another game at the same address stays out of its way
 // The Royale first lived beside another game on one page, at this same address. Whoever played it there keeps their record, shiny
 // collection, name and settings: they are copied once, the first time this page opens. That page's own save is left as it is.
@@ -257,77 +258,77 @@ try {
 } catch (e) { }
 </script>
 <!-- core: the shared code -->
-<script src="js/core/base.js?v=2.19.0"></script>
-<script src="js/core/data.js?v=2.19.0"></script>
-<script src="js/core/mega.js?v=2.19.0"></script>
-<script src="js/core/assets.js?v=2.19.0"></script>
-<script src="js/core/sprites.js?v=2.19.0"></script>
-<script src="js/core/save.js?v=2.19.0"></script>
-<script src="js/core/ui.js?v=2.19.0"></script>
-<script src="js/core/sound.js?v=2.19.0"></script>
-<script src="js/core/screen.js?v=2.19.0"></script>
-<script src="js/core/fx.js?v=2.19.0"></script>
-<script src="js/core/pixelfx.js?v=2.19.0"></script>
-<script src="js/core/efk.js?v=2.19.0"></script>
-<script src="js/core/movefx.js?v=2.19.0"></script>
-<script src="js/core/net.js?v=2.19.0"></script>
-<script src="js/core/input.js?v=2.19.0"></script>
+<script src="js/core/base.js?v=2.20.0"></script>
+<script src="js/core/data.js?v=2.20.0"></script>
+<script src="js/core/mega.js?v=2.20.0"></script>
+<script src="js/core/assets.js?v=2.20.0"></script>
+<script src="js/core/sprites.js?v=2.20.0"></script>
+<script src="js/core/save.js?v=2.20.0"></script>
+<script src="js/core/ui.js?v=2.20.0"></script>
+<script src="js/core/sound.js?v=2.20.0"></script>
+<script src="js/core/screen.js?v=2.20.0"></script>
+<script src="js/core/fx.js?v=2.20.0"></script>
+<script src="js/core/pixelfx.js?v=2.20.0"></script>
+<script src="js/core/efk.js?v=2.20.0"></script>
+<script src="js/core/movefx.js?v=2.20.0"></script>
+<script src="js/core/net.js?v=2.20.0"></script>
+<script src="js/core/input.js?v=2.20.0"></script>
 <!-- the Royale -->
-<script src="js/royale/rules.js?v=2.19.0"></script>
-<script src="js/royale/trainers.js?v=2.19.0"></script>
-<script src="js/royale/regions.js?v=2.19.0"></script>
-<script src="js/royale/island.js?v=2.19.0"></script>
-<script src="js/royale/ground.js?v=2.19.0"></script>
-<script src="js/royale/places.js?v=2.19.0"></script>
-<script src="js/royale/caves.js?v=2.19.0"></script>
-<script src="js/royale/sea.js?v=2.19.0"></script>
-<script src="js/royale/props.js?v=2.19.0"></script>
-<script src="js/royale/pixel.js?v=2.19.0"></script>
-<script src="js/royale/meadow.js?v=2.19.0"></script>
-<script src="js/royale/feel.js?v=2.19.0"></script>
-<script src="js/royale/light.js?v=2.19.0"></script>
-<script src="js/royale/combat.js?v=2.19.0"></script>
-<script src="js/royale/moves.js?v=2.19.0"></script>
-<script src="js/royale/items.js?v=2.19.0"></script>
-<script src="js/royale/rides.js?v=2.19.0"></script>
-<script src="js/royale/growth.js?v=2.19.0"></script>
-<script src="js/royale/story.js?v=2.19.0"></script>
-<script src="js/royale/ladder.js?v=2.19.0"></script>
-<script src="js/royale/plan.js?v=2.19.0"></script>
-<script src="js/royale/mega.js?v=2.19.0"></script>
-<script src="js/royale/raid.js?v=2.19.0"></script>
-<script src="js/royale/weather.js?v=2.19.0"></script>
-<script src="js/royale/rain.js?v=2.19.0"></script>
-<script src="js/royale/regionfx.js?v=2.19.0"></script>
-<script src="js/royale/cavefx.js?v=2.19.0"></script>
-<script src="js/royale/score.js?v=2.19.0"></script>
-<script src="js/royale/party.js?v=2.19.0"></script>
-<script src="js/royale/catching.js?v=2.19.0"></script>
-<script src="js/royale/wilds.js?v=2.19.0"></script>
-<script src="js/royale/life.js?v=2.19.0"></script>
-<script src="js/royale/loot.js?v=2.19.0"></script>
-<script src="js/royale/goals.js?v=2.19.0"></script>
-<script src="js/royale/gyms.js?v=2.19.0"></script>
-<script src="js/royale/fame.js?v=2.19.0"></script>
-<script src="js/royale/rival.js?v=2.19.0"></script>
-<script src="js/royale/bots.js?v=2.19.0"></script>
-<script src="js/royale/team.js?v=2.19.0"></script>
-<script src="js/royale/match.js?v=2.19.0"></script>
-<script src="js/royale/online.js?v=2.19.0"></script>
-<script src="js/royale/hud.js?v=2.19.0"></script>
-<script src="js/royale/draw.js?v=2.19.0"></script>
-<script src="js/royale/pokemon.js?v=2.19.0"></script>
-<script src="js/royale/bag.js?v=2.19.0"></script>
-<script src="js/royale/map.js?v=2.19.0"></script>
-<script src="js/royale/stacked.js?v=2.19.0"></script>
-<script src="js/royale/regionkit.js?v=2.19.0"></script>
-<script src="js/royale/cavekit.js?v=2.19.0"></script>
-<script src="js/royale/render.js?v=2.19.0"></script>
-<script src="js/royale/who.js?v=2.19.0"></script>
-<script src="js/royale/room.js?v=2.19.0"></script>
-<script src="js/royale/lobby.js?v=2.19.0"></script>
-<script src="js/royale/game.js?v=2.19.0"></script>
+<script src="js/royale/rules.js?v=2.20.0"></script>
+<script src="js/royale/trainers.js?v=2.20.0"></script>
+<script src="js/royale/regions.js?v=2.20.0"></script>
+<script src="js/royale/island.js?v=2.20.0"></script>
+<script src="js/royale/ground.js?v=2.20.0"></script>
+<script src="js/royale/places.js?v=2.20.0"></script>
+<script src="js/royale/caves.js?v=2.20.0"></script>
+<script src="js/royale/sea.js?v=2.20.0"></script>
+<script src="js/royale/props.js?v=2.20.0"></script>
+<script src="js/royale/pixel.js?v=2.20.0"></script>
+<script src="js/royale/meadow.js?v=2.20.0"></script>
+<script src="js/royale/feel.js?v=2.20.0"></script>
+<script src="js/royale/light.js?v=2.20.0"></script>
+<script src="js/royale/combat.js?v=2.20.0"></script>
+<script src="js/royale/moves.js?v=2.20.0"></script>
+<script src="js/royale/items.js?v=2.20.0"></script>
+<script src="js/royale/rides.js?v=2.20.0"></script>
+<script src="js/royale/growth.js?v=2.20.0"></script>
+<script src="js/royale/story.js?v=2.20.0"></script>
+<script src="js/royale/ladder.js?v=2.20.0"></script>
+<script src="js/royale/plan.js?v=2.20.0"></script>
+<script src="js/royale/mega.js?v=2.20.0"></script>
+<script src="js/royale/raid.js?v=2.20.0"></script>
+<script src="js/royale/weather.js?v=2.20.0"></script>
+<script src="js/royale/rain.js?v=2.20.0"></script>
+<script src="js/royale/regionfx.js?v=2.20.0"></script>
+<script src="js/royale/cavefx.js?v=2.20.0"></script>
+<script src="js/royale/score.js?v=2.20.0"></script>
+<script src="js/royale/party.js?v=2.20.0"></script>
+<script src="js/royale/catching.js?v=2.20.0"></script>
+<script src="js/royale/wilds.js?v=2.20.0"></script>
+<script src="js/royale/life.js?v=2.20.0"></script>
+<script src="js/royale/loot.js?v=2.20.0"></script>
+<script src="js/royale/goals.js?v=2.20.0"></script>
+<script src="js/royale/gyms.js?v=2.20.0"></script>
+<script src="js/royale/fame.js?v=2.20.0"></script>
+<script src="js/royale/rival.js?v=2.20.0"></script>
+<script src="js/royale/bots.js?v=2.20.0"></script>
+<script src="js/royale/team.js?v=2.20.0"></script>
+<script src="js/royale/match.js?v=2.20.0"></script>
+<script src="js/royale/online.js?v=2.20.0"></script>
+<script src="js/royale/hud.js?v=2.20.0"></script>
+<script src="js/royale/draw.js?v=2.20.0"></script>
+<script src="js/royale/pokemon.js?v=2.20.0"></script>
+<script src="js/royale/bag.js?v=2.20.0"></script>
+<script src="js/royale/map.js?v=2.20.0"></script>
+<script src="js/royale/stacked.js?v=2.20.0"></script>
+<script src="js/royale/regionkit.js?v=2.20.0"></script>
+<script src="js/royale/cavekit.js?v=2.20.0"></script>
+<script src="js/royale/render.js?v=2.20.0"></script>
+<script src="js/royale/who.js?v=2.20.0"></script>
+<script src="js/royale/room.js?v=2.20.0"></script>
+<script src="js/royale/lobby.js?v=2.20.0"></script>
+<script src="js/royale/game.js?v=2.20.0"></script>
 <!-- this page -->
-<script src="js/page.js?v=2.19.0"></script>
+<script src="js/page.js?v=2.20.0"></script>
 </body>
 </html>
