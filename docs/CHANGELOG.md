@@ -14,6 +14,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 - **Online** everyone sees the same shadows, your line and your float. Two who cast at the same shadow don't both get it: it goes to whoever was first.
 - **A new goal** sends you to a shadow near you while your team is still small.
 - Two new abilities come with them: Mega Launcher (Clawitzer, Clauncher) and Zero to Hero (Palafin comes back stronger once you have called it back).
+- Fixed: online, a guest far from a cave could see a lamp burning in there that nobody had lit. Now only the host lights them.
 
 ## 2.22.0: abilities
 
