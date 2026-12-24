@@ -9,12 +9,13 @@ const BGM_HOLD = 780, BGM_MIN = 240, BGM_RANK = { calm: 0, drop: 1, fight: 2, ra
 const BGM_REST = 2100; // the calm track plays through once and then leaves 35 s to the island itself
 function bgmScene(B) { // what is going on, for whoever you are looking at
   const s = !B.self.alive && B.spec && B.spec.alive ? B.spec : B.self, G = s.room && s.room.gy, R = B.raid; if (s.sky) return 'drop';
+  if (s === B.self && rkHot(B)) return 'gym'; // (since 2.29.0) Team Rocket
   if (G && s === B.self && s.alive && (G.st === 'talk' || G.st === 'send' || G.st === 'fight')) return 'gym';
   if (B.zone.state !== 'off' && B.zone.phase >= B.zone.maxPhase) return 'last'; let n = 0; for (let i = 0; i < B.tr.length; i++) if (B.tr[i].alive) n++; if (n <= (B.rule.team ? 4 : 3) && B.tr.length > 6) return 'last';
   if (R && R.alive && !s.room && R.foe && Math.hypot(R.x - s.x, R.y - s.y) < 620) return 'raid';
   return s.pvpT !== undefined && B.t - s.pvpT < BGM_HOLD ? 'fight' : 'calm'; }
 function bgmTrack(B, sc) { const hard = ldHard(brRuleV(B.rule, 'diff')), n = BGM.n % 2; // (a hard match has the graver ones)
-  return sc === 'calm' ? 'town' : sc === 'last' ? 'final' : sc === 'gym' ? (hard ? 'final' : 'decisive' + (1 + B.self.room.gy.i % 2)) : sc === 'raid' ? 'decisive' + (2 - n) : (hard ? 'decisive' : 'battle') + (1 + n); }
+  return sc === 'calm' ? 'town' : sc === 'last' ? 'final' : sc === 'gym' ? (hard ? 'final' : 'decisive' + (1 + (B.self.room && B.self.room.gy ? B.self.room.gy.i : 1) % 2)) : sc === 'raid' ? 'decisive' + (2 - n) : (hard ? 'decisive' : 'battle') + (1 + n); }
 function bgmLen(k) { const T = MUS[k]; return (T.ls + T.ll) / 44100 * 60; } // once through, in ticks
 function bgmGo(B, k) { // over to track k ('': silence). It is fetched and unpacked first, while the old one still plays: so there is no hole between them
   if (BGM.want === k) return; BGM.want = k; if (!k || !AC || !st.mus) { music(k); return; }

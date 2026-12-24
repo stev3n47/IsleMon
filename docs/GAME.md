@@ -72,6 +72,7 @@ A card under your party shows one goal: the thing that would help you most just 
 | **Fish up a Pokémon** (since 2.23.0) | early on, with room in your team and a ball to throw, when a shadow swims off a shore near you |
 | **Stock up at a Poké Mart** (since 2.27.0) | you have money, a Mart that is open is near and safe to walk to, and it has what you lack: balls, a Revive, a stone that evolves one of yours, medicine, a Rare Candy |
 | **Shake a berry tree** (since 2.28.0) | what is out is hurt, you carry nothing for it, and a ripe tree of the right kind is near |
+| **Throw Team Rocket out** (since 2.29.0) | they are here, the way is safe, you have two healthy Pokémon, and their boss is no more than three levels above you |
 | **Beat a rival** | one close by that you are clearly stronger than: by level, number of Pokémon and how hurt it is. The later in the match, the bolder. With three left, whoever is there |
 | **Keep away** from a rival or the raid | a rival near you is four levels or more above you; the raid is right beside you and you can't win it yet |
 | **Be first in the middle** | late in the match |
@@ -415,6 +416,18 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 - **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. A match with changed rules gives none.
 - **Rivals** of the better kinds take one on when they pass near with two healthy Pokémon at about its level. In four matches they won four Gyms in the first three minutes.
 
+## Team Rocket
+
+Once a match, in the full and the fifteen-minute one, Team Rocket takes a place over (since 2.29.0, `rocket.js`, drawn by `rocketkit.js`): 6¼ minutes in, 3½ in the shorter match, while there is still time to get there. It is a hall that has no Leader (Silph Co., the Power Plant, the Pokémon Lab) or a cave, inside the circles that are yet to come. Everybody hears of it, and a black R marks it on both maps.
+
+- **Who is there.** Two lookouts outside, with one Pokémon each, two grunts inside with two, and the boss at the back with three: Jessie and James, Archer or Ariana. Beside the boss stands a cage with a rare Pokémon they have stolen: Lapras, Snorlax, Aerodactyl, Dratini, Larvitar, Porygon, Axew, Deino, Goomy, Dreepy, Gible or Bagon, four levels above the middle trainer and evolved as far as that goes.
+- **They fight when they see you:** within 146 px outside and 112 inside, half of that when you sneak. Run, and after four seconds they call theirs back; whoever they have lost stays lost. The boss only fights once the grunts in the hall are beaten: walk past them, and the boss calls them all at once.
+- **Their Pokémon** are at the level of the middle trainer, the lookouts' one below, the boss's two above and the last one four. They keep near their post, cannot be caught, and never hurt a trainer. At a third of its health the boss's last one gets a Super Potion, once.
+- **How hard they hit** was set with a stand-in player who has three Pokémon at the middle level (`tools/humanbots/rocket.js`): one grunt is beaten every time, a boss between six and eight times in ten, all of them in one go nearly six in ten. You can leave in between and heal.
+- **What it brings.** ₽45 a level for each grunt and ₽130 for the boss, for everyone who did at least a tenth of the damage. The boss drops two Rare Candies, a Max Revive, two Hyper Potions, three Ultra Balls and a TM, kept 15 seconds for whoever did the most. And the Pokémon from the cage goes with them. With party and pen full, the lowest one of the pen goes free to make room.
+- **Rivals** want it too: three at a time at most, good ones with two healthy Pokémon who are near enough. They set out 50 seconds after the news, so you can be there first.
+- **When the storm reaches the place** they are gone, and the stolen Pokémon with them.
+
 ## Rivals
 
 23 computer trainers, in four ranks: Rookie, Ace, Veteran and Leader. Each rank has its own aim, dodging and reaction time. Your step on the ladder, or the difficulty you chose, sets the mix:
@@ -518,6 +531,8 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 **The regions** each have a light and an air of their own (`regionfx.js`). What falls or rises belongs to a spot on the island, so the snow stops where the snow on the ground does, and rain turns to thick snow there. Over the sand, rows of the ground are laid down again a pixel to one side, in waves that climb: that is the heat. A pine that is hit sheds its snow and stands bare for about a minute. Lava breathes, swells and pops, lights what is round it at dusk, and the volcano's smoke leans with the wind. All of it is for the eye: nothing here slows, hurts or hides anyone. With less motion there is no shimmer and no tumbleweed, and the rest goes slowly; on a device that can't keep up most of it goes.
 
 **Berry trees** (`berrykit.js`) are built like the other trees, a voxel at a time, with every fruit rounded by itself, in three stages: bare, green, ripe. One that is shaken leans over and swings back, drops leaves, and its berries bounce where they land. Whoever shakes it throws themselves against the trunk.
+
+**Team Rocket** (`rocketkit.js`). Their flags are hoisted on both sides of the door and wave there, a red light goes round in the hall with their R on its floor, and crates stand about. The cage is drawn bar by bar, with the Pokémon moving behind them; now and then it rattles at the bars. A beaten boss braces for it and flies off out of the picture, down to a twinkle, the cage bursts, and the Pokémon hops over to whoever freed it. With less motion asked for in the system, they fade out instead.
 
 **Fishing** (`fishkit.js`). A shadow is drawn texel by texel in 16 headings with four beats of the tail, under the waves (`fiUnder`), so the swell goes over it. Small and middling ones leap once every 43 seconds and show their real picture. The rod bends with the pull (`fiLean`), the line hangs slack or stands taut, and the float dips, bobs and is dragged about; every pull and every leap pushes the water itself (`wvPush`). The ring closes round the float exactly in the time you have.
 

@@ -77,7 +77,7 @@ function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the
   return null;
 }
 function brWildTick(B, w) { // a wild Pokemon: dozes, ambles round its patch, and fights back (the aggressive ones start it)
-  const P = w.poke, M = B.map; if (w.gym) { gyTick(B, w); return; }
+  const P = w.poke, M = B.map; if (w.gym) { (w.gym.rk ? rkTick : gyTick)(B, w); return; }
   if (w.cap) { brCapTick(B, w); return; }
   if (w.fish && fiWild(B, w)) return; // (since 2.23.0) fresh out of the water
   if (w.bt && beWild(B, w)) return; // (since 2.28.0) jumping down from a berry tree
@@ -144,7 +144,7 @@ function brWildFlee(B, w, t) { // a shy wild Pokemon runs from trainer t; Abra a
 }
 function brWildDownFx(B, w) { const D = w.poke; feelOut(B, D, !!w.raid); if (brNear(B, D.x, D.y)) { cry(brVo(D), 0.8, w.raid ? 0.35 : 0.16); burstParts(D.m.ty[0], D.x, D.y - 14, w.raid ? 30 : 10); sfx('ko'); pfxPlay('spawn/poof', D.x, D.y + 2); } }
 function brWildDown(B, w, src) { // a wild Pokemon fainted: experience for whoever did it, and the raid's prize
-  if (w.gym) { gyDown(B, w, src); return; }
+  if (w.gym) { (w.gym.rk ? rkDown : gyDown)(B, w, src); return; }
   const D = w.poke; D.hp = 0; D.faintT = 30; D.st = null; D.cast = D.act = null; D.z = 0; D.nap = 0; D.seed = D.grip = null; w.alive = false; w.cap = null;
   brWildDownFx(B, w); w.gone = -2; abOut(B, w, D, src);
   let top = null, tb = 0; if (w.raid && w.dmg) for (const k in w.dmg) { const o = B.tr[k]; if (o && o.alive && w.dmg[k] > tb) { tb = w.dmg[k]; top = o; } } // (since 1.67.0) a raid's prize is for whoever did the most to it: the last hit had taken the double experience, and the Master Ball went to whoever walked over it first

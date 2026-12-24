@@ -2,6 +2,16 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.29.0: Team Rocket
+
+- **They take a place over.** Once a match, about six minutes in (three and a half in the shorter match), Team Rocket seizes a hall or a cave. The news runs across your screen, their flags go up at the door, and a black R marks the spot on the map.
+- **Grunts, and a boss.** Two lookouts stand outside, two grunts inside. They fight as soon as they see you, so sneak past or take them on one at a time. At the back waits Jessie and James, Archer or Ariana. Walk up to them too early, and they call everybody at once.
+- **There is a Pokémon in the cage.** Lapras, Larvitar, Dreepy, Aerodactyl or another rare one, stolen and a few levels ahead of everybody. Beat the boss: off they fly, the cage bursts open, and it comes with you. With party and pen full, the lowest one in your pen makes room.
+- They pay well, too, and leave behind Rare Candies, a Max Revive, Ultra Balls and a TM.
+- **Rivals want it as well,** but you have 50 seconds before the first one sets out. When the storm gets there, Team Rocket and the stolen Pokémon are gone.
+- A new goal takes you there when your team is ready for them. It all works online, together or against each other.
+- On a phone held upright, what Gym Leaders and Team Rocket say is no longer hidden behind your cards.
+
 ## 2.28.0: berries, and shapes for every colour
 
 - **Berry trees.** About forty of them stand on the open ground. Walk up to one and shake it (F, or a tap), roll into it, or hit it with a shot, and its berries drop. Walk over one and your Pokémon eats it on the spot.

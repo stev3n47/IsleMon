@@ -82,8 +82,8 @@ function brPref(P) { // the range a bot likes to fight at, from the moves it has
   return far > close ? 230 : far === close ? 150 : 80;
 }
 function brNear(B, x, y) { if (B.hush) return false; const z = B.zoom / Math.max(1, B.uk || 1), m = B.sa ? Math.max(vw, vh) : 0; return Math.abs(x - B.camX) < (m || vw) / z * 0.6 + 80 && Math.abs(y - B.camY) < (m || vh) / z * 0.6 + 80; } // on screen or nearly: worth effects and sound (as far as the FAR camera sees, so a closer camera doesn't mute fights or drop a lock sooner) With the stacked view's camera turned, the screen's long side can lie along either axis: both get it (since 1.62.0)
-function brSpare(t) { return !!t.wild && !t.raid && !t.gym; } // a wild one is left at 1 HP, so that it can still be caught (not a raid, nor a Gym Leader's)
-function brName(t) { return t.self ? 'You' : t.nick ? t.nick : t.wild ? (t.raid ? '' : t.gym ? t.gym.L.n + '’s ' : 'Wild ') + t.poke.m.name : ((TRAINER[t.dex] && TRAINER[t.dex].name) || 'Rival'); }
+function brSpare(t) { return !!t.wild && !t.raid && !t.gym; } // a wild one is left at 1 HP, so that it can still be caught (not a raid, nor a Gym Leader's or Team Rocket's)
+function brName(t) { return t.self ? 'You' : t.nick ? t.nick : t.wild ? (t.raid ? '' : t.gym ? (t.gym.rk ? rkOwner(t.gym) : t.gym.L.n) + '’s ' : 'Wild ') + t.poke.m.name : ((TRAINER[t.dex] && TRAINER[t.dex].name) || 'Rival'); }
 function brTxt(B, x, y, s, c, big, fy) { // a floating word; one that would land on a word just shown goes above it. fy: the feet of whoever it is about (since 1.62.0, so a turned camera puts it over them, not 50 px off)
   if (B.txt.length >= 70 || !brNear(B, x, y)) return; for (let k = 0; k < 3; k++) { let hit = false; for (let i = 0; i < B.txt.length && !hit; i++) { const e = B.txt[i]; hit = e.life > 30 && Math.abs(e.x - x) < 50 && Math.abs(e.y - y) < 12; } if (!hit) break; y -= 14; }
   B.txt.push({ x: x + (Math.random() - 0.5) * 12, y: y, h: fy === undefined ? 50 : Math.max(0, fy - y), s: s, c: c, big: !!big, life: 48, max: 48 });
