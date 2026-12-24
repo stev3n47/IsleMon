@@ -1,9 +1,9 @@
 'use strict';
 // Royale: throwing a ball, and what happens next.
 // ---- catching ----
-function brCatchUn(t, w) { const P = w.poke; return (!w.foe && !w.fleeT ? 2 : 1) + (P.fx * (t.x - P.x) + P.fy * (t.y - P.y) < 0 ? 1 : 0) + (t.sneak && islTerAt(BR.map, t.x, t.y) === TT.TALL ? 1 : 0); } /* (since 1.110.0) the ambush bonus; a ball thrown at a wild Pokemon keeps the one you had when you threw it, the chance shown: letting go of the stick to watch the ball had cut a 94% catch to 71% */
+function brCatchUn(t, w) { const P = w.poke; if (w.roam) return 1; /* (it is always on its guard) */ return (!w.foe && !w.fleeT ? 2 : 1) + (P.fx * (t.x - P.x) + P.fy * (t.y - P.y) < 0 ? 1 : 0) + (t.sneak && islTerAt(BR.map, t.x, t.y) === TT.TALL ? 1 : 0); } /* (since 1.110.0) the ambush bonus; a ball thrown at a wild Pokemon keeps the one you had when you threw it, the chance shown: letting go of the stick to watch the ball had cut a 94% catch to 71% */
 function brCatchA(t, w, id, un0) { // the Gen 3-4 catch value: 255 is a sure catch
-  if (id === 'master') return 255; const P = w.poke, M = P.mhp, H = Math.max(1, P.hp), rate = w.raid ? 3 : brRate(P.m);
+  if (id === 'master') return 255; const P = w.poke, M = P.mhp, H = Math.max(1, P.hp), rate = w.raid ? 3 : w.roam ? roRate(w) : brRate(P.m);
   const lvm = t.poke ? clamp(1 - (P.lv - t.poke.lv) * 0.03, 0.45, 1.15) : 1, stt = P.nap || (P.st && (P.st.k === 2 || P.st.k === 3)) ? 2.5 : P.st || brGripped(P) ? 1.5 : 1; // (since 1.122.0 one that is held counts as one with a condition)
   const un = un0 || brCatchUn(t, w); // the ambush bonus: unaware x2, +1 behind it, +1 sneaking in the grass
   return Math.min(255, (3 * M - 2 * H) * rate * BR_IT[id][3] / (3 * M) * stt * lvm * un * BR_CATCHX);
@@ -104,11 +104,11 @@ function brCaught(B, w, t) {
   if (RN && !RN.host && !t.alive) { w.cap = null; w.alive = false; return; }
   if (!t || !t.alive || t.wild) { if (RN) rnEmit(['cf', w.wid]); w.cap = null; P.nap = 0; P.hit = 8; w.foe = null; w.awake = true; brTxt(B, P.x, P.y - 48, 'It broke free!', '#ffb060', true, P.y); return; } // the thrower is out: nobody to keep it
   if (brRaidN(B, w) > MGA && (!RN || RN.host)) { brDrop(B, { x: P.x, y: P.y, tier: 2, kind: 'drop', items: { key: 1 }, drop: true, ph: 0, res: t, resT: B.t + 900 }); rnSay(B, P.m.name + ' left a Key Stone behind', '#ffd23f', 260); } // (since 1.127.0; kept for them for 15 s, as a beaten one's prize)
-  if (t.net) { rnCaught(B, w, t); return; } w.gone = -3;
+  if (w.roam) roGot(B, w, t); if (t.net) { rnCaught(B, w, t); return; } w.gone = -3;
   if (t.self) { padRumble(160, 0.4, 0.4); buzz([24, 60, 45]); } // (it is yours: since 2.8.0 you feel it too)
   w.cap = null; w.alive = false; P.faintT = 0; P.hp = 0;
-  const N = brMon(P.dex, P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid) N.mv = brRaidMv(B, P); if (P.shiny) N.shiny = 1; // (since 1.123.0: let go again, it still has its star; since 1.127.0 a raid keeps the moves it fought with)
-  t.caught = (t.caught || 0) + 1; const fresh = t.self && brDexGot(B, N.dex); if (t.self) hwGot(B, N, w.raid); // (even one there is no room for: you did catch it)
+  const N = brMon(P.dex, P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid || w.roam) N.mv = brRaidMv(B, P); if (P.shiny) N.shiny = 1; // (since 1.123.0: let go again, it still has its star; since 1.127.0 a raid keeps the moves it fought with)
+  t.caught = (t.caught || 0) + 1; const fresh = t.self && brDexGot(B, N.dex); if (t.self) hwGot(B, N, w.roam ? 2 : w.raid); // (even one there is no room for: you did catch it)
   let pen = false;
   if (t.party.length < BR_PARTY) t.party.push(N);
   else if (t.self || rnKept(t)) { t.pen = t.pen || []; // you choose who goes: a catch with a full party waits in your pen (and one by the rival who plays on for a player who dropped out)

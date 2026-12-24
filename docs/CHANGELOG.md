@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.30.0: a legend on the run
+
+- **Raikou, Entei or Suicune is somewhere on the island.** Four minutes in (just over two in the shorter match) one of them comes, and it never stays anywhere. You see it race across your screen, and from then on its tracks turn up on the map every 20 seconds: the newest place, and which way it went.
+- **It runs as soon as it notices you,** faster than you can. Sneak up on it, cut it off, slow it down with a paralysing move, or go after it on a ride. After about five seconds flat out it is out of breath, and with nowhere to go it is cornered. Then it stands and fights. That is the time to strike, and to throw.
+- **What you did to it stays.** If it gets away, it is still hurt the next time you find it. It can't be knocked out, so nothing is lost by hitting hard. Caught, it is yours for the match, a few levels ahead of everybody.
+- **Each one moves in its own way.** Raikou crackles and leaves prints that still spark. Entei's prints burn out behind it, and it runs straight over lava. Suicune trails two ribbons of northern light and runs across the water.
+- Rivals leave it to you at first, and only a good one that happens to be close tries its luck. It is gone before the last circles.
+- A new goal tells you where it was last seen and what to do now. Online everyone hunts the same one, together or against each other.
+
 ## 2.29.0: Team Rocket
 
 - **They take a place over.** Once a match, about six minutes in (three and a half in the shorter match), Team Rocket seizes a hall or a cave. The news runs across your screen, their flags go up at the door, and a black R marks the spot on the map.

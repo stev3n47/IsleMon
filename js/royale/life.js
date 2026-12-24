@@ -7,7 +7,7 @@ const LF_PREY = { 16: [10, 13], 21: [10, 13, 19], 396: [10, 13], 661: [10, 13], 
 const LF_DRY = new Set(['fire', 'ghost', 'steel', 'rock', 'ground']), LF_NOFOOD = new Set(['ghost', 'steel', 'poison', 'electric', 'ice', 'dark', 'dragon']), LF_V = [0, 0, 0], LF_LEAP = 46;
 function lfIs(m, S) { return m.ty.some(function (t) { return S.has(TY[t]); }); }
 function lfLine(w) { return w.ln0 === w.dex ? w.lnB : (w.ln0 = w.dex, w.lnB = brBase(w.dex)); } // the first of its line, worked out once
-function lfCalm(w) { const P = w.poke; return w.alive && !w.raid && !w.gym && !w.net && !w.cocoon && !w.foe && !(w.fleeT > 0) && !w.cap && !P.nap && !P.evo && !P.st && !w.free && P.hp >= P.mhp; } // nothing on its mind
+function lfCalm(w) { const P = w.poke; return w.alive && !w.raid && !w.roam && !w.gym && !w.net && !w.cocoon && !w.foe && !(w.fleeT > 0) && !w.cap && !P.nap && !P.evo && !P.st && !w.free && P.hp >= P.mhp; } // nothing on its mind
 function lfWho(B, P, r) { let q = null, bd = r * r; for (let i = 0; i < B.tr.length; i++) { const o = B.tr[i]; if (!o.alive || o.sky || o.room || o.sneak) continue; const d = (o.x - P.x) * (o.x - P.x) + (o.y - P.y) * (o.y - P.y); if (d < bd) { bd = d; q = o; } } return q; } // the nearest trainer it would notice
 function lfWay(M, x0, y0, x1, y1, cut) { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.floor((d - (cut || 0)) / 8); for (let i = 1; i <= n; i++) { const k = i * 8 / d; if (!islFree(M, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k)) return false; } return true; } // nothing in between
 function lfShore(M, P) { // the nearest place to drink: where to stand, and which way the water is

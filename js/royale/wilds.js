@@ -78,6 +78,7 @@ function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the
 }
 function brWildTick(B, w) { // a wild Pokemon: dozes, ambles round its patch, and fights back (the aggressive ones start it)
   const P = w.poke, M = B.map; if (w.gym) { (w.gym.rk ? rkTick : gyTick)(B, w); return; }
+  if (w.roam) { roTick(B, w); return; } // (since 2.30.0) the legendary that runs
   if (w.cap) { brCapTick(B, w); return; }
   if (w.fish && fiWild(B, w)) return; // (since 2.23.0) fresh out of the water
   if (w.bt && beWild(B, w)) return; // (since 2.28.0) jumping down from a berry tree
@@ -127,13 +128,13 @@ function brWildTick(B, w) { // a wild Pokemon: dozes, ambles round its patch, an
 }
 function brGang(B, w, F) { let n = 0; for (let i = 0; i < B.wilds.length; i++) { const o = B.wilds[i]; if (o !== w && o.alive && !o.raid && o.foe === F && (o.poke.cast || o.poke.act || B.t - (o.hitT || -999) < 50)) n++; } return n; } // how many other wild ones are going at F right now
 function brWildRile(B, w, t, T) { // a trainer's Pokemon picked a fight: most fight back; a shy one makes up its mind once whether to stand or run
-  if (w.net || w.gym) return; if (w.foe !== t && (w.group || w.herd)) lfScare(B, w, t); if (w.shy) { if (w.brave === null) w.brave = Math.random() < 0.35; if (!w.brave) { brWildFlee(B, w, t); return; }
+  if (w.net || w.gym) return; if (w.roam) { roHit(B, w, t); return; } if (w.foe !== t && (w.group || w.herd)) lfScare(B, w, t); if (w.shy) { if (w.brave === null) w.brave = Math.random() < 0.35; if (!w.brave) { brWildFlee(B, w, t); return; }
     w.shy = false; if (brNear(B, w.poke.x, w.poke.y)) brTxt(B, w.poke.x, w.poke.y - 44, '!', '#ff7070', true, w.poke.y); }
   w.foe = t; w.foeT = T; w.awake = true; w.fleeT = 0; w.hunt = false; if (w.warnT) { w.warnT = 0; if (!w.poke.act) w.poke.z = 0; } // you started it (or carried on): no warning, no letting you go
 }
 function brFarFrom(P, F, r) { const tp = brTgtPt(F), dx = tp.x - P.x, dy = tp.y + 12 - P.y; return dx * dx + dy * dy > r * r; }
 function brWildFlee(B, w, t) { // a shy wild Pokemon runs from trainer t; Abra and Kadabra teleport (then they're too tired to for a while)
-  if (w.net) return; const P = w.poke; w.foe = null; w.awake = true; P.nap = 0;
+  if (w.net || w.roam) return; const P = w.poke; w.foe = null; w.awake = true; P.nap = 0;
   if (!t || P.hp <= 0 || w.cap || brGripped(P) || (P.st && (P.st.k === 2 || P.st.k === 3))) return; // asleep, frozen or held: it can't
   if (w.tele && w.fleeCd <= 0 && !P.act && !P.cast && !(w.dazeT > B.t)) { /* (since 1.102.0 not while dazed from breaking out of a ball: the time for another throw; they had teleported on the spot) */ const ax = P.x - t.x, ay = P.y - t.y, l = Math.hypot(ax, ay) || 1, Z = B.zone;
     let q = islLand(B.map, Math.random, P.x + ax / l * 210, P.y + ay / l * 210, 80, 40); if (q && !w.room && (q.x - Z.cx) * (q.x - Z.cx) + (q.y - Z.cy) * (q.y - Z.cy) > (Z.r - 60) * (Z.r - 60)) q = null;
@@ -158,7 +159,7 @@ function brWildUpkeep(B) { // every half second: keep the wilds topped up inside
   if (RN && !RN.host) { brWildSweep(B); return; } // (online the host sees to them)
   const Z = B.zone, want = brWildWant(B), lo = Math.min(brWildBand(B)[0], brMedLv(B)) - 3; let n = 0, cull = 2; // (want: about as many to the square mile as on the old, smaller island)
   const PL = []; for (let i = 0; i < B.hum.length; i++) { const o = B.hum[i]; if (!o.alive || o.sky || !o.party) continue; const hb = o.party.reduce(function (a, p) { return Math.max(a, p.lv); }, 0); if (hb) PL.push({ o: o, hb: hb, x: islX(o), y: islY(o), nb: 0, wx: 0 }); } /* (since 1.93.0 indoors too, at the door: inside, the fair fights near you had been cleared away) */ // for each person: their best level, and how many wild ones within 900 px of them are a fair fight for it (3 below to 4 above)
-  for (let i = 0; i < B.wilds.length; i++) { const w = B.wilds[i]; if (!w.alive || (w.room && w.room.cave)) continue; n++; if (w.cap) continue; const P = w.poke;
+  for (let i = 0; i < B.wilds.length; i++) { const w = B.wilds[i]; if (!w.alive || w.roam || (w.room && w.room.cave)) continue; n++; if (w.cap) continue; const P = w.poke;
     if ((P.x - Z.cx) * (P.x - Z.cx) + (P.y - Z.cy) * (P.y - Z.cy) > (Z.r + 30) * (Z.r + 30) && !w.raid) { w.alive = false; P.faintT = 0; P.hp = 0; if (brNear(B, P.x, P.y)) pfxPlay('spawn/poof', P.x, P.y + 2); continue; }
     let mine = false; for (let j = 0; j < PL.length && !w.raid; j++) { const q = PL[j]; if (Math.abs(P.x - q.x) < 1200 && Math.abs(P.y - q.y) < 1200 && P.lv >= q.hb - 3) { mine = true; if (P.lv <= q.hb + 4 && (P.x - q.x) * (P.x - q.x) + (P.y - q.y) * (P.y - q.y) < 900 * 900) { q.nb++; if (wxNow(B) && wxKin(P.m, wxNow(B))) q.wx++; } } }
     if (!w.raid && !w.foe && cull > 0 && P.lv < lo && !mine && !brNearAny(B, P.x, P.y)) { w.alive = false; P.faintT = 0; P.hp = 0; cull--; n--; continue; } // out of sight and long outlevelled: a fresh one spawns in its place

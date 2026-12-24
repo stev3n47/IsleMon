@@ -73,7 +73,7 @@ function brDrawMon(B, t) {
   if (!set) { if (P.hp > 0 && !(P.act && P.act.k === 'burrow')) { ctx.globalAlpha = 0.26; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(P.x, P.y, 9, 3.5, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 0.6; ctx.fillStyle = TCOL[P.m.ty[0]] || '#c5cde4'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 12 - P.z, 9, 11, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; } return; } // (since 1.74.0) its sprite not in yet: a shadow and a pale body stand in, and brRender marks its wind-up, so nothing attacks unseen // on screen: fetch its sprite (and cry) ahead of the rest
   const faintF = P.hp > 0 ? 1 : P.faintT / 30, SA = t.raid ? sgNow(t) : null; if (faintF <= 0 || (SA && SA.hide)) return; // (since 2.9.0 a raid can be up in the sky or under the ground: sgDraw shows where)
   const bur = P.act && P.act.k === 'burrow', near = brNear(B, P.x, P.y);
-  const rd = t.ride && t.alive && t.ride.P === P, lz = t.lk || t.lh ? lfZ(B, t) : 0, sink = !bur && !P.evo && P.z + lz < 3 ? (rd && t.ride.k !== 'land' ? (t.ride.k === 'surf' && islTerAt(B.map, P.x, P.y) <= TT.SHAL ? 7 : 0) : brHovers(P) ? 0 : islSinkPx(B.map, P.x, P.y, Math.min(10, (set.h || 30) * 1.3 * (P.big || 1) * 0.28))) : 0;
+  const rd = t.ride && t.alive && t.ride.P === P, lz = t.lk || t.lh ? lfZ(B, t) : 0, sink = !bur && !P.evo && P.z + lz < 3 ? (rd && t.ride.k !== 'land' ? (t.ride.k === 'surf' && islTerAt(B.map, P.x, P.y) <= TT.SHAL ? 7 : 0) : brHovers(P) || (t.roam && t.dex === 245) ? 0 : islSinkPx(B.map, P.x, P.y, Math.min(10, (set.h || 30) * 1.3 * (P.big || 1) * 0.28))) : 0;
   const sy = sink; // in the water: sunk to the waterline
   if (!sink) { ctx.globalAlpha = 0.3 * faintF * Math.max(0.3, 1 - P.z / 110); pxEll(ctx, P.x, P.y, 9 * (P.big || 1) * Math.max(0.5, 1 - P.z / 160), 3.5 * (P.big || 1), '#121a36'); ctx.globalAlpha = 1; }
   if (P.hp > 0 && near && ((P.cast && P.cast.mv.chg) || P.restT > B.t)) brChgArc(B, P);
@@ -92,12 +92,13 @@ function brDrawMon(B, t) {
   const rw = P.act && P.act.k === 'roll' && P.act.t < P.act.mv.q.t && !RMQ.matches ? (P.row + (B.t >> 1)) % 8 : P.row; const pk = t.pfxK || (t.pfxK = 'b' + (++pfxSeq)), pstk = P.hp > 0 && near ? (P.st ? P.st.k : 0) : 0, pfast = P.hp > 0 && near && P.haste > 0 && P.moving && Math.abs(P.fx) > 0.35 ? Math.sign(P.fx) : 0;
   const FL = rd && t.ride.k === 'fly' ? brFlap(set, P.dex, B.t, P.row) : null, dA = FL ? FL.an : P.an, dT = FL ? FL.tm : tm, dX = P.x + (FL ? FL.x * sc : 0), dY = P.y - P.z - lz + hop + sy + (FL ? (FL.y - set.h * 0.5) * sc : 0); // (since 1.121.0 your own flier beats its wings too)
   const pv = pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'back');
+  if (t.roam && P.hp > 0) roBack(B, t, set, dA, dT, dX, dY, sc);
   ctx.globalAlpha = faintF; if (pv > 0.5) { if (sink) { ctx.save(); ctx.beginPath(); ctx.rect(P.x - 160, P.y - 400, 320, 400); ctx.clip(); } if (FL) pxDraw(ctx, set, dA, dT, rw, dX, dY, sc, wash); else feelDraw(ctx, P, set, dA, dT, rw, dX, dY, sc, wash); if (sink) ctx.restore(); }
   if (sink) { ctx.globalAlpha = faintF; islWaterline(ctx, P.x, P.y + sy - sink, rd ? 17 : clamp((set.h || 30) * sc * 0.3, 6, 18)); }
   if (P.z < 4 && islTerAt(B.map, P.x, P.y) === TT.TALL) mdFront(ctx, P.x, P.y, 26 * Math.max(1, (P.big || 1) * 0.9));
   pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'front'); if (P.shiny && P.hp > 0) brShineFx(B, P, dX, dY - set.h * sc * 0.5); if (P.m.base && P.hp > 0) brMgGlow(B, P, dX, dY, set.h * sc); const pfx = pfxOn();
   if (P.guard > 0 && !SA && !xGuard('xg' + pk, P.dex, P.x, P.y - P.z)) { const a = 0.35 + Math.sin(B.t * 0.4) * 0.12; ctx.globalAlpha = a * 0.5; ctx.fillStyle = '#bfe6fa'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 14 - P.z, 22, 24, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = a + 0.3; ctx.strokeStyle = '#e8f8ff'; ctx.lineWidth = 2; ctx.stroke(); }
-  ctx.globalAlpha = 1; if (t.lh && near) lfDraw(B, t, P.x, dY - set.h * sc * 0.75);
+  if (t.roam && P.hp > 0) roFront(B, t); ctx.globalAlpha = 1; if (t.lh && near) lfDraw(B, t, P.x, dY - set.h * sc * 0.75);
   if (near && P.hp > 0 && P.st && tkN(9) && !pfx) { const k = P.st.k; if (k === 4) emit('fire', P.x, P.y, 14, 1, { spd: 0.4, up: 1, life: 18, s: 4, jx: 14, ty: 9 }); else if (k === 5) emit('magic', P.x, P.y, 12, 1, { spd: 0.4, up: 0.8, life: 22, s: 4, jx: 14, ty: 3 }); else if (k === 1) emit('elec', P.x, P.y, 14, 1, { spd: 0.5, life: 7, jx: 18, jz: 14, s: 3 }); }
   if (near && P.haste > 0 && P.moving && tkN(3) && !pfx) emit('wind', P.x, P.y, 10, 1, { spd: 1, life: 10, jx: 10 });
 }
@@ -168,7 +169,7 @@ function brDrawBalls(B, put) { // balls in flight, spinning, with their shadows
 }
 function brWildHide(B, ents, lk, cs, sn) { // wild Pokemon standing close together: only the one that matters most (locked on, fighting you, about to, hurt, then the nearest) keeps the label under its feet, so the labels never pile up (since 1.61.0)
   const L = [], s = B.self, hide = new Set();
-  for (let i = 0; i < ents.length; i++) { const e = ents[i]; if (e.e !== 2) continue; const t = e.t; if (!t.wild || !t.alive || t.cap || t.raid) continue; const P = t.poke; if (P.hp <= 0) continue;
+  for (let i = 0; i < ents.length; i++) { const e = ents[i]; if (e.e !== 2) continue; const t = e.t; if (!t.wild || !t.alive || t.cap || t.raid || t.roam) continue; const P = t.poke; if (P.hp <= 0) continue;
     const d = s ? Math.hypot(P.x - s.x, P.y - s.y) : 0; L.push({ t: t, x: cs * P.x - sn * P.y, y: sn * P.x + cs * P.y, k: d - (s && s.lock === t ? 4000 : 0) - (t === B.ballTgt ? 3000 : 0) - (s && t.foe === s ? 2000 : 0) - (t.warnT > 0 ? 1000 : 0) - (P.hp < P.mhp ? 500 : 0) - (t.labOn ? 40 : 0) }); } // (x, y: where it lands on the screen, turned or not; labOn: it had the label last frame, so two at about the same distance do not flick; since 1.94.0 the one a ball from your bag goes at comes next after the lock, so its gold ring shows: the label had gone by other rules, so with two side by side the ring was often on neither, and one fighting another trainer no longer comes before it)
   if (L.length < 2) { if (L.length) L[0].t.labOn = true; return hide; }
   L.sort(function (a, b) { return a.k - b.k; }); const W = 36 * lk, H = 27 * lk, kept = [];
@@ -183,7 +184,7 @@ function brWildTag(B, w, L, bare) { // a wild Pokemon's level under its feet; it
     if (w.openT > B.t && P.hp > 0 && !w.downed) sgStars(B, w, P.x, y + 14);
     ctx.fillStyle = 'rgba(16,22,48,.9)'; ctx.fillRect(x - 1, y - 1, W + 2, 8); hpBar(ctx, P, x, y, W, 6, cbHp(f)); if (!w.downed) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + W * 0.3 - 1, y - 3, 2, 12); } // the gold mark: below it, it is down and a ball can catch it (since 1.67.0)
     if (P.conf > 0) { const cx = x + W + 4; ctx.fillStyle = STAT_CNF.c; ctx.fillRect(cx, y - 2, 20, 9); ctx.fillStyle = '#16203a'; ctx.font = '800 7px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(STAT_CNF.n, cx + 10, y + 5); ctx.textAlign = 'left'; } brTagsAt(P, x + W + 4 + (P.conf > 0 ? 22 : 0), y - 2); return; }
-  L(P.x, by); ctx.font = '800 8px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(10,14,30,.85)';
+  if (w.roam) roTag(B, w, L); L(P.x, by); ctx.font = '800 8px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(10,14,30,.85)';
   if (!bare) { const lv = (w.shiny ? '★ ' : '') + (w.agg ? '▲ ' : w.shy ? '» ' : '') + 'Lv ' + P.lv; pxSay(ctx, lv, w.agg ? '#ff7f6e' : w.shy ? '#7fc8ff' : w.shiny ? '#ffd23f' : '#c8f0b0', P.x, by + 7, 1, 8); } // red ▲: attacks on sight; blue »: runs off; ★: shiny, gold unless it has a temper (the marks since 1.60.0, so the colour is not the only sign; a shiny one's too since 1.95.0)
   if (w.warnT > 0) { const k = 1 - w.warnT / BR_WARN, pu = 1 + 0.16 * throb(B.t * 0.55), r = 9 * pu, hy = P.y - 46 * (P.big || 1) - (P.z || 0) - 5 * Math.min(1, k * 5); // about to attack: a red '!' badge for the whole warning
     L(P.x, hy); pxBang(ctx, P.x, hy, r); L(P.x, by); }

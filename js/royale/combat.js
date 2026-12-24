@@ -83,7 +83,7 @@ function brPref(P) { // the range a bot likes to fight at, from the moves it has
 }
 function brNear(B, x, y) { if (B.hush) return false; const z = B.zoom / Math.max(1, B.uk || 1), m = B.sa ? Math.max(vw, vh) : 0; return Math.abs(x - B.camX) < (m || vw) / z * 0.6 + 80 && Math.abs(y - B.camY) < (m || vh) / z * 0.6 + 80; } // on screen or nearly: worth effects and sound (as far as the FAR camera sees, so a closer camera doesn't mute fights or drop a lock sooner) With the stacked view's camera turned, the screen's long side can lie along either axis: both get it (since 1.62.0)
 function brSpare(t) { return !!t.wild && !t.raid && !t.gym; } // a wild one is left at 1 HP, so that it can still be caught (not a raid, nor a Gym Leader's or Team Rocket's)
-function brName(t) { return t.self ? 'You' : t.nick ? t.nick : t.wild ? (t.raid ? '' : t.gym ? (t.gym.rk ? rkOwner(t.gym) : t.gym.L.n) + '’s ' : 'Wild ') + t.poke.m.name : ((TRAINER[t.dex] && TRAINER[t.dex].name) || 'Rival'); }
+function brName(t) { return t.self ? 'You' : t.nick ? t.nick : t.wild ? (t.raid || t.roam ? '' : t.gym ? (t.gym.rk ? rkOwner(t.gym) : t.gym.L.n) + '’s ' : 'Wild ') + t.poke.m.name : ((TRAINER[t.dex] && TRAINER[t.dex].name) || 'Rival'); }
 function brTxt(B, x, y, s, c, big, fy) { // a floating word; one that would land on a word just shown goes above it. fy: the feet of whoever it is about (since 1.62.0, so a turned camera puts it over them, not 50 px off)
   if (B.txt.length >= 70 || !brNear(B, x, y)) return; for (let k = 0; k < 3; k++) { let hit = false; for (let i = 0; i < B.txt.length && !hit; i++) { const e = B.txt[i]; hit = e.life > 30 && Math.abs(e.x - x) < 50 && Math.abs(e.y - y) < 12; } if (!hit) break; y -= 14; }
   B.txt.push({ x: x + (Math.random() - 0.5) * 12, y: y, h: fy === undefined ? 50 : Math.max(0, fy - y), s: s, c: c, big: !!big, life: 48, max: 48 });
@@ -206,7 +206,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     const hp0 = D.hp; D.hp = Math.max(0, D.hp - v); D.hit = 8; D.hurtT = 14; brKnock(tgt, D, A, mv, frac, ax, ay);
     if (!src.wild) { const si = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); if (tgt.wild) { tgt.dmg = tgt.dmg || {}; tgt.dmg[si] = (tgt.dmg[si] || 0) + v; tgt.dmgAll = (tgt.dmgAll || 0) + v; } else { tgt.hurtBy = tgt.hurtBy || {}; tgt.hurtBy[si] = B.t; } } // who has been hitting whom: raid catch-share and kill assists both read this
     brRaidDown(B, tgt);
-    if (brSpare(tgt) && !src.wild && ((D.hp <= 0 && hp0 > 1) || D.holdT > B.t)) { // a wild Pokemon holds on at 1 HP instead of fainting (and for a moment after), so weakening it never costs the catch: hit it again to knock it out
+    if (brSpare(tgt) && !src.wild && ((D.hp <= 0 && (hp0 > 1 || tgt.roam)) || D.holdT > B.t)) { // a wild Pokemon holds on at 1 HP instead of fainting (and for a moment after), so weakening it never costs the catch: hit it again to knock it out
       D.hp = Math.max(1, D.hp); if (!(D.holdT > B.t)) { D.holdT = B.t + BR_HOLD_T; brHoldSay(B, D, src.self); } }
     if (D.hp <= 0 && D.held === 'band' && hp0 > 1 && Math.random() < 0.1) { D.hp = 1; brTxt(B, D.x, D.y - 68, 'HUNG ON!', '#ffd23f', true, D.y); if (tgt.self) B.feed.push({ msg: D.m.name + ' hung on using its Focus Band!', col: '#ffe08a', life: 180, dex: tgt.dex }); } // Focus Band
     if (D.hp <= 0) abHold(B, tgt, D, A, hp0); if (D.st && D.st.k === 2 && D.st.t < BR_STT[2] - 60) D.st = null; // a hit wakes a sleeper

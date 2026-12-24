@@ -73,6 +73,7 @@ A card under your party shows one goal: the thing that would help you most just 
 | **Stock up at a Poké Mart** (since 2.27.0) | you have money, a Mart that is open is near and safe to walk to, and it has what you lack: balls, a Revive, a stone that evolves one of yours, medicine, a Rare Candy |
 | **Shake a berry tree** (since 2.28.0) | what is out is hurt, you carry nothing for it, and a ripe tree of the right kind is near |
 | **Throw Team Rocket out** (since 2.29.0) | they are here, the way is safe, you have two healthy Pokémon, and their boss is no more than three levels above you |
+| **Catch Raikou, Entei or Suicune** (since 2.30.0) | the one that runs is about, you carry three balls or more and two healthy Pokémon, and it is no more than four levels above you. It says where it was last seen and, close by, what to do |
 | **Beat a rival** | one close by that you are clearly stronger than: by level, number of Pokémon and how hurt it is. The later in the match, the bolder. With three left, whoever is there |
 | **Keep away** from a rival or the raid | a rival near you is four levels or more above you; the raid is right beside you and you can't win it yet |
 | **Be first in the middle** | late in the match |
@@ -428,6 +429,18 @@ Once a match, in the full and the fifteen-minute one, Team Rocket takes a place 
 - **Rivals** want it too: three at a time at most, good ones with two healthy Pokémon who are near enough. They set out 50 seconds after the news, so you can be there first.
 - **When the storm reaches the place** they are gone, and the stolen Pokémon with them.
 
+## The legendary that runs
+
+Once a match, in the full and the fifteen-minute one, Raikou, Entei or Suicune runs across the island (since 2.30.0, `roam.js`, drawn by `roamkit.js`): from 4 minutes in, 2¼ in the shorter match, until the last circles. Which one follows from the match's number, and it is never the one that comes as the raid. One in sixty is shiny.
+
+- **Where it is.** Nobody knows. It goes from one end of the circle to the other and only stops for a few seconds at a time. Every 20 seconds its tracks turn up: on both maps a paw marks where it was, with an arrow for the way it went, and the last six are joined by a dotted line. The same prints lie on the ground there. Within 1,000 px you see it itself on the small map.
+- **When it notices you:** within 165 px, 75 when you sneak and 55 in tall grass. Then it looks up for a third of a second and is gone, at 2.9 px a step. You walk at 1.9 and ride at up to 4.
+- **Its breath** is the bar over it. It lasts five and a half seconds flat out, and three and a half when it is paralysed, which slows it as well. Then it stands for four seconds, whether you have caught up or not. If it has nowhere to go while you are close, it is cornered and stands at once. After that it breaks out, with two thirds of its breath back.
+- **While it stands** it fights whoever is nearest, and a ball holds it half as easily again. Balls, holds, sleep and traps work on it as on any wild Pokémon, except that you never take it by surprise.
+- **It keeps pace:** three levels above the middle trainer until someone hurts it, with 2.8 times the HP of its kind. Its wounds stay from one meeting to the next. It is never knocked out: the last HP stays.
+- **How hard it is** was set with a stand-in player on foot with three Pokémon at the middle level and ten Great Balls (`tools/humanbots/roam.js`): alone on the island it takes them two minutes, with nine to fourteen stands and four or five balls, and they get it more than nine times in ten.
+- **Rivals** keep off for a minute and a half. After that a good one goes for it if it comes within 300 px, two at a time at most. In four whole matches none of them caught it.
+
 ## Rivals
 
 23 computer trainers, in four ranks: Rookie, Ace, Veteran and Leader. Each rank has its own aim, dodging and reaction time. Your step on the ladder, or the difficulty you chose, sets the mix:
@@ -533,6 +546,8 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 **Berry trees** (`berrykit.js`) are built like the other trees, a voxel at a time, with every fruit rounded by itself, in three stages: bare, green, ripe. One that is shaken leans over and swings back, drops leaves, and its berries bounce where they land. Whoever shakes it throws themselves against the trunk.
 
 **Team Rocket** (`rocketkit.js`). Their flags are hoisted on both sides of the door and wave there, a red light goes round in the hall with their R on its floor, and crates stand about. The cage is drawn bar by bar, with the Pokémon moving behind them; now and then it rattles at the bars. A beaten boss braces for it and flies off out of the picture, down to a twinkle, the cage bursts, and the Pokémon hops over to whoever freed it. With less motion asked for in the system, they fade out instead.
+
+**The legendary that runs** (`roamkit.js`). The news is a band across the screen that it runs right through: the words come up in its wake, it stops at the far end, looks round and is off. In flight three shadows of itself follow it, the grass parts and trees shake as it passes. Sparks leap from Raikou's coat to the ground. Entei's prints burn and cool from yellow to dark. Suicune's ribbons are drawn along the way it came, and its steps push the water itself (`wvPush`). With less motion asked for, the band only fades in and out, and there are no shadows, ribbons or sparks.
 
 **Fishing** (`fishkit.js`). A shadow is drawn texel by texel in 16 headings with four beats of the tail, under the waves (`fiUnder`), so the swell goes over it. Small and middling ones leap once every 43 seconds and show their real picture. The rod bends with the pull (`fiLean`), the line hangs slack or stands taut, and the float dips, bobs and is dragged about; every pull and every leap pushes the water itself (`wvPush`). The ring closes round the float exactly in the time you have.
 
