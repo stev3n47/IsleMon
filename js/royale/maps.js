@@ -24,9 +24,10 @@
 // And, all optional, what makes a region more itself. What is not there is as on the first island:
 //   gyms     its Leaders, as in GY_LEAD (at: the town's n, or a hall's sign; without k and t, which gyWho adds), pic: their picture in assets/ with its ?v=, laid out like br_leaders.png: 'br_johto.png?v=1'. Badges are kept
 //            in the save by the map (st.br.bm). None: the Leaders of Kanto on tour (gyWho)
-//   start    the three rows its Grass, Fire and Water partners are drawn from: [[152], [155], [158]]
-//   wild     { own: how much of what comes is of its own generation, where three kinds of it or more live (0.5; it is more by itself in Kanto), add: { tall: [[number, weight] ...] ... }, not: [numbers] }: over BR_HAB and MP_HAB. Those in add count as its own
-//   raids    who can come as its raid (each needs its attack in SG and its HP in BR_RHP; from MGA up: one that Mega Evolves). roam: who can be its legend on the run (each needs its line in RO_LOOK)
+//   start    the three rows its Grass, Fire and Water partners are drawn from, and (since 2.40.0) a fourth with others of its own, taken before those of the first island: [[152], [155], [158], [179, 231 ...]]. No two of the six
+//            share a type, and tools/humanbots/partners.js says who can fight
+//   wild     { own: how much of what comes is of its own generation, where three kinds of it or more live (0.5; it is more by itself in Kanto), add: { tall: [[number, weight] ...] ... }, not: [numbers] }: over BR_HAB and MP_HAB. Those in add count as its own, and one that is only in add of some region lives nowhere else. The first partners of a journey (LG_FIRST) live wild in their own region only. How it comes out: tools/humanbots/homes.js
+//   raids    who can come as its raid (each needs its attack in SG and its moves, HP and how hard it hits: legends.js; from MGA up: one that Mega Evolves). roam: who can be its legend on the run (each needs its line in RO_LOOK and in RO_MV)
 //   team     who takes over a hall or a cave there; none: Team Rocket. Or a list of them, and the number draws one. What is left out is as Team Rocket has it (rkTeam in rocket.js):
 //            { n: 'Team Magma', s: 'Magma' (alone, as in 'Magma Grunt'; if not given, n without 'Team'), pic: 'br_magma.png?v=1' (32 px each, in one row, as br_rocket.png), pics: [[0], [1], [2], [3]] (which of those pictures each of who has), who: [two grunts, then one or more bosses: as RK_WHO],
 //            mon: [what grunts bring], loot: [what they steal], col: { a: their colour ('#e83848'; the rest is made from it, or say pale, ring, won, spray, on, off, cloth: [four, dark to light], band) },

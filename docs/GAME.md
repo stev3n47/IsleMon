@@ -43,7 +43,7 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 **A second chance and watching** are for rooms (since 2.26.0): whoever is knocked out before the third circle is marked comes back once by airship, with their strongest Pokémon and a small bag, and whoever comes to the room during a match can watch it. [ONLINE.md](ONLINE.md) has both. Alone there is none: the next match is one press away.
 
-**Partners.** Each match offers six partners drawn from its number: three true starters, one Grass, one Fire and one Water, of any region, and three more from a list of 22. No two of the six share a type, so each is another choice.
+**Partners.** Each match offers six partners drawn from its number: three true starters, one Grass, one Fire and one Water, of any region, and three more from a list of 22. No two of the six share a type, so each is another choice. That is the First Island; [a region](#the-maps) offers its own.
 
 | | |
 |---|---|
@@ -134,7 +134,7 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 
 **Which one.** *Where to* on the start screen has a card for each, with a small picture of its real coast. *Surprise me*, which is chosen at first, takes you to a region you have not been to lately: the last five you played on are left out. The First Island is only played when you choose it, or on its day: [today's match](#a-match) goes round all ten, one a day, the same for everybody. A match on any map counts for your record and the ladder. The name stands in the result, in the Hall of Fame and in what you share.
 
-**Who lives there.** The Pokémon of a region's own generation are always at home on its map, whatever the mix, and come more often: about half of what comes up where several of them live, less than a third where only one does. That makes about three in ten over a whole map of the newer regions, four in ten in Johto and Hoenn, six in ten in Kanto. All others can still turn up.
+@@WHO@@
 
 **Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. Until a region has Leaders of its own, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
 
@@ -199,7 +199,7 @@ The town goes there when the land allows it. Three item balls lie round each lan
 
 About 190 roam the island once it has filled up, in the long grass, woods, rocks, shore, open water, the four regions and the caves, some in packs, none right beside a trainer.
 
-**The mix.** 526 kinds from nine generations live on the islands: the first 151 (but Ditto and Mew) and 377 newer ones, chosen line by line because they grow into something worth having. Each island has its own mix, drawn from the match's number (`brMixOf`): about half the lines, and at least a third of what usually lives in each habitat. So the grass of one match is full of Shinx and Mareep, and of the next one of Fletchling and Rockruff. Where a line parts, as Poliwhirl's or Kirlia's does, a wild one may have gone any of the ways. A wild Eevee from about Lv 24 has evolved into one of its eight.
+**The mix.** On the First Island 526 kinds from nine generations live: the first 151 (but Ditto and Mew) and 377 newer ones, chosen line by line because they grow into something worth having. Each match there has its own mix, drawn from its number (`brMixOf`): about half the lines, and at least a third of what usually lives in each habitat. The nine regions draw on the same mix and have [Pokémon of their own](#the-maps) on top, 382 kinds more, so there are 908 in all. So the grass of one match is full of Shinx and Mareep, and of the next one of Fletchling and Rockruff. Where a line parts, as Poliwhirl's or Kirlia's does, a wild one may have gone any of the ways. A wild Eevee from about Lv 24 has evolved into one of its eight.
 
 **Levels** keep pace with the trainers. About half of the new ones come out within 900 pixels of you, from 2 levels below your best Pokémon to 1 above it. While fewer than four fair fights are that close, all of them do, so there is always something to train on. The others are at most 3 levels above the median level of the trainers still standing (4 after about five minutes). Those left far below are cleared away out of sight, a fresh one coming in their place.
 
@@ -255,7 +255,7 @@ Walking off or throwing a ball reels the line in; a hit, a fall or a ride ends i
 
 F or a tap shakes the tree you stand beside; so does a roll into it, and any shot that hits it. The berries come down on your side and lie there for a minute and a half. Whoever walks over one eats it if it helps: the Pokémon that is out first, else the one of the party that is worst off; a Pokémon that walks over one itself takes it too. Whoever is well leaves it. The tree is ripe again after three minutes and shows green berries after half of that. In one tree in five sat a wild Pokémon (`BR_HAB.tree`), a level or two below your best at most; it jumps down beside you and needs a second and a half to find its feet. A rival whose Pokémon is below 62% walks to a berry within 260 px or a tree within 520, when nobody is near.
 
-**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 526, in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 377 newer ones. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
+**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 908 (526 before 2.40.0), in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 759 newer ones. A card says where its kind lives, and in which region if it is only one: "Only in Johto: long grass". Raids and the legends on the run are among them, with the regions they come to. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
 
 **Your trainer.** Eight of the 26 are there from the start; each of the others comes at a number of kinds in your Pokédex: 5, 10, 15, 20, 30, 40, 50, 65, 80, 100, 120, 145, 170, 200, 240, 290, 340 and all of them. Which comes when is `BR_WHO_AT` in `who.js`. It is only a look. A match number gives the same rivals with the same Pokémon whoever you are: if one of them looked like you, they take the face you would have had. *Anyone* is the trainer the match gives you, and that can be one you have not unlocked.
 
@@ -360,7 +360,7 @@ Mold Breaker gets past whatever would shield the foe. `node tests/duel.js` plays
 
 ## Getting around
 
-**Riding your own.** M climbs onto one of 28 fliers (such as Charizard, Pidgeot, Dragonite, Salamence, Togekiss, Talonflame or Corviknight) to cross anything on the island, onto a Water type or the Dratini line to surf, or onto one of 37 land mounts (such as Arcanine, Rapidash, Luxray, Garchomp, Mamoswine or Lycanroc) to run faster. The filter Rides in the Pokédex shows them all. From the saddle you can't attack, throw balls or go indoors, and any hit knocks you off for five seconds.
+**Riding your own.** M climbs onto one of 54 fliers (such as Charizard, Pidgeot, Dragonite, Salamence, Togekiss, Talonflame or Corviknight) to cross anything on the island, onto a Water type or the Dratini line to surf, or onto one of 75 land mounts (such as Arcanine, Rapidash, Luxray, Garchomp, Mamoswine or Lycanroc) to run faster. The filter Rides in the Pokédex shows them all. From the saddle you can't attack, throw balls or go indoors, and any hit knocks you off for five seconds.
 
 **Rides for anyone.** 16 Pokémon stand about the island, one by the end of each town's main street and the rest in the open. Your own Pokémon rests in its ball meanwhile. A trainer's hit lands on the ride and costs nobody HP: a sturdy one shrugs off the first or the first two, and the next knocks you off. Speeds, with you on foot as 1:
 
@@ -411,7 +411,7 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 
 **The raid** is announced when the second circle is marked and lands inside it 15 seconds later, at about 9:45. It is on the map from then on.
 
-- **A great Pokémon as it is** in about half the matches: Articuno, Zapdos, Moltres, Raikou, Entei, Suicune, Lugia, Ho-Oh, Kyogre, Groudon, Garchomp or Giratina, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health (the five toughest 2.3 to 3.2 times). Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. It leaves trainers five or more levels below it alone, and flies away once the last circles start.
+- **A great Pokémon as it is** in about half the matches: Articuno, Zapdos, Moltres, Raikou, Entei, Suicune, Lugia, Ho-Oh, Kyogre, Groudon, Garchomp or Giratina, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health (the five toughest 2.3 to 3.2 times). Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. It leaves trainers five or more levels below it alone, and flies away once the last circles start. These twelve come to the First Island; [each region has its own](#the-maps).
 - **A Pokémon that Mega Evolves** in the others: Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl, Mewtwo, Rayquaza or Lucario. It does nothing until someone comes close or hits it, then changes in front of them. Nothing can hurt it while it does. Kangaskhan comes 3 levels lower than the others would, Mewtwo 4, Rayquaza 5. Caught, it turns back into itself and leaves a Key Stone.
 - **The eight newer ones** (Lugia, Ho-Oh, Kyogre, Groudon, Garchomp, Giratina, Rayquaza and Lucario) come twice as often as the first thirteen.
 - **How hard each hits** was set so that a stand-in player alone, with three Pokémon at the middle level, who gets out of two marks in three, beats any that Mega Evolves in about six fights of ten and any other in about three of four (`tools/humanbots/raids.js`).
@@ -424,13 +424,18 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 | What happens | What to do | Who does it |
 |---|---|---|
 | **Rings** run out from it, each with a gap | Walk to the gap, or roll through | Lugia (Aeroblast), Moltres, Suicune, Kangaskhan |
-| **Walls** cross the ground, each with a gap somewhere else | Get to the gap, or roll through | Kyogre (Origin Pulse), Articuno, Slowbro |
-| **Strikes from above**, where you stand and where you are going | Keep walking, never stop on a mark | Ho-Oh (Sacred Fire), Zapdos, Alakazam |
-| **Lines** fan out and burst from near to far, twice | Stand between them, then move again | Groudon (Precipice Blades), Entei, Aerodactyl |
-| **Rushes** along a marked line, three or four times. Garchomp does it underground, with only its fin showing, and bursts out at the end | Step off the line each time | Garchomp (Dig), Raikou |
-| **A dive.** It rises out of sight, its shadow follows you, then a ring shows where it will land | Get out of the ring | Rayquaza (Dragon Ascent), Charizard |
+| **Walls** cross the ground, each with a gap somewhere else | Get to the gap, or roll through | Kyogre (Origin Pulse), Articuno, Slowbro. Lunala's (Moongeist Beam) are bent like the moon |
+| **Strikes from above**, where you stand and where you are going | Keep walking, never stop on a mark | Ho-Oh (Sacred Fire), Zapdos, Alakazam, Zygarde (Thousand Arrows) |
+| **Lines** fan out and burst from near to far, twice | Stand between them, then move again | Groudon (Precipice Blades), Entei, Aerodactyl, Kyurem (Glaciate, three times). Necrozma's (Photon Geyser) run out on all sides |
+| **Rushes** along a marked line, three or four times. Garchomp does it underground, with only its fin showing, and bursts out at the end | Step off the line each time | Garchomp (Dig), Raikou, Zacian (Behemoth Blade: the cut opens once more behind it), Koraidon (Collision Course: it leaps at the end) |
+| **A dive.** It rises out of sight, its shadow follows you, then a ring shows where it will land | Get out of the ring | Rayquaza (Dragon Ascent), Charizard, Zekrom (Bolt Strike: then lightning runs out on six sides), Solgaleo (Sunsteel Strike: then a ring of fire with a gap) |
 | **A hole** opens under you, drags everyone to its middle and bursts | Run outward and roll | Giratina (Shadow Force), Gengar, Mewtwo |
 | **A stance.** It waits, with three Aura Spheres circling it. Whoever hits it is struck from behind | Don't hit it. Wait until it has nothing left | Lucario |
+| **A shield** comes at you, slowly, and bashes at the end (since 2.40.0, like all that follow) | Don't hit it from the front. Run round it and strike from behind | Zamazenta (Behemoth Bash) |
+| **Arms** turn about it, or two hands of a clock | Walk ahead of them close to it, or roll through | Dialga (Roar of Time), Yveltal (Oblivion Wing, there and back), Eternatus (Eternabeam, two at once) |
+| **Tears** across you, two or three at a time, open all along at once | Stand between the lines | Palkia (Spacial Rend: every tear opens again at the end), Roaring Moon (Night Slash) |
+| **Light everywhere** but in three small places | Run to one of them | Xerneas (Geomancy: where the flowers open), Terapagos (Tera Starstorm: in the shade of the crystals) |
+| **A ball of fire** comes after you, stops and bursts | Lead it away, get out of its ring, then through the gap | Reshiram (Blue Flare) |
 
 **Wide open.** When it is over, the raid stands still for nearly two seconds (Lucario for almost three if nobody fell for its stance), with stars over its head, and every hit does 35% more. Putting it to sleep or freezing it cuts the attack short and leaves it open too, unless it is out of reach just then. Rivals get out of the way as well as their rank lets them, and the better ones see through Lucario's stance. A Pokémon's page in the Pokédex says what its big attack is.
 
@@ -484,7 +489,7 @@ Once a match, in the full and the fifteen-minute one, Team Rocket takes a place 
 
 ## The legendary that runs
 
-Once a match, in the full and the fifteen-minute one, Raikou, Entei or Suicune runs across the island (since 2.30.0, `roam.js`, drawn by `roamkit.js`): from 4 minutes in, 2¼ in the shorter match, until the last circles. Which one follows from the match's number, and it is never the one that comes as the raid. One in sixty is shiny.
+Once a match, in the full and the fifteen-minute one, Raikou, Entei or Suicune, or on a region's map a legend of its own, runs across the island (since 2.30.0, `roam.js`, drawn by `roamkit.js`): from 4 minutes in, 2¼ in the shorter match, until the last circles. Which one follows from the match's number, and it is never the one that comes as the raid. One in sixty is shiny.
 
 - **Where it is.** Nobody knows. It goes from one end of the circle to the other and only stops for a few seconds at a time. Every 20 seconds its tracks turn up: on both maps a paw marks where it was, with an arrow for the way it went, and the last six are joined by a dotted line. The same prints lie on the ground there. Within 1,000 px you see it itself on the small map.
 - **When it notices you:** within 165 px, 75 when you sneak and 55 in tall grass. Then it looks up for a third of a second and is gone, at 2.9 px a step. You walk at 1.9 and ride at up to 4.

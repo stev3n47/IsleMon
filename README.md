@@ -25,7 +25,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Pokémon that behave.** The colour of a wild one's level says whether it attacks on sight, fights back or runs. Some sleep. Sneak up on one and it is easier to catch.
 - **Wild Pokémon with lives of their own.** Herds graze and go to the water together, Meowth stalks Rattata, two Eevee play tag. When it rains they look for a tree, and when the storm comes they run.
 - **Twenty-five minutes, fifteen or six.** A whole match with 24 trainers, the same with a faster storm, or a quick one with 12. Stop whenever you like: a match on your own is kept, and goes on where you left it.
-- **526 kinds from nine regions,** and every island has its own mix of them.
+- **908 kinds from nine regions,** and every match has its own mix of them. Each region is home to its own Pokémon, partners, raids and legends.
 - **Real learnsets.** Moves come from the games, spaced to fit a match. A fifth move, or a TM, brings up a card: which one to forget?
 - **Moves that do what they are known for.** Solar Beam charges, Rollout builds up, Wrap holds, Fire Spin burns where it lies, Explosion is a last resort.
 - **Abilities.** Static stings whoever strikes up close, Levitate floats over an Earthquake, Swift Swim loves the rain. Every Pokémon has one of 98, and you see it work.
