@@ -6,7 +6,7 @@
 //   files     the version number is the same everywhere, every file and every link in the documents is there, the shared code is as it came
 //   code      every script can be read, the big effects that play are fetched, and the layer check (docs/CODE.md); that one needs ESLint 9:  npm install --no-save eslint@9
 //   match     whole matches in node                      match.js
-//   net       online matches in node                     net.js
+//   net       online matches in node, and their room     net.js, room.js
 //   browser   the page as people use it                  browser.js, needs Playwright
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), ROOT = path.dirname(__dirname);
@@ -47,7 +47,7 @@ const PARTS = {
     const r = cp.spawnSync(es, ['-c', 'tools/eslint.config.mjs', 'js', 'sw.js'], { cwd: ROOT, encoding: 'utf8' }); say(r.status === 0 && !r.stdout.trim(), 'layer check', r.stdout + r.stderr);
   },
   match: function () { long('match', 'tests/match.js'); },
-  net: function () { long('net', 'tests/net.js'); },
+  net: function () { long('net', 'tests/net.js'); long('room', 'tests/room.js'); },
   browser: function () { long('browser', 'tests/browser.js'); }
 };
 const odd = want.filter(function (w) { return !PARTS[w]; }); if (odd.length) { console.error('there is no ' + odd.join(', ') + ': ' + Object.keys(PARTS).join(', ')); process.exit(1); }
