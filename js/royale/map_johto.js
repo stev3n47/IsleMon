@@ -14,7 +14,7 @@ mpAdd({ id: 'johto', gen: 2, n: 'Johto', say: 'Old towns under tall trees, a red
     { n: 'Olivine City', x: 19, y: 37, gym: 1, th: mpTh(1, 3, 'fountain', 'fw', ['#4a8ab8', '#6aa0b8', '#5a7a9a'], '#eef2f0', 'bw', { water: 'harbor', lm: mpLm('beacon', 'BEACON', 'Harbour Beacon', '#3a8f98', '#f4efe2') }) },
     { n: 'Cianwood City', x: 11, y: 76, gym: 1, th: mpTh(0, 1, 'none', 'fb', ['#5a8ab0', '#4a7a8a', '#7a9ab0'], '#efe8d6', 'bw', { rocks: 1, lm: mpLm('shop', 'PHARMACY', 'Pharmacy', '#7ab08a') }) },
     { n: 'Mahogany Town', x: 67, y: 28, gym: 1, th: mpTh(0, 2, 'tree', 'fs', ['#7a4a34', '#8a5a40', '#6a4a3a'], '#e8dcc8', 'rw', { lm: mpLm('shop', 'SOUVENIRS', 'Souvenir Shop', '#7a4a34') }) },
-    { n: 'Blackthorn City', x: 88, y: 28, gym: 1, th: mpTh(1, 2, 'statue', 'fs', ['#4a4a62', '#5a5a7a', '#6a5a6a'], '#dedae0', 'vb', { rocks: 1, water: 'pond' }) }],
+    { n: 'Blackthorn City', x: 88, y: 28, gym: 1, th: mpTh(1, 2, 'statue', 'fs', ['#4a4a62', '#5a5a7a', '#6a5a6a'], '#dedae0', 'vb', { rocks: 1, water: 'pond', lm: mpLm('chime', 'CHIMES', 'Chime House', '#4f6a8a', '#dedae0') }) }],
   spots: [
     { n: 'Union Cave', k: 'ruins', x: 60, y: 69, cave: { look: 0, up: 0, hab: 'moon', star: [131, 95, 246], trove: { water: 1, candy: 2, ultra: 2 } } },
     { n: 'Mt. Mortar', k: 'ruins', x: 54, y: 24, cave: { look: 1, up: 0, hab: 'tunnel', star: [208, 95, 305], trove: { maxrev: 1, great: 4, candy: 1 } } },

@@ -5,8 +5,8 @@ mpAdd({ id: 'kanto', gen: 1, n: 'Kanto', say: 'Two long shores, a bay between th
   sea: [[36, 67, 74, 66, 5.5], [37, 54, 40, 92, 4.5]], isle: [[20, 90, 6.5], [41, 92, 4]],
   peaks: [[36, 15, 50, 13, 3.4], [75, 16, 82, 22, 3.4], [10, 20, 11, 40, 3], [20, 87, 2]], woods: [[20, 34, 5], [66, 80, 5], [48, 45, 4], [33, 27, 3]],
   towns: [
-    { n: 'Saffron City', x: 64, y: 37, gym: 1, th: ISL_THEME['Saffron City'] }, { n: 'Pallet Town', x: 20, y: 63, th: ISL_THEME['Pallet Town'] }, { n: 'Viridian City', x: 20, y: 45, gym: 1, th: ISL_THEME['Viridian City'] },
-    { n: 'Pewter City', x: 22, y: 24, gym: 1, th: ISL_THEME['Pewter City'] }, { n: 'Cerulean City', x: 63, y: 19, gym: 1, th: ISL_THEME['Cerulean City'] }, { n: 'Vermilion City', x: 63, y: 55, gym: 1, th: ISL_THEME['Vermilion City'] },
+    { n: 'Saffron City', x: 64, y: 37, gym: 1, th: Object.assign({}, ISL_THEME['Saffron City'], { lm: mpLm('clock', 'THE CLOCK', 'Market Clock', '#c8843a', '#efe4cc') }) }, { n: 'Pallet Town', x: 20, y: 63, th: ISL_THEME['Pallet Town'] }, { n: 'Viridian City', x: 20, y: 45, gym: 1, th: ISL_THEME['Viridian City'] },
+    { n: 'Pewter City', x: 22, y: 24, gym: 1, th: ISL_THEME['Pewter City'] }, { n: 'Cerulean City', x: 63, y: 19, gym: 1, th: ISL_THEME['Cerulean City'] }, { n: 'Vermilion City', x: 63, y: 55, gym: 1, th: Object.assign({}, ISL_THEME['Vermilion City'], { lm: mpLm('crane', 'HARBOR', 'Harbour Crane', '#5a6a7a', '#b8684c') }) },
     { n: 'Lavender Town', x: 86, y: 36, th: ISL_THEME['Lavender Town'] }, { n: 'Celadon City', x: 45, y: 36, gym: 1, th: ISL_THEME['Celadon City'] }, { n: 'Fuchsia City', x: 53, y: 80, gym: 1, th: ISL_THEME['Fuchsia City'] },
     { n: 'Cinnabar Island', x: 20, y: 91, gym: 1, th: ISL_THEME['Cinnabar Island'] }],
   spots: [

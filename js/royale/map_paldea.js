@@ -6,10 +6,10 @@ mpAdd({ id: 'paldea', gen: 9, n: 'Paldea', say: 'Round as a coin, with the Great
   peaks: [[42, 19, 48, 26, 5], [38, 42, 62, 42, 2.4], [38, 58, 62, 58, 2.4], [37, 44, 37, 56, 2.4], [63, 44, 63, 56, 2.4], [84, 40, 3], [20, 78, 3]], woods: [[74, 26, 5.5], [68, 80, 4], [42, 70, 3.6], [84, 54, 3], [32, 62, 3]],
   towns: [
     { n: 'Mesagoza', x: 50, y: 73, th: mpTh(2, 1, 'fountain', 'fh', ['#d08a4a', '#c86a4a', '#5a7ab0', '#e0a85a'], '#f6ead2', 'rpv', { lm: mpLm('dept', 'ACADEMY', 'The Academy', '#c8643c', '#f4e4c8', 4) }) },
-    { n: 'Cabo Poco', x: 55, y: 90, th: mpTh(0, 1, 'garden', 'fw', ['#d8804a', '#e09a5a', '#c86a4a'], '#fbf4e4', 'pyr', { lm: mpLm('tower', 'LIGHTHOUSE', 'Poco Lighthouse', '#d85a4a', '#fbf8f0', 3) }) },
+    { n: 'Cabo Poco', x: 55, y: 90, th: mpTh(0, 1, 'garden', 'fw', ['#d8804a', '#e09a5a', '#c86a4a'], '#fbf4e4', 'pyr', { lm: mpLm('beacon', 'LIGHTHOUSE', 'Poco Lighthouse', '#d85a4a', '#fbf8f0') }) },
     { n: 'Cortondo', x: 33, y: 73, gym: 1, th: mpTh(0, 1, 'fountain', 'fs', ['#c8743c', '#a8603c', '#d89a5a'], '#f4e6c8', 'yg', { lm: mpLm('shop', 'BAKERY', 'Patisserie Soapberry', '#d88a9a') }) },
     { n: 'Artazon', x: 71, y: 71, gym: 1, th: mpTh(1, 5, 'garden', 'fh', ['#5aa05a', '#e0b84a', '#d0705a'], '#f6f0de', 'ypr', { lm: mpLm('museum', 'GALLERY', 'Artazon Gallery', '#6aa07a', '#f4f0e2') }) },
-    { n: 'Levincia', x: 87, y: 62, gym: 1, th: mpTh(2, 5, 'fountain', 'fw', ['#4ab0d8', '#7a6ad8', '#e05aa0', '#f0c84a'], '#f0f4fa', 'bpv', { water: 'harbor', lm: mpLm('station', 'STUDIO', 'Levincia Studio', '#5a5ac8', '#eaf0fa', 2) }) },
+    { n: 'Levincia', x: 87, y: 62, gym: 1, th: mpTh(2, 5, 'fountain', 'fw', ['#4ab0d8', '#7a6ad8', '#e05aa0', '#f0c84a'], '#f0f4fa', 'bpv', { water: 'harbor', lm: mpLm('lights', 'THE LIGHTS', 'Hall of Lights', '#5a5ac8', '#eaf0fa') }) },
     { n: 'Cascarrafa', x: 24, y: 53, gym: 1, th: mpTh(2, 1, 'fountain', 'fs', ['#4a9ab8', '#d8a05a', '#c8804a', '#5ab0a8'], '#f6e8cc', 'by', { water: 'canal', lm: mpLm('court', 'NOON COURT', 'Noon Court', '#5aa0d8', '#e6e0d2') }) },
     { n: 'Medali', x: 32, y: 37, gym: 1, th: mpTh(1, 4, 'statue', 'fs', ['#a86a4a', '#8a5a4a', '#c08a5a'], '#eedcc0', 'rn', { lm: mpLm('shop', 'EATERY', 'Treasure Eatery', '#b8503c') }) },
     { n: 'Montenevera', x: 52, y: 13, gym: 1, th: mpTh(0, 2, 'statue', 'fs', ['#6a7a9a', '#5a6a8a', '#8a9ab0'], '#eceff4', 'vw', { rocks: 1 }) },

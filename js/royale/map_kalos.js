@@ -13,7 +13,7 @@ mpAdd({ id: 'kalos', gen: 6, n: 'Kalos', say: 'A star of land in three parts, wi
     { n: 'Cyllage City', x: 12, y: 58, gym: 1, th: mpTh(1, 1, 'statue', 'fs', ['#8a7a6a', '#a08a6a', '#b06a4a'], '#e6dac4', 'nw', { rocks: 1 }) },
     { n: 'Shalour City', x: 16, y: 34, gym: 1, th: mpTh(1, 2, 'statue', 'fs', ['#5a7ab0', '#7a8aa0', '#4a6a8a'], '#eae8e2', 'bw', { lm: mpLm('tower', 'MASTERY', 'Tower of Mastery', '#5a6a9a', '#eee8d8', 4) }) },
     { n: 'Coumarine City', x: 32, y: 27, gym: 1, th: mpTh(1, 5, 'garden', 'fw', ['#5ab09a', '#7ac0a8', '#e0b05a'], '#f4f6ee', 'yrb', { water: 'harbor' }) },
-    { n: 'Laverre City', x: 60, y: 15, gym: 1, th: mpTh(1, 0, 'tree', 'fb', ['#a05a9a', '#8a5aa0', '#c07ab0'], '#eee0ea', 'pv', { water: 'pond' }) },
+    { n: 'Laverre City', x: 60, y: 15, gym: 1, th: mpTh(1, 0, 'tree', 'fb', ['#a05a9a', '#8a5aa0', '#c07ab0'], '#eee0ea', 'pv', { water: 'pond', lm: mpLm('carousel', 'CAROUSEL', 'Boat Carousel', '#c05a9a', '#f8eef6') }) },
     { n: 'Anistar City', x: 85, y: 34, gym: 1, th: mpTh(1, 3, 'tablet', 'fs', ['#7a6ab0', '#5a7ac0', '#a08ac8'], '#ecebf4', 'vb', { rocks: 1 }) },
     { n: 'Snowbelle City', x: 82, y: 78, gym: 1, th: mpTh(1, 2, 'tree', 'fs', ['#6a7a9a', '#8a9ab8', '#a86a5a'], '#eef2f8', 'bw', {}) }],
   spots: [

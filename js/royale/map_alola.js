@@ -6,7 +6,7 @@ mpAdd({ id: 'alola', gen: 7, n: 'Alola', say: 'Four warm islands and a white one
   peaks: [[18, 18, 3.4], [82, 16, 3.6], [78, 74, 5], [30, 76, 24, 74, 4]], woods: [[30, 24, 4], [66, 16, 6], [62, 74, 4], [18, 74, 4]],
   towns: [
     { n: 'Aether Paradise', x: 48, y: 50, th: mpTh(0, 5, 'fountain', 'fw', ['#f4f6fa', '#e0e8f0', '#d8e4ee'], '#ffffff', 'wy', { road: 'town', lm: mpLm('lab', 'AETHER', 'Aether Foundation', '#e8d070', '#ffffff') }) },
-    { n: 'Iki Town', x: 26, y: 14, gym: 1, th: mpTh(0, 0, 'tablet', 'fb', ['#8a6a42', '#a07a4a', '#7a5a3a'], '#ecdcb8', 'yr', {}) },
+    { n: 'Iki Town', x: 26, y: 14, gym: 1, th: mpTh(0, 0, 'tablet', 'fb', ['#8a6a42', '#a07a4a', '#7a5a3a'], '#ecdcb8', 'yr', { lm: mpLm('torch', 'THE FIRE', 'Fire Terrace', '#c8582a', '#ecdcb8') }) },
     { n: 'Hau’oli City', x: 25, y: 35, gym: 1, th: mpTh(2, 1, 'fountain', 'fw', ['#e08a4a', '#4aa0c0', '#d05a5a', '#f0b84a'], '#faf2de', 'rpy', { water: 'harbor', lm: mpLm('station', 'CITY HALL', 'City Hall', '#4a90b0', '#f6f2e4', 2) }) },
     { n: 'Paniola Town', x: 80, y: 23, gym: 1, th: mpTh(0, 0, 'statue', 'fb', ['#a0583c', '#8a4a34', '#b87a4a'], '#eadcc0', 'yn', { lm: mpLm('gate', 'NURSERY', 'Pokémon Nursery', '#8a5a3a', '#e8d8b8') }) },
     { n: 'Heahea City', x: 65, y: 26, gym: 1, th: mpTh(1, 1, 'garden', 'fw', ['#f0a05a', '#5ab8c0', '#e87a7a'], '#fbf4e2', 'pry', { water: 'pond', lm: mpLm('museum', 'HOTEL', 'Hano Resort', '#5ab0c0', '#fcf6e8') }) },
@@ -14,7 +14,7 @@ mpAdd({ id: 'alola', gen: 7, n: 'Alola', say: 'Four warm islands and a white one
     { n: 'Malie City', x: 88, y: 64, gym: 1, th: mpTh(1, 3, 'garden', 'fh', ['#5a6a8a', '#8a4a4a', '#6a7a6a'], '#f0e8dc', 'pw', { water: 'pond', lm: mpLm('museum', 'LIBRARY', 'Malie Library', '#7a4a4a', '#f2e8d8') }) },
     { n: 'Po Town', x: 64, y: 66, th: mpTh(0, 2, 'none', 'fs', ['#5a5a72', '#6a5a7a', '#4a4a5a'], '#b8b4c0', 'v', { lm: mpLm('mansion', '', 'Shady House', '#4a4258', '#a8a4b4', 2) }) },
     { n: 'Tapu Village', x: 73, y: 88, gym: 1, th: mpTh(0, 2, 'tablet', 'fs', ['#7a8a9a', '#8a9aa8', '#6a7a8a'], '#e4e8ea', 'wb', { rocks: 1 }) },
-    { n: 'Seafolk Village', x: 23, y: 87, gym: 1, th: mpTh(0, 1, 'none', 'fb', ['#4a9ab0', '#e0905a', '#5ab09a'], '#f4ead0', 'by', { water: 'harbor' }) }],
+    { n: 'Seafolk Village', x: 23, y: 87, gym: 1, th: mpTh(0, 1, 'none', 'fb', ['#4a9ab0', '#e0905a', '#5ab09a'], '#f4ead0', 'by', { water: 'harbor', lm: mpLm('shell', 'SHELL HOUSE', 'Shell House', '#e8805a', '#fbf0dc') }) }],
   spots: [
     { n: 'Verdant Cavern', k: 'ruins', x: 14, y: 25, cave: { look: 0, up: 0, hab: 'moon', star: [735, 142, 36], trove: { moon: 1, candy: 2, ultra: 2 } } },
     { n: 'Diglett’s Tunnel', k: 'ruins', x: 72, y: 36, cave: { look: 1, up: 0, hab: 'tunnel', star: [208, 95, 305], trove: { maxrev: 1, great: 4, candy: 1 } } },
