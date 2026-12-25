@@ -10,7 +10,7 @@
 'use strict';
 const load = require('./load.js').load, player = require('./player.js');
 const MATCHES = { 3: {}, 41: { storm: 'mid' }, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
-const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'gyms', 'rival', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'fishing', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'keep0', 'keep1', 'keep2', 'keep3']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
+const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'gyms', 'rival', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'fishing', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'maps0', 'maps1', 'maps2', 'maps3', 'maps4', 'maps5', 'maps6', 'maps7', 'maps8', 'maps9', 'keep0', 'keep1', 'keep2', 'keep3']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
 const HUNTS = [5, 8, 21, 77], LONG = 27 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
@@ -43,8 +43,8 @@ function start(seed, rule, rs) {
   g.run(START + HASH + WATCH + 'brSeedQ = ' + seed + '; brRuleQ = Object.assign({}, globalThis.RULE); brStart();');
   return g;
 }
-function play(seed, hash) {
-  const rule = MATCHES[seed] || {}, bad = [], t0 = Date.now();
+function play(seed, hash, by) { // by: rules of its own (maps.js)
+  const rule = by || MATCHES[seed] || {}, bad = [], t0 = Date.now();
   // the same number, other random numbers: the same match. (The one that is played comes last: Math is one for both, and so is its random())
   const b = JSON.parse(start(seed, rule, 99991).run('START(BR)')), g = start(seed, rule, seed * 7919 + 13), a = JSON.parse(g.run('START(BR)'));
   Object.keys(a).forEach(function (k) { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) bad.push('at the start, ' + k + ' is not the same for the same number'); });
@@ -220,7 +220,7 @@ function story() {
 // the regions of six islands: all four are there and as big as they should be, nothing in them is cut off, nobody and nothing lies in the lava, each has its own wild Pokémon and its great landmark with
 // three balls round it, and there is ice for the Ice types
 const LAND = `(function () { const B = BR, M = B.map, N = M.N, bad = [], ok = function (y, what) { if (!y) bad.push(what); }, n = [0, 0, 0, 0, 0], fam = {}, free = new Uint8Array(N * N), seen = new Uint8Array(N * N);
-  RG_K.forEach(function (k) { if (!k) return; const S = fam[k] = new Set(), add = function (d) { if (S.has(d)) return; S.add(d); const e = brEvoNext(d); if (e) add(e[0]); }; BR_HAB[k].forEach(function (q) { add(q[0]); }); });
+  RG_K.forEach(function (k) { if (!k || !BR_HAB[k]) return; const S = fam[k] = new Set(), add = function (d) { if (S.has(d)) return; S.add(d); const e = brEvoNext(d); if (e) add(e[0]); }; BR_HAB[k].forEach(function (q) { add(q[0]); }); });
   for (let i = 0; i < N * N; i++) { if (M.ter[i] > TT.SHAL) n[RG_OF[M.reg[i]]]++; free[i] = !M.sol[i] && M.ter[i] !== TT.DEEP ? 1 : 0; if (M.reg[i] === RG.LAVA && free[i]) free[i] = 2; } const all = n.reduce(function (a, b) { return a + b; }), per = n.map(function (v) { return Math.round(v / all * 1000) / 10; }); ok(per.slice(1).every(function (v) { return v > 8 && v < 16; }), 'their shares of the land: ' + per); ok(!free.some(function (v) { return v === 2; }), 'you can walk on lava');
   const T = M.towns.find(function (t) { return !t.small; }), q = [], put = function (i) { if (free[i] && !seen[i]) { seen[i] = 1; q.push(i); } }; for (let r = 0; r < 12 && !q.length; r++) for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) put((Math.floor(T.y / 8) + y) * N + Math.floor(T.x / 8) + x); while (q.length) { const i = q.pop(); put(i - 1); put(i + 1); put(i - N); put(i + N); } let cut = 0; for (let i = 0; i < N * N; i++) if (M.reg[i] && M.ter[i] > TT.SHAL && free[i] && !seen[i]) cut++; ok(cut < all * 0.002, cut + ' cells of them cannot be reached');
   ok(M.rgb.length === 4 && M.rgc.length === 4, M.rgb.length + ' landmarks in ' + M.rgc.length + ' regions'); M.rgb.forEach(function (b) { const L = B.loot.filter(function (l) { return !l.room && Math.hypot(l.x - b.x, l.y - b.y) < 190; }); ok(rgAt(M, b.x, b.y) === b.k, RG_N[b.k] + ': the landmark is elsewhere'); ok(L.length >= 3, RG_N[b.k] + ': ' + L.length + ' balls at the landmark'); });
@@ -542,6 +542,8 @@ else if (args.indexOf('marts') >= 0) process.exit(marts() ? 0 : 1);
 else if (args.indexOf('shoppers') >= 0) process.exit(shoppers() ? 0 : 1);
 else if (args.indexOf('rocket') >= 0) process.exit(rocket() ? 0 : 1);
 else if (args.indexOf('roam') >= 0) process.exit(roam() ? 0 : 1);
+else if (args.indexOf('maps') >= 0) require('./many.js')(__filename, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return 'maps' + i; }));
+else if (/^maps\d$/.test(args[0])) { const T = require('./maps.js')(start, play), i = +args[0][4]; process.exit((i ? T.region(i - 1) : T.rule()) ? 0 : 1); }
 else if (args.indexOf('keep') >= 0) require('./many.js')(__filename, ['keep0', 'keep1', 'keep2', 'keep3']);
 else if (/^keep\d$/.test(args[0])) process.exit(keep(+args[0][4]) ? 0 : 1);
 else if (args.indexOf('regions') >= 0) process.exit(regions() ? 0 : 1);

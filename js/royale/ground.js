@@ -39,7 +39,7 @@ const GRD = (function () {
   const CL = [0, 0, 1, 2, 2, 2, 1, 1, 1, 3]; // 0 water, 1 bare ground, 2 grass, 3 bridge
   const RP = [R.sea, R.sea, R.sand, R.grass, R.tall, R.forest, R.rock, R.dirt, R.stone, R.wood], KQ = {};
   // (since 2.19.0) what lies under a texel is a number: the terrain, and ten times the region it is in (regions.js): 13 is a snowfield, 56 lava. BT gives the terrain back, SNW the ones that are snow
-  const BT = [], SNW = []; for (let c = 0; c < 70; c++) { const t = c % 10; BT.push(t); if (c > 9) { CL.push(RG_CL[c] || CL[t]); RP.push(RG_RAMP[c] ? rp(RG_RAMP[c]) : RP[t]); } SNW.push(c === 13 || c === 14 || c === 15 ? 1 : 0); }
+  const BT = [], SNW = []; for (let c = 0; c < RG_CODES; c++) { const t = c % 10; BT.push(t); if (c > 9) { CL.push(RG_CL[c] || CL[t]); RP.push(RG_RAMP[c] ? rp(RG_RAMP[c]) : RP[t]); } SNW.push(c === 13 || c === 14 || c === 15 ? 1 : 0); }
   const RQ = RP.map(function (r) { return Uint32Array.from(r.map(pk)); });
   const TWQ = [R.stone, R.sandst, R.slate, R.bluec, R.brick, R.tile, R.lava].map(function (r) { return Uint32Array.from(r.map(pk)); }); // (a town's paving, by style)
   const course = function (H, bx, by, sw, sh, off, sd) { // a course of stones sw x sh texels, each course off along: lit top and left, shaded bottom and right, a dark joint
@@ -81,7 +81,7 @@ const GRD = (function () {
   // 6 x 4 texels, odd ones mirrored: 0 to 5), then the lawn's stamps (from GROW on, in ST's order)
   // Since 2.19.0 a stamp's number has 32 times its region added. The snow's, the dry grass's and the marsh's lawns have only tufts (LAWN: how often), and some of the marsh's and the desert's tall
   // clumps are others: cattails, and grass gone to seed (TC2, numbered on from the lawn's last)
-  const GROW = TC.length * 2, LAWN = [1, 0.3, 0.75, 0, 0.8], TC2 = [['..l...', '..l...', '..4..l', '4.4..l', '.434.4', '.334.4', '43343.', '33334.', '32332.', '.2112.'], ['...l.', '...l.', '.l.4.', '.l.44', '.4.4.', '443.4', '33434', '33333', '.2212'], ['..q..q', '.q4.4.', '.4.434', '434334', '333333', '.2112.']], GR2 = GROW + ST[G].length;
+  const GROW = TC.length * 2, LAWN = [1, 0.3, 0.75, 0, 0.8, 0, 0, 0.8, 0.8, 1, 0.8], TC2 = [['..l...', '..l...', '..4..l', '4.4..l', '.434.4', '.334.4', '43343.', '33334.', '32332.', '.2112.'], ['...l.', '...l.', '.l.4.', '.l.44', '.4.4.', '443.4', '33434', '33333', '.2212'], ['..q..q', '.q4.4.', '.4.434', '434334', '333333', '.2112.']], GR2 = GROW + ST[G].length;
   function grows(bx0, by0, n, ter, sol, H) {
     const out = [], bx1 = bx0 + n, by1 = by0 + n, C = 9;
     for (let cy = Math.floor((by0 - 9) / 4); cy <= Math.floor(by1 / 4); cy++) for (let cx = Math.floor((bx0 - 8) / 6); cx <= Math.floor(bx1 / 6); cx++) {
@@ -199,9 +199,9 @@ const GRD = (function () {
   }
   return { R: R, K: K, paint: paint, fs: fs, ramp: function (t) { return RP[t]; }, grows: grows, GROW: GROW, stamps: TC.concat(ST[G].map(function (e) { return e[1]; }), TC2), tall2: TC.length + ST[G].length, words: KQ, pk: pk, rp: rp, tones: RQ };
 })();
-const ISL_PAL = []; for (let c = 0; c < 70; c++) { const t = c % 10, r = GRD.ramp(c), b = t === TT.DEEP ? 2 : t === TT.FOREST ? 5 : 6; ISL_PAL.push([r[b], r[b - 2], r[b + 2]]); } // each terrain's colours (base, dark, light), for the minimap; since 2.19.0 each region's too
-function islBuild(seed) {
-  const M = islMake(seed), N = M.N; islRooms(M); M.wet = islWetDepth(M); M.fbins = islFloats(M);
+const ISL_PAL = []; for (let c = 0; c < RG_CODES; c++) { const t = c % 10, r = GRD.ramp(c), b = t === TT.DEEP ? 2 : t === TT.FOREST ? 5 : 6; ISL_PAL.push([r[b], r[b - 2], r[b + 2]]); } // each terrain's colours (base, dark, light), for the minimap; since 2.19.0 each region's too
+function islBuild(seed, id) { // id: the map (maps.js)
+  const M = islMake(seed, id), N = M.N; islRooms(M); M.wet = islWetDepth(M); M.fbins = islFloats(M);
   M.chunks = {}; M.bins = []; for (let i = 0; i < ISL_NCH * ISL_NCH; i++) M.bins.push([]);
   M.props.forEach(function (p) { const ci = clamp(Math.floor(p.x / ISL_CH), 0, ISL_NCH - 1), cj = clamp(Math.floor(p.y / ISL_CH), 0, ISL_NCH - 1); M.bins[cj * ISL_NCH + ci].push(p); p.ph = islHash(p.x | 0, p.y | 0, 3) * 6.28; });
   M.mot = islNoise(seed + 99);
@@ -209,7 +209,7 @@ function islBuild(seed) {
   const T0 = M.towns[0]; M.reach = T0 ? islFlow(M, T0.x, T0.y) : null; // spots cut off from the main island (islets, walled-in pockets) are never used
   islNavBuild(M);
   const mc = document.createElement('canvas'); mc.width = mc.height = N / 2; const mg = mc.getContext('2d'), mi = mg.createImageData(N / 2, N / 2), md = mi.data;
-  for (let y = 0; y < N / 2; y++) for (let x = 0; x < N / 2; x++) { const i = (y * 2) * N + x * 2, t = M.ter[i], q = M.reg[i], c = M.sol[i] === 2 && t !== TT.FOREST ? (q === 1 ? [92, 106, 132] : [70, 60, 56]) : ISL_PAL[q * 10 + t][t === TT.FOREST && (!q || q === 4) ? 1 : 0], o = (y * (N / 2) + x) * 4; md[o] = c[0]; md[o + 1] = c[1]; md[o + 2] = c[2]; md[o + 3] = 255; }
+  for (let y = 0; y < N / 2; y++) for (let x = 0; x < N / 2; x++) { const i = (y * 2) * N + x * 2, t = M.ter[i], q = M.reg[i], c = M.sol[i] === 2 && t !== TT.FOREST ? (q === 1 ? [92, 106, 132] : [70, 60, 56]) : ISL_PAL[q * 10 + t][t === TT.FOREST && rgGreen(q) ? 1 : 0], o = (y * (N / 2) + x) * 4; md[o] = c[0]; md[o + 1] = c[1]; md[o + 2] = c[2]; md[o + 3] = 255; }
   mg.putImageData(mi, 0, 0);
   rgMini(mg, M);
   M.props.forEach(function (p) { if (p.k === 'bld') { mg.fillStyle = p.roof; mg.fillRect(Math.round((p.x - p.w / 2) / 16), Math.round((p.y - p.d) / 16), Math.max(2, Math.round(p.w / 16)), Math.max(2, Math.round(p.d / 16))); } });

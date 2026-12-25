@@ -45,17 +45,18 @@ function islQuant(arr, mask, q) { // value above which the top q share of the ma
   const H = new Uint32Array(1024); let n = 0; for (let i = 0; i < arr.length; i++) if (mask[i]) { H[Math.min(1023, Math.floor(arr[i] * 1024))]++; n++; }
   let acc = 0; for (let b = 1023; b >= 0; b--) { acc += H[b]; if (acc >= n * q) return b / 1024; } return 0;
 }
-function islMake(seed) {
+function islMake(seed, id) { // id: the map (maps.js; since 2.37.0). None: the first island, all of it from the number
+  const P = id ? mpOf(id) : MP[0], own = !!P.id, HP = own ? mpHeight(P, seed, ISL_N) : null, PK = own ? mpGather(P.peaks) : null, WD = own ? mpGather(P.woods) : null;
   const N = ISL_N, C = ISL_C, ter = new Uint8Array(N * N), sol = new Uint8Array(N * N), rnd = islRng(seed);
   const nE = islNoise(seed), nM = islNoise(seed + 11), nR = islNoise(seed + 23), nG = islNoise(seed + 37), nL = islNoise(seed + 41), nP = islNoise(seed + 53);
   const sm = function (a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const hg = new Uint8Array(N * N), H = new Float32Array(N * N), M = new Float32Array(N * N), R = new Float32Array(N * N), G = new Float32Array(N * N), L = new Float32Array(N * N), land = new Uint8Array(N * N), inner = new Uint8Array(N * N);
+  const hg = new Uint8Array(N * N), H = new Float32Array(N * N), M = new Float32Array(N * N), R = new Float32Array(N * N), G = new Float32Array(N * N), L = new Float32Array(N * N), land = new Uint8Array(N * N), inner = new Uint8Array(N * N); let nl = 0, pk = 0, wd = 0; // (how much of the land the map's peaks and woods cover)
   for (let cy = 0; cy < N; cy++) for (let cx = 0; cx < N; cx++) {
     const i = cy * N + cx, dx = cx / N - 0.5, dy = cy / N - 0.5, d = Math.sqrt(dx * dx + dy * dy) * 2;
-    H[i] = 1 - sm(0.56, 0.98, d + (nE(cx / 52, cy / 52, 5) - 0.5) * 0.7); hg[i] = Math.round(H[i] * 255);
-    if (H[i] >= 0.5) { land[i] = 1; M[i] = nM(cx / 44, cy / 44, 4); R[i] = nR(cx / 34, cy / 34, 4); G[i] = nG(cx / 12, cy / 12, 3); L[i] = nL(cx / 30, cy / 30, 3); if (H[i] > 0.97) inner[i] = 1; }
+    H[i] = own ? HP[i] : 1 - sm(0.56, 0.98, d + (nE(cx / 52, cy / 52, 5) - 0.5) * 0.7); hg[i] = Math.round(H[i] * 255);
+    if (H[i] >= 0.5) { land[i] = 1; M[i] = nM(cx / 44, cy / 44, 4); R[i] = nR(cx / 34, cy / 34, 4); G[i] = nG(cx / 12, cy / 12, 3); L[i] = nL(cx / 30, cy / 30, 3); if (H[i] > 0.97) inner[i] = 1; if (own) { const a = mpIn(PK, cx, cy), b = mpIn(WD, cx, cy); if (a) { R[i] += a * 0.34; M[i] -= a * 0.1; L[i] -= a * 0.2; pk += a; } if (b) { M[i] += b * 0.3; R[i] -= b * 0.1; wd += b; } nl++; } }
   }
-  const qF = islQuant(M, land, 0.3), qR = islQuant(R, land, 0.1), qG = islQuant(G, land, 0.26), qL = islQuant(L, inner, 0.035), qL2 = islQuant(L, inner, 0.02), qL3 = islQuant(L, inner, 0.008);
+  const qF = islQuant(M, land, own ? 0.24 + 0.62 * wd / nl : 0.3), qR = islQuant(R, land, own ? 0.06 + 0.7 * pk / nl : 0.1), qG = islQuant(G, land, 0.26), qL = islQuant(L, inner, 0.035), qL2 = islQuant(L, inner, 0.02), qL3 = islQuant(L, inner, 0.008);
   for (let i = 0; i < N * N; i++) {
     const h = H[i];
     if (h < 0.22) ter[i] = TT.DEEP; else if (h < 0.38) ter[i] = TT.SHAL; else if (h < 0.5) ter[i] = TT.SAND;
@@ -64,14 +65,14 @@ function islMake(seed) {
     else if (M[i] > qF) ter[i] = (M[i] < qF + 0.02 && G[i] > qG - 0.04) ? TT.TALL : TT.FOREST;
     else ter[i] = G[i] > qG ? TT.TALL : TT.GRASS;
   }
-  const X = rgLay(seed, N, H); rgTer(X, ter, H, { M: M, R: R, G: G, L: L }, N); // (since 2.19.0) the snow, the desert, the volcano and the swamp
+  const X = rgLay(seed, N, H, P); rgTer(X, ter, H, { M: M, R: R, G: G, L: L }, N); // (since 2.19.0) the snow, the desert, the volcano and the swamp
   const at = function (cx, cy) { return cx < 0 || cy < 0 || cx >= N || cy >= N ? TT.DEEP : ter[cy * N + cx]; };
   const dry = function (t) { return t >= TT.SAND; };
   // ---- towns (since 1.46.0 laid out like the towns of the games): a main road through the middle crossed by a north-south road, a
   // square where they meet, a row of buildings either side facing south onto a road or a lane, front yards with fences, flower beds
   // and mailboxes, and a ring of trees round the edge with a gap where each road leaves. Each town takes after its namesake
   // (ISL_THEME): its size, paving, roofs, walls, fences, flowers, square and one landmark building of its own. ----
-  const names = ISL_TOWNS.slice(); for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = names[i]; names[i] = names[j]; names[j] = t; }
+  const names = own ? [] : ISL_TOWNS.slice(); for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = names[i]; names[i] = names[j]; names[j] = t; }
   const towns = [], hubGap = function (cx, cy) { let g = 1e9; for (let k = 0; k < towns.length; k++) g = Math.min(g, islHyp(towns[k].cx - cx, towns[k].cy - cy)); return g; };
   const dryBox = function (cx, cy, hx, hy) { for (let oy = -hy; oy <= hy; oy += 4) for (let ox = -hx; ox <= hx; ox += 4) if (!dry(at(cx + ox, cy + oy))) return false; return true; };
   const place = function (hmin, hx, hy, gmin, edge, want) { // the best of a few good spots: the one farthest from every place so far (best-candidate sampling), so places spread over the whole island
@@ -80,14 +81,16 @@ function islMake(seed) {
     return best;
   };
   const TSZ = [[33, 16, 5], [37, 17, 6], [46, 17, 7]], SX = ISL_TSOUTH; // a village, a town, a city: half its width and height inside the trees, and the square's half size (cells)
-  for (let n = 0; n < 10; n++) { const nm = names[towns.length], th = ISL_THEME[nm] || ISL_THEME_DEF; let sz = th.sz, q = null;
+  if (own) P.towns.forEach(function (T) { const z = T.th.sz, cx = Math.round(T.x * MP_U) + Math.floor(rnd() * 5) - 2, cy = Math.round(T.y * MP_U) + Math.floor(rnd() * 5) - 2; towns.push({ cx: cx, cy: cy, x: cx * C + C / 2, y: cy * C + C / 2, name: T.n, th: T.th, sz: z, rx: TSZ[z][0], ry: TSZ[z][1], sq: TSZ[z][2], r: 0, gym: !!T.gym }); }); // (a region's towns stand where they always do, give or take two steps)
+  else for (let n = 0; n < 10; n++) { const nm = names[towns.length], th = ISL_THEME[nm] || ISL_THEME_DEF; let sz = th.sz, q = null;
     if (RG_HOME[nm]) q = place(0.8, TSZ[sz][0] + 5, TSZ[sz][1] + 5 + SX, 118, 50, RG_HOME[nm]); if (q) sz--; /* (since 2.19.0 Cinnabar by the volcano, Fuchsia by the marsh, Pewter in the snow, if there is room) */
     for (; sz >= 0 && !q; sz--) q = place(0.8, TSZ[sz][0] + 5, TSZ[sz][1] + 5 + SX, 118, 50); sz++; if (!q) break; // (a smaller town where a big one won't fit)
-    towns.push({ cx: q.cx, cy: q.cy, x: q.cx * C + C / 2, y: q.cy * C + C / 2, name: nm, th: th, sz: sz, rx: TSZ[sz][0], ry: TSZ[sz][1], sq: TSZ[sz][2], r: 0 }); }
+    towns.push({ cx: q.cx, cy: q.cy, x: q.cx * C + C / 2, y: q.cy * C + C / 2, name: nm, th: th, sz: sz, rx: TSZ[sz][0], ry: TSZ[sz][1], sq: TSZ[sz][2], r: 0, gym: towns.length % 2 === 0 }); } // (every other one has a Gym)
   const nTown = towns.length;
   // ---- landmarks in the gaps: small named places with good loot (ruins in the rocks, a dock on the shore, a camp in the woods, a lone hall) ----
   const lmUsed = {};
-  for (let n = 0; n < 14; n++) { const q = place(0.6, 12, 10, 70, 30); if (!q) break; let rock = 0, wet = 0, wood = 0, all = 0;
+  if (own) P.spots.forEach(function (S) { const cx = Math.round(S.x * MP_U), cy = Math.round(S.y * MP_U); towns.push({ cx: cx, cy: cy, x: cx * C + C / 2, y: cy * C + C / 2, name: S.n, rx: 7 + Math.floor(rnd() * 3), ry: 5 + Math.floor(rnd() * 2), r: 0, small: true, lm: S.k }); });
+  else for (let n = 0; n < 14; n++) { const q = place(0.6, 12, 10, 70, 30); if (!q) break; let rock = 0, wet = 0, wood = 0, all = 0;
     for (let oy = -16; oy <= 16; oy += 2) for (let ox = -16; ox <= 16; ox += 2) { const t = at(q.cx + ox, q.cy + oy); all++; if (t === TT.ROCK) rock++; else if (t <= TT.SHAL || (t === TT.SAND && X.reg[(q.cy + oy) * N + q.cx + ox] !== 2)) wet++; else if (t === TT.FOREST) wood++; }
     let lm = rock > all * 0.16 ? 'ruins' : wet > all * 0.14 ? 'dock' : wood > all * 0.3 ? 'camp' : 'hall', left = ISL_LM[lm].filter(function (s) { return !lmUsed[s]; });
     if (!left.length) for (const k in ISL_LM) { left = ISL_LM[k].filter(function (s) { return !lmUsed[s]; }); if (left.length) { lm = k; break; } }
@@ -95,15 +98,16 @@ function islMake(seed) {
     towns.push({ cx: q.cx, cy: q.cy, x: q.cx * C + C / 2, y: q.cy * C + C / 2, name: nm, rx: 7 + Math.floor(rnd() * 3), ry: 5 + Math.floor(rnd() * 2), r: 0, small: true, lm: lm }); }
   towns.forEach(function (T) { T.r = (Math.max(T.rx, T.ry) + (T.small ? 8 : 5)) * C; });
   // ---- routes: minimum spanning tree over the towns, 4-5 cells wide, bridges over water; a route meets a town at the end of one of its roads ----
-  const edges = [], inT = [0];
-  while (inT.length < towns.length) { let best = null, bd = 1e9; for (const a of inT) for (let b = 0; b < towns.length; b++) { if (inT.indexOf(b) >= 0) continue; const d = islHyp(towns[a].cx - towns[b].cx, towns[a].cy - towns[b].cy); if (d < bd) { bd = d; best = [a, b]; } } edges.push(best); inT.push(best[1]); }
-  if (nTown > 3) { const a = Math.floor(rnd() * nTown), b = (a + 2 + Math.floor(rnd() * (nTown - 3))) % nTown; edges.push([a, b]); } // one loop so the map isn't a pure tree
+  const edges = own ? mpRoads(P, towns, ter, N) : [], inT = [0];
+  while (!own && inT.length < towns.length) { let best = null, bd = 1e9; for (const a of inT) for (let b = 0; b < towns.length; b++) { if (inT.indexOf(b) >= 0) continue; const d = islHyp(towns[a].cx - towns[b].cx, towns[a].cy - towns[b].cy); if (d < bd) { bd = d; best = [a, b]; } } edges.push(best); inT.push(best[1]); }
+  if (!own && nTown > 3) { const a = Math.floor(rnd() * nTown), b = (a + 2 + Math.floor(rnd() * (nTown - 3))) % nTown; edges.push([a, b]); } // one loop so the map isn't a pure tree
   const paint = function (cx, cy, rr, fn) { const r2 = rr * rr; for (let oy = -Math.ceil(rr); oy <= rr; oy++) for (let ox = -Math.ceil(rr); ox <= rr; ox++) { if (ox * ox + oy * oy > r2) continue; const x = cx + ox, y = cy + oy; if (x >= 0 && y >= 0 && x < N && y < N) fn(y * N + x); } };
   const gate = function (A, B) { if (A.small) return [A.cx, A.cy]; const dx = B.cx - A.cx, dy = B.cy - A.cy; return Math.abs(dx) * A.ry > Math.abs(dy) * A.rx ? [A.cx + Math.sign(dx) * (A.rx + 5), A.cy] : [A.cx, A.cy + (dy > 0 ? A.ry + 5 + SX : -A.ry - 5)]; }; // (the road end facing the other place)
   edges.forEach(function (e, ei) {
     const A = towns[e[0]], B = towns[e[1]], a = gate(A, B), b = gate(B, A), len = Math.max(1, islHyp(b[0] - a[0], b[1] - a[1])), nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len, steps = Math.ceil(len), rr = A.small || B.small ? 1.6 : 2.3; // (a footpath out to a landmark)
-    for (let s = 0; s <= steps; s++) { const k = s / steps, bend = (nP(k * 3 + ei * 7.7, ei * 3.1, 2) - 0.5) * 70 * islSin(Math.PI * k), px = Math.round(a[0] + (b[0] - a[0]) * k + nx * bend), py = Math.round(a[1] + (b[1] - a[1]) * k + ny * bend);
-      paint(px, py, rr, function (i) { const t = ter[i]; ter[i] = t <= TT.SHAL ? TT.BRIDGE : t === TT.TOWN ? t : TT.PATH; }); }
+    for (let s = 0; s <= steps; s++) { const k = s / steps, bend = (nP(k * 3 + ei * 7.7, ei * 3.1, 2) - 0.5) * (own ? Math.min(70, len * 0.35) : 70) * islSin(Math.PI * k), px = Math.round(a[0] + (b[0] - a[0]) * k + nx * bend), py = Math.round(a[1] + (b[1] - a[1]) * k + ny * bend);
+      if (e[2]) { paint(px, py, 3.4, function (i) { if (ter[i] <= TT.SHAL) ter[i] = TT.SAND; }); paint(px, py, 9 + 3 * nP(k * 9, ei, 2), function (i) { if (ter[i] === TT.DEEP) ter[i] = TT.SHAL; }); } // (a sandbank: sand, and shallows either side to wade in)
+      paint(px, py, rr, function (i) { const t = ter[i]; ter[i] = t <= TT.SHAL ? TT.BRIDGE : t === TT.TOWN || (e[2] && t === TT.SAND) ? t : TT.PATH; }); }
   });
   const tsty = new Uint8Array(N * N), deco = []; // (each town cell's paving style + 1; the flower beds, in cells)
   const inTown = function (T, ox, oy) { const ax = Math.max(0, Math.abs(ox) - (T.rx - 2)), ay = Math.max(0, Math.abs(oy) - (T.ry - 2) - (oy > 0 ? SX : 0)); return ax * ax + ay * ay <= 25; }; // (a rounded box: half size rx + 3 by ry + 3, SX more to the south, corners rounded off)
@@ -129,7 +133,7 @@ function islMake(seed) {
   const BW = { center: [12, 7], mart: [10, 6], gym: [15, 8] }; // (width, depth in cells)
   towns.forEach(function (T, ti) {
     if (T.small) { // a landmark: its one building, then ruins get a statue in a ring of pillars, a dock or a camp a stack of crates, a hall a pair of lanterns; two or three item balls, better than a town's
-      const kinds = T.lm === 'hall' ? ['gym'] : T.lm === 'ruins' ? [] : ['house'], HL = ISL_HALL[T.name];
+      const kinds = T.lm === 'hall' ? ['gym'] : T.lm === 'ruins' ? [] : ['house'], HL = mpHall(P, T.name);
       for (let b = 0; b < kinds.length; b++) { const kind = kinds[b], wc = kind === 'gym' ? 14 : 8 + Math.floor(rnd() * 3), dc = kind === 'gym' ? 8 : 5 + Math.floor(rnd() * 2);
         const a1 = -1.5708 + (rnd() - 0.5) * 0.25, dist = 1.0 + 0.32 * rnd(); let bx = 0, by = 0, x0 = 0, y0 = 0, x1 = 0, y1 = 0, ok = false;
         for (let j = 0; j < 6 && !ok; j++) { const ang = a1 + [0, 0.7, -0.7, 1.5708, -1.5708, 3.1416][j]; // (behind the yard if there is room, else round the side)
@@ -150,7 +154,7 @@ function islMake(seed) {
     const roofs = th.roofs.slice(); for (let i = roofs.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = roofs[i]; roofs[i] = roofs[j]; roofs[j] = t; } let nr = 0;
     // what stands in each half of each row, from the square outwards: the Center and the Mart on the main road, the Gym (every
     // other town) and the landmark on the lane, houses after them as far as there is room; a pond or the harbour may take a house's place
-    const gs = rnd() < 0.5 ? 2 : 3, half = [['center'], ['mart'], [], []]; if (ti % 2 === 0) half[gs].push('gym'); if (th.lm) half[5 - gs].push('lm'); // (the Gym, every other town, and the landmark on opposite sides of the lane)
+    const gs = rnd() < 0.5 ? 2 : 3, half = [['center'], ['mart'], [], []]; if (T.gym) half[gs].push('gym'); if (th.lm) half[5 - gs].push('lm'); // (the Gym, every other town, and the landmark on opposite sides of the lane)
     if (th.lm && (th.lm.fl || 1) >= 3) { half[1] = ['lm']; half[5 - gs] = ['mart']; } // (a landmark three storeys high or more stands in the north row, where its height rises over the lawn, not over the main road; the Mart takes its place)
     const hw = function (h) { let n = 0; half[h].forEach(function (k) { n += (k === 'lm' ? th.lm.w : BW[k][0]) + 2; }); return n + rnd() * 0.5; };
     let wet = -1; if (th.water === 'pond' || th.water === 'harbor') { let lo = 1e9; for (let h = 0; h < 4; h++) { const n = hw(h); if (n < lo) { lo = n; wet = h; } } } // (the water goes where there is most room left)
@@ -210,7 +214,7 @@ function islMake(seed) {
       if (rnd() < 0.45) { block(x - 1, y - 1, x, y, 2); props.push({ x: x * C, y: (y + 1) * C, k: 'hg_tree', s: 1.25, sol: true, tall: true }); }
       else deco.push({ x0: x - 1 - (rnd() < 0.5 ? 1 : 0), y0: y - 1, x1: x + 1, y1: y, c: th.fl }); }
   });
-  rgTidy(X, ter); rgBig(X, ter, sol, towns, props, loot, N, seed); const caves = cvPlace(seed, N, ter, sol, X, towns, props, loot);
+  rgTidy(X, ter); rgBig(X, ter, sol, towns, props, loot, N, seed); const caves = cvPlace(seed, N, ter, sol, X, towns, props, loot, P);
   // ---- nature: trees, rocks, bushes on a jittered 3-cell lattice ----
   for (let gy = 1; gy < N - 2; gy += 3) for (let gx = 1; gx < N - 2; gx += 3) {
     const cx = gx + Math.floor(rnd() * 3), cy = gy + Math.floor(rnd() * 3), t = ter[cy * N + cx], r = rnd(), x = cx * C + C / 2, y = (cy + 1) * C;
@@ -236,7 +240,7 @@ function islMake(seed) {
   const waves = [];
   for (let cy = 1; cy < N - 1; cy++) for (let cx = 1; cx < N - 1; cx++) { const t = ter[cy * N + cx]; if (t !== TT.SHAL || X.reg[cy * N + cx]) continue; let sand = false; for (let o = 0; o < 4 && !sand; o++) { const u = at(cx + [1, -1, 0, 0][o], cy + [0, 0, 1, -1][o]); if (u === TT.SAND || u === TT.GRASS) sand = true; } if (sand && !islInTown(towns, cx, cy) && islHash(cx, cy, seed + 5) < 0.3) waves.push({ x: cx * C + C / 2, y: cy * C + C / 2, ph: islHash(cy, cx, seed) * 6.28 }); }
   rgTidy(X, ter); rgKinds(X, props, towns, N);
-  return { seed: seed, N: N, C: C, ter: ter, sol: sol, hg: hg, towns: towns, props: props, loot: loot, waves: waves, tsty: tsty, deco: deco, reg: X.reg, rgd: X.dep, rgc: X.C, rgb: X.big, caves: caves };
+  return { mp: P.id, seed: seed, N: N, C: C, ter: ter, sol: sol, hg: hg, towns: towns, props: props, loot: loot, waves: waves, tsty: tsty, deco: deco, reg: X.reg, rgd: X.dep, rgc: X.C, rgb: X.big, caves: caves };
 }
 // ---- island runtime: collision, baked ground chunks, buildings, props, minimap ----
 const ISL_CH = 512, ISL_CB = 256, ISL_NCH = ISL_W / ISL_CH; // ground is baked in 512 px chunks at half resolution, drawn at 2x like the arenas

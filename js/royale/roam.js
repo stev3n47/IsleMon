@@ -12,7 +12,7 @@
 const RO_DEX = [243, 244, 245], RO_SEE = 165, RO_JUMP = 18, RO_CRUISE = 1.5, RO_FLEE = 2.9, RO_BR = 330, RO_NEAR = 430, RO_BAY = 250, RO_PIN = 200; // from how far it sees you; how long it starts; how fast it runs, and flees; its breath, in ticks flat out; who is nearer than this is after it; how long it stands, out of breath or cornered
 const RO_SIGN = 1200, RO_KEEPS = 6, RO_RATE = 22, RO_HPX = 2.8, RO_UP = 3, RO_HEAD = 5400, RO_BOTS = 2, RO_M = ['run', 'rest', 'spot', 'flee', 'bay'], RO_KS = ['wait', 'on', 'won', 'gone']; // how often it is seen, and how many tracks stay on the map; its catch rate (as rare as the games have it: 3, but nobody has 25 minutes of balls); its HP, times any other's; its level over the middle trainer; how long the rivals leave it to you, and how many go after it at once
 function roInit(B) { // as a match is set up: who comes, and when. (Not the one that comes as the raid)
-  B.roam = null; if ((B.rule.at && B.rule.at !== 'land') || !B.clk.rm || !B.wk) return; const rd = B.plan.raid ? B.plan.raid.d : 0, L = RO_DEX.filter(function (d) { return d !== rd; }), d = L[Math.floor(Math.random() * L.length)];
+  B.roam = null; if ((B.rule.at && B.rule.at !== 'land') || !B.clk.rm || !B.wk) return; const rd = B.plan.raid ? B.plan.raid.d : 0, L = (mpOf(B.map.mp).roam || RO_DEX).filter(function (d) { return d !== rd; }), d = L[Math.floor(Math.random() * L.length)];
   B.roam = { st: 'wait', t: 0, at: B.clk.rm * 60 * B.sk, d: d, shiny: Math.random() < 1 / 60 ? 1 : 0, lv: 0, hp: 100, w: null, S: [], nt: 0, sd: -1, sdT: 0, x: 0, y: 0, by: null, met: 0 }; }
 function roOn(B) { return !!B.roam && B.roam.st === 'on'; }
 function roName(B) { return BYDEX[B.roam.d].name; }

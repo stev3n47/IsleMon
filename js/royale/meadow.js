@@ -39,7 +39,7 @@ function mdMow(B, x, y, a, r) { // a blade through it: the arc in front is cut, 
 const MD_BITS = ['#5ca553', '#8cc65f', '#3f874a', '#76bb5f'], MD_PET = ['#f7f4ec', '#ee8db0', '#f3c544', '#88b0ec', '#f2944e'];
 const MD_RB = [null, ['#ffffff', '#dceafa', '#9cc4cc'], ['#dcc270', '#b8983e', '#f0e0a0'], ['#8a5630', '#c0824a', '#2a2228', '#ff9a3a'], ['#7d8c4a', '#5a6c38', '#a2ae66']]; // (since 2.19.0 what comes loose in each region)
 function mdBit(M, x, y, k) { // a leaf or a petal knocked loose at (x, y), if anything grows there
-  const t = islTerAt(M, x, y), z = rgAt(M, x, y); if (z) { if (t < TT.GRASS || t > TT.FOREST || (t !== TT.TALL && Math.random() < 0.5)) return; const L = MD_RB[z]; emit('leaf', x, y, 3 + Math.random() * 6, 1, { spd: 1.2 * k, up: 1.5 * k, life: 32, s: 2.5, c: L[(Math.random() * L.length) | 0] }); return; }
+  const t = islTerAt(M, x, y), z = rgAt(M, x, y); if (MD_RB[z]) { if (t < TT.GRASS || t > TT.FOREST || (t !== TT.TALL && Math.random() < 0.5)) return; const L = MD_RB[z]; emit('leaf', x, y, 3 + Math.random() * 6, 1, { spd: 1.2 * k, up: 1.5 * k, life: 32, s: 2.5, c: L[(Math.random() * L.length) | 0] }); return; }
   if (t === TT.TALL) emit('leaf', x, y, 4 + Math.random() * 8, 1, { spd: 1.3 * k, up: 1.7 * k, life: 34, s: 2.6, c: MD_BITS[(Math.random() * 4) | 0] });
   else if (t === TT.GRASS && Math.random() < 0.5) emit('leaf', x, y, 2, 1, { spd: 1.1 * k, up: 1.4 * k, life: 30, s: 2.4, c: Math.random() < 0.4 ? MD_PET[(Math.random() * 5) | 0] : MD_BITS[(Math.random() * 4) | 0] });
   else if (t === TT.FOREST && Math.random() < 0.4) emit('leaf', x, y, 2, 1, { spd: 1.1 * k, up: 1.2 * k, life: 30, s: 2.4, c: Math.random() < 0.5 ? '#857538' : '#6e5a32' }); }

@@ -52,6 +52,11 @@ addEventListener('error', function (e) {
       <li><img src="assets/lobby/step3.webp" alt="" width="320" height="180" loading="lazy"><b>Catch and grow</b><span>Up to three at your side. They learn and evolve as you play.</span></li>
       <li><img src="assets/lobby/step4.webp" alt="" width="320" height="180" loading="lazy"><b>Outlast the storm</b><span>The circle closes in. Be the last of 24.</span></li>
     </ol>
+    <section id="where" aria-labelledby="whereh">
+      <h2 id="whereh">Where to</h2>
+      <p id="wheres" role="status"></p>
+      <div id="wherec" class="scroller" role="group" aria-labelledby="whereh"></div>
+    </section>
     <section id="today" aria-labelledby="todayh">
       <div id="todayt"><h2 id="todayh"><button id="todaygo" type="button">Today’s match</button></h2><b id="todayd"></b></div>
       <div id="todayp" aria-hidden="true"></div>
@@ -244,6 +249,7 @@ addEventListener('error', function (e) {
   <p id="brsp"></p>
   <canvas id="brsc" class="hid" width="1200" height="630" role="img"></canvas>
   <div id="brsa" role="group" aria-label="Start"></div>
+  <div id="brsm"><span id="brsml">Where to</span><div id="brsmc" class="scroller" role="group" aria-labelledby="brsml"></div></div>
   <div id="brsr"></div>
   <div id="brsnw" class="onjoin"><input id="brsn" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Match number: a new one" aria-label="Match number"><button class="btn" id="brsnx" type="button">New</button></div>
   <p id="brsi"></p>
@@ -303,6 +309,17 @@ try {
 <script src="js/royale/trainers.js?v=2.30.0"></script>
 <script src="js/royale/regions.js?v=2.30.0"></script>
 <script src="js/royale/island.js?v=2.30.0"></script>
+<script src="js/royale/maps.js?v=2.30.0"></script>
+<script src="js/royale/map_kanto.js?v=2.30.0"></script>
+<script src="js/royale/map_johto.js?v=2.30.0"></script>
+<script src="js/royale/map_hoenn.js?v=2.30.0"></script>
+<script src="js/royale/map_sinnoh.js?v=2.30.0"></script>
+<script src="js/royale/map_unova.js?v=2.30.0"></script>
+<script src="js/royale/map_kalos.js?v=2.30.0"></script>
+<script src="js/royale/map_alola.js?v=2.30.0"></script>
+<script src="js/royale/map_galar.js?v=2.30.0"></script>
+<script src="js/royale/map_paldea.js?v=2.30.0"></script>
+<script src="js/royale/where.js?v=2.30.0"></script>
 <script src="js/royale/ground.js?v=2.30.0"></script>
 <script src="js/royale/places.js?v=2.30.0"></script>
 <script src="js/royale/caves.js?v=2.30.0"></script>

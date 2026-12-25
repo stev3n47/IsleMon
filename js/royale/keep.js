@@ -12,13 +12,13 @@ const KP_KEY = SITE.id + '.run', KP_EVERY = 3600, KP_WAIT = 7200; // kept every 
 const KP_VAL = [['$u', undefined], ['$n', NaN], ['$i', Infinity], ['$m', -Infinity]], KP_SKIP = { map: 1, hab: 1, touch: 1, ui: 1, uiP: 1, uiHold: 1, dropHold: 1, hudDom: 1, hudDomT: 1, mgr: 1, marks: 1, mkQ: 1, mkJ: 1 }; // (KP_SKIP: made anew, or of the moment: buttons, a finger held down, the open screen; marks: what fights have burnt into the ground, which are pictures and fade anyway)
 function kpAt(M) { // everything that is there anyway, and what it is called
   const A = new Map(), put = function (o, n) { if (o && typeof o === 'object' && !A.has(o)) A.set(o, n); }, all = function (L, c) { for (const i in L) put(L[i], '@' + c + i); };
-  all(MONS, 'k'); all(BRM, 'b'); all(MOVES, 'v'); all(BR_CLK, 'c'); all(GY_LEAD, 'g'); all(RK_WHO, 'q'); all(SG, 's'); put(M, '@M'); all(M.rooms, 'r'); all(M.props, 'p'); all(M.towns, 't');
+  all(MONS, 'k'); all(BRM, 'b'); all(MOVES, 'v'); all(BR_CLK, 'c'); all(gyLead(M), 'g'); all(rkTeam(M).who, 'q'); all(SG, 's'); put(M, '@M'); all(M.rooms, 'r'); all(M.props, 'p'); all(M.towns, 't');
   M.rooms.forEach(function (R, i) { ['ways', 'furn', 'lamps', 'balls'].forEach(function (k) { if (R[k]) for (let j = 0; j < R[k].length; j++) put(R[k][j], '@R' + i + '.' + k + '.' + j); }); if (R.cave) { put(R.cave, '@C' + i); if (R.cave.trove) put(R.cave.trove, '@T' + i); } });
   return A;
 }
 function kpNamed(M, s) { // the other way: '@r3' -> the room
   const c = s[1], n = s.slice(2); if (c === 'M') return M; if (c === 'C') return M.rooms[n].cave; if (c === 'T') return M.rooms[n].cave.trove;
-  if (c === 'R') { const p = n.split('.'); return M.rooms[p[0]][p[1]][p[2]]; } return { k: MONS, b: BRM, v: MOVES, c: BR_CLK, g: GY_LEAD, q: RK_WHO, s: SG, r: M.rooms, p: M.props, t: M.towns }[c][n];
+  if (c === 'R') { const p = n.split('.'); return M.rooms[p[0]][p[1]][p[2]]; } return { k: MONS, b: BRM, v: MOVES, c: BR_CLK, g: gyLead(M), q: rkTeam(M).who, s: SG, r: M.rooms, p: M.props, t: M.towns }[c][n];
 }
 function kpPack(o, A) { // o and all it leads to, as plain JSON. A: kpAt
   const no = new Map();
@@ -56,7 +56,7 @@ function kpOut(B) { // the match as text: a line about it for the start screen, 
   const Q = Object.assign({}, B); for (const k in Q) if (KP_SKIP[k] || /^_/.test(k)) delete Q[k]; Q.zone = Object.assign({}, B.zone, { flow: B.zone.flow ? 1 : 0 }); if (B.tips) Q.tips = B.tips.filter(function (T) { return !T.on; }); /* (a hint that waits for something on screen: a function, which can't be kept) */
   if (!B.kpA) B.kpA = kpAt(B.map); const A = B.kpA; delete Q.kpA; return JSON.stringify(kpSay(B)) + '\n' + JSON.stringify({ seed: B.seed, rule: B.rule, D: kpMap(B), B: kpPack(Q, A) });
 }
-function kpSay(B) { return { v: VERSION, t: brClock(B), n: B.tr.filter(function (t) { return t.alive; }).length, of: B.tr.length, m: B.self.dex, p: B.self.party.map(function (P) { return [P.dex, P.lv, P.hp > 0 ? 1 : 0, P.shiny ? 1 : 0]; }) }; }
+function kpSay(B) { return { v: VERSION, t: brClock(B), n: B.tr.filter(function (t) { return t.alive; }).length, of: B.tr.length, m: B.self.dex, w: B.map.mp, p: B.self.party.map(function (P) { return [P.dex, P.lv, P.hp > 0 ? 1 : 0, P.shiny ? 1 : 0]; }) }; }
 function kpIn(K) { // K: what kpOut wrote, read. The match has just been built anew (brStart), and becomes the one that was kept
   const B = BR, M = B.map, hab = B.hab, touch = B.touch; kpMapIn(B, K.D); const Q = kpOpen(K.B, M); for (const k in B) delete B[k]; Object.assign(B, Q); B.map = M; B.hab = hab; B.touch = touch; B.ui = []; B.uiP = [];
   M.rooms.forEach(function (R) { R.gy = null; }); B.gyms.forEach(function (G) { G.R.gy = G; }); M.rooms.forEach(function (R) { R.mt = null; }); B.marts.forEach(function (S) { S.R.mt = S; }); B.bTr.forEach(function (b) { beShow(M.props[b.p], beStage(B, b)); }); B.zone.flow = B.zone.flow ? islFlow(M, B.zone.tcx, B.zone.tcy) : null;
@@ -71,11 +71,11 @@ function kpTick(B) { // after each step
   if (RN) return; if (!kpMay(B)) { if (kpT && (!B.self.alive || B.won)) kpDrop(); return; } if (!kpT || kpT > B.t) kpT = B.t; const d = B.t - kpT; if (d >= KP_WAIT || (d >= KP_EVERY && !(B.self.fightT > B.t - 240))) kpKeep(B); }
 function kpHead() { // the match you can go on with: { t how long it has gone on, n how many of them (of) are left, m your trainer, p your party }, or null. One from another version can't go on: its parts may have changed (old)
   if (kpH !== undefined) return kpH && !kpH.old ? kpH : null; kpH = null; try { const s = localStorage.getItem(KP_KEY), i = s ? s.indexOf('\n') : 0; if (i > 0) { const h = JSON.parse(s.slice(0, i)); if (h && Array.isArray(h.p) && h.t > 0) { kpH = h; h.old = h.v !== VERSION; if (h.old) localStorage.removeItem(KP_KEY); } } } catch (e) { } return kpH && !kpH.old ? kpH : null; }
-function kpTxt(h) { return mmss(Math.floor(h.t / 60)) + ' in \u00b7 ' + h.n + ' of ' + h.of + ' left'; }
+function kpTxt(h) { return (mpOf(h.w).id ? mpOf(h.w).n + ' \u00b7 ' : '') + mmss(Math.floor(h.t / 60)) + ' in \u00b7 ' + h.n + ' of ' + h.of + ' left'; }
 function kpNewGo() { if (kpOn) return; kpDrop(); kpFresh = false; } // (a new match takes the place of the one that was kept)
 function kpGo() { // go on with it. It waits, paused, until you are ready
   brLaunch(function () { let ok = false; kpOn = true; try { const s = localStorage.getItem(KP_KEY) || '', K = JSON.parse(s.slice(s.indexOf('\n') + 1)); brSeedQ = K.seed; brRuleQ = K.rule; brStart(); kpIn(K); ok = true; } catch (e) { console.error(e); } kpOn = false; kpH = undefined;
-    if (ok) { togglePause(); $('paused').firstElementChild.textContent = 'Welcome back'; return; } kpDrop(); if (BR) brQuit(); toast('That match can\u2019t be brought back, sorry.', 'OK'); }); }
+    if (ok) { togglePause(); $('paused').firstElementChild.textContent = 'Welcome back'; return; } kpDrop(); if (BR) brQuit(); toast('That match can\u2019t be brought back, sorry.', 'OK'); }, (kpHead() || {}).w); }
 function kpAsk(go) { // before another match starts: the one under way ends with that
   const h = kpHead(); if (!h || kpFresh) { go(); return; } $('kpsp').textContent = kpTxt(h) + '. It ends when another one starts.'; $('kpsc').onclick = function () { hideSheet('kpset'); kpGo(); }; $('kpsn').onclick = function () { hideSheet('kpset'); go(); }; openSheet('kpset'); }
 function kpLater() { const B = BR; if (!kpMay(B)) return; kpKeep(B); brQuit(); if (!kpHead()) toast('Your browser has no room to keep it, sorry.', 'OK'); }
@@ -86,8 +86,8 @@ const KP_LEN = { '': null, mid: { storm: 'mid' }, quick: { at: 'quick' } }; // 2
 function brLenPick(k) { st.brn = k; brSeedQ = 0; brRuleQ = null; save(); brgoSub(); } // (in place of a match from a link)
 function brGoMain() { // PLAY, or CONTINUE
   if (brSeedQ > 0 || brRuleQ) { kpAsk(function () { brLaunch(); }); return; } // (a match from a link)
-  if (kpHead() && !kpFresh) { kpGo(); return; } const r = KP_LEN[st.brn]; brRuleQ = r ? Object.assign({}, r) : null; brLaunch(); }
+  if (kpHead() && !kpFresh) { kpGo(); return; } const r = KP_LEN[st.brn]; brRuleQ = Object.assign({ map: st.mp }, r); brLaunch(); }
 function brgoSub() { // the menu button: what it starts, and what it says of it
   const b = $('brgo'), s = b.lastElementChild, link = brSeedQ > 0 || !!brRuleQ, h = !link && !kpFresh ? kpHead() : null, q = st.brn === 'quick', R = q ? st.br.q : st.br, L = st.br.ld;
-  b.firstElementChild.textContent = h ? 'CONTINUE' : 'PLAY'; s.textContent = link ? brSeedQ > 0 ? brDayOf(brSeedQ, brRuleQ || {}) ? 'Today\u2019s match' : 'Match ' + brSeedQ % 2147483647 : 'Your rules' : h ? kpTxt(h) : (L.on && st.br.n ? ldNm(L.n) + ' \u00b7 ' : '') + (R.n ? (R.w ? plur(R.w, 'win') + ' \u00b7 ' : '') + 'best #' + R.best + (L.on ? '' : ' \u00b7 ' + R.n + ' played') : q ? '12 trainers in one circle' : '24 trainers');
+  b.firstElementChild.textContent = h ? 'CONTINUE' : 'PLAY'; s.textContent = link ? brSeedQ > 0 ? brDayOf(brSeedQ, brRuleQ || {}) ? 'Today\u2019s match' : 'Match ' + brSeedQ % 2147483647 + mpSay((brRuleQ || {}).map) : 'Your rules' : h ? kpTxt(h) : (st.mp === 'any' ? '' : mpNm(st.mp) + ' \u00b7 ') + (L.on && st.br.n ? ldNm(L.n) + ' \u00b7 ' : '') + (R.n ? (R.w ? plur(R.w, 'win') + ' \u00b7 ' : '') + 'best #' + R.best + (L.on ? '' : ' \u00b7 ' + R.n + ' played') : q ? '12 trainers in one circle' : '24 trainers');
   $('brnew').classList.toggle('hid', !h); $('brlen').classList.toggle('hid', !!h); [].forEach.call($('brlen').children, function (c) { const on = !link && c.dataset.l === (st.brn || ''); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
