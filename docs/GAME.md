@@ -580,7 +580,15 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **The HUD** draws at 100% on a phone at least 375 pixels wide, smaller on a smaller one down to 80%, and bigger on a large screen up to 150%. HUD SIZE in Settings makes it smaller or larger. A green chip by your card says when R would help, and whom.
 
-**The small cards.** On a touch screen the cards at the top left draw in once you have walked for 0.4 seconds or a fight has begun, and open again after 3 seconds at rest with no fight. On an upright phone they then reach down to 15% of the screen, not 27%. The two buttons move beside them.
+**The small cards.** On a touch screen the cards at the top left draw in once you have walked for 0.4 seconds or a fight has begun, and open again after 3 seconds at rest with no fight. On an upright phone they then reach down to 15% of the screen, not 27%. The two buttons move beside them; on a phone held sideways they always stand there, so that your goal stays clear of the stick.
+
+**One thing at a time.** News cards, banners and tips take turns in the middle of the screen. The order when several come at once: a tip that cannot wait, a news card (the legendary, then Team Rocket), a banner (a win, a prize), a tip about what is on screen, the name of a place, any other tip. The rest wait and start afresh when it is their turn; what is no longer true is dropped, and so is what has waited too long (a news card a minute, a win 20 seconds, a region's name three seconds). While you are locked on to somebody or somebody fights you, no news comes, and in the thick of it only a tip that helps in it. The storm on you, UNDER ATTACK and a move on offer never wait: whatever is up makes room within a third of a second.
+
+**The feed** shows three lines on a computer, two on a phone held sideways, one on an upright phone, and one less in a fight, when only what bears on the fight comes up. Alike lines become one ("New in your Pokédex: 3 kinds"). A line stays about four and a half seconds, two and a half in a fight.
+
+**Words over the island** (names, levels, catch chances, OUT OF BREATH, what people say, damage) slide to the nearest free spot when the edge of the screen, a button or a panel would cover them. If that is far off, a small yellow arrow points back. On a touch screen the camera also moves over a little, slowly, when whom you fight stands behind the buttons or right at the edge, as far as you yourself stay in clear view. Less motion turns that off.
+
+**The small map** keeps to what matters now: you, your partner, the circle and the next one, your goal and your waypoint, the raid, Team Rocket, the legendary's tracks, supply drops, the airship, the rivals near you, the nearest Pokémon Center when one of you is below half health, and the nearest open Poké Mart when you have the money for something you need. The big map has everything. SMALL MAP: EVERYTHING in Settings and on the pause card brings it all back, and it is all there anyway once the map has zoomed in on the last circles.
 
 **The camera** has three distances, also as CAMERA in Settings. On a computer CLOSE shows about 600 by 340 pixels of the island, FAR about 1150 by 680, and MID lies between them. Each is a whole-pixel scale, so the pixels stay even.
 
