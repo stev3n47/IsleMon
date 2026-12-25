@@ -75,7 +75,7 @@ The second line of every file says what it is for. The game:
 | `fishkit.js` | How fishing looks and sounds: shadows, leaps, the rod, the line, the float and its ring |
 | `berry.js` | Berry trees: where they stand, what falls, who eats it, who was sitting up there, and how rivals use them |
 | `berrykit.js` | How berry trees look and sound: the trees in three stages, the berries, the word beside a tree, the marks on the maps |
-| `rocket.js` | Team Rocket: when they come and what they seize, the grunts and their boss, the stolen Pokémon, and the rivals who want it too |
+| `rocket.js` | Team Rocket, or the villains of the region: when they come and what they seize, the grunts and their boss, the stolen Pokémon, and the rivals who want it too |
 | `rocketkit.js` | How Team Rocket looks and sounds: the people, the cage, the flags, the hall's red light, the news and the marks on the maps |
 | `roam.js` | The legendary that runs: who comes, where it goes, what it notices, how it flees and when it stands, and its tracks |
 | `roamkit.js` | How it looks and sounds: sparks, burning prints, ribbons, the news, the words over it, the paws on the maps |
@@ -168,7 +168,7 @@ node tests/run.js
 
 | | What it does | Needs |
 |---|---|---|
-| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the training island (`learn`), the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket, the legendary that runs, the big attacks of the regions' raids (`legends`, in `tests/legends.js`), the medals and the Champion; every region by three numbers and a whole match in each (`maps1` to `maps9`, written in `maps.js`), and the rule that names one (`maps0`); and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
+| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the training island (`learn`), the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket, the legendary that runs, the big attacks of the regions' raids (`legends`, in `tests/legends.js`), the medals and the Champion; every region by three numbers, its Leaders and villains checked and beaten, and a whole match in each (`maps1` to `maps9`, written in `maps.js`; `who1` to `who9` only the Leaders and villains), and the rule that names one (`maps0`); and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages, knock-outs, money paid while a line is down, and people who watch | node |
 | `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection, and the training island from the start screen to the last card (`learn`). `--shots <folder>` keeps pictures | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |
@@ -193,7 +193,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 | `release.js` | A release: the version number everywhere it stands |
 | `sync_core.js` | Brings the shared code over from Pokémon Arena |
 | `eslint.config.mjs` | The layer check |
-| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute; with `first` at the end, a region's against those of the First Island), who lives where in each region and how much of it is its own (`homes.js`), how hard each raid, each Gym Leader, Team Rocket and each Champion should hit and how hard the legendary that runs is to catch (`raids.js`, `gyms.js`, `rocket.js`, `champ.js` and `roam.js`, the same), whether doing what the goals say helps you win (`goals.js`, ten minutes), a walk past wild Pokémon. Each script says how to start it |
+| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute; with `first` at the end, a region's against those of the First Island), who lives where in each region and how much of it is its own (`homes.js`), how hard each raid, each Gym Leader, Team Rocket and each Champion should hit and how hard the legendary that runs is to catch (`raids.js`, `gyms.js`, `rocket.js`, `champ.js` and `roam.js`, the same; `MAP=johto` for a region's own), whether doing what the goals say helps you win (`goals.js`, ten minutes), a walk past wild Pokémon. Each script says how to start it |
 | `lobby_pictures.js`, `make_icons.py` | The start screen's pictures and clips, taken from the game itself, and the app icon |
 | `build_br_moves.py`, `build_br_items.py` | The learnsets and TMs, and the item icons |
 | `add_kinds.js`, `add_lines.js` | What kinds that are new to the game need: moves, TMs and weight; evolutions, abilities and rides. Both read them from @pkmn/dex (`PKDEX=`) and change nothing for the older ones |

@@ -136,7 +136,7 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 
 @@WHO@@
 
-**Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. Until a region has Leaders of its own, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
+**Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. The regions have [Leaders and villains of their own](#johto-and-hoenn-who-is-there). On a map without, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
 
 ## The island
 
@@ -449,7 +449,7 @@ Since 2.13.0 a win has a scene of its own (`fame.js`), for 6½ seconds or until 
 
 ## Gym Leaders
 
-Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleven in all, about six on each island. Who that is follows from the town.
+Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleven in all, about six on each island. Who that is follows from the town. These are the island's and Kanto's; the other regions have their own.
 
 | Leader | Where | Type | Badge |
 |---|---|---|---|
@@ -470,12 +470,88 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 - **If you leave** or have nobody left, the Leader calls it off after three seconds, rests for five, and starts afresh with the next one who comes. When the storm reaches the town, the Leader goes home.
 - **How hard each hits** was set so that a stand-in player with three Pokémon at the middle level and no items wins about six times in ten (`tools/humanbots/gyms.js`). A fight takes about a minute.
 - **The prize:** the Gym's item ball, the Leader's TM, two Rare Candies, a Revive, two Hyper Potions and two Ultra Balls. It is kept 15 seconds for whoever did the most damage. Each Pokémon beaten is worth half as much experience again as a wild one.
-- **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. A match with changed rules gives none.
+- **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. The start screen shows them region by region, beginning with the map you are about to play on. A match with changed rules gives none.
 - **Rivals** of the better kinds take one on when they pass near with two healthy Pokémon at about its level. In four matches they won four Gyms in the first three minutes.
+
+### Johto and Hoenn: who is there
+
+Since 2.41.0 both have eight Leaders of their own, one in every Gym, and since 2.42.0 villains of their own.
+
+| Johto | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Falkner | Violet City | Flying | Zephyr | Fly |
+| Bugsy | Azalea Town | Bug | Hive | Giga Drain |
+| Whitney | Goldenrod City | Normal | Plain | Strength |
+| Morty | Ecruteak City | Ghost | Fog | Shadow Ball |
+| Chuck | Cianwood City | Fighting | Storm | Brick Break |
+| Jasmine | Olivine City | Steel | Mineral | Iron Tail |
+| Pryce | Mahogany Town | Ice | Glacier | Ice Beam |
+| Clair | Blackthorn City | Dragon | Rising | Dragon Claw |
+
+| Hoenn | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Roxanne | Rustboro City | Rock | Stone | Rock Tomb |
+| Brawly | Dewford Town | Fighting | Knuckle | Bulk Up |
+| Wattson | Mauville City | Electric | Dynamo | Thunder |
+| Flannery | Lavaridge Town | Fire | Heat | Overheat |
+| Norman | Petalburg City | Normal | Balance | Facade |
+| Winona | Fortree City | Flying | Feather | Aerial Ace |
+| Tate and Liza | Mossdeep City | Psychic | Mind | Calm Mind |
+| Wallace | Sootopolis City | Water | Rain | Water Pulse |
+
+- **Tate and Liza** lead together: one picture, one badge, and both speak (`two` in `gyms`).
+- **Every type has a floor of its own** in the Gym: clouds for Flying, a honeycomb for Bug, riveted plates for Steel, cracked ice, a dragon's scales, a moon for Dark, rings and hearts for Fairy, and the older ones of Kanto's eleven.
+- **Johto's Team Rocket** wears the R too, but other people lead it: Petrel, Proton, Archer or Ariana. They steal Slowpoke, Dratini, Larvitar, Togepi, Lapras, Heracross, Miltank, Skarmory, Shuckle or Stantler.
+- **Hoenn has two teams,** and the match's number says which one is about. **Team Magma** (Maxie, Tabitha or Courtney) wants more land and comes with fire and ground; **Team Aqua** (Archie, Shelly or Matt) wants more sea and comes with water. Magma steals Beldum, Bagon, Trapinch, Absol, Torkoal, Mawile, Anorith, Ralts, Zangoose or Larvitar, Aqua Feebas, Castform, Lapras, Relicanth, Clamperl, Wailmer, Spheal, Dratini, Corsola or Sableye.
+
+### Galar and Paldea: who is there
+
+Both have eight Leaders since 2.41.0 and a villain team of their own since 2.42.0. Their badges are called what their type is: Galar's are pieces of one ring with the Dragon Badge in the middle, Paldea's are crystals set in gold.
+
+| Galar | Where | Type and badge | TM |
+|---|---|---|---|
+| Milo | Turffield | Grass | Bullet Seed |
+| Nessa | Hulbury | Water | Dive |
+| Kabu | Motostoke | Fire | Fire Blast |
+| Bea | Stow-on-Side | Fighting | Bulk Up |
+| Opal | Ballonlea | Fairy | Calm Mind |
+| Gordie | Circhester | Rock | Rock Tomb |
+| Marnie | Spikemuth | Dark | Thief |
+| Raihan | Hammerlocke | Dragon | Dragon Claw |
+
+| Paldea | Where | Type and badge | TM |
+|---|---|---|---|
+| Katy | Cortondo | Bug | Aerial Ace |
+| Brassius | Artazon | Grass | Solar Beam |
+| Iono | Levincia | Electric | Thunder |
+| Kofu | Cascarrafa | Water | Surf |
+| Larry | Medali | Normal | Facade |
+| Ryme | Montenevera | Ghost | Shadow Ball |
+| Tulip | Alfornada | Psychic | Psychic |
+| Grusha | Glaseado Gym | Ice | Blizzard |
+
+- **Wyndon has no Gym,** as it has the league. **The Glaseado Gym** is no town's: it stands alone in the snow, west of Montenevera (a hall whose sign is `at`).
+- **Team Yell** (Galar) are Marnie's fans: painted faces, horns and towels. They have not stolen the Pokémon in the cage, only borrowed it for her show, and the news says so (`got` in `team`). Their one boss is her brother Piers. They borrow Dreepy, Duraludon, Toxel, Indeedee, Eiscue, Cufant, Wooloo, Axew, Snorlax or Lapras.
+- **Team Star** (Paldea) are pupils who skip school, with a star on the helmet and glasses like stars. The boss is that of one of four squads: Mela, Giacomo, Atticus or Ortega, each with a Varoom at the end. They steal Frigibax, Charcadet, Pawmi, Tatsugiri, Cyclizar, Glimmet, Fidough, Deino, Dratini, Rotom or Dreepy.
+
+### Unova: who is there
+
+| Unova | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Cilan | Striaton City | Grass | Trio Badge | Giga Drain |
+| Lenora | Nacrene City | Normal | Basic Badge | Secret Power |
+| Burgh | Castelia City | Bug | Insect Badge | Aerial Ace |
+| Elesa | Nimbasa City | Electric | Bolt Badge | Thunderbolt |
+| Clay | Driftveil City | Ground | Quake Badge | Earthquake |
+| Skyla | Mistralton City | Flying | Jet Badge | Fly |
+| Brycen | Icirrus City | Ice | Freeze Badge | Ice Beam |
+| Iris | Opelucid City | Dragon | Legend Badge | Dragon Claw |
+
+- **Team Plasma** are knights in hoods of mail, with a P and a Z on their shield. They say that they set Pokémon free, and lock one up for it. The boss is N, who hears what Pokémon say and is the only one to mean it, Ghetsis, who wants them all for himself, or Colress, who measures how strong they can get. They steal Zorua, Axew, Deino, Larvesta, Litwick, Minccino, Deerling, Audino, Eevee, Riolu or Archen.
 
 ## Team Rocket
 
-So far they are the villains on every map; a region can have a team of its own (`team` in `maps.js`).
+They are the villains of the island and of Kanto. A region can have a team of its own, or several, of which the match's number draws one (`team` in `maps.js`). All that follows holds for them too; only who comes, what they bring and steal, what they say, their colours and their sign are their own.
 
 Once a match, in the full and the fifteen-minute one, Team Rocket takes a place over (since 2.29.0, `rocket.js`, drawn by `rocketkit.js`): 6¼ minutes in, 3½ in the shorter match, while there is still time to get there. It is a hall that has no Leader (Silph Co., the Power Plant, the Pokémon Lab) or a cave, inside the circles that are yet to come. Everybody hears of it, and a black R marks it on both maps.
 
@@ -633,7 +709,7 @@ A link to a match has its number in `seed=`. The rest are optional: `map=` and a
 
 **Berry trees** (`berrykit.js`) are built like the other trees, a voxel at a time, with every fruit rounded by itself, in three stages: bare, green, ripe. One that is shaken leans over and swings back, drops leaves, and its berries bounce where they land. Whoever shakes it throws themselves against the trunk.
 
-**Team Rocket** (`rocketkit.js`). Their flags are hoisted on both sides of the door and wave there, a red light goes round in the hall with their R on its floor, and crates stand about. The cage is drawn bar by bar, with the Pokémon moving behind them; now and then it rattles at the bars. A beaten boss braces for it and flies off out of the picture, down to a twinkle, the cage bursts, and the Pokémon hops over to whoever freed it. With less motion asked for in the system, they fade out instead.
+**Team Rocket** and the others (`rocketkit.js`). Each team has its own sign and colours, on the flags, the floor, the crates and the maps. Their flags are hoisted on both sides of the door and wave there, a red light goes round in the hall with their R on its floor, and crates stand about. The cage is drawn bar by bar, with the Pokémon moving behind them; now and then it rattles at the bars. A beaten boss braces for it and flies off out of the picture, down to a twinkle, the cage bursts, and the Pokémon hops over to whoever freed it. With less motion asked for in the system, they fade out instead.
 
 **The legendary that runs** (`roamkit.js`). The news is a band across the screen that it runs right through: the words come up in its wake, it stops at the far end, looks round and is off. In flight three shadows of itself follow it, the grass parts and trees shake as it passes. Sparks leap from Raikou's coat to the ground. Entei's prints burn and cool from yellow to dark. Suicune's ribbons are drawn along the way it came, and its steps push the water itself (`wvPush`). With less motion asked for, the band only fades in and out, and there are no shadows, ribbons or sparks.
 
