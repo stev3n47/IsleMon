@@ -186,6 +186,7 @@ const GRD = (function () {
     for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
       const ax = cx * C + Math.floor(H(cx, cy, 32) * (C - 2)), ay = cy * C + Math.floor(H(cx, cy, 33) * (C - 2)), t = o.ter(ax, ay), pk = PICK[t];
       if (!pk || t === G || t === 23 || H(cx, cy, 31) > STP[t] || o.sol(ax, ay)) continue; // (the lawn's grow: see grows)
+      if (o.brg && BT[t] === PA) { const q = hsAt(o.brg, (ax + 1.5) / 4, (ay + 1.5) / 4); if (q && (q.e > -4 || o.brw(ax, ay))) continue; } // (no pebbles on a bridge)
       const rows = pk.a[pickOf(pk, H(cx, cy, 34))][1], sh = rows.length, sw = rows[0].length, ramp = RQ[t]; if (!clear(o.ter, t, ax, ay, sw, sh)) continue;
       for (let j = 0; j < sh; j++) { const yy = ay + j - by0; if (yy < 0 || yy >= B) continue; const row = rows[j];
         for (let i = 0; i < sw; i++) { const xx = ax + i - bx0, ch = row.charCodeAt(i); if (xx < 0 || xx >= B || ch === 46) continue;
