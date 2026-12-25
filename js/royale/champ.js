@@ -27,6 +27,7 @@ function cmOn(B) { return !!B.chp && B.chp.st === 'on'; }
 function cmIn(K, x, y, m) { const u = (x - K.x) / (K.rx + m), v = (y - K.y) / (K.ry + m); return u * u + v * v < 1; } // in the ring (m: that far outside it still counts)
 function cmBusy(B) { return cmOn(B) && B.chp.p.st !== 'idle' && B.chp.p.st !== 'out'; } // is a challenge on?
 function cmDry(B, K) { const Z = B.zone; return Z.state === 'off' || Math.hypot(K.x - Z.cx, K.y - Z.cy) < Z.r - K.rx * 0.5; } // is the ring still clear of the storm?
+function cmLate(B, K) { return B.zone.state !== 'off' && brClock(B) > K.end; } // has the fourth circle closed? (without a storm they stay until somebody has beaten them)
 function cmForm(p) { return p.dex[Math.min(p.n, p.dex.length - 1)]; }
 function cmStar(p) { return p.n === p.dex.length - 1; } // the last one, the star of the team
 function cmCan(o) { return !o.wild && o.alive && !o.sky && !o.ride && !o.room && !!o.party && o.party.some(function (P) { return P.hp > 0; }); } // someone who can fight
@@ -35,8 +36,8 @@ function cmStep(B) { // every tick (a guest hears of the rest from the host)
   const K = B.chp; if (!K || K.st === 'gone') return; const T = B.t - K.t;
   if (K.st === 'come' && T >= CM_FLY) { K.st = 'on'; K.t = B.t; K.p.no = B.t + 110; } /* (a breath first, for whoever stands there already) */ if (K.st === 'won' && !K.got && T >= CM_BOW) { K.got = true; K.L.forEach(function (ni) { cmBless(B, B.nt[ni]); }); }
   if (RN && !RN.host) return;
-  if (K.st === 'wait') { if (B.t % 30 || B.ph !== 'play' || brClock(B) < K.at) return; if (!cmDry(B, K) || brClock(B) > K.end) { K.st = 'gone'; return; } const lv = clamp(brMedLv(B) + CM_LV, 10, BR_LVMAX - 3); cmCome(B, lv); if (RN) rnEmit(['cm', 0, lv]); return; }
-  if (K.st === 'won') return; if (B.t % 20 === 0) cmShoo(B, K); if (!cmDry(B, K) || (!cmBusy(B) && brClock(B) > K.end)) { cmGone(B); if (RN) rnEmit(['cm', 3]); return; }
+  if (K.st === 'wait') { if (B.t % 30 || B.ph !== 'play' || brClock(B) < K.at) return; if (!cmDry(B, K) || cmLate(B, K)) { K.st = 'gone'; return; } const lv = clamp(brMedLv(B) + CM_LV, 10, BR_LVMAX - 3); cmCome(B, lv); if (RN) rnEmit(['cm', 0, lv]); return; }
+  if (K.st === 'won') return; if (B.t % 20 === 0) cmShoo(B, K); if (!cmDry(B, K) || (!cmBusy(B) && cmLate(B, K))) { cmGone(B); if (RN) rnEmit(['cm', 3]); return; }
   if (K.st === 'on') cmPost(B, K, K.p); }
 function cmCome(B, lv) { const K = B.chp; K.st = 'come'; K.t = K.t0 = B.t; K.lv = K.p.lv = lv; K.p.dex.forEach(function (d) { scGet(d); }); scGet(K.p.L.fly); cmCameFx(B, K); } // the news is out, and they are on their way
 function cmShoo(B, K) { // wild ones keep out of the ring: those in it run off
