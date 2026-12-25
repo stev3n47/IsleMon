@@ -119,15 +119,15 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 
 | Map | Its shape | Its wild country |
 |---|---|---|
-| **Kanto** | two long shores with a bay between them, Cinnabar out in the south sea | Cinnabar Volcano, the Seafoam Islands' ice, the Safari Zone's marsh |
-| **Johto** | the Lake of Rage in the north, Cianwood off the west coast | Mt. Silver, the Ruins of Alph's sand, the marsh round the Lake of Rage |
-| **Hoenn** | land in the west, sea in the east, with Sootopolis and Mossdeep out in it | Mt. Chimney, the Route 111 Desert, the Route 119 Jungle |
-| **Sinnoh** | cut in two by Mt. Coronet, deep snow in the north, the Battle Zone across the water | Snowpoint, the Battle Zone's volcano, the Great Marsh |
-| **Unova** | rivers all round, and a city on its bridges | the Desert Resort, Twist Mountain, Reversal Mountain, the Moor of Icirrus |
-| **Kalos** | three parts round Lumiose City | Frost Cavern and the Snowbelle Woods, the Lumiose Badlands, Laverre Swamp |
-| **Alola** | four islands and Aether Paradise, joined by long sandbanks | Wela Volcano Park, the Haina Desert, Mount Lanakila, the Lush Jungle |
-| **Galar** | long and tall, with the Wild Area in the middle | the Crown Tundra and the snows of Route 8, the Dusty Bowl, the Glimwood Tangle |
-| **Paldea** | round, with the great crater in its middle | Area Zero's lava, Glaseado Mountain, the Asado Desert |
+| **Kanto** | two long shores with a bay between them, Cinnabar out in the south sea | Cinnabar Volcano, the Seafoam Islands' ice, the Safari Zone's marsh, the Celadon Gardens in flower |
+| **Johto** | the Lake of Rage in the north, Cianwood off the west coast | Mt. Silver, the Ruins of Alph's sand, the marsh round the Lake of Rage, the autumn woods of Ecruteak, the glowing Ilex Forest |
+| **Hoenn** | land in the west, sea in the east, with Sootopolis and Mossdeep out in it | Mt. Chimney, the Route 111 Desert, the Route 119 Jungle, the flowers of Route 104 |
+| **Sinnoh** | cut in two by Mt. Coronet, deep snow in the north, the Battle Zone across the water | Snowpoint, the Battle Zone's volcano, the Great Marsh, Floaroma Meadow |
+| **Unova** | rivers all round, and a city on its bridges | the Desert Resort, Twist Mountain, Reversal Mountain, the Moor of Icirrus, the autumn woods of the Abundant Shrine |
+| **Kalos** | three parts round Lumiose City | Frost Cavern and the Snowbelle Woods, the Lumiose Badlands, Laverre Swamp, the flowers of the Rivière Walk, the autumn Brun Way |
+| **Alola** | four islands and Aether Paradise, joined by long sandbanks | Wela Volcano Park, the Haina Desert, Mount Lanakila, the Lush Jungle, Melemele Meadow |
+| **Galar** | long and tall, with the Wild Area in the middle | the Crown Tundra and the snows of Route 8, the Dusty Bowl, the glowing Glimwood Tangle, Turffield's flower meadows, the jungle of the Forest of Focus |
+| **Paldea** | round, with the great crater in its middle | Area Zero, which glows, Glaseado Mountain, the Asado Desert, the autumn Tagtree Thicket, the flowers of the South Province |
 | **First Island** | another one every time | Mt. Silver, the Desert Resort, Mt. Ember, the Great Marsh |
 
 **What stays and what changes.** A region's coast, towns, landmarks, caves and wild country lie in the same places every time. The match's number decides the rest: woods, rocks, yards, item balls, who has which Gym, who is where, and small bends of the shore. The First Island is made from the number alone, exactly as every island was before 2.37.0, so an old number still gives the same island and the same match.
@@ -165,6 +165,17 @@ What follows is the First Island; the buildings, caves, light and water are the 
 | **Great Marsh** | shallow pools, reeds, trees on tall roots, giant mushrooms | a very old tree | Fuchsia City |
 
 The town goes there when the land allows it. Three item balls lie round each landmark, one of them of the best kind. Lava cannot be walked on, though shots and fliers cross it. Snow and ice are only ground: nobody slides, and nobody freezes. Every footprint in the snow stays for 45 seconds, in ash and mud for 25, whoever made it. The name is on the big map and comes up as you walk in. On the other maps each has the name it has there, and some have only two or three of the four.
+
+**Four more on the maps of the regions** (since 2.38.0; `landkit.js`, `landfx.js`). The First Island has none of them.
+
+| | Ground and scenery | At its heart | What is different there |
+|---|---|---|---|
+| **Autumn woods** | red, orange and gold maples, ginkgos, birches, bracken, leaves everywhere | an old maple with a shrine at its foot | Who runs through the leaves sends them flying. The bare trail stays for 35 seconds. |
+| **Jungle** | trees like roofs, tall palms, banana plants, creepers, turquoise pools | a temple with a tree on its roof | Berry trees stand close together: up to 10 more than elsewhere. |
+| **Flower fields** | tulips and lavender in rows, cherry trees, hedges, bee boxes | a windmill | The rows hide you as tall grass does. Butterflies circle over any item ball that lies there. |
+| **Glowing wood** | tall pale trees, mushrooms and pools that shine, blue mist | a ring of giant mushrooms | Every step glows for 12 seconds, and mushrooms flare as somebody passes. |
+
+All of this is the same for you and for the others. Nobody who hides leaves a trail or a light. Leaves and lights are looks: no match is decided by them.
 
 **Landmarks** are named after Kanto places by what is round them: ruins in the rocks (Mt. Moon, Rock Tunnel, Victory Road, Cerulean Cave), docks on the shore (S.S. Anne Dock, Bill's Cottage), camps in the woods (Viridian Forest, Safari Zone) and halls in the open (Fighting Dojo, Silph Co.). Each has better item balls, and most have a building to enter.
 
@@ -243,7 +254,7 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 
 Walking off or throwing a ball reels the line in; a hit, a fall or a ride ends it. Your partner steps to the dry side of you and watches the float. Rivals with nobody near and no storm to flee walk to a shadow and fish, about ten casts between them in the first minutes, and pull in time about 7 times in 8.
 
-**Berry trees** (since 2.28.0, `berry.js`, drawn by `berrykit.js`). Up to 42 stand on open ground in the green country and the Great Marsh, at least 420 px apart; where, and what grows on each, comes from the match's number. One on an islet that nobody can walk to stays bare and does not count.
+**Berry trees** (since 2.28.0, `berry.js`, drawn by `berrykit.js`). Up to 42 stand on open ground in the green country and the Great Marsh, at least 420 px apart; a jungle has up to 10 more, 210 px apart (since 2.38.0). Where, and what grows on each, comes from the match's number. One on an islet that nobody can walk to stays bare and does not count.
 
 | Berry | What it does | How many fall | How often |
 |---|---|---|---|
