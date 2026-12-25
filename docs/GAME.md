@@ -526,7 +526,7 @@ Both have eight Leaders since 2.41.0 and a villain team of their own since 2.42.
 
 - **Wyndon has no Gym,** as it has the league. **The Glaseado Gym** is no town's: it stands alone in the snow, west of Montenevera (a hall whose sign is `at`).
 - **Team Yell** (Galar) are Marnie's fans: painted faces, horns and towels. They have not stolen the Pokémon in the cage, only borrowed it for her show, and the news says so (`got` in `team`). Their one boss is her brother Piers. They borrow Dreepy, Duraludon, Toxel, Indeedee, Eiscue, Cufant, Wooloo, Axew, Snorlax or Lapras.
-- **Team Star** (Paldea) are pupils who skip school, with a star on the helmet and glasses like stars. The boss is that of one of four squads: Mela, Giacomo, Atticus or Ortega, each with a Revavroom at the end. They steal Frigibax, Charcadet, Pawmi, Tatsugiri, Cyclizar, Glimmet, Fidough, Deino, Dratini, Rotom or Dreepy.
+- **Team Star** (Paldea) are pupils who skip school, with a star on the helmet and glasses like stars. The boss is that of one of four squads: Mela, Giacomo, Atticus or Ortega, each with a Varoom at the end. They steal Frigibax, Charcadet, Pawmi, Tatsugiri, Cyclizar, Glimmet, Fidough, Deino, Dratini, Rotom or Dreepy.
 
 ## Team Rocket
 
