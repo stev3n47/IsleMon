@@ -14,7 +14,7 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
     { n: 'Lavaridge Town', x: 27, y: 24, gym: 1, th: mpTh(0, 6, 'tablet', 'fs', ['#a04a34', '#8a3a30', '#c86a3a'], '#eedccc', 'rn', { rocks: 1, water: 'pond' }) },
     { n: 'Fortree City', x: 55, y: 14, gym: 1, th: mpTh(1, 0, 'tree', 'fb', ['#5a9a4a', '#3f8a5a', '#7aa04a'], '#e8dcc0', 'gyw', { road: 'path' }) },
     { n: 'Lilycove City', x: 71, y: 23, th: mpTh(2, 5, 'fountain', 'fw', ['#d06a8a', '#5a8ad0', '#6ab0a0', '#e09a5a'], '#f6f2ec', 'prw', { water: 'harbor', lm: mpLm('dept', 'DEPT. STORE', 'Department Store', '#5a8a9a', '#eef2f2', 4) }) },
-    { n: 'Mossdeep City', x: 88, y: 35, gym: 1, th: mpTh(1, 3, 'statue', 'fw', ['#6a8ab0', '#8a94b8', '#5aa6a0'], '#eef0f2', 'bw', { lm: mpLm('station', 'SPACE CENTER', 'Space Center', '#7c8296', '#f0f2f4', 2) }) },
+    { n: 'Mossdeep City', x: 88, y: 35, gym: 1, th: mpTh(1, 3, 'statue', 'fw', ['#6a8ab0', '#8a94b8', '#5aa6a0'], '#eef0f2', 'bw', { lm: mpLm('stars', 'STAR HOUSE', 'Star House', '#4f9c86', '#e9ebf0') }) },
     { n: 'Sootopolis City', x: 71, y: 53, gym: 1, th: mpTh(1, 5, 'fountain', 'fs', ['#e8ecf0', '#c8d8e4', '#a8c4d8'], '#ffffff', 'wb', { water: 'canal' }) }],
   spots: [
     { n: 'Meteor Falls', k: 'ruins', x: 13, y: 20, cave: { look: 0, up: 0, hab: 'moon', star: [371, 246, 142], trove: { moon: 1, candy: 2, ultra: 2 } } },

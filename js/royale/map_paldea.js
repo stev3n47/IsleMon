@@ -15,7 +15,7 @@ mpAdd({ id: 'paldea', gen: 9, n: 'Paldea', say: 'Round as a coin, with the Great
     { n: 'Montenevera', x: 52, y: 13, gym: 1, th: mpTh(0, 2, 'statue', 'fs', ['#6a7a9a', '#5a6a8a', '#8a9ab0'], '#eceff4', 'vw', { rocks: 1 }) },
     { n: 'Alfornada', x: 17, y: 80, gym: 1, th: mpTh(0, 1, 'fountain', 'fs', ['#c86a4a', '#a85a42', '#d88a5a'], '#f0dcc0', 'pr', { rocks: 1 }) },
     { n: 'Porto Marinada', x: 11, y: 57, th: mpTh(0, 1, 'none', 'fw', ['#4a90b8', '#e08a5a', '#5aa8b8'], '#f8f0dc', 'bw', { water: 'harbor', lm: mpLm('shop', 'AUCTION', 'Auction House', '#4a7ab0') }) },
-    { n: 'Zapapico', x: 81, y: 37, th: mpTh(0, 4, 'statue', 'fs', ['#8a6a5a', '#a07a5a', '#7a6a6a'], '#e6d6c0', 'n', { rocks: 1 }) }],
+    { n: 'Zapapico', x: 81, y: 37, th: mpTh(0, 4, 'statue', 'fs', ['#8a6a5a', '#a07a5a', '#7a6a6a'], '#e6d6c0', 'n', { rocks: 1, lm: mpLm('mill', 'MILL', 'Hill Mill', '#b98a4e', '#f2e8d0') }) }],
   spots: [
     { n: 'Dalizapa Passage', k: 'ruins', x: 41, y: 31, cave: { look: 0, up: 0, hab: 'moon', star: [36, 998, 142], trove: { moon: 1, candy: 2, ultra: 2 } } },
     { n: 'Alfornada Cavern', k: 'ruins', x: 24, y: 66, cave: { look: 1, up: 0, hab: 'tunnel', star: [208, 305, 95], trove: { maxrev: 1, great: 4, candy: 1 } } },

@@ -5,7 +5,7 @@ mpAdd({ id: 'unova', gen: 5, n: 'Unova', say: 'A city on its bridges, a desert b
   sea: [[62, 100, 60, 60, 3.4], [60, 60, 72, 54, 2.2], [72, 54, 100, 54, 2.6], [36, 100, 34, 42, 3], [34, 42, 30, 35, 2], [30, 35, 62, 33, 2], [62, 33, 78, 28, 1.8], [78, 28, 78, 0, 2]], isle: [[95, 74, 1.4]],
   peaks: [[14, 20, 24, 24, 4], [84, 14, 90, 20, 3.4], [56, 8, 2.4], [13, 44, 3]], woods: [[69, 78, 5], [80, 40, 5], [42, 20, 4], [66, 40, 3.4], [26, 64, 3]],
   towns: [
-    { n: 'Nimbasa City', x: 48, y: 48, gym: 1, th: mpTh(2, 5, 'fountain', 'fh', ['#e0c040', '#d06a9a', '#5a9ad0', '#7ac070'], '#f8f2e4', 'ypr', { lm: mpLm('station', 'MUSICAL', 'Musical Theater', '#c84a8a', '#f8eef2', 2) }) },
+    { n: 'Nimbasa City', x: 48, y: 48, gym: 1, th: mpTh(2, 5, 'fountain', 'fh', ['#e0c040', '#d06a9a', '#5a9ad0', '#7ac070'], '#f8f2e4', 'ypr', { lm: mpLm('wheel', 'THE WHEEL', 'Evening Wheel', '#c84a8a', '#f8eef2') }) },
     { n: 'Nuvema Town', x: 86, y: 87, th: mpTh(0, 0, 'garden', 'fw', ['#5a8ab0', '#7ab0a0', '#8a9ab8'], '#f4f2ea', 'wyb', { lm: mpLm('lab', 'LAB', 'Juniper’s Lab', '#8a94a6', '#f8f8f4') }) },
     { n: 'Striaton City', x: 87, y: 66, gym: 1, th: mpTh(1, 1, 'garden', 'fh', ['#7a9a5a', '#a06a5a', '#5a8a7a'], '#f0e8d8', 'ryb', { lm: mpLm('school', 'DREAMYARD', 'Trainers’ School', '#9a6a8a', '#f0e6e0', 2) }) },
     { n: 'Nacrene City', x: 70, y: 67, gym: 1, th: mpTh(1, 4, 'statue', 'fb', ['#8a6a4a', '#a0583c', '#6a6a6a'], '#e6d8c4', 'ny', { lm: mpLm('museum', 'MUSEUM', 'Nacrene Museum', '#8a7a6a', '#eae2d2') }) },

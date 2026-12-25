@@ -5,7 +5,7 @@ mpAdd({ id: 'kalos', gen: 6, n: 'Kalos', say: 'A star of land in three parts, wi
   sea: [[4, 46, 19, 46, 4], [45, 36, 40, 26, 1.8], [40, 26, 43, 0, 2.6], [44, 46, 38, 62, 1.7], [38, 62, 32, 88, 2.2], [62, 36, 70, 26, 1.6], [70, 26, 72, 10, 3], [62, 50, 76, 50, 1.6], [76, 50, 100, 54, 2.6]], isle: [[8, 36, 2.6]],
   peaks: [[80, 24, 90, 32, 4.4], [86, 70, 90, 80, 3.6], [18, 82, 3], [72, 60, 3]], woods: [[55, 76, 4.5], [80, 66, 4.5], [40, 47, 3], [24, 46, 4], [52, 16, 3]],
   towns: [
-    { n: 'Lumiose City', x: 53, y: 41, gym: 1, th: mpTh(2, 5, 'fountain', 'fh', ['#5a7a9a', '#8a94a8', '#6a8ab0', '#c8a05a'], '#f6f2ea', 'prw', { two: 0.8, lm: mpLm('tower', 'PRISM TOWER', 'Prism Tower', '#5ab0d8', '#e8eef4', 4) }) },
+    { n: 'Lumiose City', x: 53, y: 41, gym: 1, th: mpTh(2, 5, 'fountain', 'fh', ['#5a7a9a', '#8a94a8', '#6a8ab0', '#c8a05a'], '#f6f2ea', 'prw', { two: 0.8, lm: mpLm('garden', 'WINTER GARDEN', 'Winter Garden', '#d86a9a', '#f4f6f4') }) },
     { n: 'Vaniville Town', x: 52, y: 88, th: mpTh(0, 1, 'fountain', 'fs', ['#c86a4a', '#b05a42', '#d88a5a'], '#f4ead8', 'rwp', {}) },
     { n: 'Santalune City', x: 55, y: 68, gym: 1, th: mpTh(1, 1, 'fountain', 'fh', ['#d08a4a', '#c06a4a', '#8aa05a'], '#f2e8d2', 'yrw', { lm: mpLm('school', 'SCHOOL', 'Trainers’ School', '#a86a4a', '#f2e6d0', 2) }) },
     { n: 'Camphrier Town', x: 35, y: 55, th: mpTh(0, 2, 'garden', 'fs', ['#8a6a5a', '#7a7a6a', '#9a8a6a'], '#e6dcc8', 'vy', { lm: mpLm('mansion', 'SHABBOU', 'Shabboneau Castle', '#6a7a8a', '#dcd6c8', 2) }) },

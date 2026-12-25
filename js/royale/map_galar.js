@@ -7,7 +7,7 @@ mpAdd({ id: 'galar', gen: 8, n: 'Galar', say: 'Long and tall: meadows in the sou
   towns: [
     { n: 'Hammerlocke', x: 51, y: 40, gym: 1, th: mpTh(2, 2, 'statue', 'fs', ['#5a6a8a', '#7a5a5a', '#6a6a7a', '#8a7a6a'], '#dad4ca', 'vn', { rocks: 1, lm: mpLm('mansion', 'THE VAULT', 'Hammerlocke Vault', '#5a5a72', '#ccc6bc', 2) }) },
     { n: 'Postwick', x: 50, y: 89, th: mpTh(0, 0, 'garden', 'fs', ['#a0703c', '#7a8a5a', '#8a5a42'], '#f0e6d0', 'ywp', {}) },
-    { n: 'Motostoke', x: 50, y: 70, gym: 1, th: mpTh(2, 4, 'statue', 'fs', ['#a0583c', '#8a4a3a', '#b8703c', '#6a5a52'], '#dcc2a4', 'nr', { lm: mpLm('station', 'STATION', 'Motostoke Station', '#8a4a3a', '#d8b894', 2) }) },
+    { n: 'Motostoke', x: 50, y: 70, gym: 1, th: mpTh(2, 4, 'statue', 'fs', ['#a0583c', '#8a4a3a', '#b8703c', '#6a5a52'], '#dcc2a4', 'nr', { lm: mpLm('kettle', 'KETTLE WORKS', 'Kettle Works', '#5f6b78', '#b8684c') }) },
     { n: 'Turffield', x: 31, y: 74, gym: 1, th: mpTh(0, 0, 'tablet', 'fh', ['#5a9a4a', '#7ab05a', '#8a7a4a'], '#efe8d0', 'yw', {}) },
     { n: 'Hulbury', x: 71, y: 65, gym: 1, th: mpTh(1, 3, 'fountain', 'fw', ['#4a8ac0', '#e07a5a', '#5ab0b8'], '#f4f0e4', 'bry', { water: 'harbor', lm: mpLm('tower', 'LIGHTHOUSE', 'Hulbury Lighthouse', '#c84a4a', '#f6f4ee', 4) }) },
     { n: 'Stow-on-Side', x: 31, y: 48, gym: 1, th: mpTh(0, 1, 'tablet', 'fs', ['#b07a4a', '#c8965a', '#8a6a4a'], '#ecd8b4', 'ny', { rocks: 1 }) },
