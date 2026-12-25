@@ -136,6 +136,18 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 
 **Who lives there.** The Pokémon of a region's own generation are always at home on its map, whatever the mix, and come more often: about half of what comes up where several of them live, less than a third where only one does. That makes about three in ten over a whole map of the newer regions, four in ten in Johto and Hoenn, six in ten in Kanto. All others can still turn up.
 
+**Places you know.** From Unova to Paldea the towns have the landmark they are known for, and each of them does something. They come alive when you walk up, and answer a blow that lands beside them:
+
+| | |
+|---|---|
+| **Unova** | Nimbasa's Ferris wheel turns, Driftveil's red drawbridge goes up for the ships, and two lights circle Dragonspiral Tower at Icirrus |
+| **Kalos** | Prism Tower opens its crown at dusk and light runs up it, the sea lies round the Tower of Mastery, Anistar's crystal sundial shows the hour, and the great ball on the Poké Ball Factory rocks |
+| **Alola** | A hole opens in the sky over Aether Paradise at dusk, it always rains on the Shady House of Po Town, a houseboat like a Wailmer spouts at Seafolk Village, and the Hokulani Observatory looks for its stars |
+| **Galar** | A red storm turns over Hammerlocke Castle at dusk, Motostoke's wheels turn and its lift goes up on steam, petals fall from the Rose Tower of Wyndon, and the crowd in Turffield's stadium makes a wave |
+| **Paldea** | The great Poké Ball on the academy of Mesagoza shines at dusk, water falls down the steps of Cascarrafa, and Artazon's giant Sunflora beams at you |
+
+They change nothing in a fight: each is a house like any other, with a door in the south, rooms and an item ball.
+
 **Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. The regions have [Leaders and villains of their own](#johto-and-hoenn-who-is-there). On a map without, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
 
 ## The island
