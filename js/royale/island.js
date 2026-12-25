@@ -243,7 +243,7 @@ function islMake(seed, id) { // id: the map (maps.js; since 2.37.0). None: the f
   // shoreline wave spots for the animated surf
   const waves = [];
   for (let cy = 1; cy < N - 1; cy++) for (let cx = 1; cx < N - 1; cx++) { const t = ter[cy * N + cx]; if (t !== TT.SHAL || X.reg[cy * N + cx]) continue; let sand = false; for (let o = 0; o < 4 && !sand; o++) { const u = at(cx + [1, -1, 0, 0][o], cy + [0, 0, 1, -1][o]); if (u === TT.SAND || u === TT.GRASS) sand = true; } if (sand && !islInTown(towns, cx, cy) && islHash(cx, cy, seed + 5) < 0.3) waves.push({ x: cx * C + C / 2, y: cy * C + C / 2, ph: islHash(cy, cx, seed) * 6.28 }); }
-  rgTidy(X, ter); rgKinds(X, props, towns, N);
+  rgTidy(X, ter); rgKinds(X, props, towns, N); hsTidy(brg, brw, ter, N);
   return { mp: P.id, seed: seed, N: N, C: C, ter: ter, sol: sol, hg: hg, towns: towns, props: props, loot: loot, waves: waves, tsty: tsty, deco: deco, reg: X.reg, rgd: X.dep, rgc: X.C, rgb: X.big, caves: caves, brg: brg, brw: brw };
 }
 // ---- island runtime: collision, baked ground chunks, buildings, props, minimap ----
