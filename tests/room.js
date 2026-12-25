@@ -11,7 +11,7 @@
 const load = require('./load.js').load, player = require('./player.js');
 const LAT = 60, STEP = 1000 / 30, NAMES = ['Ann', 'Ben', 'Cy', 'Dee'];
 // what happens: [second, page, what]. quit: leaves the match (pressed twice); close: the page closes; dead: it stops for good without a word; stop, go: it hangs, and goes on; off, on: no connection, and again; load: the page is loaded (again), and comes back by itself;
-// start: START or NEXT MATCH; join: a new page with the code; watch: WATCH THE MATCH; win: everyone but this player is beaten. hosts: at that second this page takes itself for the host (-1: no other page than the first one that something happens to). quick: nobody waits longer than that many seconds. want: how it must stand at the end: who is the host, who is in the room, and who plays its own trainer
+// start: START or NEXT MATCH; join: a new page with the code; watch: WATCH THE MATCH; win: everyone but this player is beaten. hosts: at that second this page takes itself for the host (-1: no other page than the first one that something happens to). quick: nobody waits longer than that many seconds. want: how it must stand at the end: who is the host, who is in the room, and who plays its own trainer (host -1: there is nobody left who could. over: whose match has ended, with a word about it)
 const GAMES = {
   polite: { people: 3, secs: 60, do: [[20, 0, 'quit'], [40, 1, 'quit']], hosts: [[24, 1], [44, 2]], want: { host: 2, room: [0, 1, 2], plays: [2] }, quick: 6 },
   shut: { people: 3, secs: 45, do: [[20, 0, 'close'], [23, 0, 'load']], hosts: [[25, 1]], want: { host: 1, room: [0, 1, 2], plays: [0, 1, 2] }, quick: 6 },
@@ -24,7 +24,9 @@ const GAMES = {
   lobby: { people: 3, secs: 45, start: 16, do: [[8, 0, 'close'], [16, 1, 'start']], hosts: [[12, 1]], want: { host: 1, room: [1, 2], plays: [1, 2] } },
   next: { people: 3, secs: 60, do: [[20, 0, 'quit'], [32, 1, 'win'], [40, 1, 'start']], hosts: [[24, 1]], want: { host: 1, room: [0, 1, 2], plays: [0, 1, 2] }, again: true },
   newer: { people: 3, secs: 60, join: 1, do: [[20, 0, 'quit'], [30, 3, 'join'], [36, 3, 'watch'], [48, 1, 'quit']], hosts: [[24, 1], [53, 2]], want: { host: 2, room: [0, 1, 2, 3], plays: [2] } },
-  pick: { people: 3, secs: 40, slow: true, do: [[9, 0, 'close']], hosts: [[14, 1]], want: { host: 1, room: [1, 2], plays: [1, 2] } }
+  pick: { people: 3, secs: 40, slow: true, do: [[9, 0, 'close']], hosts: [[14, 1]], want: { host: 1, room: [1, 2], plays: [1, 2] } },
+  both: { people: 3, secs: 90, do: [[20, 0, 'close'], [20.1, 1, 'close']], hosts: [[60, -1]], want: { host: -1, room: [], plays: [], over: [2] } },
+  bothdead: { people: 3, secs: 135, do: [[20, 0, 'dead'], [20.1, 1, 'dead']], hosts: [[60, -1]], want: { host: -1, room: [], plays: [], over: [2] } }
 };
 
 function play(name, log) {
@@ -94,7 +96,7 @@ function play(name, log) {
 
   // ----- how it stands at the end -----
   const W = O.want, D = last, h = D[W.host], nm = function (L) { return L.map(function (k) { return NAMES[k]; }).join(', ') || 'nobody'; }, is = P.map(function (p, k) { return k; });
-  if (!h || !h.room || !h.room.host) say('the host is not ' + NAMES[W.host] + ' in the end'); const inn = is.filter(function (k) { return D[k] && D[k].room && D[k].room.in; }), own = is.filter(function (k) { return D[k] && D[k].m && !D[k].m.over && !D[k].m.lost && !D[k].m.wa && !D[k].m.yd; });
+  if (W.host < 0) { if (last.some(function (d) { return d && d.room && d.room.host; })) say('somebody is the host in the end'); W.over.forEach(function (k) { const m = D[k] && D[k].m; if (!m || m.over !== 'lost' || m.note) say(NAMES[k] + '’s match has not ended: ' + JSON.stringify(m && [m.over, m.lost, m.note])); }); } else if (!h || !h.room || !h.room.host) say('the host is not ' + NAMES[W.host] + ' in the end'); const inn = is.filter(function (k) { return D[k] && D[k].room && D[k].room.in; }), own = is.filter(function (k) { return D[k] && D[k].m && !D[k].m.over && !D[k].m.lost && !D[k].m.wa && !D[k].m.yd; });
   if (String(inn) !== String(W.room)) say('in the room: ' + nm(inn) + ', not ' + nm(W.room)); if (String(own) !== String(W.plays)) say('in the match: ' + nm(own) + ', not ' + nm(W.plays));
   if (h && h.room) { D.forEach(function (d, k) { if (!d || !d.room || !d.room.in) return; if (d.room.code !== code) say(NAMES[k] + ' has the code ' + d.room.code + ', not ' + code); if (String(d.room.n) !== String(h.room.n)) say(NAMES[k] + '’s list is ' + d.room.n + ', not ' + h.room.n); if (d.m && h.m && !d.m.over) { const a = d.m, b = h.m; if (a.mid !== b.mid) say(NAMES[k] + ' is in match ' + a.mid + ', not ' + b.mid); if (String(a.up) !== String(b.up)) say(NAMES[k] + ' has others standing than the host: ' + a.up.join('') + ', not ' + b.up.join('')); if (String(a.hum) !== String(b.hum)) say(NAMES[k] + ' has other people playing: ' + a.hum.join('') + ', not ' + b.hum.join('')); if (Math.abs(a.t - b.t) > 25) say(NAMES[k] + '’s clock is ' + (a.t - b.t) + ' off'); } if (d.m && d.m.note) say(NAMES[k] + ' still reads “' + d.m.note + '”'); if (d.m && d.m.errs) say(NAMES[k] + ' skipped ' + d.m.errs + ' bad messages'); });
     if (h.m && W.plays.some(function (k) { return D[k].m && k !== W.host && !h.m.hum[D[k].m.me]; })) say('someone’s trainer is not theirs: ' + h.m.hum.join('')); if (O.again && (!h.m || h.m.mid < 2)) say('no second match'); }

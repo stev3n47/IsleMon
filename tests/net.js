@@ -192,7 +192,7 @@ function play(name, log) {
   const knows = function (w, s) {
     const N = JSON.parse(G[w.k].run('KNOWN()')), odd = [], wo = []; let nt = 0, nw = 0; w.knew.t.forEach(function (v, i) { if (!v || !N.t[i] || i === w.k) return; nt++; if (v !== N.t[i]) odd.push(i + ': ' + N.t[i] + ' instead of ' + v); }); for (const id in w.knew.w) { nw++; if (N.w[id] !== w.knew.w[id]) wo.push(id + ': ' + N.w[id] + ' instead of ' + w.knew.w[id]); }
     if (log) console.log('Of ' + nt + ' trainers it knows ' + odd.length + ' otherwise, and of ' + nw + ' wild Pokémon ' + wo.length + '. ' + odd.slice(0, 2).concat(wo.slice(0, 3)).join(' | ')); if (odd.length > (w.how === 'lost' ? nt / 2 : 0)) say('what the others have', s, odd.length + ', such as ' + odd[0]); if (wo.length > nw * (w.how === 'lost' ? 0.15 : 0.03)) say('the wild ones', s, wo.length + ' of ' + nw + ', such as ' + wo[0]);
-    for (const q in w.knew.h) if (w.knew.h[q] > 40 && !(N.h[q] > w.knew.h[q] * 0.5)) say('who did how much', s, q + ': ' + N.h[q] + ' instead of ' + w.knew.h[q]); };
+    for (const q in w.knew.h) if (w.how === 'lost' ? w.knew.h[q] > 40 && !(N.h[q] > w.knew.h[q] * 0.5) : !(Math.abs(N.h[q] - w.knew.h[q]) < 3)) say('who did how much', s, q + ': ' + N.h[q] + ' instead of ' + w.knew.h[q]); };
 
   // ----- the match -----
   const during = function (L, k, s, a, b) { return L.some(function (u) { return u[0] === k && s >= u[1] - (a || 0) && s < u[2] + (b || 0); }); };
