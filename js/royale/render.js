@@ -26,7 +26,7 @@ function brRender(B) {
   islCrests(G, M, B.t, x0, y0, x1, y1); islWaves(G, M, B.t, x0, y0, x1, y1); // the sea's crests and the surf
   const wq = turned ? Math.max(vw, vh) / (2 * z) + 40 : 0, wvOn = turned ? brWater(B, VR, cx - wq, cy - wq, cx + wq, cy + wq) : brWater(B, VR, x0, y0, x1, y1); if (!VR) fiUnder(G, B, null, turned ? cx - wq : x0, turned ? cy - wq : y0, turned ? cx + wq : x1, turned ? cy + wq : y1); if (wvOn) wvDraw(G); // the shadows of fish, ripples and wakes
   if (wvOn && !turned) brDrawFloats(B); // lily pads, leaves and driftwood
-  if (!VR) { wxGround(G, B, M, x0, y0, x1, y1); feelPrints(G, B, x0, y0, x1, y1); roPrints(G, B, x0, y0, x1, y1); } // the wet ground and its puddles, and footprints
+  if (!VR) { wxGround(G, B, M, x0, y0, x1, y1); feelPrints(G, B, x0, y0, x1, y1); roPrints(G, B, x0, y0, x1, y1); cmGround(G, B, x0, y0, x1, y1); } // the wet ground and its puddles, and footprints
   if (!VR) mdDraw(G, B, M, x0, y0, x1, y1, performance.now() / 1000); // what grows, moving
   if (SO && !VR) STK.shadows(G, M, x0, y0, x1, y1); // the stacks' shadows
   if (!VR) { const f = wxCloud(); if (f > 0.02) clDraw(G, x0, y0, x1, y1, performance.now() / 1000, f); } // cloud shadows drifting over
@@ -61,7 +61,7 @@ function brRender(B) {
   if (!VR) for (let i = 0; i < B.mnts.length; i++) { const W = B.mnts[i]; if (!W.who && !W.away && Math.abs(W.x - cx) < halfW && Math.abs(W.y - cy) < halfH) ents.push({ e: 2, y: W.y, t: W }); } // the rides nobody is on
   if (!VR) for (let i = 0; i < B.gyms.length; i++) { const F = B.gyms[i].fl; if (!F.G.R.dead && Math.abs(F.x - cx) < halfW && Math.abs(F.y - cy) < halfH) ents.push({ e: 3, y: F.y, t: F, gy: 2 }); } // the banner beside a Gym's door
   if (VR && VR.gy && VR.gy.st !== 'shut') ents.push({ e: 3, y: VR.gy.y, t: VR.gy, gy: 1 }); if (VR && VR.mt) ents.push({ e: 3, y: VR.mt.cy, t: { x: VR.mt.cx, y: VR.mt.cy, S: VR.mt }, mt: 1 }); // (since 2.12.0) the Gym's Leader
-  if (!VR) rgfEnts(ents, x0, y0, x1, y1); else if (VR.cave) cvEnts(ents, B, VR, x0, y0, x1, y1); else fuEnts(ents, B, VR); if (!VR || VR.cave) fiEnts(ents, B, VR, x0, y0, x1, y1); if (!VR) beEnts(ents, B, x0, y0, x1, y1); rkEnts(ents, B, VR, x0, y0, x1, y1); if (B.fm) fmEnts(B, ents, VR); // (since 2.13.0) you have won: your team, round you
+  if (!VR) rgfEnts(ents, x0, y0, x1, y1); else if (VR.cave) cvEnts(ents, B, VR, x0, y0, x1, y1); else fuEnts(ents, B, VR); if (!VR || VR.cave) fiEnts(ents, B, VR, x0, y0, x1, y1); if (!VR) beEnts(ents, B, x0, y0, x1, y1); rkEnts(ents, B, VR, x0, y0, x1, y1); if (!VR) cmEnts(ents, B, x0, y0, x1, y1); if (B.fm) fmEnts(B, ents, VR); // (since 2.13.0) you have won: your team, round you
   if (B.gz.length) { if (turned) ground(); brDrawGz(B, VR, cx, cy, halfW, halfH, ents); } // the patches: their ground here, their flames and puffs in the list
   if (!VR && B.raid && B.raid.alive && (sgNow(B.raid) || B.raid.sgE) && Math.abs(B.raid.poke.x - cx) < halfW + 400 && Math.abs(B.raid.poke.y - cy) < halfH + 400) { if (turned) ground(); sgDraw(B, B.raid, ents); } // (since 2.9.0) a raid's own attack: its marks, and what comes of them
   if (SO) { for (let i = 0; i < ents.length; i++) { const e = ents[i]; let x, y, k = 0; // stacked: sorted by how far down the turned screen each stands (a model from where it stands)
@@ -98,7 +98,7 @@ function brRender(B) {
       else if (peek.length && (e.tall || e.k === 'bld' || B.fm)) { const w = islPropW(e), h = islPropH(e); for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.y < e.y - 2 && q.y > e.y - h + 12 && Math.abs(q.x - e.x) < w * 0.5 + 12) { fade = true; break; } } }
       islDrawProp(ctx, e, B.t, fade); continue;
     }
-    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.fm) fmMon(B, e.t); else if (e.rk) rkPiece(e, B); else if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.mt) mtClerk(B, e.t.S); else if (e.rg) rgfPiece(e); else if (e.cv) cvPiece(e, B); else if (e.fu) fuPiece(e, B); else if (e.fi) fiPiece(e, B); else if (e.be) bePiece(e, B); else if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
+    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.fm) fmMon(B, e.t); else if (e.rk) rkPiece(e, B); else if (e.cm) cmPiece(e, B); else if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.mt) mtClerk(B, e.t.S); else if (e.rg) rgfPiece(e); else if (e.cv) cvPiece(e, B); else if (e.fu) fuPiece(e, B); else if (e.fi) fiPiece(e, B); else if (e.be) bePiece(e, B); else if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
     if (e.e === 2) { const P = e.t.poke; if (turned) up(P.x, P.y); if (B.mntN && B.mntN === e.t) brMntRing(B, P);
       monRow(P, function () { if (e.t.cap) brDrawCap(B, e.t); else { const g = P && P.grip ? brGripped(P) : null; if (g) brGripFx(B, P, g, true); brDrawMon(B, e.t); if (g) brGripFx(B, P, g, false); if (P && P.hp > 0) { if (P.seed) brSeedFx(B, P); if (P.conf > 0) brConfFx(P, B.t); } } }); continue; }
     const t = e.t, set = scGet(t.dex); if (!set) continue; if (turned) up(t.x, t.y); const tdir = B.fm && t === B.fm.T ? 0 : turned ? STK.rowFor(t.dir || 0, SA) : t.dir;
@@ -165,6 +165,7 @@ function brRender(B) {
     at: function (x, y, h) { const dx = x - cx, dy = y - cy; ctx.setTransform(zd, 0, 0, zd, Math.round((vw / 2 + z * (cs * dx - sn * dy)) * dpr), Math.round((vh * 0.5 + z * (sn * dx + cs * dy - h)) * dpr)); } } : null); // high above everything: people on parachutes, and the airship
   if (B.self.sky === 2) { if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); brDrawSky(B, cx, cy, halfW, halfH, turned ? up : null, turned ? ground : null, 1); } // you, over the airship: it had hidden you for a second or two after the jump (since 1.65.0)
   if (B.birds.length || B.hum.some(function (t) { return t.sky === 3; })) { if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); brDrawAir(B, cx, cy, halfW, halfH, turned ? up : null, turned ? ground : null, turned ? SA : 0); } // sky taxis on the wing (since 1.121.0)
+  if (cmUp(B)) { if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); cmAir(B, cx, cy, halfW, halfH, turned ? up : null, turned ? SA : 0); } // (since 2.32.0) a Champion on their way
   // nameplates and health bars sit above the trees and the storm so they always read. With the camera in close they grow
   // less than the world does (lk): each one is drawn about its own anchor (ax, ay), so it stays where it belongs
   const lk = brLabK(B), lab = function (x, y, ax, ay) { if (turned) up(x, y); else ctx.setTransform(zd, 0, 0, zd, ox, oy); if (lk !== 1) { ctx.translate(ax, ay); ctx.scale(lk, lk); ctx.translate(-ax, -ay); } }, wHide = brWildHide(B, ents, lk, cs, sn);
@@ -191,14 +192,14 @@ function brRender(B) {
     hudRound(ctx, nx, ny, npW, npH, 4); ctx.fillStyle = 'rgba(14,20,40,.85)'; ctx.fill();
     hudRound(ctx, nx, ny, npW, 2, 4); ctx.fillStyle = !e.self && brOwn(t, B.self) ? BR_MATE : tr.tone || '#ffd23f'; ctx.fill();
     drawPortraitCircle(ctx, t.dex, nx + 7, ny + 7, 5);
-    pxSay(ctx, label, e.self ? '#ffd23f' : t.rv ? '#ffb45a' : brOwn(t, B.self) ? '#8ff0b0' : t.hum ? (t.tm ? '#ffc58a' : '#8ff0b0') : '#f0f3ff', nx + 15, ny + 11, 0, 9); // (a person's name in green; in teams your partner's, and other people's in orange)
+    pxSay(ctx, label, e.self ? '#ffd23f' : t.rv ? '#ffb45a' : brOwn(t, B.self) ? '#8ff0b0' : t.hum ? (t.tm ? '#ffc58a' : '#8ff0b0') : '#f0f3ff', nx + 15, ny + 11, 0, 9); if (t.champ) cmCrown(B, t, t.x, ny); // (a person's name in green; in teams your partner's, and other people's in orange)
     const hpf = t.hp / t.mhp, barY = t.y - 36 - rH, BW = 34;
     lab(t.x, t.y, t.x, barY);
     ctx.fillStyle = 'rgba(16,22,48,.82)'; ctx.fillRect(t.x - BW / 2 - 1, barY - 1, BW + 2, 6);
     hpBar(ctx, t, t.x - BW / 2, barY, BW, 4, exposed ? (hpf > 0.35 ? '#ff7a5a' : '#f05040') : cbHp(hpf));
     if (e.self && t.pcT > 0) { lab(t.x, t.y, t.x, t.y); ctx.strokeStyle = '#ff8ab0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(t.x, t.y - 16, 22, -1.5708, -1.5708 + 6.2832 * t.pcT / BR_PC_T); ctx.stroke(); }
   }
-  if (VR && VR.gy && VR.gy.st !== 'shut') gyWords(B, VR.gy, lab); rkWords(B, VR, lab); if (VR && VR.mt) mtWords(B, VR.mt, lab); else B.mtTag = null; if (B.badge) { lab(me.x, me.y, me.x, me.y - 84); gyPop(B); } if (B.rvW) rvWords(B, lab);
+  if (VR && VR.gy && VR.gy.st !== 'shut') gyWords(B, VR.gy, lab); rkWords(B, VR, lab); cmWords(B, lab); if (VR && VR.mt) mtWords(B, VR.mt, lab); else B.mtTag = null; if (B.badge) { lab(me.x, me.y, me.x, me.y - 84); gyPop(B); } if (B.rvW) rvWords(B, lab);
   if (turned && B.self && B.self.alive && !B.self.room && !B.self.sky && B.map.rooms) { const s0 = B.self, RS = B.map.rooms; // the camera is turned, so a building can stand in front of its own door: mark each doorway near you, with an arrow the way in
     for (let i = 0; i < RS.length; i++) { const R = cvDoor(RS[i], s0.x, s0.y); if (R.dead || (R.dx - s0.x) * (R.dx - s0.x) + (R.dy - s0.y) * (R.dy - s0.y) > 150 * 150) continue;
       const qx = R.dx, qy = R.dy + 5, bob = RMQ.matches ? 0 : Math.sin(B.t / 9) * 1.5, ux = sn, uy = -cs, vx = -uy, vy = ux; up(qx, qy);
@@ -294,7 +295,7 @@ function brRender(B) {
     ctx.font = '700 ' + N.s + 'px "Trebuchet MS",system-ui,sans-serif'; ctx.fillStyle = f.col || '#f0f3ff'; for (let k = 0; k < N.L.length; k++) ctx.fillText(N.L[k], rowX + (f.dex ? 32 : 10), rowY + (k || h > 26 ? 16 : 17) + k * 15); rowY += h + 6; // (since 1.55.0 a tap on the feed goes through to the field: it only tells)
   } ctx.globalAlpha = 1; };
   const feedLow = touch && narrow && me.alive && !me.sky && B.ph === 'play' && !B.won; // a narrow phone on foot: the newest line goes low, over the bag, never across you (drawn after the tips, since 1.55.0)
-  B._hy = touch && narrow && me.alive ? fY + 34 : 0; if (!feedLow && !(land && (rkCardOn(B) || roCardOn(B)))) feedRows(fX, fY, B.feed.slice(-fN).reverse(), fW); // (a phone held sideways: Team Rocket's news goes where these lines are, and they come after it)
+  B._hy = touch && narrow && me.alive ? fY + 34 : 0; if (!feedLow && !(land && (rkCardOn(B) || roCardOn(B) || cmCardOn(B)))) feedRows(fX, fY, B.feed.slice(-fN).reverse(), fW); // (a phone held sideways: Team Rocket's news goes where these lines are, and they come after it)
   let fPick = null, fPri = -1; if (feedLow && B.feed.length) { for (let i = B.feed.length - 1; i >= 0; i--) { const f = B.feed[i]; if (B.t - (f.b == null ? B.t : f.b) > 150) continue; const p = BR_FPRI[f.col] || 0; if (p > fPri) { fPri = p; fPick = f; } } if (!fPick) fPick = B.feed[B.feed.length - 1]; } // one line on a narrow phone: the most important of the last few seconds (a catch, a knockout, the storm), not just the newest
   if (me.alive && !me.sky && B.ph === 'play' && !B.won) {
     if (touch) brBtns(B); else brMoveBar(B);
@@ -337,6 +338,7 @@ function brRender(B) {
     for (let i = 0; i < B.centers.length; i++) { const C = B.centers[i]; ctx.fillStyle = '#ff6a9a'; ctx.beginPath(); ctx.arc(mX + C.x * ks + 4, mY + C.y * ks - 4, 2.6, 0, 6.2832); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(mX + C.x * ks + 3, mY + C.y * ks - 4.5, 2, 1); }
     for (let i = 0; i < B.gyms.length; i++) { const G = B.gyms[i]; gyMark(ctx, G, mX + G.R.dx * ks - 4, mY + G.R.dy * ks - 4, touch ? 2.8 : 3.4); } // (since 2.12.0) the Gyms with a Leader
     for (let i = 0; i < B.marts.length; i++) { const S0 = B.marts[i]; mtMark(B, ctx, S0, mX + S0.R.dx * ks + 4, mY + S0.R.dy * ks - 4, touch ? 2.4 : 3); } // (since 2.27.0) the Marts
+    cmMarks(B, ctx, function (x, y) { return [mX + x * ks, mY + y * ks]; }, touch ? 4.4 : 5.2); // (since 2.32.0) a Champion
     rkMarks(B, ctx, function (x, y) { return [mX + x * ks, mY + y * ks]; }, touch ? 4.2 : 5); // (since 2.29.0) Team Rocket
     if (B.camX < ISL_W) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; if (B.sa) { const ca = Math.cos(B.sa), sa = Math.sin(B.sa), hx = vw * brK / (2 * z), hy = vh * brK / (2 * z); ctx.beginPath(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q, i) { const u = q[0] * hx, v = q[1] * hy, X = mX + (B.camX + ca * u + sa * v) * ks, Y = mY + (B.camY - sa * u + ca * v) * ks; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.closePath(); ctx.stroke(); } else ctx.strokeRect(mX + (B.camX - vw * brK / (2 * z)) * ks, mY + (B.camY - vh * brK / (2 * z)) * ks, vw * brK / z * ks, vh * brK / z * ks); } // (turned with the stacked view's camera)
     if (me.alive && !me.sky) { const R2 = 1000 * 1000; beMarks(B, ctx, function (x, y) { return [mX + x * ks, mY + y * ks]; }, 1.9, { x: islX(me), y: islY(me) }, 1000); ctx.fillStyle = '#ffd23f'; for (let i = 0; i < B.loot.length; i++) { const L = B.loot[i], lx = islX(L), ly = islY(L), mx0 = islX(me), my0 = islY(me); if (L.sup !== undefined || (lx - mx0) * (lx - mx0) + (ly - my0) * (ly - my0) < R2) ctx.fillRect(mX + lx * ks - 1, mY + ly * ks - 1, 2, 2); } // (an item ball indoors shows at its door; a supply drop anywhere, since 1.98.0)
@@ -377,7 +379,7 @@ function brRender(B) {
     ctx.globalAlpha = 0.92; ctx.save(); ctx.translate(ax, ay); ctx.rotate(Math.atan2(uy, ux)); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#16203a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -10); ctx.lineTo(-3, 0); ctx.lineTo(-8, 10); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
     const lab = Math.round(d / BR_PX_M) + ' m', ls = ax - uy * 30 > 22 && ax - uy * 30 < vw - 22 ? 1 : -1, lx = ax - uy * 30 * ls, ly = ay + ux * 30 * ls + 4; /* (since 1.69.0 beside the arrow: between it and you it could land on your Pokemon) */ ctx.font = '900 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,12,24,.85)'; ctx.lineWidth = 3; ctx.strokeText(lab, lx, ly); ctx.fillStyle = '#ffe08a'; ctx.fillText(lab, lx, ly); ctx.lineJoin = 'miter'; ctx.textAlign = 'left'; ctx.globalAlpha = 1; }
   // Town name card as you walk in
-  const rkUp = rkCard(B, touch) || roCard(B, touch); if (rkUp && B.banner && B.t - B.banner.t < 170 && B.banner.t <= B.t) B.banner.t = B.t; /* (a town's name waits for it) */
+  const rkUp = rkCard(B, touch) || roCard(B, touch) || cmCard(B, touch); if (rkUp && B.banner && B.t - B.banner.t < 170 && B.banner.t <= B.t) B.banner.t = B.t; /* (a town's name waits for it) */
   let bannerUp = false; // (a narrow phone: the low feed line sits where the card goes, so it waits for news that matters and hides the rest while it shows; since 1.59.0)
   if (rkUp) bannerUp = feedLow; else if (B.banner && touch && B.t - B.banner.t < 170 && me.alive && !me.sky && !B.won && ((B.learn && B.learn.length) || (B.tips && B.tips.length) || B.uaT > B.t - 100 || (feedLow && fPick && fPri >= 1 && B.t - fPick.b < 150))) { if (!B.banner.w0) B.banner.w0 = B.t; B.banner.t = B.t - B.banner.w0 < (B.banner.ti >= 0 ? (B.town === B.banner.ti ? 1200 : 0) : 360) ? B.t : -1e9; } // phones (since 1.50.0): it waits while a tip, a move card or UNDER ATTACK has the spot over the bag, so they never overlap: up to 6 s, and since 1.97.0 a town's card for as long as you are still in the town, up to 20 s (it had been dropped after 6 s)
   else if (B.banner && B.t - B.banner.t < 170) { bannerUp = feedLow;
