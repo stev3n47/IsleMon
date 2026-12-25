@@ -92,7 +92,7 @@ The second line of every file says what it is for. The game:
 | `fame.js` | The scene after a win, the Hall of Fame, and the picture of a match to share |
 | `story.js` | How your match went: what is noted on the way, the map of it, the moments and the tip |
 | `rival.js` | Your own rival: who they are, their partner, when they come, what they say and what is kept |
-| `medals.js` | Medals: every one there is (`ML`), what counts for it, and what is kept. A new medal is one row here and an emblem in `medalart.js` |
+| `medals.js` | Medals: every one there is (`ML`), what counts for it, and what is kept. A new medal is one row, here or added by another file with `mlAdd`, and an emblem in `medalart.js` |
 | `medalart.js` | The medals as pictures: emblems, metals, ribbons, and how the light falls on them |
 | `medalkit.js` | A medal in a match, and the medals on the result |
 | `medalcard.js` | The case and the sheet of all medals on the start screen, and the trainer card with its picture |

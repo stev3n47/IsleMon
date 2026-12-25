@@ -8,15 +8,19 @@
 // One more medal is one more row in ML, and its emblem in ML_ART. A row: id (never change it: saves know it), g its group, a its emblem, c2 the emblem's second colour, n its name, v what each step takes, m the metal of
 // each step (without: by how many there are), t what to do, for the first step and for a higher one ('#' is the number; or a function of the step), h a hint: the medal stays hidden until you have it.
 // How far you are comes from f(R, X, B): R is st.br, X is st.br.ml, B the match going on if it counts and is not in your record yet; or from k, a counter other files add to with mlDid(B, k, n); or from l, a list
-// of different things, by number, that they add to with mlKind(B, l, v).
+// of different things, by number, that they add to with mlKind(B, l, v). A new list says what may stand in it: ok(v). A new counter or list needs nothing else, and a new group is one more row in ML_GR.
 const ML_GR = [ // the groups: name, enamel, and the ribbon's stripes from the outside in
   { n: 'The way up', en: '#1f3a7a', rb: ['#f2c94c', '#1c2f66', '#3558b0', '#ffffff'] }, { n: 'Battle', en: '#8c2030', rb: ['#f4f0e6', '#7a1626', '#d23a44', '#f4f0e6'] }, { n: 'Catching', en: '#1c6a44', rb: ['#f2e29a', '#145236', '#36a868', '#f2e29a'] },
   { n: 'The island', en: '#125c74', rb: ['#ff9f4a', '#0f4a60', '#2a9ab4', '#ff9f4a'] }, { n: 'Heart', en: '#5e2f80', rb: ['#ff9ec4', '#4a2068', '#9a5cc8', '#ff9ec4'] }];
 const ML_MN = ['Bronze', 'Silver', 'Gold', 'Platinum'], ML_BY = [[], [2], [0, 2], [0, 1, 2], [0, 1, 2, 3]]; // the metals' names, and which a medal's steps have
 const ML_THIN = 15, ML_DRY = 1; // with how much HP left a win hangs by a thread, and how many KOs a quiet one may have
-const ML_REG = 4, ML_SKYS = [1, 2], ML_RIDE = ['land', 'surf', 'fly']; // the regions there are, the skies that count (wxNow: rain, sun), the ways to ride
+const ML_BG = 11, ML_REG = 4, ML_SKYS = [1, 2], ML_RIDE = ['land', 'surf', 'fly']; // the badges and the landscapes these medals mean: the eleven Leaders the island had in 2.34.0, the first in GY_LEAD, and snow, desert, volcano and swamp (rgAt), however many come later; the skies that count (wxNow: rain, sun), the ways to ride
 function mlSum(R, k) { return R[k] + R.q[k] + R.t[k]; } // over all three records: whole matches, quick ones, teams of two
-const ML = [
+function mlBgs(R, a, n) { return R.bg.slice(a, a + n).filter(Boolean).length; } // how many different badges you have of the n Leaders from place a on in GY_LEAD (more of them may come after these)
+const ML = [], ML_ID = {}, ML_C = ['top', 'streak', 'best', 'day', 'rstreak', 'rbest', 'most']; // every medal, by number and by id; and every counter that is kept
+const ML_L = { free: function (v) { return !!BYDEX[v]; }, reg: function (v) { return v > 0 && v <= ML_REG; }, wreg: function (v) { return v > 0 && v <= ML_REG; }, town: function (v) { return v < ISL_TOWNS.length; }, sky: function (v) { return ML_SKYS.indexOf(v) >= 0; }, ride: function (v) { return v < ML_RIDE.length; }, type: function (v) { return v < TY.length; } }; // every list, and what may stand in it
+function mlAdd(L) { L.forEach(function (M) { M.i = ML.length; ML.push(M); ML_ID[M.id] = M; if (M.k && ML_C.indexOf(M.k) < 0) ML_C.push(M.k); if (M.l && M.ok) ML_L[M.l] = M.ok; }); } // rows for the table. Another file may add its own, as long as it stands before room.js, which reads the save
+mlAdd([
   { id: 'land', g: 0, a: 'land', c2: '#ff7a5a', n: 'First landing', v: [1, 25, 100], t: ['Play a match to its end', 'Play # matches to the end'], f: function (R) { return mlSum(R, 'n'); } },
   { id: 'win', g: 0, a: 'crown', c2: '#ff5a6a', n: 'Last one standing', v: [1, 10, 50, 150], t: ['Win a match', 'Win # matches'], f: function (R) { return mlSum(R, 'w'); } },
   { id: 'top', g: 0, a: 'steps', c2: '#ffe27a', n: 'So close', v: [1, 10, 40], t: ['Finish in the top three', 'Finish in the top three # times'], f: function (R, X) { return X.c.top; } },
@@ -29,7 +33,7 @@ const ML = [
   { id: 'ko', g: 1, a: 'burst', c2: '#ffc04a', n: 'Knockout', v: [1, 50, 250, 1000], t: ['Knock out a trainer', 'Knock out # trainers'], f: function (R, X, B) { return mlSum(R, 'k') + (B ? B.self.kills || 0 : 0); } },
   { id: 'hunt', g: 1, a: 'claw', c2: '#ffffff', n: 'Unstoppable', v: [3, 5, 8], t: ['Knock out # trainers in one match', 'Knock out # trainers in one match'], f: function (R, X, B) { return Math.max(X.c.most, B ? B.self.kills || 0 : 0, R.hf.reduce(function (a, W) { return Math.max(a, W.k); }, R.day ? R.day.k : 0)); } },
   { id: 'gym', g: 1, a: 'gem', c2: '#6fd8ff', n: 'Challenger', v: [1, 10, 50], t: ['Win a Gym battle', 'Win # Gym battles'], f: function (R) { return R.bg.reduce(function (a, b) { return a + b; }, 0); } },
-  { id: 'badge', g: 1, a: 'ring', c2: '#ffe27a', n: 'Badge case', v: [3, 7, 11], t: ['Win # different badges', 'Win # different badges'], f: function (R) { return R.bg.filter(Boolean).length; } },
+  { id: 'badge', g: 1, a: 'ring', c2: '#ffe27a', n: 'Badge case', v: [3, 7, ML_BG], t: function (n) { return n < ML_BG ? 'Win ' + n + ' of the island’s eleven badges' : 'Win the island’s eleven badges, Oak to Karate King'; }, f: function (R) { return mlBgs(R, 0, ML_BG); } },
   { id: 'raid', g: 1, a: 'comet', c2: '#ff9a3a', n: 'Giant problem', v: [1, 5, 20], t: ['Do the most to bring down a raid Pokémon', 'Do the most to bring down a raid Pokémon # times'], k: 'raid' },
   { id: 'dodge', g: 1, a: 'gust', c2: '#9fe8ff', n: 'Not a scratch', v: [1, 10, 50], t: ['Dodge a raid Pokémon’s whole attack', 'Dodge # whole attacks of raid Pokémon'], k: 'dodge' },
   { id: 'rocket', g: 1, a: 'streak', c2: '#fff0a0', n: 'Blasting off', v: [1, 5, 20], t: ['Help to beat Team Rocket’s boss', 'Help to beat Team Rocket’s boss # times'], k: 'rocket' },
@@ -43,10 +47,10 @@ const ML = [
   { id: 'glint', g: 2, a: 'shell', c2: '#ffb8d8', n: 'Something glinted', v: [1, 5, 15], t: ['Pull in a shadow that glints', 'Pull in # shadows that glint'], k: 'glint', h: 'Not every shadow in the water is dark.' },
   { id: 'berry', g: 3, a: 'berry', c2: '#ff5a72', n: 'Berry picker', v: [3, 50, 250], t: ['Shake # berry trees', 'Shake # berry trees'], k: 'berry' },
   { id: 'lamps', g: 3, a: 'lamp', c2: '#ffd23f', n: 'Light the way', v: [1, 5, 15], t: ['Light every lamp in a cave', 'Light every lamp in a cave # times'], k: 'lamps' },
-  { id: 'far', g: 3, a: 'compass', c2: '#ff6a4a', n: 'To every corner', v: [1, ML_REG], t: ['Set foot in one of the four regions', 'Set foot in all four regions'], l: 'reg' },
-  { id: 'towns', g: 3, a: 'sign', c2: '#5b3a22', n: 'Around the towns', v: [3, 6, ISL_TOWNS.length], t: ['Visit # different towns', 'Visit # different towns'], l: 'town' },
+  { id: 'far', g: 3, a: 'compass', c2: '#ff6a4a', n: 'To every corner', v: [1, ML_REG], t: ['Set foot in snow, desert, volcano or swamp', 'Set foot in snow, desert, volcano and swamp'], l: 'reg' },
+  { id: 'towns', g: 3, a: 'sign', c2: '#5b3a22', n: 'Around the towns', v: [3, 6, 10], t: ['Visit # different towns', 'Visit # different towns'], l: 'town' },
   { id: 'sky', g: 3, a: 'sky', c2: '#ffc83a', n: 'Rain or shine', v: [1, 2], m: [1, 2], t: ['Win a match in the rain or in bright sun', 'Win in the rain, and win in bright sun'], l: 'sky' },
-  { id: 'wild', g: 3, a: 'peak', c2: '#ff5a5a', n: 'Home of the wild', v: [1, 2, ML_REG], t: function (n) { return n === 1 ? 'Win a match in one of the four regions' : 'Win in ' + (n < ML_REG ? n + ' of the' : 'all') + ' four regions'; }, l: 'wreg' },
+  { id: 'wild', g: 3, a: 'peak', c2: '#ff5a5a', n: 'Home of the wild', v: [1, 2, ML_REG], t: function (n) { return 'Win in ' + (n > 1 && n < ML_REG ? n + ' of ' : '') + 'snow, desert, volcano ' + (n > 1 ? 'and' : 'or') + ' swamp'; }, l: 'wreg' },
   { id: 'ride', g: 3, a: 'wing', c2: '#bff0ff', n: 'Everything carries you', v: [1, 3], t: ['Ride a Pokémon', 'Ride on land, over water and in the air'], l: 'ride' },
   { id: 'loyal', g: 4, a: 'heart', c2: '#ffb0c8', n: 'First friend', v: [1, 10, 40], t: ['Win with your first partner still in the team', 'Win # times with your first partner still in the team'], k: 'loyal' },
   { id: 'one', g: 4, a: 'target', c2: '#ffb0e0', n: 'Two of a kind and one more', v: [1, 3, 8], t: ['Win with three or more Pokémon that all share a type', 'Win with such a team of # different types'], l: 'type' },
@@ -57,10 +61,7 @@ const ML = [
   { id: 'thin', g: 4, a: 'candle', c2: '#ffb02e', n: 'By a thread', v: [1], m: [1], t: ['Win with ' + ML_THIN + ' HP or less of your own', ''], k: 'thin', h: 'A win is a win, however close.' },
   { id: 'clean', g: 4, a: 'shield', c2: '#8fe8ff', n: 'Spotless', v: [1], m: [3], t: ['Win without once being hurt yourself', ''], k: 'clean', h: 'What if nobody ever touched you?' },
   { id: 'quiet', g: 4, a: 'feather', c2: '#ffe27a', n: 'Soft steps', v: [1], m: [1], t: ['Win with no more than one KO', ''], k: 'quiet', h: 'The storm can do most of the work.' }
-];
-const ML_ID = {}; ML.forEach(function (M, i) { M.i = i; ML_ID[M.id] = M; });
-const ML_C = ['top', 'streak', 'best', 'day', 'rstreak', 'rbest', 'most'].concat(ML.filter(function (M) { return M.k; }).map(function (M) { return M.k; })); // every counter that is kept
-const ML_L = { free: function (v) { return !!BYDEX[v]; }, reg: function (v) { return v > 0 && v <= ML_REG; }, wreg: function (v) { return v > 0 && v <= ML_REG; }, town: function (v) { return v < ISL_TOWNS.length; }, sky: function (v) { return ML_SKYS.indexOf(v) >= 0; }, ride: function (v) { return v < ML_RIDE.length; }, type: function (v) { return v < TY.length; } }; // every list, and what may stand in it
+]);
 const ML_CARD = 3, ML_USED = 40; // how many medals your trainer card shows, and of how many kinds it is known how often you had them with you at the end of a match
 function mlMax() { return brDexSet().size; }
 function mlNeed(M, i) { return M.v[i] || mlMax(); } // what step i (from 0) takes
