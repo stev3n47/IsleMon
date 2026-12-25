@@ -85,7 +85,30 @@ A card under your party shows one goal: the thing that would help you most just 
 - **Only people have goals,** and they are the same online: each machine sees to its own player's. GOALS in Settings and on the pause card turns them off.
 - **Do they help?** A stand-in player with a person's aim and pace played 16 quick matches twice, matches the goals had not been tuned on: doing what the card says it came 1.6th of 12 on average and won 10, going its own way 5.3rd and won 3 (`tools/humanbots/goals.js`). Where it went wrong before shaped the rules: it chased rivals who ran, went to raids while the others gained levels, and still looked for wild Pokémon with two rivals left.
 
-**Your first match** shows you how, in five steps on the same card: walk to a calm wild Pokémon, attack it, throw a ball, pick up an item ball, stay in the white ring. The button a step speaks of is ringed. Until the first four are done, two and a half minutes at most, no rival starts a fight with you, and the ordinary tips wait. A tap on the card skips a step. How far you got is kept (`st.gd`). Someone with a record is not shown round; *How to play* has a button that shows the steps again.
+**Your first match** shows you how, in five steps on the same card: walk to a calm wild Pokémon, attack it, throw a ball, pick up an item ball, stay in the white ring. The button a step speaks of is ringed. Until the first four are done, two and a half minutes at most, no rival starts a fight with you, and the ordinary tips wait. A tap on the card skips a step. How far you got is kept (`st.gd`). Someone with a record is not shown round; *How to play* has a button that shows the steps again. Steps you did on the training island are left out.
+
+## The training island
+
+Since 2.33.0 (`practice.js`): the game, learnt by doing it, in ten lessons and about five minutes. The start screen offers it to anyone who has never played, right under the title. For everyone else it stands beside *Royale your way*, and in *How to play*. It is for one player, never in a room.
+
+| | Lesson | Done when |
+|---|---|---|
+| 1 | Walk to Professor Oak | you are there |
+| 2 | Attack a Pidgey | it is beaten, or caught |
+| 3 | Weaken a Pikachu and throw a ball | it is caught. Every ball holds here |
+| 4 | Send out the other one | it stands beside you |
+| 5 | Roll out of a Voltorb's ring | you rolled and were not hit. From the second try on, a roll is enough |
+| 6 | Pick up an item ball and heal | a Potion is used |
+| 7 | The Pokémon Center | the mat has healed your team |
+| 8 | Ride a Rapidash | you have ridden 210 pixels |
+| 9 | Get inside the white ring | you are in it as the storm closes |
+| 10 | Beat Youngster Joey | his Rattata is down, and then he is |
+
+- **A match of its own.** Always the same island (number 2), in and around Pallet Town, with three partners on offer: Bulbasaur, Charmander and Squirtle. No rival but Joey, no Gym, no raid, and nothing wild but what a lesson brings. The storm waits for its lesson.
+- **Professor Oak** walks ahead and waits when you fall behind. The card names the lesson and shows the keys, buttons or taps for what you are playing with. On a touch screen a hand points at the button. Nothing done for 11 seconds, and he says it more plainly; after 25 he offers to go on without it.
+- **You can't lose.** Hits on you and yours do 40% of their damage. Whoever would be out gets up again, and so does a team that is down.
+- **SKIP** is on the card and on the pause card. Leave when you like: the start screen takes you back to the lesson you were at (`st.br.pr`).
+- **It counts nowhere.** Not in the record, the Pokédex, the ladder or your rival's score, and a match you left to go on with stays as it is. The steps of a first match that you did there are not shown again.
 
 ## The island
 

@@ -72,6 +72,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `tools/build_br_moves.py` | The learnsets and TM tables in `js/royale/items.js` |
 | `tools/build_br_items.py` | `assets/br_items.png` |
 | `tools/gym/leaders.py` | `assets/br_leaders.png` |
+| `tools/gym/oak.py` | `trainers/sprite/30027/`, from Oak in `leaders.py` and the Rich Boy in `trainers/` |
 | `tools/mart/clerks.py` | `assets/br_clerks.png` |
 | `tools/rocket/rocket.py` | `assets/br_rocket.png` |
 | `tools/pmdfx/build_mfx.py` | The move effect tables in `js/core/movefx.js`, from a checkout of audinowho/DumpAsset |

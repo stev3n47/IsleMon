@@ -9,6 +9,8 @@ The art is **Gen 4 overworld sprites**, cut from two sheets on The Spriters Reso
 - **Pokémon HeartGold/SoulSilver, Trainers (Overworld)**, ripped by Dragoon: Youngster, Bug Catcher, Beauty, the two Experts, Hex Maniac and the male Swimmer (7).
 - **Pokémon Platinum, Non-Playable Characters: NPCs**, ripped by spaceemotion: the other 19.
 
+A 27th, Professor Oak (`30027`), is nobody in a match: he shows new players round on the training island. He is put together by `tools/gym/oak.py`, from our own Oak of the Gyms and the Rich Boy (`30018`), so he is not in `trainers.json`.
+
 They are official game sprites with no licence; see `credits.txt`. Neither sheet names its characters, so most classes were matched by how they look. Two are stand-ins: Gen 4 draws swimmers only in the water (a head and a splash), so the Swimmers are the nearest summery walkers on the sheets (HGSS's teal-haired boy in blue, Platinum's girl in a white top and pink shorts); and Gen 4 has no Hex Maniac, so she is a hooded HGSS character with long dark hair.
 
 `tools/import_gen4_trainers.py` cuts them out, from the positions in `tools/gen4_manifest.json`:
