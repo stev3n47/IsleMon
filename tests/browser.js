@@ -1,6 +1,6 @@
 // The game in a real browser, as people use it: with a mouse and keys, with a finger, with a friend, and without a connection.
 //
-//   node tests/browser.js                      all of them but gone (five minutes of waiting), two at a time
+//   node tests/browser.js                      all of them but gone (six minutes of waiting), two at a time
 //   node tests/browser.js phone                only this one: desk, phone, day, who, fame, ladder, story, sky, land, cave, house, ability, fish, berry, rocket, roam, shop, keep, room, watch, hand, gone, offline
 //   node tests/browser.js phone --shots out    and a picture of every step in the folder out
 //
@@ -62,6 +62,13 @@ async function test(name, shots) {
   console.log((wrong.length ? 'FAIL ' : 'PASS ') + 'browser ' + name + ': ' + T.n + ' checks (' + ((Date.now() - T0) / 1000).toFixed(0) + ' s)'); wrong.slice(0, 8).forEach(function (w) { console.log('     ' + w); }); return !wrong.length;
 }
 
+// three of them in a room, and on the island: the first is the host, on a computer, the others hold a phone upright and sideways. own: each in a browser of its own
+const trio = async function (T, host, own) {
+  const A = await T.open('desk', '', { nick: host, rmr: 'start=land' }, own), B = await T.open('phone', '', { nick: 'Ben' }, own), C = await T.open('land', '', { nick: 'Cy' }, own), P = [A, B, C], IN = function () { return ROOM && ROOM.in; };
+  await A.click('#rmb'); await A.click('#rmhostb'); await T.until(A, 'a room', IN); const code = await A.evaluate(function () { return ROOM.code; }); let n = 1; for (const p of [B, C]) { await p.tap('#rmb'); await p.fill('#rmcode', code); await p.tap('#rmjoinb'); await T.until(p, 'the guest is in', IN); await T.until(A, 'the host sees the guest', function (k) { return document.querySelectorAll('#rmlist li').length === k; }, ++n); }
+  await A.click('#rmgo'); for (const p of P) await T.until(p, 'the match', function () { return BR && BR.ph === 'pick' && BR.t > 30; }); await A.keyboard.press('2'); for (const p of [B, C]) await T.press(p, 'brPickStarter', true); for (const p of P) await T.until(p, 'the island', function () { return BR.ph === 'play' && !BR.self.sky && BR.self.poke; });
+  return { P: P, code: code };
+};
 const PARTS = {
   // a computer: the start screen, then a match with keys and mouse
   desk: async function (T) {
@@ -406,9 +413,7 @@ const PARTS = {
 
   // the host leaves the match: the first guest's page carries on with it, and the host watches it from the room. Then that page is closed, and the last of the three carries on, wins, and starts the next one (since 2.35.0)
   hand: async function (T) {
-    const A = await T.open('desk', '', { nick: 'Christopher', rmr: 'start=land' }), B = await T.open('phone', '', { nick: 'Ben' }), C = await T.open('land', '', { nick: 'Cy' }), IN = function () { return ROOM && ROOM.in; }, note = function (p) { return p.evaluate(function () { return RN ? hoNote() : ''; }); };
-    await A.click('#rmb'); await A.click('#rmhostb'); await T.until(A, 'a room', IN); const code = await A.evaluate(function () { return ROOM.code; }); let n = 1; for (const p of [B, C]) { await p.tap('#rmb'); await p.fill('#rmcode', code); await p.tap('#rmjoinb'); await T.until(p, 'the guest is in', IN); await T.until(A, 'the host sees the guest', function (k) { return document.querySelectorAll('#rmlist li').length === k; }, ++n); }
-    await A.click('#rmgo'); for (const p of [A, B, C]) await T.until(p, 'the match', function () { return BR && BR.ph === 'pick' && BR.t > 30; }); await A.keyboard.press('2'); for (const p of [B, C]) await T.press(p, 'brPickStarter', true); for (const p of [A, B, C]) await T.until(p, 'the island', function () { return BR.ph === 'play' && !BR.self.sky && BR.self.poke; });
+    const q = await trio(T, 'Christopher'), A = q.P[0], B = q.P[1], C = q.P[2], code = q.code, note = function (p) { return p.evaluate(function () { return RN ? hoNote() : ''; }); };
     await T.until(A, 'the one who would carry on', function () { return RN.dep === 1 && RN.hf && RN.hf.T.size >= BR.nt.length - 1; }); await A.keyboard.press('Escape'); await T.until(A, 'the pause card', function () { return !document.getElementById('paused').classList.contains('hid'); }); await sleep(300); await T.shot(A, 'pause'); T.ok(await A.evaluate(function () { return rmLeft(BR); }) === 1, 'leaving would end the match for the others'); const tk = await A.evaluate(function () { return ROOM.htk; });
     await A.click('#quit'); await A.click('#quit').catch(function () { }); await T.until(A, 'the host is out of the match', function () { return !BR && ROOM && !ROOM.host; }); const t0 = Date.now(); await T.shot(A, 'left'); await T.until(B, 'the word of it', function () { return RN && !!hoNote(); }, undefined, 10); await T.shot(B, 'phone_changes_hands'); await T.shot(C, 'land_changes_hands'); for (const p of [B, C]) T.ok(/^Christopher left\. /.test(await note(p) || 'Christopher left. '), 'they read ' + await note(p));
     await T.until(B, 'the second page is the host', function () { return RN && RN.host && ROOM.host && RN.ho && !RN.ho.T; }, undefined, 20); await T.until(C, 'the third is with it', function () { return RN && !RN.lost && RN.hn === 1 && !hoNote(); }, undefined, 20); const took = (Date.now() - t0) / 1000; T.ok(took < 15, 'it took ' + took.toFixed(1) + ' s'); if (process.env.TELL) console.log('it took ' + took.toFixed(1) + ' s');
@@ -421,12 +426,10 @@ const PARTS = {
   },
 
   // the worst that can happen to whoever runs a match: a phone that falls asleep and wakes up long after, a connection that is gone and comes back, a page that dies without a word. One after the other: each time somebody
-  // else's page carries on, there is never a second host, and whoever comes back has their trainer again (since 2.35.0). Five minutes, nearly all of it waiting: only when it is named
+  // else's page carries on, there is never a second host, and whoever comes back has their trainer again. And two who go at once (since 2.35.0). Six minutes, nearly all of it waiting: only when it is named
   gone: async function (T) {
-    const A = await T.open('desk', '', { nick: 'Ann', rmr: 'start=land' }, true), B = await T.open('phone', '', { nick: 'Ben' }, true), C = await T.open('land', '', { nick: 'Cy' }, true), P = [A, B, C], N = ['Ann', 'Ben', 'Cy'], IN = function () { return ROOM && ROOM.in; };
-    await A.click('#rmb'); await A.click('#rmhostb'); await T.until(A, 'a room', IN); const code = await A.evaluate(function () { return ROOM.code; }); let n = 1; for (const p of [B, C]) { await p.tap('#rmb'); await p.fill('#rmcode', code); await p.tap('#rmjoinb'); await T.until(p, 'the guest is in', IN); await T.until(A, 'the host sees the guest', function (k) { return document.querySelectorAll('#rmlist li').length === k; }, ++n); }
-    await A.click('#rmgo'); for (const p of P) await T.until(p, 'the match', function () { return BR && BR.ph === 'pick' && BR.t > 30; }); await A.keyboard.press('2'); for (const p of [B, C]) await T.press(p, 'brPickStarter', true); for (const p of P) { await T.until(p, 'the island', function () { return BR.ph === 'play' && !BR.self.sky && BR.self.poke; }); await p.evaluate(function () { setInterval(function () { if (BR && BR.self.alive) BR.self.hp = BR.self.mhp; }, 200); }); }
-    const see = function (p) { return p.evaluate(function () { return [BR.seed, BR.nt.map(function (t) { return t.alive ? 1 : 0; }).join(''), BR.self.ni, BR.self.alive, BR.self.party.length, RN.hn, ROOM.code].join(); }); }, seed = await A.evaluate(function () { return BR.seed; });
+    const q = await trio(T, 'Ann', true), P = q.P, code = q.code, N = ['Ann', 'Ben', 'Cy']; for (const p of P) await p.evaluate(function () { setInterval(function () { if (BR && BR.self.alive) BR.self.hp = BR.self.mhp; }, 200); });
+    const see = function (p) { return p.evaluate(function () { return [BR.seed, BR.nt.map(function (t) { return t.alive ? 1 : 0; }).join(''), BR.self.ni, BR.self.alive, BR.self.party.length, RN.hn, ROOM.code].join(); }); }, seed = await P[0].evaluate(function () { return BR.seed; });
     const ready = async function (h) { await T.until(P[h], N[h] + ' has told somebody all', function () { return RN && RN.host && RN.dep >= 0 && RN.hf && RN.hf.T.size >= BR.nt.length - 2 && !RN.peers.some(function (p) { return p && p.ni < 3 && p.away; }); }, undefined, 60); return P[h].evaluate(function () { return RN.dep; }); };
     const move = async function (h, d, how) { // h falls silent, d carries on, and the third is with it
       const t0 = Date.now(), o = 3 - h - d; await T.until(P[o], 'the word that ' + N[d] + ' takes over', function () { return RN && RN.quiet > 62000 && /takes over/.test(hoNote()); }, undefined, 80); await T.shot(P[o], how + '_wait');
@@ -437,7 +440,9 @@ const PARTS = {
       await sleep(1500); await T.shot(P[h], how + '_back'); const L = []; for (const p of P) L.push((await see(p)).split(',')); T.ok(L.every(function (q) { return +q[0] === seed && q[1] === L[0][1] && +q[5] === d; }) && +L[h][2] === h && L[h][3] === 'true' && +L[h][4] >= 1, how + ': they do not agree: ' + L.join(' and ')); const H = []; for (const p of P) H.push(await p.evaluate(function () { return ROOM.host + ' ' + RN.host + ' ' + ROOM.names.length; })); T.ok(H.every(function (q, i) { return q === (i === d) + ' ' + (i === d) + ' 3'; }), how + ': who is the host? ' + H.join(' | ')); };
     let h = 0, d = await ready(h); await T.halt(P[h], 'renderer', 'SIGSTOP'); await move(h, d, 'asleep'); await T.halt(P[h], 'renderer', 'SIGCONT'); await back(h, d, 'asleep');
     h = d; d = await ready(h); await T.halt(P[h], 'network', 'SIGSTOP'); await move(h, d, 'offline'); await T.shot(P[h], 'offline_alone'); await T.halt(P[h], 'network', 'SIGCONT'); await back(h, d, 'offline');
-    h = d; d = await ready(h); await T.halt(P[h], 'renderer', 'SIGKILL'); await move(h, d, 'dead'); for (const k of [d, 3 - h - d]) T.ok(await P[k].evaluate(function () { return !RN.errs; }), N[k] + ' skipped messages');
+    h = d; d = await ready(h); await T.halt(P[h], 'renderer', 'SIGKILL'); await move(h, d, 'dead'); for (const k of [d, 3 - h - d]) T.ok(await P[k].evaluate(function () { return !RN.errs; }), N[k] + ' skipped messages'); for (const p of P) await p.close().catch(function () { });
+    // two pages are closed in the same moment, the host's and the one that would carry on: nobody else has the copy. The third is told so, and the match ends as it always did without a host
+    const w = await trio(T, 'Ann'), X = w.P[2], t0 = Date.now(); await T.until(w.P[0], 'the one who would carry on', function () { return RN.dep === 1; }); await Promise.all([w.P[0].goto('about:blank'), w.P[1].goto('about:blank')]); await T.until(X, 'the end without a host', function () { return RN && RN.over && !hoNote(); }, undefined, 130); if (process.env.TELL) console.log('both: Cy is told after ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s'); await sleep(1500); await T.shot(X, 'both_over'); T.ok(await X.evaluate(function () { return RN.over === 'lost' && !RN.host && !BR.won && !RN.errs; }), 'it ended otherwise: ' + await X.evaluate(function () { return RN.over + ' ' + RN.host + ' ' + BR.won; }));
   },
 
   // once opened, it starts and plays without a connection

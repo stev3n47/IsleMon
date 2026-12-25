@@ -104,8 +104,9 @@ Since 2.35.0 (`js/royale/hand.js`). Every guest's page runs the whole match alre
 - **The change** (`hoTake`). The match stands still for up to 8 seconds, until everyone who was there is on the new line. Each brings word of their own trainer (`hoh`), of what they know to be over (who is out, what has been taken or caught, a Gym won) and gets everything the host decides about as at a start (`hok`). Whoever is known to be out stays out, whatever is known to be taken is gone. Who comes later finds that a rival has played on for them, as after any dropped line.
 - **What the old host left behind.** Their trainer is out if they left the match. If their page closed or fell silent, a rival plays on for them, and they get the trainer back when they return: they gave themselves a pass beforehand.
 - **Rivals think anew.** Where they were going is not passed on. A second is all it takes them.
-- **An old host who was only away for long** finds the code in other hands and asks there (`hoq`). The one with fewer guests gives way, then the one who came earlier (`tn` counts a room's hosts). It lets go of the match and comes back as a guest (`hoYield`).
+- **An old host who was only away for long** finds the code in other hands and asks there (`hoq`). The one with fewer guests gives way, then the one who came earlier (`tn` counts a room's hosts). It lets go of the match and comes back as a guest (`hoYield`). A page without a connection had played on alone until then; that part is gone, as the match everybody else was in went on without it.
 - **In the room**, before or after a match, the same happens: the first guest looks after it, with its rules, list and number.
+- **The host and the deputy go in the same moment:** nobody else has the copy. The others wait for up to a minute (up to 105 seconds if neither page said goodbye), read that the connection to the host was lost, and the match is over.
 - **Nobody left to take over** (two players, and one leaves): the other's page carries on alone, against the rivals. The room stays open.
 
 ## The room
@@ -135,7 +136,7 @@ node tests/server.js          # the game, and a small PeerServer beside it
 # open two windows at http://127.0.0.1:8099/?peer=127.0.0.1:8099/peer
 ```
 
-`node tests/net.js` plays online matches between several copies of the game in node, over a pretend line, with cuts, reloads, frozen pages, someone leaving, hosts who leave or fall silent, knock-outs at the worst moments and people who come to watch. Once a second it compares what every copy says about all trainers, Pokémon, items, rides, the storm and the clock. `node tests/room.js` plays the room itself, over a pretend matchmaking server: who holds the code after a host has left, crashed, hung or been cut off, and that there are never two.
+`node tests/net.js` plays online matches between several copies of the game in node, over a pretend line, with cuts, reloads, frozen pages, someone leaving, hosts who leave or fall silent, knock-outs at the worst moments and people who come to watch. Once a second it compares what every copy says about all trainers, Pokémon, items, rides, the storm and the clock. `node tests/room.js` plays the room itself, over a pretend matchmaking server: who holds the code after a host has left, crashed, hung or been cut off, and that there are never two. `node tests/browser.js hand` and `gone` do it with three real browser pages: the host leaves, closes the page, sleeps, loses the connection, crashes.
 
 ## Measured
 

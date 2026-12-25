@@ -159,7 +159,7 @@ node tests/run.js
 | `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket and the legendary that runs; and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages, knock-outs, money paid while a line is down, people who watch, and hosts who leave, crash or come back late | node |
 | `tests/room.js` | The room of an online match over a pretend matchmaking server, on pretend time: who holds the code when a host leaves, crashes, hangs or is cut off, that there are never two, and that everyone gets back in | node |
-| `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection. `--shots <folder>` keeps pictures | Playwright |
+| `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection. `--shots <folder>` keeps pictures. `gone` stops, cuts off and kills the pages that run a match; six minutes, so it only runs when named (Linux) | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |
 | `run.js code` | Every script can be read, the big effects that play are fetched, names used where they may not be, and the usual slips (the layer check) | ESLint 9 for the last two |
 
