@@ -226,7 +226,7 @@ function brRender(B) {
   const nud = brHealNudge(B); if (!!(nud && touch) !== brNudgeCls) { brNudgeCls = !!(nud && touch); $('basic').classList.toggle('nudge', brNudgeCls); } // (since 1.49.0) low on HP with a heal in the bag
   // Player card: you, then your Pokemon with its level, health and experience, and your party under it
   if (me.alive && B.ph !== 'pick') {
-    const tr = TRAINER[me.dex] || {}, hpf = me.hp / me.mhp, X = 16, Y = cardY, hc = brHudC(B), W = Math.round(300 - (narrow && touch ? clamp(384 - (mmX - 4) / hs, 64, 104) : 64) * hc), H = Math.round(120 - 70 * hc); // (hc, since 2.8.0: on a touch screen the card is small while you are under way: see brHudC. On a phone under 380 wide a little smaller still, or the button beside it lies under the small map)
+    const tr = TRAINER[me.dex] || {}, hpf = me.hp / me.mhp, X = 16, Y = cardY, hc = brHudC(B), W = Math.round(300 - (narrow && touch ? clamp(388 - (mmX - 4) / hs, 64, 104) : 64) * hc), H = Math.round(120 - 70 * hc); // (hc, since 2.8.0: on a touch screen the card is small while you are under way: see brHudC. On a phone under 380 wide a little smaller still, or the button beside it lies under the small map)
     hudRound(ctx, X, Y, W, H, 12); ctx.fillStyle = 'rgba(14,20,40,.84)'; ctx.fill();
     hudRound(ctx, X, Y, W, 5, 12); ctx.fillStyle = tr.tone || '#ffd23f'; ctx.fill();
     if (hc > 0) { ctx.save(); hudRound(ctx, X, Y, W, H, 12); ctx.clip(); ctx.globalAlpha = Math.abs(hc * 2 - 1); }
