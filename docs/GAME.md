@@ -499,6 +499,51 @@ Since 2.41.0 both have eight Leaders of their own, one in every Gym, and since 2
 - **Johto's Team Rocket** wears the R too, but other people lead it: Petrel, Proton, Archer or Ariana. They steal Slowpoke, Dratini, Larvitar, Togepi, Lapras, Heracross, Miltank, Skarmory, Shuckle or Stantler.
 - **Hoenn has two teams,** and the match's number says which one is about. **Team Magma** (Maxie, Tabitha or Courtney) wants more land and comes with fire and ground; **Team Aqua** (Archie, Shelly or Matt) wants more sea and comes with water. Magma steals Beldum, Bagon, Trapinch, Absol, Torkoal, Mawile, Anorith, Ralts, Zangoose or Larvitar, Aqua Feebas, Castform, Lapras, Relicanth, Clamperl, Wailmer, Spheal, Dratini, Corsola or Sableye.
 
+### Galar and Paldea: who is there
+
+Both have eight Leaders since 2.41.0 and a villain team of their own since 2.42.0. Their badges are called what their type is: Galar's are pieces of one ring with the Dragon Badge in the middle, Paldea's are crystals set in gold.
+
+| Galar | Where | Type and badge | TM |
+|---|---|---|---|
+| Milo | Turffield | Grass | Bullet Seed |
+| Nessa | Hulbury | Water | Dive |
+| Kabu | Motostoke | Fire | Fire Blast |
+| Bea | Stow-on-Side | Fighting | Bulk Up |
+| Opal | Ballonlea | Fairy | Calm Mind |
+| Gordie | Circhester | Rock | Rock Tomb |
+| Marnie | Spikemuth | Dark | Thief |
+| Raihan | Hammerlocke | Dragon | Dragon Claw |
+
+| Paldea | Where | Type and badge | TM |
+|---|---|---|---|
+| Katy | Cortondo | Bug | Aerial Ace |
+| Brassius | Artazon | Grass | Solar Beam |
+| Iono | Levincia | Electric | Thunder |
+| Kofu | Cascarrafa | Water | Surf |
+| Larry | Medali | Normal | Facade |
+| Ryme | Montenevera | Ghost | Shadow Ball |
+| Tulip | Alfornada | Psychic | Psychic |
+| Grusha | Glaseado Gym | Ice | Blizzard |
+
+- **Wyndon has no Gym,** as it has the league. **The Glaseado Gym** is no town's: it stands alone in the snow, west of Montenevera (a hall whose sign is `at`).
+- **Team Yell** (Galar) are Marnie's fans: painted faces, horns and towels. They have not stolen the Pokémon in the cage, only borrowed it for her show, and the news says so (`got` in `team`). Their one boss is her brother Piers. They borrow Dreepy, Duraludon, Toxel, Indeedee, Eiscue, Cufant, Wooloo, Axew, Snorlax or Lapras.
+- **Team Star** (Paldea) are pupils who skip school, with a star on the helmet and glasses like stars. The boss is that of one of four squads: Mela, Giacomo, Atticus or Ortega, each with a Varoom at the end. They steal Frigibax, Charcadet, Pawmi, Tatsugiri, Cyclizar, Glimmet, Fidough, Deino, Dratini, Rotom or Dreepy.
+
+### Unova: who is there
+
+| Unova | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Cilan | Striaton City | Grass | Trio Badge | Giga Drain |
+| Lenora | Nacrene City | Normal | Basic Badge | Secret Power |
+| Burgh | Castelia City | Bug | Insect Badge | Aerial Ace |
+| Elesa | Nimbasa City | Electric | Bolt Badge | Thunderbolt |
+| Clay | Driftveil City | Ground | Quake Badge | Earthquake |
+| Skyla | Mistralton City | Flying | Jet Badge | Fly |
+| Brycen | Icirrus City | Ice | Freeze Badge | Ice Beam |
+| Iris | Opelucid City | Dragon | Legend Badge | Dragon Claw |
+
+- **Team Plasma** are knights in hoods of mail, with a P and a Z on their shield. They say that they set Pokémon free, and lock one up for it. The boss is N, who hears what Pokémon say and is the only one to mean it, Ghetsis, who wants them all for himself, or Colress, who measures how strong they can get. They steal Zorua, Axew, Deino, Larvesta, Litwick, Minccino, Deerling, Audino, Eevee, Riolu or Archen.
+
 ## Team Rocket
 
 They are the villains of the island and of Kanto. A region can have a team of its own, or several, of which the match's number draws one (`team` in `maps.js`). All that follows holds for them too; only who comes, what they bring and steal, what they say, their colours and their sign are their own.
