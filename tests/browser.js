@@ -1,7 +1,7 @@
 // The game in a real browser, as people use it: with a mouse and keys, with a finger, with a friend, and without a connection.
 //
-//   node tests/browser.js                      all of them, two at a time
-//   node tests/browser.js phone                only this one: desk, phone, day, who, fame, ladder, story, sky, land, cave, house, ability, fish, berry, rocket, roam, shop, keep, room, watch, hand, offline
+//   node tests/browser.js                      all of them but gone (five minutes of waiting), two at a time
+//   node tests/browser.js phone                only this one: desk, phone, day, who, fame, ladder, story, sky, land, cave, house, ability, fish, berry, rocket, roam, shop, keep, room, watch, hand, gone, offline
 //   node tests/browser.js phone --shots out    and a picture of every step in the folder out
 //
 // It needs Playwright, and says SKIP without it:  npm install --no-save playwright && npx playwright install chromium
@@ -17,13 +17,15 @@ async function test(name, shots) {
   const T0 = Date.now(), server = await listen(0), browser = await PW.chromium.launch({ args: FLAGS }), wrong = [], base = 'http://127.0.0.1:' + server.port + '/';
   const T = { server: server, n: 0, ok: function (yes, what) { T.n++; if (!yes) wrong.push(what); return yes; } };
   // a page of its own, with its own storage, as if on another machine
-  T.open = async function (size, query, save) {
-    const c = await browser.newContext(SIZES[size]), p = await c.newPage(); p.setDefaultTimeout(12000); await c.addInitScript(function (s) { try { if (!localStorage.getItem('islemon-v1')) localStorage.setItem('islemon-v1', JSON.stringify(s)); } catch { /* storage is off */ } }, Object.assign({ snd: false, mus: false }, save));
+  const more = [], stopped = []; T.open = async function (size, query, save, own) { // own: in a browser of its own, so that its processes can be stopped (T.halt)
+    const w = own ? await PW.chromium.launch({ args: FLAGS }) : browser; if (own) more.push(w); const c = await w.newContext(SIZES[size]), p = await c.newPage(); p.setDefaultTimeout(12000); await c.addInitScript(function (s) { try { if (!localStorage.getItem('islemon-v1')) localStorage.setItem('islemon-v1', JSON.stringify(s)); } catch { /* storage is off */ } }, Object.assign({ snd: false, mus: false }, save));
     p.on('pageerror', function (e) { wrong.push('an error: ' + String(e.stack || e).split('\n').slice(0, 3).join(' | ')); });
     p.on('console', function (m) { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) wrong.push('on the console: ' + m.text().slice(0, 300)); });
     await p.goto(base + '?sc=stand-in/&cry=none/&mv=none/&mfx=none/&sd=none/&peer=127.0.0.1:' + server.port + '/peer' + (query || '')); await T.ready(p); return p;
   };
   T.until = async function (p, what, f, a, secs) { try { await p.waitForFunction(f, a === undefined ? null : a, { timeout: (secs || 40) * 1000, polling: 50 }); T.n++; return true; } catch { throw new Error('waited in vain for: ' + what); } };
+  T.halt = async function (p, what, sig) { // to a page in a browser of its own: 'renderer', all of it stands still, as on a phone that is asleep; 'network', it goes on but nothing gets in or out, as without a connection. sig: SIGSTOP, SIGCONT, or SIGKILL (it dies)
+    const s = await p.context().browser().newBrowserCDPSession(), L = (await s.send('SystemInfo.getProcessInfo')).processInfo.filter(function (q) { return q.type.indexOf(what) === 0; }); await s.detach().catch(function () { }); L.forEach(function (q) { process.kill(q.id, sig); if (sig === 'SIGSTOP') stopped.push(q.id); }); T.ok(L.length > 0, 'there is no process ' + what); };
   T.again = async function (p) { await sleep(600); await p.reload(); await T.ready(p); }; // (closing a sheet or leaving a match goes one step back in the browser's history: a reload at the same moment would be called off)
   T.ready = function (p) { return T.until(p, 'the start screen', function () { return !document.body.classList.contains('boot'); }); };
   T.shot = async function (p, what) { if (shots) { fs.mkdirSync(shots, { recursive: true }); await p.screenshot({ path: path.join(shots, name + '_' + what + '.png') }); } };
@@ -54,6 +56,7 @@ async function test(name, shots) {
   T.pictures = async function (p) { const bad = await p.evaluate(function () { return [].filter.call(document.images, function (i) { return i.src.indexOf(location.origin) === 0 && i.src.indexOf('/none/') < 0 && i.complete && !i.naturalWidth; }).map(function (i) { return i.src; }); }); T.ok(!bad.length, 'pictures that do not show: ' + bad.slice(0, 4).join(' ')); };
 
   try { await PARTS[name](T); } catch (e) { wrong.push(String(e.message || e).split('\n')[0]); }
+  stopped.forEach(function (id) { try { process.kill(id, 'SIGCONT'); } catch { /* it is gone */ } }); for (const w of more) await w.close().catch(function () { });
   if (server.missing.length) wrong.push('files that are not there: ' + Array.from(new Set(server.missing)).slice(0, 8).join(' '));
   await browser.close().catch(function () { }); server.close();
   console.log((wrong.length ? 'FAIL ' : 'PASS ') + 'browser ' + name + ': ' + T.n + ' checks (' + ((Date.now() - T0) / 1000).toFixed(0) + ' s)'); wrong.slice(0, 8).forEach(function (w) { console.log('     ' + w); }); return !wrong.length;
@@ -417,6 +420,26 @@ const PARTS = {
     await C.evaluate(function () { rmStart(); }); for (const p of [A, C]) await T.until(p, 'the next match', function () { return BR && RN && !RN.wa && BR.ph === 'pick' && BR.t > 30; }); T.ok(await C.evaluate(function () { return RN.host && BR.self.ni === 0 && BR.hum.length === 2; }) && await A.evaluate(function () { return !RN.host && BR.self.ni > 0 && BR.nt[0].hum; }), 'the next match is not the last host’s'); await A.close(); await sleep(300);
   },
 
+  // the worst that can happen to whoever runs a match: a phone that falls asleep and wakes up long after, a connection that is gone and comes back, a page that dies without a word. One after the other: each time somebody
+  // else's page carries on, there is never a second host, and whoever comes back has their trainer again (since 2.35.0). Five minutes, nearly all of it waiting: only when it is named
+  gone: async function (T) {
+    const A = await T.open('desk', '', { nick: 'Ann', rmr: 'start=land' }, true), B = await T.open('phone', '', { nick: 'Ben' }, true), C = await T.open('land', '', { nick: 'Cy' }, true), P = [A, B, C], N = ['Ann', 'Ben', 'Cy'], IN = function () { return ROOM && ROOM.in; };
+    await A.click('#rmb'); await A.click('#rmhostb'); await T.until(A, 'a room', IN); const code = await A.evaluate(function () { return ROOM.code; }); let n = 1; for (const p of [B, C]) { await p.tap('#rmb'); await p.fill('#rmcode', code); await p.tap('#rmjoinb'); await T.until(p, 'the guest is in', IN); await T.until(A, 'the host sees the guest', function (k) { return document.querySelectorAll('#rmlist li').length === k; }, ++n); }
+    await A.click('#rmgo'); for (const p of P) await T.until(p, 'the match', function () { return BR && BR.ph === 'pick' && BR.t > 30; }); await A.keyboard.press('2'); for (const p of [B, C]) await T.press(p, 'brPickStarter', true); for (const p of P) { await T.until(p, 'the island', function () { return BR.ph === 'play' && !BR.self.sky && BR.self.poke; }); await p.evaluate(function () { setInterval(function () { if (BR && BR.self.alive) BR.self.hp = BR.self.mhp; }, 200); }); }
+    const see = function (p) { return p.evaluate(function () { return [BR.seed, BR.nt.map(function (t) { return t.alive ? 1 : 0; }).join(''), BR.self.ni, BR.self.alive, BR.self.party.length, RN.hn, ROOM.code].join(); }); }, seed = await A.evaluate(function () { return BR.seed; });
+    const ready = async function (h) { await T.until(P[h], N[h] + ' has told somebody all', function () { return RN && RN.host && RN.dep >= 0 && RN.hf && RN.hf.T.size >= BR.nt.length - 2 && !RN.peers.some(function (p) { return p && p.ni < 3 && p.away; }); }, undefined, 60); return P[h].evaluate(function () { return RN.dep; }); };
+    const move = async function (h, d, how) { // h falls silent, d carries on, and the third is with it
+      const t0 = Date.now(), o = 3 - h - d; await T.until(P[o], 'the word that ' + N[d] + ' takes over', function () { return RN && RN.quiet > 62000 && /takes over/.test(hoNote()); }, undefined, 80); await T.shot(P[o], how + '_wait'); T.ok(!(await P[d].evaluate(function () { return RN.host; })), 'there are two hosts');
+      await T.until(P[d], N[d] + ' is the host', function () { return RN && RN.host && ROOM.host && RN.ho && !RN.ho.T; }, undefined, 60); await T.until(P[o], N[o] + ' is with it', function (k) { return RN && !RN.host && !RN.lost && RN.hn === k && !hoNote(); }, d, 20); const took = (Date.now() - t0) / 1000; if (process.env.TELL) console.log(how + ': ' + N[d] + ' has taken over from ' + N[h] + ' after ' + took.toFixed(1) + ' s'); T.ok(took > 59 && took < 110, how + ': it took ' + took.toFixed(1) + ' s');
+      const a = (await see(P[d])).split(','), b = (await see(P[o])).split(','); T.ok(a[0] === b[0] && +a[0] === seed && a[1] === b[1] && a[1][h] === '1' && a[3] === 'true' && b[3] === 'true' && a[6] === code && b[6] === code, how + ': they do not agree: ' + a + ' and ' + b); await sleep(4000); await T.shot(P[d], how + '_on'); };
+    const back = async function (h, d, how) { // and h is there again
+      const t0 = Date.now(); await T.until(P[h], N[h] + ' is back as a guest', function (k) { return ROOM && ROOM.in && !ROOM.host && RN && !RN.host && !RN.lost && !RN.yd && RN.hn === k && !hoNote() && BR.ph === 'play' && BR.self.poke; }, d, 90); await T.until(P[d], N[d] + ' has them back', function (k) { return RN.host && RN.peers[k] && !RN.peers[k].away && !RN.peers[k].hold; }, h, 20); if (process.env.TELL) console.log(how + ': ' + N[h] + ' is back after ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+      await sleep(1500); await T.shot(P[h], how + '_back'); const L = []; for (const p of P) L.push((await see(p)).split(',')); T.ok(L.every(function (q) { return +q[0] === seed && q[1] === L[0][1] && +q[5] === d; }) && +L[h][2] === h && L[h][3] === 'true' && +L[h][4] >= 1, how + ': they do not agree: ' + L.join(' and ')); T.ok(await P[d].evaluate(function () { return ROOM.host && ROOM.names.length === 3; }) && !(await P[h].evaluate(function () { return ROOM.host; })), how + ': the room is another'); };
+    let h = 0, d = await ready(h); await T.halt(P[h], 'renderer', 'SIGSTOP'); await move(h, d, 'asleep'); await T.halt(P[h], 'renderer', 'SIGCONT'); await back(h, d, 'asleep');
+    h = d; d = await ready(h); await T.halt(P[h], 'network', 'SIGSTOP'); await move(h, d, 'offline'); await T.shot(P[h], 'offline_alone'); await T.halt(P[h], 'network', 'SIGCONT'); await back(h, d, 'offline');
+    h = d; d = await ready(h); await T.halt(P[h], 'renderer', 'SIGKILL'); await move(h, d, 'dead'); for (const k of [d, 3 - h - d]) T.ok(await P[k].evaluate(function () { return !RN.errs; }), N[k] + ' skipped messages');
+  },
+
   // once opened, it starts and plays without a connection
   offline: async function (T) {
     const p = await T.open('phone', '&sw=1&seed=153'), all = function () { return p.evaluate(async function () { let n = 0; for (const k of await caches.keys()) n += (await (await caches.open(k)).keys()).length; return n; }); };
@@ -431,4 +454,4 @@ const PARTS = {
 const args = process.argv.slice(2), at = args.indexOf('--shots'), shots = at >= 0 ? path.resolve(args.splice(at, 2)[1] || 'shots') : '', one = args.filter(function (a) { return PARTS[a]; })[0];
 if (!PW) { console.log('SKIP browser: Playwright is not installed (npm install --no-save playwright && npx playwright install chromium)'); process.exit(0); }
 else if (one) test(one, shots).then(function (ok) { process.exit(ok ? 0 : 1); }, function (e) { console.log('FAIL browser ' + one + ': ' + (e.stack || e)); process.exit(1); });
-else require('./many.js')(__filename, Object.keys(PARTS), shots ? ['--shots', shots] : [], 2);
+else require('./many.js')(__filename, Object.keys(PARTS).filter(function (k) { return k !== 'gone'; }), shots ? ['--shots', shots] : [], 2);

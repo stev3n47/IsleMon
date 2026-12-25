@@ -47,8 +47,8 @@ function peers(server, base) {
     sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64') + '\r\n\r\n');
     const frame = function (op, d) { const n = d.length, h = n < 126 ? Buffer.from([128 | op, n]) : n < 65536 ? Buffer.from([128 | op, 126, n >> 8, n & 255]) : Buffer.concat([Buffer.from([128 | op, 127, 0, 0, 0, 0]), Buffer.from([n >>> 24, n >> 16 & 255, n >> 8 & 255, n & 255])]); if (sock.writable) sock.write(Buffer.concat([h, d])); };
     const me = { token: q.get('token'), send: function (o) { frame(1, Buffer.from(JSON.stringify(o))); }, close: function () { sock.end(); } };
-    if (there[id] && there[id].token !== me.token) { me.send({ type: 'ID-TAKEN', payload: { msg: 'ID is taken' } }); me.close(); return; } there[id] = me; me.send({ type: 'OPEN' });
-    const hear = function (o) { if (o.type === 'HEARTBEAT') return; o.src = id; const to = there[o.dst]; if (to) to.send(o); else if (o.type === 'OFFER') setTimeout(function () { me.send({ type: 'EXPIRE', src: o.dst, dst: id }); }, 300); };
+    if (there[id] && there[id].token !== me.token) { me.send({ type: 'ID-TAKEN', payload: { msg: 'ID is taken' } }); me.close(); return; } there[id] = me; me.send({ type: 'OPEN' }); let at = Date.now(); const old = setInterval(function () { if (Date.now() - at > 60000) sock.destroy(); }, 1000); // (a page that is stopped or cut off: its name is free after a minute without a sign of life, as at a real one)
+    const hear = function (o) { at = Date.now(); if (o.type === 'HEARTBEAT') return; o.src = id; const to = there[o.dst]; if (to) to.send(o); else if (o.type === 'OFFER') setTimeout(function () { me.send({ type: 'EXPIRE', src: o.dst, dst: id }); }, 300); };
     let got = Buffer.alloc(0), text = [];
     sock.on('data', function (d) {
       got = Buffer.concat([got, d]);
@@ -58,7 +58,7 @@ function peers(server, base) {
         if (op === 8) { sock.end(); return; } if (op === 9) { frame(10, b); continue; } if (op > 2) continue; text.push(b); if (!last) continue; const s = Buffer.concat(text).toString(); text = []; try { hear(JSON.parse(s)); } catch { /* not a message */ }
       }
     });
-    const off = function () { if (there[id] === me) delete there[id]; }; sock.on('close', off); sock.on('error', off);
+    const off = function () { clearInterval(old); if (there[id] === me) delete there[id]; }; sock.on('close', off); sock.on('error', off);
   });
   return function (p, res) { if (p !== base + '/peerjs/id') return false; res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' }); res.end(crypto.randomUUID()); return true; };
 }
