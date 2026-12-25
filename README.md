@@ -32,8 +32,8 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Get around.** Fly on Charizard, surf on Lapras, gallop on Rapidash. Rides stand about for anyone, and sky taxis take you to any spot on the map.
 - **Fishing.** Cast at the shadows off the shore, wait for the float to go under, and pull. A big one runs before it gives in, and 43 kinds come only to your rod.
 - **Berry trees.** Shake one for a quick heal in the field. In some of them a wild Pokémon is sitting.
-- **Gym Leaders in the towns.** Beat Brock, Misty or one of nine others in their own Gym for a strong prize and a badge you keep.
-- **Team Rocket.** Once a match they take over a hall or a cave with a stolen Pokémon in a cage. Beat the grunts and their boss, and it comes with you.
+- **Gym Leaders in the towns.** Beat Brock, Misty or one of the many others in their own Gym for a strong prize and a badge you keep. Every region has its own.
+- **Team Rocket.** Once a match they take over a hall or a cave with a stolen Pokémon in a cage. Beat the grunts and their boss, and it comes with you. Other regions have other villains.
 - **A legend on the run.** Raikou, Entei or Suicune races across the island. Follow its tracks on the map, sneak up, cut it off, run it out of breath, and catch it.
 - **Money and real Poké Marts.** Every trainer you beat pays you. Spend it at the counter on balls, medicine, TMs and the stone your Eevee is waiting for.
 - **A ladder that grows with you.** Each win takes you a step up, from Poké Ball 1 to Champion, and the others get better with every step.
