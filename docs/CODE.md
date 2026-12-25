@@ -184,7 +184,7 @@ Since 2.36.0 (`js/royale/smooth.js`). The match runs 60 steps a second on every 
 | 0 | full | nothing |
 | 1 | a softer picture | the canvas has fewer dots (1.2 a point in place of 2 on most phones, a third of the area), and a screen of 120 Hz is drawn 60 times a second |
 | 2 | fewer small looks | `FEEL.lite`: shadows of bodies, haze, fog, small flakes, wings |
-| 3 | and calmer | cloud shadows and swaying trees (they fade out in a second or two) |
+| 3 | calmer | cloud shadows and swaying trees (they fade out in a second or two) |
 | 4 | 30 pictures a second | every second picture |
 
 LOOKS in Settings and on the pause card: AUTO goes down and up by itself, FULL stays at 0, LIGHT begins at 2 and never shows more. `pfJudge` decides, once every 1.5 seconds, from the mean of the best nine tenths of the times: two looks over 20 ms (one, if it is over 36) and it goes a level down; 12 seconds under 18.5 ms with at most 12 ms of our own work and it dares one up. If that was too much, the next try waits two and a half times as long, up to five minutes, so it doesn't flicker. A phone that keeps its screen at 30 to save power is noticed (three levels gain nothing) and gets its looks back. The level lasts from match to match and visit to visit.
