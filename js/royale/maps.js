@@ -22,8 +22,8 @@
 //   roads    pairs of names that must be joined, or [a, b, 'bar']: over water by a sandbank, not a bridge. The rest finds itself: the cheapest way round, water counting three times. loops: how many short cuts are added (4)
 //   bars     1: every road over water is a sandbank
 // And, all optional, what makes a region more itself. What is not there is as on the first island:
-//   gyms     its Leaders, as in GY_LEAD (at: the town's n, or a hall's sign; without k and t, which gyLead adds), pic: their picture in assets/ with its ?v=, laid out like br_leaders.png: 'br_johto.png?v=1'. Badges are kept
-//            in the save by the map (st.br.bm). None: the Leaders of Kanto on tour (gyLead)
+//   gyms     its Leaders, as in GY_LEAD (at: the town's n, or a hall's sign; without k and t, which gyWho adds), pic: their picture in assets/ with its ?v=, laid out like br_leaders.png: 'br_johto.png?v=1'. Badges are kept
+//            in the save by the map (st.br.bm). None: the Leaders of Kanto on tour (gyWho)
 //   start    the three rows its Grass, Fire and Water partners are drawn from: [[152], [155], [158]]
 //   wild     { k: how many times oftener than elsewhere its own generation comes (3), add: { tall: [[number, weight] ...] ... }, not: [numbers] }: over BR_HAB and MP_HAB
 //   raids    who can come as its raid (each needs its attack in SG and its HP in BR_RHP; from MGA up: one that Mega Evolves). roam: who can be its legend on the run (each needs its line in RO_LOOK)

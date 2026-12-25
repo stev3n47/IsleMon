@@ -12,13 +12,13 @@ const KP_KEY = SITE.id + '.run', KP_EVERY = 3600, KP_WAIT = 7200; // kept every 
 const KP_VAL = [['$u', undefined], ['$n', NaN], ['$i', Infinity], ['$m', -Infinity]], KP_SKIP = { map: 1, hab: 1, touch: 1, ui: 1, uiP: 1, uiHold: 1, dropHold: 1, hudDom: 1, hudDomT: 1, mgr: 1, marks: 1, mkQ: 1, mkJ: 1 }; // (KP_SKIP: made anew, or of the moment: buttons, a finger held down, the open screen; marks: what fights have burnt into the ground, which are pictures and fade anyway)
 function kpAt(M) { // everything that is there anyway, and what it is called
   const A = new Map(), put = function (o, n) { if (o && typeof o === 'object' && !A.has(o)) A.set(o, n); }, all = function (L, c) { for (const i in L) put(L[i], '@' + c + i); };
-  all(MONS, 'k'); all(BRM, 'b'); all(MOVES, 'v'); all(BR_CLK, 'c'); all(gyLead(M), 'g'); all(rkTeam(M).who, 'q'); all(SG, 's'); put(M, '@M'); all(M.rooms, 'r'); all(M.props, 'p'); all(M.towns, 't');
+  all(MONS, 'k'); all(BRM, 'b'); all(MOVES, 'v'); all(BR_CLK, 'c'); all(gyWho(M), 'g'); all(rkTeam(M).who, 'q'); all(SG, 's'); put(M, '@M'); all(M.rooms, 'r'); all(M.props, 'p'); all(M.towns, 't');
   M.rooms.forEach(function (R, i) { ['ways', 'furn', 'lamps', 'balls'].forEach(function (k) { if (R[k]) for (let j = 0; j < R[k].length; j++) put(R[k][j], '@R' + i + '.' + k + '.' + j); }); if (R.cave) { put(R.cave, '@C' + i); if (R.cave.trove) put(R.cave.trove, '@T' + i); } });
   return A;
 }
 function kpNamed(M, s) { // the other way: '@r3' -> the room
   const c = s[1], n = s.slice(2); if (c === 'M') return M; if (c === 'C') return M.rooms[n].cave; if (c === 'T') return M.rooms[n].cave.trove;
-  if (c === 'R') { const p = n.split('.'); return M.rooms[p[0]][p[1]][p[2]]; } return { k: MONS, b: BRM, v: MOVES, c: BR_CLK, g: gyLead(M), q: rkTeam(M).who, s: SG, r: M.rooms, p: M.props, t: M.towns }[c][n];
+  if (c === 'R') { const p = n.split('.'); return M.rooms[p[0]][p[1]][p[2]]; } return { k: MONS, b: BRM, v: MOVES, c: BR_CLK, g: gyWho(M), q: rkTeam(M).who, s: SG, r: M.rooms, p: M.props, t: M.towns }[c][n];
 }
 function kpPack(o, A) { // o and all it leads to, as plain JSON. A: kpAt
   const no = new Map();
