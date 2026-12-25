@@ -54,7 +54,7 @@ mpAdd({ id: 'sinnoh', gen: 4, n: 'Sinnoh', say: 'Mt. Coronet cuts it in two, wit
     col: { a: '#f0cc40', pale: '#fff0a8', ring: '#f8dc60', won: '#fff6cc', spray: '#d0a828', on: '#f8dc60', off: '#786220', cloth: ['#141826', '#20263a', '#2c344e', '#3c4664'], band: '#20283c' },
     sign: ['...#######...', '..#########..', '.####...####.', '.###.....###.', '###..........', '###..........', '###...######.', '###...######.', '###......###.', '.###.....###.', '.####...####.', '..#########..', '...#######...'],
     say: { out: 'An intruder. Remove them.', last: 'This has gone on long enough. @, now.', ran: 'They ran. As calculated.', heal: 'Energy restored. Continue.' } },
-  champ: { n: 'Torvald', ti: 'the High Snows', d: 1.2, tone: '#a4d4f8', fly: 398, big: 1.6, team: [460, 411, 464, 461, 473], gift: 'band',
+  champ: { n: 'Torvald', ti: 'the High Snows', d: 0.88, tone: '#a4d4f8', fly: 398, big: 1.6, team: [460, 411, 464, 461, 473], gift: 'band',
     hi: ['Cold? Good. Cold keeps you awake. Come!', 'Up on the pass we settle this with a snowball. Down here, with Pokémon.'], out: ['Ho! Buried up to the beard! Take it, and keep warm.'], off: 'Snow is coming. I can smell it. Good night!', last: '@! Bring down the mountain!',
     look: { c: '#78b4ec', l: '#f0faff', d: '#2c4c80', g: '160,210,255', bg: ['#1c2c50', '#5c8cc0'], ty: 14, fx: 'magic', e: ['.....a.....', '.....a.....', '....aaa....', '....a.a....', '...aa.aa...', '..aa.a.aa..', '..a.aaa.a..', '.aaaaaaaaa.', '.aaaaaaaaa.', 'aaaaaaaaaaa', 'aaaaaaaaaaa'] } },
   roads: [['Jubilife City', 'Canalave City'], ['Mt. Coronet', 'Celestic Town'], ['Eterna City', 'Mt. Coronet'], ['Oreburgh City', 'Hearthome City'], ['Pokémon League', 'Fight Area'], ['Canalave City', 'Iron Island']] });

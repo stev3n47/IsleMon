@@ -50,7 +50,7 @@ mpAdd({ id: 'unova', gen: 5, n: 'Unova', say: 'A city on its bridges, a desert b
   start: [[495], [498], [501], [506, 529, 559, 610, 624, 532, 577, 570]],
   raids: [643, 644, 646],
   roam: [641, 642, 645],
-  champ: { n: 'Zadie', ti: 'the Bright Streets', d: 1.2, tone: '#f878c4', fly: 521, big: 1.6, team: [560, 625, 601, 530, 553], gift: 'claw',
-    hi: ['New face! Can you keep up? I never brake.', 'Lights on, music up. Let’s roll!'], out: ['You took that corner better than me! Crown’s yours, superstar.'], off: 'Got to roll! The night’s still young.', last: 'Big finish! @, take the street!',
+  champ: { n: 'Zadie', ti: 'the Bright Streets', d: 0.95, tone: '#f878c4', fly: 521, big: 1.6, team: [553, 534, 596, 584, 609], gift: 'claw',
+    hi: ['New face! Can you keep up? I never brake.', 'Lights on, music up. Let’s roll!'], out: ['You took that corner better than me! Crown’s yours, superstar.'], off: 'Got to roll! The night’s still young.', last: 'All the lights on! @, shine!',
     look: { c: '#e84ca8', l: '#ffd8f4', d: '#6c1c6c', g: '255,110,200', bg: ['#241450', '#8c2c94'], ty: 12, fx: 'magic', e: ['......aaa..', '.....aaa...', '....aaa....', '...aaa.....', '..aaaaaaa..', '..aaaaaaa..', '.....aaa...', '....aaa....', '...aaa.....', '..aaa......', '..a........'] } },
   roads: [['Nacrene City', 'Pinwheel Forest'], ['Pinwheel Forest', 'Castelia City'], ['Castelia City', 'Relic Castle'], ['Relic Castle', 'Nimbasa City'], ['Nimbasa City', 'Driftveil City'], ['Driftveil City', 'Chargestone Cave'], ['Icirrus City', 'Opelucid City'], ['Nimbasa City', 'Black City'], ['Village Bridge', 'Undella Town'], ['Nacrene City', 'Black City'], ['Opelucid City', 'Village Bridge'], ['Nimbasa City', 'Opelucid City']] });

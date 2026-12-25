@@ -651,11 +651,11 @@ Once a match, in the full and the fifteen-minute one, a Champion lands on the is
 
 | Region | Champion | Comes on | Three of | The star | Held item |
 |---|---|---|---|---|---|
-| Kanto | **Tamsin** of the Old Roads | Pidgeot | Nidoking, Exeggutor, Machamp, Tauros | Arcanine | Leftovers |
+| Kanto | **Tamsin** of the Old Roads | Pidgeot | Dodrio, Hypno, Exeggutor, Machamp | Arcanine | Leftovers |
 | Johto | **Tobiah** of the Bell Towers | Noctowl | Heracross, Skarmory, Donphan, Miltank | Ampharos | Shell Bell |
 | Hoenn | **Nerea** of the Coral Reefs | Pelipper | Sharpedo, Ludicolo, Cradily, Whiscash | Walrein | Sitrus Berry |
 | Sinnoh | **Torvald** of the High Snows | Staraptor | Abomasnow, Bastiodon, Rhyperior, Weavile | Mamoswine | Focus Band |
-| Unova | **Zadie** of the Bright Streets | Unfezant | Scrafty, Bisharp, Klinklang, Excadrill | Krookodile | Quick Claw |
+| Unova | **Zadie** of the Bright Streets | Unfezant | Krookodile, Conkeldurr, Galvantula, Vanilluxe | Chandelure | Quick Claw |
 | Kalos | **Aurelio** of the Glass Gardens | Vivillon | Aegislash, Dragalge, Clawitzer, Hawlucha | Florges | Lum Berry |
 | Alola | **Makani** of the Trade Winds | Braviary | Lycanroc, Golisopod, Tsareena, Dhelmise | Kommo-o | Sitrus Berry |
 | Galar | **Maud** of the Long Walls | Corviknight | Grimmsnarl, Perrserker, Drednaw, Toxtricity | Dragapult | Focus Band |

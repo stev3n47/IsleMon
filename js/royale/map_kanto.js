@@ -22,7 +22,7 @@ mpAdd({ id: 'kanto', gen: 1, n: 'Kanto', say: 'Two long shores, a bay between th
   start: [[1], [4], [7], [66, 74, 81, 39, 35, 127, 96, 128]],
   raids: [144, 145, 146, MGA + 150],
   roam: [243, 244, 245],
-  champ: { n: 'Tamsin', ti: 'the Old Roads', d: 1.2, tone: '#8ccc5c', fly: 18, big: 1.5, team: [34, 103, 68, 128, 59], gift: 'left',
+  champ: { n: 'Tamsin', ti: 'the Old Roads', d: 1.5, tone: '#8ccc5c', fly: 18, big: 1.5, team: [85, 97, 103, 68, 59], gift: 'left',
     hi: ['I have walked every road here twice. None of them had you on it!', 'Put your bag down. This will take a while.'], out: ['Well walked! I carried this crown a long way. Your turn.'], off: 'Nobody? The road is long, and I like to be early.', last: '@, old friend. One more mile!',
     look: { c: '#7cbc4c', l: '#e4ffc0', d: '#2c5a2c', g: '150,220,100', bg: ['#1c3824', '#5a8a3c'], ty: 11, fx: 'wind', e: ['....aaa....', '....a.a....', '...aaaaa...', '..aa...aa..', '..a..a..a..', '..a.aaa.a..', '..a.aaa.a..', '..a..a..a..', '..aa...aa..', '...aaaaa...', '..aaaaaaa..'] } },
   roads: [['Celadon City', 'Fuchsia City'], ['Pallet Town', 'Cinnabar Island'], ['Cinnabar Island', 'Seafoam Islands'], ['Seafoam Islands', 'Fuchsia City'], ['Lavender Town', 'Silence Bridge'], ['Silence Bridge', 'Safari Zone'], ['Pewter City', 'Mt. Moon'], ['Mt. Moon', 'Cerulean City']] });

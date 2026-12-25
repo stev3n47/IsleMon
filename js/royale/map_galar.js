@@ -47,7 +47,7 @@ mpAdd({ id: 'galar', gen: 8, n: 'Galar', say: 'Long and tall: meadows in the sou
   start: [[810], [813], [816], [821, 878, 877, 871, 852, 843]],
   raids: [888, 889, 890],
   roam: [896, 897],
-  champ: { n: 'Maud', ti: 'the Long Walls', d: 1.2, tone: '#c8a0e4', fly: 823, big: 1.5, team: [861, 863, 834, 849, 887], gift: 'band',
+  champ: { n: 'Maud', ti: 'the Long Walls', d: 0.94, tone: '#c8a0e4', fly: 823, big: 1.5, team: [861, 863, 834, 849, 887], gift: 'band',
     hi: ['Halt! Nobody passes my wall without a fight. Lucky you.', 'I have held this line in rain, sleet and worse. Try me.'], out: ['The wall is down! Forty years, and it took you one afternoon.'], off: 'All quiet, then. I will take the next watch.', last: 'To the wall, @! Not one step back!',
     look: { c: '#a878d0', l: '#f4e4ff', d: '#48306c', g: '190,140,240', bg: ['#242438', '#6c5088'], ty: 8, fx: 'fire', e: ['aa..aaa..aa', 'aa..aaa..aa', 'aaaaaaaaaaa', 'aaaaaaaaaaa', '...........', 'aaaaa.aaaaa', 'aaaaa.aaaaa', '...........', 'aa.aaaaa.aa', 'aa.aaaaa.aa', '...........'] } },
   roads: [['Postwick', 'Slumbering Weald'], ['Turffield', 'Max Lair'], ['Hulbury', 'Warm-Up Tunnel'], ['Motostoke', 'Hammerlocke'], ['Stow-on-Side', 'Glimwood Tangle'], ['Glimwood Tangle', 'Ballonlea'], ['Circhester', 'Battle Tower'], ['Battle Tower', 'Wyndon'], ['Postwick', 'Max Lair', 'bar']] });
