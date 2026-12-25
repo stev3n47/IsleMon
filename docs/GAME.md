@@ -626,7 +626,9 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **Big hits shake the ground:** a ridge runs out through the floor and lifts what stands on it. Cloud shadows drift with the wind. The storm's edge is a wall of violet flame, and the next circle a ring of white dashes. In and near the storm the picture greys over, rain falls and lightning strikes along the wall.
 
-**Motion.** The rules run 60 times a second and the picture is drawn part way between the last two steps, so it glides on any screen rate. SHAKE OFF turns off the camera shake and kick, the held frames, the ridges and the rumble. With reduced motion in the system's settings the grass, trees and bodies keep still too. Where pictures come slower than about 37 a second, the game leaves out the small extras (smoke, wings, the shadows of bodies).
+**Motion.** The rules run 60 times a second and the picture is drawn part way between the last two steps, so it glides on any screen rate. SHAKE OFF turns off the camera shake and kick, the held frames, the ridges and the rumble. With reduced motion in the system's settings the grass, trees and bodies keep still too.
+
+**On a slow phone** (since 2.36.0) the game takes the looks back a level at a time until it runs smoothly, and brings them back when there is room: first the canvas gets softer, then the small extras go (smoke, wings, the shadows of bodies), then cloud shadows and swaying trees, and last it draws 30 pictures a second in place of 60. The match itself is the same at every level. LOOKS in Settings and on the pause card: AUTO, FULL (everything, always) or LIGHT (easy on the battery). Paused, or on a screen you only read, it draws less often. SPEED READ-OUT in Settings shows how fast it runs, with a report to copy and send us; nothing is sent by itself. [CODE.md](CODE.md#running-smoothly) has the levels.
 
 **Colour-blind help** (since 2.28.0, `shapes.js`; off at first, in Settings and on the pause card) puts a shape beside every colour that tells you something:
 
