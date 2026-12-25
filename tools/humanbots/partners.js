@@ -32,7 +32,7 @@ function part(n) { // one process: fights for so many seconds, then prints [dex,
   const g = load(); let now = 0, rs = n * 131 + 7; const tick = function () { now += 1000 / 60; g.setNow(now); }, rnd = function (k) { rs = (rs * 48271) % 2147483647; return Math.floor(rs / 2147483647 * k); };
   g.run('globalThis.RS = ' + (n * 7919 + 13) + '; Math.random = function () { RS = (RS * 16807) % 2147483647; return (RS - 1) / 2147483646; }; brSeedQ = 8; brRuleQ = {}; brStart(); brPickStarter(BR, 1);');
   for (let k = 0; k < 1600 && g.run('BR.self.sky ? 1 : 0'); k++) { tick(); g.run('BR.zoom = brZoom(BR.zk); brStep(BR, { mx: 0, my: 0, move: -1, roll: BR.t > 40, sneak: false, cmd: null });'); }
-  g.run('(' + arena.toString() + ')();'); const C = list.length ? list : g.run('brStartPoolGet()'), F = FIRST ? g.run('BR_START_3[0].concat(BR_START_3[1], BR_START_3[2], BR_START_MORE)') : C, T0 = Date.now(), out = [];
+  g.run('(' + arena.toString() + ')();'); const C = list.length ? list.filter(function (d) { return g.run('BYDEX[' + d + '] ? 1 : 0'); }) : g.run('brStartPoolGet()'), F = FIRST ? g.run('BR_START_3[0].concat(BR_START_3[1], BR_START_3[2], BR_START_MORE)') : C, T0 = Date.now(), out = [];
   while (Date.now() - T0 < secs * 1000) { const a = C[rnd(C.length)], L = LV[rnd(LV.length)]; let b = a, r = null; while (b === a) b = F[rnd(F.length)]; g.run('globalThis.Q = DUEL(' + a + ',' + b + ',' + L + ');'); while (r === null) { tick(); r = g.run('STEP(Q)'); } out.push([a, L, (r + 1) / 2], [b, L, (1 - r) / 2]); }
   console.log(JSON.stringify(out));
 }

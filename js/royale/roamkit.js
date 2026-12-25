@@ -25,7 +25,7 @@ function roFx(B) { // each step, with the looks' own random numbers (feelTick): 
   if (C.b && !still && B.t % (run ? 5 : 24) === 0) emit(C.q[0], P.x - P.fx * 12, P.y, 22, 1, { spd: 0.3, up: 1.2, life: 24, s: 3.4, jx: 10, ty: C.ty });
   if (run && C.o === 3 && !still && B.t % 2 === 0) emit('wind', P.x - P.fx * 10, P.y - P.fy * 8, 18, 1, { spd: 0.2, vx: dx * 0.7, vy: dy * 0.7, life: 12, jx: 34, jz: 22, s: 2 }); // (one that flies tears the air)
   if (R.m === 'bay' && !still) { if (B.t % 28 === 0) emit('mist', P.x + P.fx * 16, P.y, 16, 2, { spd: 0.5, vx: P.fx * 0.5, up: 0.2, life: 22, s: 2.6 }); if (B.t % 40 === 11) emit('water', P.x, P.y, 34, 2, { spd: 1.1, up: 1.2, life: 18, s: 2 }); } // it pants
-  const s = B.self; if (!B.tipRo && s.alive && !s.sky && brOnScr(B, P.x, P.y - 12, -10)) { B.tipRo = true; brTip(B, P.m.name + ' runs as soon as it notices you. Sneak up on it, slow it down or cut it off: out of breath, it stands and fights. That is when to strike, and to throw', true, 'mon', 620, function () { return roOn(B); }, 'tipRo'); } }
+  const s = B.self; if (!B.tipRo && s.alive && !s.sky && brOnScr(B, P.x, P.y - 12, -10)) { B.tipRo = true; brTip(B, P.m.name + ' runs as soon as it notices you. Sneak up, slow it down or cut it off: out of breath, it stands and fights. Strike then, and throw', true, 'mon', 620, function () { return roOn(B); }, 'tipRo'); } }
 function roLeaf(C) { return [C.c, C.l, C.d][Math.floor(Math.random() * 3)]; }
 // ----- itself -----
 function roBack(B, w, set, an, tm, x, y, sc) { // behind its body: light, where it was a moment ago, the ribbons, the sparks (x, y: where the body is drawn)

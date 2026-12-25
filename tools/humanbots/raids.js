@@ -38,13 +38,13 @@ function play(who, secs, seed) {
   for (let i = 0; Date.now() - t0 < secs * 1000; i++) {
     const n = Math.floor(i / who.length), d = who[i % who.length], L = log[d] || (log[d] = []); if (!M[d]) M[d] = g.run('HARD(' + d + ')'); g.run('HARD(' + d + ', ' + M[d] + '); RAID(' + d + ', ' + LV[n % 4] + ');');
     let r = null; while (r === null) r = run(60, '(function () { let r = null; for (let i = 0; i < 60 && r === null; i++) r = STEP(); return r; })()');
-    const p = d > MGA ? 0.6 : 0.75, step = n < 8 ? 0.2 : 0.1; if (n >= 8) L.push([Math.log(M[d]), r === 1 ? 1 : 0]); M[d] *= Math.exp(r === 1 ? step * (1 - p) : -step * p);
+    const p = d > MGA ? 0.6 : 0.75, step = n < 8 ? 0.2 : 0.1; if (n >= 8) L.push([Math.log(M[d]), r === 1 ? 1 : 0, g.run('Q.k') / 60]); M[d] *= Math.exp(r === 1 ? step * (1 - p) : -step * p);
   }
-  const o = {}; for (const d in log) { const L = log[d], n = L.length || 1; o[d] = [g.run('monOf(' + d + ').name'), Math.exp(L.reduce(function (a, e) { return a + e[0]; }, 0) / n), L.reduce(function (a, e) { return a + e[1]; }, 0) / n, L.length, g.run('HARD(' + d + ')')]; } return o;
+  const o = {}; for (const d in log) { const L = log[d], n = L.length || 1; o[d] = [g.run('monOf(' + d + ').name'), Math.exp(L.reduce(function (a, e) { return a + e[0]; }, 0) / n), L.reduce(function (a, e) { return a + e[1]; }, 0) / n, L.length, L.reduce(function (a, e) { return a + e[2]; }, 0) / n]; } return o;
 }
 
 if (part) { process.stdout.write(JSON.stringify(play(part.who, part.secs, part.seed))); process.exit(0); }
 const g = load(), MGA = g.run('MGA'), all = g.run('BR_LEGEND.concat(Object.keys(BR_MEGA).map(function (d) { return MGA + +d; }), MP.reduce(function (a, P) { return a.concat((P.raids || []).filter(function (d) { return d < MGA && BR_LEGEND.indexOf(d) < 0 && a.indexOf(d) < 0; })); }, []))'), ask = args.map(Number), now = {};
 const who = all.filter(function (d) { return !ask.length || ask.indexOf(d % MGA) >= 0; }), parts = [[], [], [], []]; who.forEach(function (d, i) { parts[i % 4].push(d); now[d] = g.run('(' + d + ' > MGA ? BR_MGD : BR_LGD)[' + d % MGA + ']'); });
 parts.forEach(function (w, i) { if (!w.length) return; let out = ''; const c = cp.spawn(process.execPath, [__filename, '--part', JSON.stringify({ who: w, secs: +process.env.SECS || 55, seed: Date.now() % 1000 + i })], { stdio: ['ignore', 'pipe', 'inherit'] }); c.stdout.on('data', function (b) { out += b; });
-  c.on('close', function () { const o = JSON.parse(out); for (const d in o) console.log(o[d][0].padEnd(18) + 'is ' + String(now[d]).padEnd(6) + 'should be ' + o[d][1].toFixed(2) + '   (won ' + Math.round(o[d][2] * 100) + '% of the last ' + o[d][3] + ')'); }); });
+  c.on('close', function () { const o = JSON.parse(out); for (const d in o) console.log(o[d][0].padEnd(18) + 'is ' + String(now[d]).padEnd(6) + 'should be ' + o[d][1].toFixed(2) + '   (won ' + Math.round(o[d][2] * 100) + '% of the last ' + o[d][3] + ', ' + Math.round(o[d][4]) + ' s each)'); }); });
