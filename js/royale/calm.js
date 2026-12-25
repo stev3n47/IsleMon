@@ -8,13 +8,14 @@
 // they began at is moved on, so each starts fresh when its turn comes, and what has waited too long is dropped. While somebody fights you, or you are locked on to somebody, news and general tips wait, and in the thick of it only a tip that helps may ask. A warning
 // (the storm on you, UNDER ATTACK) and a move on offer never ask anybody: they are there at once, and the others make room.
 // A new news card needs one line here:  syNews({ k: 'mine', at: 'mnC', len: 250, p: 60, wait: 3600, draw: mnCard });
-//   k its name, at: the key in BR with the step it begins at (B.mnC = B.t shows it), len: how many steps it stands, p: how much it matters (banners 50, a town's name 30, a tip
-//   about what is on screen 45, any other tip 20, one that cuts in 75), wait: how many steps it may wait, draw(B, touch): draws it where syLane says and gives back true;
+//   k its name, at: the key in BR with the step it begins at (B.mnC = B.t shows it), or a function (B, v) that gives that step back and, when there is a v, sets it; len: how many steps it stands, p: how much it matters (banners 50, a town's name 30, a tip
+//   about what is on screen 45, any other tip 20, one that cuts in 75), wait: how many steps it may wait, draw(B, touch): draws it where syLane says and gives back true (h: how high it is, if not 60);
 //   on(B), if there is one: is it still news? says, if there is one: the feed lines about the same thing, which wait until the card has been (dup: and then need not come at all)
 const SY_NEWS = [], SY_BAN = 170, SY_GAP = 9, SY_OUT = 18; // how long a banner stands; the breath between two; how fast one that has to make room goes
+function syAt(B, N, v) { if (typeof N.at === 'function') return N.at(B, v); if (v !== undefined) B[N.at] = v; return B[N.at]; } // the step a card began at; v: a new one
 function syNews(N) { SY_NEWS.push(N); SY_NEWS.sort(function (a, b) { return b.p - a.p; }); }
 syNews({ k: 'roam', at: 'roC', len: RO_CARD, p: 62, wait: 3600, draw: roCard, on: function (B) { return roOn(B) || !!B.roCk; }, says: /Its tracks are on your map$/ });
-syNews({ k: 'rocket', at: 'rkC', len: RK_CARD, p: 60, wait: 3600, draw: rkCard, on: rkOn, says: /^Team Rocket has taken over /, dup: true });
+syNews({ k: 'rocket', at: 'rkC', len: RK_CARD, p: 60, wait: 3600, draw: rkCard, on: rkOn, says: / has taken over .+!$/, dup: true });
 svIn({ sym: false }, function (s) { svOn(s, ['sym']); }); // the small map: only what matters now, or everything
 function syOf(B) { return B._sy || (B._sy = { t: -1, now: '', out: '', free: 0, w: {}, ban: null, q: [], tip: null, hot: false, fo: null, foT: -99, V: [], fs: new WeakSet(), ft: 0, m: new WeakMap(), tags: [], W: null, n: 0, x: 0, y: 0, vx: 0, vy: 0, wx: 0, wy: 0, on: 0, off: 0, mm: null, mmT: -99 }); }
 // ----- are you in a fight? -----
@@ -33,14 +34,14 @@ function syBans(B, S) { // B.banner holds one: what matters is not lost when ano
   const n = B.banner, o = S.ban; if (n === o) { if (o && B.t - o.t > SY_BAN && S.q.length) { S.ban = B.banner = S.q.shift(); S.ban.t = B.t; } return; }
   if (!n) { S.q.length = 0; S.ban = null; return; } if (o && B.t - o.t < SY_BAN && !syPlace(o)) { if (syPlace(n)) { B.banner = o; if (n.ti >= 0) S.q.push(n); return; } if (B.t - o.t < 60) S.q.push(o); } S.ban = n; }
 function syTurn(B) { // whose turn it is: 'tip', 'banner', the name of a card, or '' for nobody's
-  const S = syOf(B), s = B.self; if (S.t === B.t) return S.now; S.t = B.t; S.hot = syHot(B); syBans(B, S);
+  const S = syOf(B), s = B.self; if (S.t === B.t) return S.now; if (S.free > B.t + SY_GAP) S.free = B.t; S.t = B.t; S.hot = syHot(B); syBans(B, S);
   const T0 = B.tips && B.tips[0], up = s.alive && !s.sky && !B.won, wet = syWet(B), ua = up && B.uaT > B.t - 100, ask = up && B.learn && B.learn.length > 0, busy = ua || ask || wet || !!(B.mgr && B.mgr.tab), room = syLane(B).w >= 240; let best = null, cur = null;
   const want = function (k, p, o, c, len, wait, ok, put, may) { // o: what it is about; c: the step it began at; ok: is it still news? may: is this the moment for it?
     const T = B.t - c; if (T < 0 || T > 1e8) return; let w = S.w[k]; if (!w || w.o !== o || w.c !== c) { w = S.w[k] = { o: o, c: c, t0: B.t, n: 0, held: 0 }; if (S.out === k) S.out = ''; }
     const set = function (v) { put(v); w.c = v; }, cut = function () { if (T < 90) w.n = 1; if (T < len - SY_OUT) set(B.t - len + SY_OUT); S.out = k; S.now = ''; }; // (n: it had hardly begun, so it comes again)
     if (S.now === k || S.out === k) { if (T <= len) { if (S.out !== k) { if (may) cur = { p: p, cut: cut }; else cut(); } return; } if (S.out === k) S.out = ''; if (!w.n) return; w.n = 0; } else if (T > len && !w.held) return;
     w.held = 1; if (!ok || B.t - w.t0 > wait) { set(-1e9); w.held = 0; return; } set(B.t); if (may && (!best || p > best.p)) best = { k: k, p: p, w: w }; };
-  for (let i = 0; i < SY_NEWS.length; i++) { const N = SY_NEWS[i], c = B[N.at]; if (c !== undefined) want(N.k, N.p, undefined, c, N.len, N.wait, s.alive && !B.won && (!N.on || N.on(B)), function (v) { B[N.at] = v; }, up && !busy && !S.fo && room); }
+  for (let i = 0; i < SY_NEWS.length; i++) { const N = SY_NEWS[i], c = syAt(B, N); if (c) want(N.k, N.p, undefined, c, N.len, N.wait, s.alive && !B.won && (!N.on || N.on(B)), function (v) { syAt(B, N, v); }, up && !busy && !S.fo && room); }
   { const b = B.banner; if (b) { const pl = syPlace(b); want('banner', pl ? 30 : 50, b, b.t, SY_BAN, b.w || (b.ti >= 0 ? 1200 : pl ? 200 : 1200), !(b.ti >= 0) || B.town === b.ti, function (v) { b.t = v; }, !busy && !S.fo && !(s.alive && s.sky && B.touch)); } }
   if (S.now === 'tip' && (T0 !== S.tip || !up)) S.now = '';
   if (T0 && up && !ua && !ask && !(B.mgr && B.mgr.tab) && !(glShow(B) && T0.now !== true && T0.now !== 2)) { const p = T0.now === 2 ? 75 : T0.now ? 45 : 20, may = (T0.now === 2 || !wet) && (!S.fo || (S.hot ? syHelps(T0) : !!T0.now)); if (S.now === 'tip') { if (may) cur = { p: p, cut: function () { S.now = ''; } }; else S.now = ''; } else if (may && (!best || p > best.p)) best = { k: 'tip', p: p }; }
@@ -58,7 +59,7 @@ function syLane(B) { // the strip between your cards and the feed (or the small 
 function syLow(B) { return (vh * brK / 2 - (63 + Math.max(0, syOf(B).y)) * B.zoom) / brK; } // on a phone held sideways: the feed ends here, over your name
 function syBagTop() { const k = brStickBox(); return Math.min(vh - 146, k ? k.t : vh) - 24 - 2 * BR_NBS - 4 - 14; } // on a phone held upright: what goes over your bag ends here (it had been a fixed height, and lay on the bag's upper row)
 function syShow(B, touch) { // the card or the banner whose turn it is, and one that is just making room
-  const n = syTurn(B), S = syOf(B), L = syLane(B); let up = false; for (let i = 0; i < SY_NEWS.length; i++) { const k = SY_NEWS[i].k; if ((k === n || k === S.out) && SY_NEWS[i].draw(B, touch)) { up = true; brCover(B, L.x - L.w / 2, L.y, L.w, 60); } } if (n === 'banner' || S.out === 'banner') up = syBanner(B, L) || up; return up; }
+  const n = syTurn(B), S = syOf(B), L = syLane(B); let up = false; for (let i = 0; i < SY_NEWS.length; i++) { const k = SY_NEWS[i].k; if ((k === n || k === S.out) && SY_NEWS[i].draw(B, touch)) { up = true; brCover(B, L.x - L.w / 2, L.y, L.w, SY_NEWS[i].h || 60); } } if (n === 'banner' || S.out === 'banner') up = syBanner(B, L) || up; return up; }
 function syBanner(B, L) { // a place, a win, a raid: its name on a band that opens from the middle
   const b = B.banner, T = b ? B.t - b.t : 1e9; if (T < 0 || T > SY_BAN) return false; const still = RMQ.matches, e = still ? 1 : 1 - Math.pow(1 - clamp(T / 12, 0, 1), 3), o = clamp((SY_BAN - T) / SY_OUT, 0, 1), nm = b.name.toUpperCase(), c = b.col || '#ffd23f', big = !B.touch && vh > 640 ? 26 : 22; let f = big; ctx.save(); ctx.font = '900 ' + f + 'px "Trebuchet MS",system-ui,sans-serif'; while (f > 12 && ctx.measureText(nm).width > L.W - 28) ctx.font = '900 ' + (--f) + 'px "Trebuchet MS",system-ui,sans-serif';
   const tw = ctx.measureText(nm).width, bw = Math.min(L.W, tw + (L.W > tw + 92 ? 92 : 28)), H = f + 20, w = Math.max(8, Math.round(bw * e)), x = Math.round(L.x - w / 2), y = Math.round(L.y), cy = y + H / 2; brCover(B, L.x - bw / 2, y, bw, H); ctx.globalAlpha = o * (still ? clamp(T / 10, 0, 1) : 1);
