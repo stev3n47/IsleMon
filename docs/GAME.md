@@ -135,7 +135,7 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 
 **Who lives there.** The Pokémon of a region's own generation are always at home on its map, whatever the mix, and come more often: about half of what comes up where several of them live, less than a third where only one does. That makes about three in ten over a whole map of the newer regions, four in ten in Johto and Hoenn, six in ten in Kanto. All others can still turn up.
 
-**Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. Until a region has Leaders of its own, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
+**Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. The regions have [Leaders and villains of their own](#johto-and-hoenn-who-is-there). On a map without, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
 
 ## The island
 
@@ -443,7 +443,7 @@ Since 2.13.0 a win has a scene of its own (`fame.js`), for 6½ seconds or until 
 
 ## Gym Leaders
 
-Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleven in all, about six on each island. Who that is follows from the town.
+Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleven in all, about six on each island. Who that is follows from the town. These are the island's and Kanto's; the other regions have their own.
 
 | Leader | Where | Type | Badge |
 |---|---|---|---|
@@ -467,9 +467,40 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 - **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. A match with changed rules gives none.
 - **Rivals** of the better kinds take one on when they pass near with two healthy Pokémon at about its level. In four matches they won four Gyms in the first three minutes.
 
-### Kalos and Alola
+### Johto and Hoenn: who is there
 
-Since 2.41.0 both have their own (`gyms` in `map_kalos.js` and `map_alola.js`), one in every Gym of the region.
+Since 2.41.0 both have eight Leaders of their own, one in every Gym, and since 2.42.0 villains of their own.
+
+| Johto | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Falkner | Violet City | Flying | Zephyr | Fly |
+| Bugsy | Azalea Town | Bug | Hive | Giga Drain |
+| Whitney | Goldenrod City | Normal | Plain | Strength |
+| Morty | Ecruteak City | Ghost | Fog | Shadow Ball |
+| Chuck | Cianwood City | Fighting | Storm | Brick Break |
+| Jasmine | Olivine City | Steel | Mineral | Iron Tail |
+| Pryce | Mahogany Town | Ice | Glacier | Ice Beam |
+| Clair | Blackthorn City | Dragon | Rising | Dragon Claw |
+
+| Hoenn | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Roxanne | Rustboro City | Rock | Stone | Rock Tomb |
+| Brawly | Dewford Town | Fighting | Knuckle | Bulk Up |
+| Wattson | Mauville City | Electric | Dynamo | Thunder |
+| Flannery | Lavaridge Town | Fire | Heat | Overheat |
+| Norman | Petalburg City | Normal | Balance | Facade |
+| Winona | Fortree City | Flying | Feather | Aerial Ace |
+| Tate and Liza | Mossdeep City | Psychic | Mind | Calm Mind |
+| Wallace | Sootopolis City | Water | Rain | Water Pulse |
+
+- **Tate and Liza** lead together: one picture, one badge, and both speak (`two` in `gyms`).
+- **Every type has a floor of its own** in the Gym: clouds for Flying, a honeycomb for Bug, riveted plates for Steel, cracked ice, a dragon's scales, a moon for Dark, rings and hearts for Fairy, and the older ones of Kanto's eleven.
+- **Johto's Team Rocket** wears the R too, but other people lead it: Petrel, Proton, Archer or Ariana. They steal Slowpoke, Dratini, Larvitar, Togepi, Lapras, Heracross, Miltank, Skarmory, Shuckle or Stantler.
+- **Hoenn has two teams,** and the match's number says which one is about. **Team Magma** (Maxie, Tabitha or Courtney) wants more land and comes with fire and ground; **Team Aqua** (Archie, Shelly or Matt) wants more sea and comes with water. Magma steals Beldum, Bagon, Trapinch, Absol, Torkoal, Mawile, Anorith, Ralts, Zangoose or Larvitar, Aqua Feebas, Castform, Lapras, Relicanth, Clamperl, Wailmer, Spheal, Dratini, Corsola or Sableye.
+
+### Kalos and Alola: who is there
+
+Since 2.41.0 both have eight of their own too (`gyms` in `map_kalos.js` and `map_alola.js`), one in every Gym.
 
 | Kalos | Where | Type | Badge | TM |
 |---|---|---|---|---|
@@ -497,7 +528,7 @@ Alola has no Gym Leaders in the games. Its eight are Captains and Kahunas, near 
 
 ## Team Rocket
 
-So far they are the villains on every map; a region can have a team of its own (`team` in `maps.js`).
+They are the villains of the island and of Kanto. A region can have a team of its own, or several, of which the match's number draws one (`team` in `maps.js`). All that follows holds for them too; only who comes, what they bring and steal, what they say, their colours and their sign are their own.
 
 Once a match, in the full and the fifteen-minute one, Team Rocket takes a place over (since 2.29.0, `rocket.js`, drawn by `rocketkit.js`): 6¼ minutes in, 3½ in the shorter match, while there is still time to get there. It is a hall that has no Leader (Silph Co., the Power Plant, the Pokémon Lab) or a cave, inside the circles that are yet to come. Everybody hears of it, and a black R marks it on both maps.
 
@@ -646,7 +677,7 @@ A link to a match has its number in `seed=`. The rest are optional: `map=` and a
 
 **Berry trees** (`berrykit.js`) are built like the other trees, a voxel at a time, with every fruit rounded by itself, in three stages: bare, green, ripe. One that is shaken leans over and swings back, drops leaves, and its berries bounce where they land. Whoever shakes it throws themselves against the trunk.
 
-**Team Rocket** (`rocketkit.js`). Their flags are hoisted on both sides of the door and wave there, a red light goes round in the hall with their R on its floor, and crates stand about. The cage is drawn bar by bar, with the Pokémon moving behind them; now and then it rattles at the bars. A beaten boss braces for it and flies off out of the picture, down to a twinkle, the cage bursts, and the Pokémon hops over to whoever freed it. With less motion asked for in the system, they fade out instead.
+**Team Rocket** and the others (`rocketkit.js`). Each team has its own sign and colours, on the flags, the floor, the crates and the maps. Their flags are hoisted on both sides of the door and wave there, a red light goes round in the hall with their R on its floor, and crates stand about. The cage is drawn bar by bar, with the Pokémon moving behind them; now and then it rattles at the bars. A beaten boss braces for it and flies off out of the picture, down to a twinkle, the cage bursts, and the Pokémon hops over to whoever freed it. With less motion asked for in the system, they fade out instead.
 
 **The legendary that runs** (`roamkit.js`). The news is a band across the screen that it runs right through: the words come up in its wake, it stops at the far end, looks round and is off. In flight three shadows of itself follow it, the grass parts and trees shake as it passes. Sparks leap from Raikou's coat to the ground. Entei's prints burn and cool from yellow to dark. Suicune's ribbons are drawn along the way it came, and its steps push the water itself (`wvPush`). With less motion asked for, the band only fades in and out, and there are no shadows, ribbons or sparks.
 
