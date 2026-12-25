@@ -101,8 +101,8 @@ function browser() {
 
 // The scripts run inside one function that takes the browser's names as its arguments. As globals of a vm context every use of a name would cost a
 // lookup, which makes a match 10 to 20 times slower. run(code) evaluates in that function's scope.
-function load(page) {
-  const b = browser(), ctx = vm.createContext(b.w), names = Object.keys(b.w);
+function load(page, save) { // save: what this browser already keeps of the game (since 2.34.0)
+  const b = browser(); if (save) b.w.localStorage.setItem('islemon-v1', JSON.stringify(save)); const ctx = vm.createContext(b.w), names = Object.keys(b.w);
   const make = vm.runInContext('(function (' + names.join(',') + ') {' + source(page || PAGE) +
     '\n;function* __run() { let r; for (;;) { const c = yield r; try { r = { v: eval(c) }; } catch (e) { r = { e: e, bad: true }; } } } const __g = __run(); __g.next(); return function (c) { return __g.next(c).value; }; })', ctx, { filename: 'game.js' });
   const ev = make.apply(b.w, names.map(function (n) { return b.w[n]; }));

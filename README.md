@@ -38,6 +38,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **A ladder that grows with you.** Each win takes you a step up, from Poké Ball 1 to Champion, and the others get better with every step.
 - **A rival of your own.** One trainer is in every match, with a partner that beats yours and a memory of who won last time.
 - **See how your match went.** A map with your trail, your catches and your fights plays after every match, with one tip for next time that fits what happened.
+- **Medals for feats.** 40 of them, from your first landing to a win without a scratch, on ribbons in a case, and a trainer card to show them off.
 - **A win worth keeping.** Your team celebrates with you as the storm clears, takes its place in the Hall of Fame, and there is a picture to send to your friends.
 - **A raid in the middle.** One of 21 great Pokémon, from Articuno to Giratina and Mega Rayquaza. Each has a big attack of its own to dodge, and is wide open right after it.
 - **Goals that help you win.** One card always shows what would help you most right now, points the way, and pays in what you are short of. In your first match it shows you how to play.

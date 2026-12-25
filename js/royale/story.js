@@ -3,7 +3,7 @@
 // next time, picked by what really happened. It only looks on: nothing in here touches a match or draws one of its random numbers.
 const HW_GAP = 40, HW_ONE = 1200, HW_MAX = 60; // ticks between two steps of the trail; within how long two scraps with the same trainer are one fight; how many moments are kept
 function hwOf(B) { return B.hw || (B.hw = { p: [], e: [], F: {}, sky: 0, at: -1e9, dm: [], out: [], ro: 0, r0: 0, fn: 0, ln: 0, end: 0, v: null, tip: null }); }
-function hwAdd(B, k, o) { const H = hwOf(B), q = brMePos(B), e = Object.assign({ k: k, t: B.t, x: q.x, y: q.y }, o); H.e.push(e); if (H.e.length > HW_MAX) { const i = H.e.findIndex(function (a) { return a.k === 'fight' || a.k === 'evo'; }); H.e.splice(i < 0 ? 1 : i, 1); } return e; }
+function hwAdd(B, k, o) { const H = hwOf(B), q = brMePos(B), e = Object.assign({ k: k, t: B.t, x: q.x, y: q.y }, o); H.e.push(e); if (H.e.length > HW_MAX) { const i = H.e.findIndex(function (a) { return a.k === 'fight' || a.k === 'evo'; }); H.e.splice(i < 0 ? 1 : i, 1); } mlSaw(B, k, o); return e; }
 function hwTeam(s) { return s.party.concat(s.pen || []).filter(function (P) { return P && P.m; }); }
 function hwHp(s) { let a = 0, b = 0; s.party.forEach(function (P) { a += Math.max(0, P.hp); b += P.mhp; }); return b ? a / b : 0; }
 function hwStep(B) { // once a tick
