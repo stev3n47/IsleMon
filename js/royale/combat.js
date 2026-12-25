@@ -199,7 +199,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
   if (mon) {
     if (!out || (!H && (D.z > 6 || (D.act && D.act.k === 'burrow'))) || D.evo) return false;
     if (tgt.wild) { D.nap = 0; if (!src.wild) brWildRile(B, tgt, src, 600); }
-    if (D.guard > 0) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); if (tgt.raid) sgBack(B, tgt, src); return true; }
+    if (D.guard > 0 && !(tgt.raid && lgBehind(tgt, src, H))) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); if (tgt.raid) sgBack(B, tgt, src); return true; }
     const r = H || brDmg(A, mv, frac, D); if (r.e === 0) { if (!abSoak(B, tgt, D, mv, frac, A)) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return true; }
     if (abVeil(D, A)) { abVeilHit(B, tgt, D); abMet(B, D, tgt, A, src); return true; } // (since 2.22.0)
     const back = H ? H.back : !sgNow(src) && brBack(D.x, D.y, D.fx, D.fy, ax, ay); let v = H ? H.v : Math.max(1, Math.round(r.v * (back ? abBack(A, D) : 1) * (src.wild && !tgt.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1) * (B.prac && tgt.self ? PR_SOFT : 1) * sgHurt(tgt))); // a wild Pokemon hits a trainer's a little softer (a raid boss too, since 1.42.0); a raid that is open is hurt more (since 2.9.0)

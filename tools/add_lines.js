@@ -17,14 +17,14 @@ const HAND = { // [into, how, the level without it]
   527: [[528, 25]], 541: [[542, 30]], 427: [[428, 28]], // ... and the others like Riolu
   236: [[237, 20], [106, 'fire'], [107, 'thunder']], 265: [[266, 7], [268, 'moon']], 290: [[291, 20], [292, 'moon']], 412: [[413, 20], [414, 'sun']], // where a line parts
   840: [[841, 'fire'], [842, 'leaf'], [1011, 'sun']], 1011: [[1019, 48]], 854: [[855, 'moon']], 1012: [[1013, 'leaf']], 868: [[869, 'shiny']], 884: [[1018, 'cable', 50]], // tart, sweet and syrupy apples, teapots, a Sweet, an alloy
-  217: [[901, 'moon', 45]], 234: [[899, 36]], 299: [[476, 'thunder']], 600: [[601, 46]] // a full moon; psychic charges; a magnetic field as Magneton's; Klang
+  217: [[901, 'moon', 45]], 234: [[899, 36]], 299: [[476, 'thunder']], 600: [[601, 46]], 519: [[521, 32]], 928: [[930, 35]] // a full moon; psychic charges; a magnetic field as Magneton's; Klang; and Pidove and Smoliv, whose middle form nobody has drawn yet
 };
 const SAME = { // [what the main games call it]: the one here that does it
   Truant: 'regen', 'Wonder Guard': 'veil', 'Pure Power': 'huge', 'Toxic Boost': 'guts', Forecast: 'protean', 'Honey Gather': 'pick', 'Flower Gift': 'chloro', Unburden: 'run', Mummy: 'cursed', 'Wandering Spirit': 'cursed', 'Perish Body': 'cursed', Symbiosis: 'healer', Hospitality: 'healer',
   'Fur Coat': 'filter', Fluffy: 'filter', 'Sweet Veil': 'focus', Comatose: 'focus', Unaware: 'focus', Contrary: 'bounce', 'Good as Gold': 'bounce', Magician: 'pick', Dancer: 'boost', Schooling: 'multi', 'Shields Down': 'multi', 'Leaf Guard': 'chloro', 'Queenly Majesty': 'press', Receiver: 'lord',
   Steelworker: 'adapt', 'Gulp Missile': 'rough', 'Ice Face': 'veil', 'Hunger Switch': 'protean', Stalwart: 'mold', Stakeout: 'sniper', 'Well-Baked Body': 'ffire', Harvest: 'glut',
   'Turboblaze': 'mold', 'Teravolt': 'mold', 'Fairy Aura': 'adapt', 'Dark Aura': 'adapt', 'Aura Break': 'mold', 'Electric Surge': 'adapt', 'Psychic Surge': 'adapt', 'Grassy Surge': 'adapt', 'Misty Surge': 'adapt', 'Full Metal Body': 'focus', 'Shadow Shield': 'multi', 'Prism Armor': 'filter', 'Intrepid Sword': 'claws', 'Dauntless Shield': 'stance',
-  'Chilling Neigh': 'moxie', 'Grim Neigh': 'moxie', 'Orichalcum Pulse': 'drought', Protosynthesis: 'chloro', 'Tera Shift': 'multi', Prankster: 'run', Defiant: 'guts', 'Beads of Ruin': 'adapt'
+  'Chilling Neigh': 'moxie', 'Grim Neigh': 'moxie', 'Orichalcum Pulse': 'drought', Protosynthesis: 'chloro', 'Quark Drive': 'boost', 'Tera Shift': 'multi', Prankster: 'run', Defiant: 'guts', 'Beads of Ruin': 'adapt'
 };
 const PICK = { 566: 'Tough Claws', 567: 'Tough Claws', 759: 'Fluffy', 831: 'Fluffy', 874: 'Sturdy', 645: 'Sheer Force' }; // (Archeops' own would only make it weaker; Stonjourner's needs others beside it)
 const LEG = [380, 381, 481, 483, 484, 488, 641, 642, 643, 644, 645, 646, 716, 717, 718, 785, 786, 787, 788, 791, 792, 800, 888, 889, 890, 896, 897, 1004, 1005, 1007, 1009, 1017, 1024]; // the legendaries of the regions: no moves by level, but an ability once they are yours

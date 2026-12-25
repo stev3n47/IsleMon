@@ -2,12 +2,13 @@
 // Both sides are played alike: a move about half a second after the last, picked and aimed as a rival does, keeping to the range its moves like, with the best four moves each can know
 // by that level, and evolved as far as that level goes. A fight ends when one faints; after 45 seconds it is a draw. It prints how many of 100 fights each one won, and at which level.
 //
-// Usage: node tools/humanbots/partners.js [seconds=60] [dex,dex,…]      (four processes at once; the default is all that can be offered, js/royale/plan.js)
+// Usage: node tools/humanbots/partners.js [seconds=60] [dex,dex,…] [first]      (four processes at once; the default is all that can be offered, js/royale/plan.js)
+// With 'first' at the end (since 2.40.0) those in the list fight the ones the first island offers, and not one another: for choosing a region's own (the slot start in its file).
 // With 60 seconds each of the 46 has fought about 120 times, which is good to about 9 of 100. The ones on offer should win about 40 or more.
 'use strict';
 /* global BR, brWildSpawn:writable, brSeen:writable, brStep, brLand, brMon, brWildForm, brPref, brBotFight, brMvScore, islFree, islTerAt, ISL_W, TT, BR_LEARN, BRM */
 const cp = require('child_process'), path = require('path'), load = require(path.join(__dirname, '../../tests/load.js')).load, LV = [5, 9, 14, 20, 27, 35], CHILD = process.argv[2] === 'part';
-const secs = +process.argv[CHILD ? 4 : 2] || 60, list = (process.argv[CHILD ? 5 : 3] || '').split(',').filter(Boolean).map(Number);
+const secs = +process.argv[CHILD ? 4 : 2] || 60, FIRST = process.argv[CHILD ? 6 : 4] === 'first', list = (process.argv[CHILD ? 5 : 3] || '').split(',').filter(Boolean).map(Number);
 
 function arena() { // runs inside the game: open ground, nobody else near, and DUEL and STEP to fight one fight on it
   const B = BR; for (const t of B.tr) if (t.sky) brLand(B, t); B.ph = 'play'; B.tips = []; brWildSpawn = function () { return null; }; brSeen = function () { return true; }; // (a rival holds its fire on you while it is off your screen: here there is none)
@@ -31,10 +32,10 @@ function part(n) { // one process: fights for so many seconds, then prints [dex,
   const g = load(); let now = 0, rs = n * 131 + 7; const tick = function () { now += 1000 / 60; g.setNow(now); }, rnd = function (k) { rs = (rs * 48271) % 2147483647; return Math.floor(rs / 2147483647 * k); };
   g.run('globalThis.RS = ' + (n * 7919 + 13) + '; Math.random = function () { RS = (RS * 16807) % 2147483647; return (RS - 1) / 2147483646; }; brSeedQ = 8; brRuleQ = {}; brStart(); brPickStarter(BR, 1);');
   for (let k = 0; k < 1600 && g.run('BR.self.sky ? 1 : 0'); k++) { tick(); g.run('BR.zoom = brZoom(BR.zk); brStep(BR, { mx: 0, my: 0, move: -1, roll: BR.t > 40, sneak: false, cmd: null });'); }
-  g.run('(' + arena.toString() + ')();'); const C = list.length ? list : g.run('brStartPoolGet()'), T0 = Date.now(), out = [];
-  while (Date.now() - T0 < secs * 1000) { const a = C[rnd(C.length)], L = LV[rnd(LV.length)]; let b = a, r = null; while (b === a) b = C[rnd(C.length)]; g.run('globalThis.Q = DUEL(' + a + ',' + b + ',' + L + ');'); while (r === null) { tick(); r = g.run('STEP(Q)'); } out.push([a, L, (r + 1) / 2], [b, L, (1 - r) / 2]); }
+  g.run('(' + arena.toString() + ')();'); const C = list.length ? list : g.run('brStartPoolGet()'), F = FIRST ? g.run('BR_START_3[0].concat(BR_START_3[1], BR_START_3[2], BR_START_MORE)') : C, T0 = Date.now(), out = [];
+  while (Date.now() - T0 < secs * 1000) { const a = C[rnd(C.length)], L = LV[rnd(LV.length)]; let b = a, r = null; while (b === a) b = F[rnd(F.length)]; g.run('globalThis.Q = DUEL(' + a + ',' + b + ',' + L + ');'); while (r === null) { tick(); r = g.run('STEP(Q)'); } out.push([a, L, (r + 1) / 2], [b, L, (1 - r) / 2]); }
   console.log(JSON.stringify(out));
 }
-if (CHILD) part(+process.argv[3]); else Promise.all([1, 2, 3, 4].map(function (n) { return new Promise(function (ok, no) { cp.execFile(process.execPath, [__filename, 'part', n, secs, list.join()], { maxBuffer: 1 << 26 }, function (e, o) { if (e) no(e); else ok(JSON.parse(o)); }); }); })).then(function (all) {
+if (CHILD) part(+process.argv[3]); else Promise.all([1, 2, 3, 4].map(function (n) { return new Promise(function (ok, no) { cp.execFile(process.execPath, [__filename, 'part', n, secs, list.join(), FIRST ? 'first' : ''], { maxBuffer: 1 << 26 }, function (e, o) { if (e) no(e); else ok(JSON.parse(o)); }); }); })).then(function (all) {
   const g = load(), D = {}, pc = function (q) { return q ? String(Math.round(100 * q[0] / q[1])).padStart(3) : '  -'; }; [].concat.apply([], all).forEach(function (f) { const o = D[f[0]] || (D[f[0]] = { all: [0, 0] }); [o.all, o[f[1]] || (o[f[1]] = [0, 0])].forEach(function (q) { q[0] += f[2]; q[1]++; }); });
   console.log('won of 100          fights   at Lv ' + LV.map(function (l) { return String(l).padStart(3); }).join(' ')); Object.keys(D).sort(function (a, b) { return D[b].all[0] / D[b].all[1] - D[a].all[0] / D[a].all[1]; }).forEach(function (d) { console.log(pc(D[d].all) + '  ' + g.run('BYDEX[' + d + '].name').padEnd(14) + String(D[d].all[1]).padStart(6) + '         ' + LV.map(function (l) { return pc(D[d][l]); }).join(' ')); }); });

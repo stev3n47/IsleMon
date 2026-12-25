@@ -17,11 +17,17 @@ mpAdd({ id: 'kalos', gen: 6, n: 'Kalos', say: 'A star of land in three parts, wi
     { n: 'Anistar City', x: 85, y: 34, gym: 1, th: mpTh(1, 3, 'tablet', 'fs', ['#7a6ab0', '#5a7ac0', '#a08ac8'], '#ecebf4', 'vb', { rocks: 1 }) },
     { n: 'Snowbelle City', x: 82, y: 78, gym: 1, th: mpTh(1, 2, 'tree', 'fs', ['#6a7a9a', '#8a9ab8', '#a86a5a'], '#eef2f8', 'bw', {}) }],
   spots: [
-    { n: 'Connecting Cave', k: 'ruins', x: 25, y: 47, cave: { look: 0, up: 0, hab: 'moon', star: [36, 142, 138], trove: { moon: 1, candy: 2, ultra: 2 } } },
-    { n: 'Terminus Cave', k: 'ruins', x: 84, y: 62, cave: { look: 1, up: 1, hab: 'tunnel', star: [208, 305, 95], trove: { maxrev: 1, great: 4, candy: 1 } } },
-    { n: 'Victory Road', k: 'ruins', x: 92, y: 84, cave: { look: 2, up: 2, hab: 'victory', star: [715, 247, 444, 611], trove: { candy: 3, maxrev: 1, key: 1 } } },
-    { n: 'Glittering Cave', k: 'ruins', x: 27, y: 68, cave: { look: 3, up: 1, hab: 'cerulean', star: [148, 113, 303], trove: { ultra: 4, full: 1, candy: 2 } } },
+    { n: 'Connecting Cave', k: 'ruins', x: 25, y: 47, cave: { look: 0, up: 0, hab: 'moon', star: [703, 715, 681], trove: { moon: 1, candy: 2, ultra: 2 } } },
+    { n: 'Terminus Cave', k: 'ruins', x: 84, y: 62, cave: { look: 1, up: 1, hab: 'tunnel', star: [697, 681, 706], trove: { maxrev: 1, great: 4, candy: 1 } } },
+    { n: 'Victory Road', k: 'ruins', x: 92, y: 84, cave: { look: 2, up: 2, hab: 'victory', star: [715, 706, 681], trove: { candy: 3, maxrev: 1, key: 1 } } },
+    { n: 'Glittering Cave', k: 'ruins', x: 27, y: 68, cave: { look: 3, up: 1, hab: 'cerulean', star: [703, 697, 699], trove: { ultra: 4, full: 1, candy: 2 } } },
     { n: 'Poké Ball Factory', k: 'hall', x: 52, y: 25, hall: ['FACTORY', '#c84a4a'] }, { n: 'Power Plant', k: 'hall', x: 72, y: 38, hall: ['POWER', '#c8a02a'] }, { n: 'Santalune Forest', k: 'camp', x: 52, y: 78 }, { n: 'Frost Cavern', k: 'camp', x: 88, y: 20 },
     { n: 'Pokémon Village', k: 'camp', x: 70, y: 70 }, { n: 'Azure Bay', k: 'dock', x: 8, y: 38 }, { n: 'Couriway Falls', k: 'dock', x: 74, y: 56 }],
   lands: [{ k: 1, n: 'Frost Cavern', x: 84, y: 22, r: 11, also: [{ n: 'Snowbelle Woods', x: 83, y: 76, r: 10 }] }, { k: 2, n: 'Lumiose Badlands', x: 69, y: 38, r: 7.5 }, { k: 4, n: 'Laverre Swamp', x: 58, y: 17, r: 10.5 }, { want: 9, n: 'Rivière Walk', x: 36, y: 45, r: 8.5 }],
+  wild: { own: 0.7, add: {
+    tall: [[659, 7], [664, 5], [669, 3.5], [667, 3], [672, 3], [677, 2.5], [674, 2], [676, 2], [702, 1.5], [682, 1], [684, 1], [707, 0.4], [696, 0.2]], forest: [[664, 6], [659, 3], [672, 3], [674, 3], [677, 3], [710, 3], [682, 2.5], [684, 2.5], [702, 2]], grass: [[659, 6], [667, 4], [676, 3], [677, 3], [669, 3], [702, 2], [682, 1.5], [684, 1.5], [707, 1]], rock: [[659, 4], [674, 3.5], [701, 3], [667, 2], [686, 2], [703, 2], [696, 1], [707, 1]], shore: [[686, 5], [688, 5], [692, 4], [690, 3]], water: [[688, 5], [690, 5], [692, 5], [686, 2]],
+    snow: [[659, 3], [674, 2], [708, 2], [661, 2], [703, 1.5], [677, 1]], desert: [[659, 5], [667, 3], [674, 2], [701, 2], [696, 1]], swamp: [[710, 3], [690, 3], [664, 3], [686, 2], [669, 2], [682, 1.5], [684, 1.5]], flowers: [[669, 7], [664, 5], [672, 3], [684, 2], [682, 2], [702, 2]], autumn: [[710, 4], [672, 3], [677, 2]], moon: [[714, 4], [659, 3], [703, 2.5], [707, 1.5]], tunnel: [[714, 4], [703, 2], [659, 2], [696, 1], [704, 1]], victory: [[714, 4], [679, 3], [686, 3], [704, 2], [701, 1]], cerulean: [[703, 5], [707, 2], [698, 0.8], [696, 0.8]],
+    rodsea: [[686, 2], [656, 0.6]], rodlake: [[690, 3], [688, 2], [692, 2], [704, 1.5], [656, 0.6]], rodswamp: [[704, 3], [692, 2], [686, 1]], rodice: [[688, 2], [692, 2], [690, 2], [712, 1]], rodcave: [[704, 3], [688, 2], [690, 2]], tree: [[664, 4], [702, 3], [710, 2], [684, 1.5], [682, 1.5]] } },
+  raids: [716, 717, 718],
+  roam: [144, 145, 146],
   roads: [['Vaniville Town', 'Santalune Forest'], ['Santalune Forest', 'Santalune City'], ['Santalune City', 'Lumiose City'], ['Lumiose City', 'Camphrier Town'], ['Lumiose City', 'Coumarine City'], ['Lumiose City', 'Power Plant'], ['Snowbelle City', 'Terminus Cave'], ['Snowbelle City', 'Santalune City'], ['Shalour City', 'Azure Bay', 'bar']] });

@@ -662,6 +662,7 @@ else if (args.indexOf('rocket') >= 0) process.exit(rocket() ? 0 : 1);
 else if (args.indexOf('roam') >= 0) process.exit(roam() ? 0 : 1);
 else if (args.indexOf('medals') >= 0) process.exit(medals() ? 0 : 1);
 else if (args.indexOf('maps') >= 0) require('./many.js')(__filename, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return 'maps' + i; }));
+else if (args[0] === 'legends') process.exit(require('./legends.js')(start).raids(args.indexOf('--log') > 0, args.indexOf('--all') > 0) ? 0 : 1);
 else if (/^maps\d$/.test(args[0])) { const T = require('./maps.js')(start, play), i = +args[0][4]; process.exit((i ? T.region(i - 1) : T.rule()) ? 0 : 1); }
 else if (args.indexOf('champ') >= 0) process.exit(champ() ? 0 : 1);
 else if (args.indexOf('keep') >= 0) require('./many.js')(__filename, ['keep0', 'keep1', 'keep2', 'keep3']);

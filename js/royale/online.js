@@ -31,14 +31,14 @@ function rnShow(B, src, tgt, mon) { // does it look like a hit? (whoever decides
   const D = tgt.poke, out = D && D.hp > 0; if (tgt.ride) return !(tgt.ride.W && src.wild); if (tgt.offT > B.t) return true;
   if (!mon) { if (out || tgt.sendT > 0) { if (B.t % 5 === 0) brTxt(B, tgt.x, tgt.y - 48, 'STAGGER', '#ffe08a', false, tgt.y); brHitSnd(B, tgt, null, 'weak', 12); } return true; }
   if (!out || D.z > 6 || D.evo || (D.act && D.act.k === 'burrow')) return false;
-  if (D.guard > 0) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); } return true; }
+  if (D.guard > 0 && !(tgt.raid && lgBehind(tgt, src))) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); } return true; }
 function rnClaim(B, src, mv, frac, tgt, mon, ax, ay, A) { // your move has hit a bot or a wild one: its numbers are worked out and shown here at once, and the host is told. Its HP shows them until the host has dealt with it (rnHp), and it never falls here before it does there
   const D = tgt.poke, out = D && D.hp > 0, W = tgt.ride && tgt.ride.W ? tgt.ride : null; let v = 0, e = 1, back = false;
   if (!W && tgt.offT > B.t) return true; if (mon && !W && (!out || D.z > 6 || D.evo || (D.act && D.act.k === 'burrow'))) return false;
   src.fightT = tgt.fightT = B.t; if (!tgt.wild) { src.pvpT = tgt.pvpT = B.t; (tgt.hurtBy = tgt.hurtBy || {})[brIx(B, src)] = B.t; }
   if (W) { if (W.hitT > B.t) return true; W.hitT = B.t + 20; W.P.hit = 8; W.P.hurtT = 10; brHitSnd(B, W.P, mv, 'hit', 6); } // (one of the island's rides takes the blow)
   else if (mon) { D.nap = 0;
-    if (D.guard > 0) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); e = 0; }
+    if (D.guard > 0 && !(tgt.raid && lgBehind(tgt, src))) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); e = 0; }
     else { const r = brDmg(A, mv, frac, D); e = r.e; abMet(B, D, tgt, A, src); abMet(B, A, src, D, tgt); if (!e) { if (abE(mv, D, A)) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); }
       else if (abVeil(D, A)) { D.abD = D.abD || B.t; D.hit = 6; v = 1; }
       else { back = brBack(D.x, D.y, D.fx, D.fy, ax, ay); v = Math.max(1, Math.round(r.v * (back ? abBack(A, D) : 1) * sgHurt(tgt))); if (!tgt.wild && D.hp >= D.mhp * 0.9) v = Math.min(v, Math.max(1, Math.round(D.mhp * BR_ONE_HIT)));
@@ -131,7 +131,7 @@ function rnCapFree(B, p, a) { const w = RN.W.get(a[1]); if (w && w.cap && !w.cap
 function rnCaught(B, w, t) { const P = w.poke, f = P.mhp ? clamp(P.hp / P.mhp, 0.05, 1) : 1; w.cap = null; w.alive = false; w.gone = -3; P.faintT = 0; P.hp = 0; t.caught = (t.caught || 0) + 1; if ((w.raid || P.shiny) && !w.roam) B.feed.push({ msg: brName(t) + ' caught ' + (P.shiny ? 'a shiny ' : '') + BYDEX[P.dex].name + '!', col: '#ffd23f', life: 300, dex: t.dex });
   if (RN.host) { const N = brMon(P.dex, P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid || w.roam) N.mv = brRaidMv(B, P); if (P.shiny) N.shiny = 1; rnKeep(t, N); (t.cN = t.cN || []).push([B.t, N]); } } // another player's catch (the host keeps it for them too: their line may go before they have said so)
 function rnLetGo(P, x, y, out) { rnTo(0, ['lg', P.dex, P.lv, Math.round(x), Math.round(y), P.hp, P.mv, P.own || [0, 0, 0, 0], P.vit || 0, P.xp, P.shiny ? 1 : 0, Math.round((P.fx || 0) * 100), Math.round((P.fy === undefined ? 1 : P.fy) * 100), out ? 1 : 0]); }
-function rnFreed(B, p, a) { const t = B.nt[p.ni], d = a[1]; if (!t || !(d >= 1 && d <= BR_KG.length) || !BYDEX[d] || !Array.isArray(a[6])) return; const P = brMon(d, Math.round(rnN(a[2], 1, BR_LVMAX)), 0, 0); P.mv = a[6].filter(rnMv).slice(0, 4); if (!P.mv.length) return; // a Pokemon let go by a guest runs off into the wild here
+function rnFreed(B, p, a) { const t = B.nt[p.ni], d = a[1]; if (!t || !BYDEX[d] || !Array.isArray(a[6])) return; const P = brMon(d, Math.round(rnN(a[2], 1, BR_LVMAX)), 0, 0); P.mv = a[6].filter(rnMv).slice(0, 4); if (!P.mv.length) return; // a Pokemon let go by a guest runs off into the wild here
   if (Array.isArray(a[7])) P.own = a[7].slice(0, 4).map(function (v) { return v ? 1 : 0; }); if (Array.isArray(a[8]) && a[8].length === 6) P.vit = a[8].map(function (v) { return Math.round(rnN(v, 0, 9)); }); P.xp = rnN(a[9], 0, 1e7); P.shiny = a[10] ? 1 : 0; P.hp = rnN(a[5], 0, 9999); P.fx = rnN(a[11], -100, 100) / 100; P.fy = rnN(a[12], -100, 100) / 100; brFreeAt(B, t, P, rnN(a[3], 64, ISL_W - 64), rnN(a[4], 64, ISL_W - 64), !!a[13]); }
 // -- the raid, the rides, the feed, the storm, the winner --
 function rnRaidIn(B, p, a) { if (a[1]) brRaidSay(B, a[2], a[3], a[4]); else brRaidScr(B, a[2]); }
