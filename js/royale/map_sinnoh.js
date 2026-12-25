@@ -8,15 +8,15 @@ mpAdd({ id: 'sinnoh', gen: 4, n: 'Sinnoh', say: 'Mt. Coronet cuts it in two, wit
   towns: [
     { n: 'Hearthome City', x: 62, y: 63, gym: 1, th: mpTh(2, 5, 'fountain', 'fh', ['#c86a7a', '#8a5a9a', '#d8a05a', '#5a7ab0'], '#f6eee6', 'prv', { k: 'slate', lm: mpLm('museum', 'CONTEST HALL', 'Contest Hall', '#b05a7a', '#f6ecec') }) },
     { n: 'Twinleaf Town', x: 25, y: 82, th: mpTh(0, 0, 'garden', 'fw', ['#5aa654', '#4a8a6a', '#7ab05a'], '#f4f0e0', 'yw', { k: 'timber', water: 'pond' }) },
-    { n: 'Jubilife City', x: 25, y: 61, th: mpTh(2, 5, 'statue', 'fh', ['#5a7ab0', '#4a90a0', '#8a94a6', '#d0704a'], '#eceef0', 'yb', { k: 'city', lm: mpLm('faTv', 'JUBILIFE TV', 'Jubilife TV', '#3f6ab8', '#eef1f5') }) },
+    { n: 'Jubilife City', x: 25, y: 61, th: mpTh(2, 5, 'statue', 'fh', ['#5a7ab0', '#4a90a0', '#8a94a6', '#d0704a'], '#eceef0', 'yb', { k: 'city', lm: mpFa('faTv', 'JUBILIFE TV', 'Jubilife TV', '#3f6ab8', '#eef1f5') }) },
     { n: 'Canalave City', x: 9, y: 60, gym: 1, th: mpTh(1, 2, 'statue', 'fs', ['#5a6a7a', '#6a7a8a', '#4a6a8a'], '#e2e2e0', 'bw', { k: 'brick', water: 'canal', lm: mpLm('museum', 'LIBRARY', 'Library', '#5a6a7a', '#e6e0d4') }) },
     { n: 'Oreburgh City', x: 39, y: 63, gym: 1, th: mpTh(1, 4, 'statue', 'fs', ['#7a6a5a', '#8a7a6a', '#a06a4a'], '#ddd2c2', 'ny', { k: 'brick', rocks: 1, lm: mpLm('museum', 'MINING MUSEUM', 'Mining Museum', '#6b6055', '#e0d6c6') }) },
-    { n: 'Eterna City', x: 38, y: 45, gym: 1, th: mpTh(1, 1, 'tree', 'fh', ['#4a8a5a', '#5a7a4a', '#8a7a5a'], '#ece6d4', 'yw', { k: 'timber', lm: mpLm('faGalactic', 'GALACTIC', 'Galactic Building', '#4c5a7c', '#aeb8c8') }) },
+    { n: 'Eterna City', x: 38, y: 45, gym: 1, th: mpTh(1, 1, 'tree', 'fh', ['#4a8a5a', '#5a7a4a', '#8a7a5a'], '#ece6d4', 'yw', { k: 'timber', lm: mpFa('faGalactic', 'GALACTIC', 'Galactic Building', '#4c5a7c', '#aeb8c8') }) },
     { n: 'Celestic Town', x: 63, y: 46, th: mpTh(0, 2, 'tablet', 'fb', ['#6a5a4a', '#7a6a52', '#5a6a5a'], '#e6dcc6', 'vw', { k: 'tile', rocks: 1 }) },
     { n: 'Veilstone City', x: 81, y: 46, gym: 1, th: mpTh(2, 2, 'statue', 'fs', ['#8a6a9a', '#6a5a7a', '#a08a6a', '#7a7a8a'], '#e0dcd8', 'vn', { k: 'city', rocks: 1, lm: mpLm('dept', 'DEPT. STORE', 'Department Store', '#7a5a8a', '#ece8f0', 4) }) },
     { n: 'Pastoria City', x: 72, y: 79, gym: 1, th: mpTh(1, 0, 'garden', 'fb', ['#5a9a8a', '#7aa05a', '#4a8aa0'], '#eee8d4', 'gyb', { k: 'log', water: 'pond', lm: mpLm('gate', 'GREAT MARSH', 'Great Marsh Gate', '#5a8a5a', '#e6dcc2') }) },
     { n: 'Snowpoint City', x: 49, y: 11, gym: 1, th: mpTh(1, 5, 'tree', 'fs', ['#8aa8c8', '#6a8ab0', '#a8bcd0'], '#f2f6fa', 'bw', { k: 'log', lm: mpLm('frost', 'LANTERN HOUSE', 'Frost Lantern House', '#4a6a9a', '#b98f66') }) },
-    { n: 'Sunyshore City', x: 91, y: 60, gym: 1, th: mpTh(1, 5, 'fountain', 'fw', ['#e0b83a', '#4a9ac8', '#f0c860'], '#f8f6ea', 'yb', { k: 'shore', water: 'harbor', lm: mpLm('faVista', 'VISTA LIGHTHOUSE', 'Vista Lighthouse', '#f0b03a', '#f8f8f4') }) }],
+    { n: 'Sunyshore City', x: 91, y: 60, gym: 1, th: mpTh(1, 5, 'fountain', 'fw', ['#e0b83a', '#4a9ac8', '#f0c860'], '#f8f6ea', 'yb', { k: 'shore', water: 'harbor', lm: mpFa('faVista', 'VISTA LIGHTHOUSE', 'Vista Lighthouse', '#f0b03a', '#f8f8f4') }) }],
   spots: [
     { n: 'Mt. Coronet', k: 'ruins', x: 50, y: 52, cave: { look: 2, up: 2, hab: 'victory', star: [444, 247, 375, 372], trove: { candy: 3, maxrev: 1, key: 1 } } },
     { n: 'Oreburgh Mine', k: 'ruins', x: 38, y: 74, cave: { look: 1, up: 0, hab: 'tunnel', star: [208, 95, 305], trove: { maxrev: 1, great: 4, candy: 1 } } },

@@ -289,4 +289,7 @@ Object.assign(HS_LM, (function () {
     faSpace: { make: space, move: liftoff }, faTree: { make: tree, move: swing }, faWeather: { make: weather, move: skies },
     faGalactic: { make: galactic, move: hum }, faWind: { make: windworks, move: gust }, faTv: { make: tv, move: onair }, faVista: { make: vista, move: watch } };
 })());
-FU_ROOM.faTower = FU_ROOM.tower; FU_ROOM.faAnne = FU_ROOM.dock; // (what stands in their rooms, where a kind of room we had is the right one: furnish.js)
+// ----- what is inside: the kind of room (as: the look of its floor and walls, roomkit.js) and what stands in it (furnish.js). Whatever is not named here is a house like any other -----
+(function () {
+  const HALL = [['candle', 4, 0, 1, 1], ['candle', 9, 0, 1, 1], ['statue', 7, 0, 1, 2], ['rug', 5, 3, 4, 2], ['statue', 0, 5, 1, 2], ['statue', 13, 5, 1, 2], ['candle', 1, 3, 1, 1], ['candle', 12, 3, 1, 1], ['plant', 0, 0, 1, 1], ['plant', 13, 0, 1, 1]], AIR = [['desk', 4, 0, 6, 2], ['pc', 0, 0, 2, 1], ['pc', 2, 0, 2, 1], ['tv', 11, 0, 2, 1], ['sofa', 0, 4, 3, 1], ['sofa', 11, 4, 3, 1], ['plant', 13, 0, 1, 1], ['plant', 0, 7, 1, 1], ['clock', 10, 0, 1, 1]]; // a pagoda's hall; a studio
+  [['faTower', 'tower'], ['faSilph', 'lab'], ['faAnne', 'dock'], ['faBell', '', HALL], ['faSprout', '', HALL], ['faRadio', 'lab', AIR], ['faSpace', 'lab'], ['faGalactic', 'lab'], ['faTv', 'lab', AIR]].forEach(function (e) { FU_ROOM[e[0]] = e[2] || FU_ROOM[e[1]]; if (e[1]) { HS_LM[e[0]].as = e[1]; if (FU_EL[e[1]]) FU_EL[e[0]] = FU_EL[e[1]]; } }); })();

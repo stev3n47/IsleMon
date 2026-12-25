@@ -12,9 +12,9 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
     { n: 'Dewford Town', x: 15, y: 92, gym: 1, th: mpTh(0, 1, 'none', 'fb', ['#4a90b8', '#5ab0a8', '#7a9a6a'], '#f2ecd8', 'by', { k: 'palm', rocks: 1 }) },
     { n: 'Slateport City', x: 43, y: 65, th: mpTh(2, 1, 'fountain', 'fb', ['#5ab0c8', '#e08a5a', '#4a8ac0', '#f0b050'], '#f8f0dc', 'rby', { k: 'shore', water: 'harbor', lm: mpLm('museum', 'OCEANIC', 'Oceanic Museum', '#4a90b0', '#f0f4f4') }) },
     { n: 'Lavaridge Town', x: 27, y: 24, gym: 1, th: mpTh(0, 6, 'tablet', 'fs', ['#a04a34', '#8a3a30', '#c86a3a'], '#eedccc', 'rn', { k: 'tile', rocks: 1, lm: mpLm('baths', 'HOT SPRINGS', 'Lavaridge Hot Springs', '#8a4438', '#eedccc') }) },
-    { n: 'Fortree City', x: 55, y: 14, gym: 1, th: mpTh(1, 0, 'tree', 'fb', ['#5a9a4a', '#3f8a5a', '#7aa04a'], '#e8dcc0', 'gyw', { k: 'log', road: 'path', lm: mpLm('faTree', 'TREE HOUSES', 'Fortree Tree Houses', '#c39a4e', '#e8dcc0') }) },
+    { n: 'Fortree City', x: 55, y: 14, gym: 1, th: mpTh(1, 0, 'tree', 'fb', ['#5a9a4a', '#3f8a5a', '#7aa04a'], '#e8dcc0', 'gyw', { k: 'log', road: 'path', lm: mpFa('faTree', 'TREE HOUSES', 'Fortree Tree Houses', '#c39a4e', '#e8dcc0') }) },
     { n: 'Lilycove City', x: 71, y: 23, th: mpTh(2, 5, 'fountain', 'fw', ['#d06a8a', '#5a8ad0', '#6ab0a0', '#e09a5a'], '#f6f2ec', 'prw', { k: 'shore', water: 'harbor', lm: mpLm('dept', 'DEPT. STORE', 'Department Store', '#5a8a9a', '#eef2f2', 4) }) },
-    { n: 'Mossdeep City', x: 88, y: 35, gym: 1, th: mpTh(1, 3, 'statue', 'fw', ['#6a8ab0', '#8a94b8', '#5aa6a0'], '#eef0f2', 'bw', { k: 'palm', lm: mpLm('faSpace', 'SPACE CENTER', 'Space Center', '#4a86c8', '#f2f4f6') }) },
+    { n: 'Mossdeep City', x: 88, y: 35, gym: 1, th: mpTh(1, 3, 'statue', 'fw', ['#6a8ab0', '#8a94b8', '#5aa6a0'], '#eef0f2', 'bw', { k: 'palm', lm: mpFa('faSpace', 'SPACE CENTER', 'Space Center', '#4a86c8', '#f2f4f6') }) },
     { n: 'Sootopolis City', x: 71, y: 53, gym: 1, th: mpTh(1, 5, 'fountain', 'fs', ['#e8ecf0', '#c8d8e4', '#a8c4d8'], '#ffffff', 'wb', { k: 'sun', water: 'canal' }) }],
   spots: [
     { n: 'Meteor Falls', k: 'ruins', x: 13, y: 20, cave: { look: 0, up: 0, hab: 'moon', star: [371, 246, 142], trove: { moon: 1, candy: 2, ultra: 2 } } },
