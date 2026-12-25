@@ -4,6 +4,7 @@
 //   g.run('VERSION')      evaluates code among the game's own names (its files are plain scripts: every top-level name can be reached)
 //   g.setNow(5000)        what performance.now() says
 //   g.ctx.x = [1, 2]      hands a value over: the game sees it as globalThis.x
+//   g.fire('pagehide')    something happens to the page: whatever listens on the window hears of it
 //
 // PAGE=<another index.html> loads another copy of the game, to compare two versions.
 'use strict';
@@ -60,7 +61,7 @@ function thing() {
   });
 }
 function browser() {
-  let now = 0; const byId = {}, doc = thing(), never = function () { return new Promise(function () { }); }, nothing = function () { };
+  let now = 0; const heard = {}, byId = {}, doc = thing(), never = function () { return new Promise(function () { }); }, nothing = function () { };
   const watcher = function () { return { observe: nothing, disconnect: nothing }; }, made = function () { return thing(); }, blank = function () { return {}; };
   const store = function () { const m = {}; return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } }; };
   const document = new Proxy({}, {
@@ -88,7 +89,7 @@ function browser() {
     requestAnimationFrame: function () { return 0; }, cancelAnimationFrame: nothing, setTimeout: function () { return 0; }, clearTimeout: nothing, setInterval: function () { return 0; }, clearInterval: nothing,
     queueMicrotask: queueMicrotask, fetch: never, Image: made, Audio: made, Path2D: made, DOMMatrix: made,
     ResizeObserver: watcher, IntersectionObserver: watcher, MutationObserver: watcher,
-    addEventListener: nothing, removeEventListener: nothing, dispatchEvent: nothing, scrollTo: nothing, alert: nothing, confirm: function () { return false; },
+    addEventListener: function (k, f) { (heard[k] = heard[k] || []).push(f); }, removeEventListener: nothing, dispatchEvent: nothing, scrollTo: nothing, alert: nothing, confirm: function () { return false; },
     innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1, scrollY: 0, isSecureContext: false, screen: { width: 1280, height: 720, orientation: null },
     history: { state: null, length: 1, pushState: nothing, replaceState: nothing, back: nothing, go: nothing },
     getComputedStyle: function () { return { getPropertyValue: function () { return ''; }, visibility: 'visible' }; },
@@ -96,7 +97,7 @@ function browser() {
     Blob: blank, Response: blank, Event: blank, CustomEvent: blank
   };
   w.window = w.self = w.globalThis = w;
-  return { w: w, setNow: function (t) { now = t; } };
+  return { w: w, setNow: function (t) { now = t; }, fire: function (k) { (heard[k] || []).forEach(function (f) { f({ preventDefault: nothing }); }); } };
 }
 
 // The scripts run inside one function that takes the browser's names as its arguments. As globals of a vm context every use of a name would cost a
@@ -108,7 +109,7 @@ function load(page) {
   const ev = make.apply(b.w, names.map(function (n) { return b.w[n]; }));
   const run = function (code) { const r = ev(code); if (r.bad) throw r.e; return r.v; };
   run('cv.clientWidth = 1280; cv.clientHeight = 720; resize();'); // (the canvas has a size: without one nothing is ever on the player's screen, and no wild Pokémon and no rival attacks what it cannot see on a screen)
-  return { ctx: ctx, run: run, setNow: b.setNow };
+  return { ctx: ctx, run: run, setNow: b.setNow, fire: b.fire };
 }
 module.exports = { load: load, PAGE: PAGE };
 if (require.main === module) { const g = load(); console.log('loaded: version ' + g.run('VERSION') + ', ' + g.run('BRM.length') + ' moves'); }

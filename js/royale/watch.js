@@ -11,7 +11,7 @@ function waSeat(p) { p.wt = { ni: p.ni, alive: false, eye: null }; waHold(p); re
 function waHold(p) { p.away = 1; p.cut = true; p.ev = []; } // it hears nothing until it has asked for the match as it stands
 function waWho(B) { const s = B.self, up = function (t) { return t && t.alive; }; return up(s) ? s : B.hum.find(up) || (up(B.spec) ? B.spec : null) || B.nt.find(up) || s; } // whom they see first: someone from the room, if any is still in it
 function waGive(B, p) { // here is everything as it stands now
-  const t = waWho(B); p.wt.eye = [Math.round(t.x), Math.round(t.y)]; p.cut = false; p.away = 0; p.hold = true; p.ev = []; p.T.clear(); p.W.clear(); rnTo(p.ni, ['bk', { g: B.t, W: rnSetup(B)[1], o: RN.went, u: rnPlays(B), w: B.won ? (B.winner ? B.winner.ni : -1) : -2, s: t.ni, e: p.wt.eye }]); }
+  const t = waWho(B); p.wt.eye = [Math.round(t.x), Math.round(t.y)]; p.cut = false; p.away = 0; p.hold = true; p.ev = []; p.T.clear(); p.W.clear(); rnTo(p.ni, ['bk', { g: B.t - RN.sk, W: rnSetup(B)[1], o: RN.went, u: rnPlays(B), dp: RN.dep, w: B.won ? (B.winner ? B.winner.ni : -1) : -2, s: t.ni, e: p.wt.eye }]); }
 // -- the one who watches --
 function waSelf() { const t = brTrainer(st.br.me || TRAINER_IDS[0], ISL_W / 2, ISL_W / 2); t.ni = RN.me; t.tm = 0; t.self = true; t.alive = false; t.hp = 0; t.poke = null; t.party = []; t.bag = {}; t.outAt = -1; t.dropX = t.dropY = ISL_W / 2; return t; }
 function waStart(B) { B.ph = 'play'; B.specOn = true; B.spec = null; B.zk = 1; $('battle').classList.remove('brsky'); } // nothing to choose, and no flight of your own: until the host's word is in, a line says so (rnDrawNote)

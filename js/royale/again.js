@@ -10,7 +10,7 @@ function agTake(B, t, src, storm) { t.hp = 0.1; t.offT = B.t + 3; if (!t.agD) t.
 function agStep(B) { for (let i = 0; i < RN.H; i++) { const t = B.nt[i], D = t.agD; if (!D) continue; t.agD = null; if (t.net || !t.alive) continue; if (B.won) t.hp = 1; else agGo(B, t, D.s, D.w); } }
 function agGo(B, t, src, storm) { // whoever did it gets all that a knock-out brings, and t is on its way back to the airship
   const L = brHelped(B, t, src), F = t.hum ? agFlight(B, t) : null; agSay(B, t, src, storm, L); brKOd(B, t, src); const it = brBagOut(t); if (RN.host) agFall(B, t, it); if (brNear(B, t.x, t.y)) sfx('ko'); feelOut(B, t, true); rnUnride(B, t);
-  const e = ['ag', t.ni, src && src !== t ? rnId(src) : -1, storm ? 1 : 0, L.map(rnId), F ? [F.x0, F.y0, F.x1, F.y1, F.T, F.jumpBy].map(Math.round) : 0]; if (!RN.host) e.push(it); rnEmit(e);
+  const e = ['ag', t.ni, src && src !== t ? rnId(src) : -1, storm ? 1 : 0, L.map(rnId), F ? [F.x0, F.y0, F.x1, F.y1, F.T, F.jumpBy].map(Math.round) : 0]; if (!RN.host) { e.push(it); RN.myA = e; } rnEmit(e);
   if (t.self) { const by = src && src !== t && !src.wild ? src : null; B.ag = { t: B.t, by: by ? brName(by) : '', w: storm }; hwDown(B, by, storm); }
   agStrip(B, t); agUp(B, t, F); }
 function agIn(B, p, a) { // another machine says so of a trainer of its own
