@@ -445,6 +445,8 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 
 ## Team Rocket
 
+So far they are the villains on every map; a region can have a team of its own (`team` in `maps.js`).
+
 Once a match, in the full and the fifteen-minute one, Team Rocket takes a place over (since 2.29.0, `rocket.js`, drawn by `rocketkit.js`): 6¼ minutes in, 3½ in the shorter match, while there is still time to get there. It is a hall that has no Leader (Silph Co., the Power Plant, the Pokémon Lab) or a cave, inside the circles that are yet to come. Everybody hears of it, and a black R marks it on both maps.
 
 - **Who is there.** Two lookouts outside, with one Pokémon each, two grunts inside with two, and the boss at the back with three: Jessie and James, Archer or Ariana. Beside the boss stands a cage with a rare Pokémon they have stolen: Lapras, Snorlax, Aerodactyl, Dratini, Larvitar, Porygon, Axew, Deino, Goomy, Dreepy, Gible or Bagon, four levels above the middle trainer and evolved as far as that goes.
