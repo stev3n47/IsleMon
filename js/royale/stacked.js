@@ -315,8 +315,8 @@ const STK = (function () {
   // draws a picture at the origin, leaning top px (world) at the model's top hp: in bands each shifted a whole pixel more, along the world's x on the turned screen (cs, sn); straight blits, so it stays crisp and cheap
   function draw(g, pc, top, hp, cs, sn) {
     const c = pc.c, f = pc.h / c.height, K = Math.min(8, Math.round(Math.abs(top) * pc.ay / hp)); if (!K) { g.drawImage(c, -pc.ax, -pc.ay, pc.w, pc.h); return; }
-    const sg = top < 0 ? -1 : 1, step = hp / Math.abs(top); let yb = c.height; // (each band, from the bottom up: band k is where the lean rounds to k pixels)
-    for (let k = 0; k <= K && yb > 0; k++) { const yt = k === K ? 0 : Math.max(0, Math.min(yb, Math.round((pc.ay - (k + 0.5) * step) / f))); if (yb > yt) g.drawImage(c, 0, yt, c.width, yb - yt, -pc.ax + Math.round(sg * k * cs), -pc.ay + yt * f + Math.round(sg * k * sn), pc.w, (yb - yt) * f); yb = yt; }
+    const sg = top < 0 ? -1 : 1, step = hp / Math.abs(top); let yb = c.height, was = 0; // (each band, from the bottom up: band k is where the lean rounds to k pixels)
+    for (let k = 0; k <= K && yb > 0; k++) { const yt = k === K ? 0 : Math.max(0, Math.min(yb, Math.round((pc.ay - (k + 0.5) * step) / f))); if (yb > yt) { const up = Math.round(sg * k * sn), h = Math.min(c.height, yb + Math.max(0, Math.ceil((was - up) / f))) - yt; g.drawImage(c, 0, yt, c.width, h, -pc.ax + Math.round(sg * k * cs), -pc.ay + yt * f + up, pc.w, h * f); was = up; } yb = yt; } // (since 2.38.0: a band that goes up a pixel on the turned screen takes a row more along, or the ground showed through as a thin line)
   }
   // ---- shadows: the sun stays put in the world, so each 512 px chunk of the island bakes its shadows once, merged ----
   const SHC = new WeakMap();
