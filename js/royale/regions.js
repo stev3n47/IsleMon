@@ -23,7 +23,7 @@ function rgLay(seed, N, H, P) { // which cells are whose: a wobbly disc round ea
 // ----- the ground: what share of each region is what. Quantiles within the region, so every island has its share of all of it -----
 const RG_TER = { // lake: shallows, ice or lava, and how much; rock, wood, tall: shares of what is left
   1: { lake: 0.06, rock: 0.17, wood: 0.27, tall: 0.17 }, 2: { lake: 0.012, rock: 0.11, wood: 0.05, tall: 0.15 }, 3: { lake: 0.055, rock: 0.27, wood: 0.12, tall: 0.17 }, 4: { lake: 0.17, rock: 0.03, wood: 0.26, tall: 0.3 },
-  7: { lake: 0.03, rock: 0.05, wood: 0.35, tall: 0.26 }, 8: { lake: 0.07, rock: 0.04, wood: 0.4, tall: 0.3 }, 9: { lake: 0.03, rock: 0.02, wood: 0.1, tall: 0.34 }, 10: { lake: 0.06, rock: 0.06, wood: 0.36, tall: 0.22 } };
+  7: { lake: 0.03, rock: 0.05, wood: 0.33, tall: 0.26 }, 8: { lake: 0.07, rock: 0.04, wood: 0.38, tall: 0.3 }, 9: { lake: 0.03, rock: 0.02, wood: 0.1, tall: 0.34 }, 10: { lake: 0.06, rock: 0.06, wood: 0.31, tall: 0.22 } };
 function rgTer(X, ter, H, F, N) { // F: the fields the island's own woods, rocks, grass and lakes come from
   const mk = new Uint8Array(N * N); for (let k = 1; k <= 10; k++) { const T = RG_TER[k]; if (!T || !X.C.some(function (q) { return q.k === k; })) continue; for (let i = 0; i < N * N; i++) mk[i] = X.reg[i] === k && H[i] >= 0.5 ? 1 : 0; // (not the beach)
     { const c = X.C.find(function (q) { return q.k === k; }); let n = 0, sx = 0, sy = 0; for (let i = 0; i < N * N; i += 3) if (mk[i]) { n++; sx += i % N; sy += Math.floor(i / N); } if (!c.n) { c.x = n ? sx / n * 8 : c.cx * 8; c.y = n ? sy / n * 8 : c.cy * 8; } } // (its middle, for its name on the map)
