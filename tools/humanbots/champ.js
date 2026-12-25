@@ -3,14 +3,14 @@
 //
 //   node tools/humanbots/champ.js            all three, three at once, about a minute
 //   SECS=100 node tools/humanbots/champ.js   longer, for surer numbers
-//   MAP=johto node tools/humanbots/champ.js  a region's own, on its map (since 2.43.0); D=1.3 tries another d
+//   MAP=johto node tools/humanbots/champ.js  a region's own, on its map (since 2.43.0); HIT=1.3 tries another d
 //
 // The stand-in plays as in rocket.js: it keeps its distance, strikes every quarter to half a second when a move is ready, now and then rolls, switches when a Pokémon faints, and stays in the ring.
 // It should win about every second time (four to six in ten): a team of three that is no better than the others' has an even chance, and whoever has caught good ones and healed first a better one.
 'use strict';
 const path = require('path'), cp = require('child_process'), load = require(path.join(__dirname, '..', '..', 'tests', 'load.js')).load;
 const MAP = process.env.MAP || '', LV = [22, 27, 32, 37], part = process.argv[2] === '--part' ? JSON.parse(process.argv[3]) : null;
-const SETUP = `globalThis.I0 = function (o) { return Object.assign({ mx: 0, my: 0, move: -1, roll: false, sneak: false, cmd: null }, o || {}); }; brSeedQ = 9; brRuleQ = ${JSON.stringify(MAP ? { map: MAP } : {})}; brStart(); ${+process.env.D ? 'CM_WHO[cmPick(BR.map.mp, 0)].d = ' + +process.env.D + ';' : ''} brPickStarter(BR, 1);`;
+const SETUP = `globalThis.I0 = function (o) { return Object.assign({ mx: 0, my: 0, move: -1, roll: false, sneak: false, cmd: null }, o || {}); }; brSeedQ = 9; brRuleQ = ${JSON.stringify(MAP ? { map: MAP } : {})}; brStart(); ${+process.env.HIT ? 'CM_WHO[cmPick(BR.map.mp, 0)].d = ' + +process.env.HIT + ';' : ''} brPickStarter(BR, 1);`;
 const FIELD = `(function () { const B = BR; for (const t of B.tr) if (t.sky) brLand(B, t); B.ph = 'play';
   { const o = B.tr.find(function (t) { return t !== B.self; }); B.tr = [B.self, o]; B.others = [o]; o.x = o.y = 300; o.holdT = 1e9; B.loot.length = 0; brPickup = function () {}; } brWildSpawn = function () { return null; }; brSeen = function () { return true; }; gyWant = rkWant = cmWant = function () { return null; };
   const pool = []; for (const h in BR_HAB) if (h !== 'water') BR_HAB[h].forEach(function (e) { pool.push(e[0]); }); const X = B.chp.x, Y = B.chp.y;

@@ -50,6 +50,7 @@ const GAMES = {
   maps: { seed: 149, people: 3, rule: { at: 'land', map: 'hoenn' }, secs: 60, rocket: 6, cut: [[1, 15, 19]], reload: [[2, 26, 29]] }, // a region's map, and who takes it over (since 2.37.0)
   roam: { seed: 139, people: 3, rule: { at: 'land' }, secs: 62, roam: 6, rocatch: 46, cut: [[1, 17, 21]], reload: [[2, 27, 30]] },
   champ: { seed: 149, people: 3, rule: { at: 'land' }, secs: 72, champ: 6, cut: [[1, 21, 23.5]], reload: [[2, 28, 31]] },
+  champs: { seed: 157, people: 3, rule: { at: 'land', map: 'sinnoh' }, secs: 72, champ: 6, cut: [[1, 21, 23.5]], reload: [[2, 28, 31]] }, // the same on a region's map, with its own Champion (since 2.43.0)
   crown: { seed: 151, people: 3, rule: { at: 'land' }, secs: 66, champ: 6, cwin: 7, watch: [[40]] },
   swaps: { seed: 97, people: 3, rule: { at: 'half' }, secs: 40, same: [14, 22, 30] },
   duo: { seed: 63, people: 3, rule: { at: 'final', team: '2', foes: 11 }, secs: 300, hunt: 1, cut: [[1, 30, 38]] }
