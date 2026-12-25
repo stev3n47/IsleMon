@@ -82,7 +82,7 @@ function brCamStep(B, d) { // the wheel, - or =: one step closer (d 1) or furthe
 function brWarp(B, t, R, inside, W) { // through a door: into room R, or back out of it; W: which door of a cave (the nearest)
   if (R.ways && !W) W = inside ? cvDoor(R, t.x, t.y) : cvExit(R, t.x); if (!R.ways) W = R; const x = inside ? W.inX : W.outX, y = inside ? W.inY : W.outY; t.room = inside ? R : null; t.x = x; t.y = y; t.vx = t.vy = 0; t.warpT = 30; t.dir = inside ? 4 : 0; t.fx = 0; t.fy = inside ? -1 : 1; t.inT = 0; t.blk = 0; t.detT = 0; t.holdT = 0; t.destX = x; t.destY = y;
   const P = t.poke; if (P) { P.x = x + 18; P.y = y + 4; P.z = 0; P.cast = null; P.act = null; } // a move in progress (Dig too) ends at the door
-  if (t.self || (B.spec === t && !B.self.alive)) { B.fadeT = 16; B.zk = inside ? brRoomZk(B, R) : 1; B.zoom = brZoom(B.zk); const q = inside ? brRoomCam(B, R, x, y) : { x: x, y: y }; B.camX = q.x; B.camY = q.y; if (t.self) { sfx(inside ? 'door' : 'exit'); if (inside) { B.used = B.used || {}; B.used.room = B.t + 1; } } if (inside) B.banner = R.gy && R.gy.st !== 'shut' ? null : { name: R.b.name || ISL_RNAME[R.kind] || 'House', t: B.t }; } // the new zoom is set under the fade (before 1.42.0 it eased in after it, a whole-pixel step at a time: on a monitor a jump of a quarter)
+  if (t.self || (B.spec === t && !B.self.alive)) { B.fadeT = 16; B.zk = inside ? brRoomZk(B, R) : 1; B.zoom = brZoom(B.zk); const q = inside ? brRoomCam(B, R, x, y) : { x: x, y: y }; B.camX = q.x; B.camY = q.y; if (t.self) { sfx(inside ? 'door' : 'exit'); if (inside) { B.used = B.used || {}; B.used.room = B.t + 1; } } if (inside) B.banner = R.gy && R.gy.st !== 'shut' ? null : { name: R.b.name || ISL_RNAME[R.kind] || 'House', t: B.t, pl: 1 }; } // the new zoom is set under the fade (before 1.42.0 it eased in after it, a whole-pixel step at a time: on a monitor a jump of a quarter)
   if (!inside) t.noRoom = { R: R, until: B.t + 2400 }; // a bot does not walk straight back in
 }
 function brRoomZk(B, R) { // how much closer the camera is indoors: enough for the room to fill the screen, never further out than outside, and at most a fifth closer
@@ -390,7 +390,7 @@ function brStep(B, inp) {
   if (B.t % 15 === 0 && s.alive && !s.sky && !s.room) { // "Pewter City" pops up as you walk into a town (not again on the way out of a house)
     let ti = -1; for (let i = 0; i < M.towns.length; i++) { if (brInTown(M.towns[i], s.x, s.y)) { ti = i; break; } }
     if (ti !== B.town) { B.town = ti; if (ti >= 0) { B.banner = { name: M.towns[ti].name, t: B.t, ti: ti }; gyHint(B, ti); } }
-    const rk = rgAt(M, s.x, s.y); if (rk && rk !== B.rgn && M.rgd[Math.floor(s.y / 8) * ISL_N + Math.floor(s.x / 8)] > 8 && ti < 0 && !(B.banner && B.t - B.banner.t < 200)) { B.rgn = rk; B.banner = { name: RG_N[rk], t: B.t, col: RG_C[rk] }; } else if (!rk && B.rgn && B.t % 600 < 15) B.rgn = 0; // (since 2.19.0) and so does a region
+    const rk = rgAt(M, s.x, s.y); if (rk && rk !== B.rgn && M.rgd[Math.floor(s.y / 8) * ISL_N + Math.floor(s.x / 8)] > 8 && ti < 0 && !(B.banner && B.t - B.banner.t < 200)) { B.rgn = rk; B.banner = { name: RG_N[rk], t: B.t, col: RG_C[rk], pl: 1 }; } else if (!rk && B.rgn && B.t % 600 < 15) B.rgn = 0; // (since 2.19.0) and so does a region
   }
   let fx = s.x, fy = s.y, high = 0; const sa = B.sa || 0, sn = Math.sin(sa), cs = Math.cos(sa); // the camera: the airship, you on the way down, you, or whoever you are watching (high: how far up the screen from there it looks)
   const pull = !s.alive && !B.specOn && !B.won && B.outT > 0; // just knocked out: the camera pulls back over the island, between you and whoever did it, and the result comes up over it
@@ -405,6 +405,7 @@ function brStep(B, inp) {
   { let ax = 0, ay = 0; if (s.alive && !B.won && !vr && (s.ride || s.sky === 3)) { const tall = B.touch && vh > vw; ax = (s.vx * cs - s.vy * sn) * 22; ay = (s.vx * sn + s.vy * cs) * 22; if (tall && ay < 0) ay *= 0.4; // (since 1.121.0) riding or flying, the camera looks ahead of you, across and down the screen (up an upright phone's not so far: a town's name comes up below you there)
       ay = Math.min(ay, Math.max(-90, (vh * 0.5 - (tall ? (B.hudBt || vh * 0.35) + 8 : B.touch ? 16 : 126 * brDomK)) / B.zoom + high - (s.sky ? s.z + 60 : 52 + (s.rdH || 0)))); } // but down it only as far as your name stays clear of what is up there: the place's name on a computer, the buttons under your party on an upright phone (on a tall ride there you sit a little lower)
     B.ldX += (ax * cs + ay * sn - B.ldX) * 0.04; B.ldY += (ay * cs - ax * sn - B.ldY) * 0.04; if (!vr) { fx += B.ldX; fy += B.ldY; } }
+  { const q = syCam(B); fx += q.x * cs + q.y * sn; fy += q.y * cs - q.x * sn; } // (since 2.31.0 on a touch screen: a little to one side, slowly, when whom you fight stands behind the buttons)
   B.camX += (fx - B.camX) * 0.14; B.camY += (fy - B.camY) * 0.14;
   const hw = vw / (2 * B.zoom), hh = vh / (2 * B.zoom);
   if (!vr) { B.camX = clamp(B.camX, Math.min(hw, ISL_W / 2), Math.max(ISL_W - hw, ISL_W / 2)); B.camY = clamp(B.camY, Math.min(hh, ISL_W / 2), Math.max(ISL_W - hh, ISL_W / 2)); }
