@@ -2,7 +2,7 @@
 // Royale: the map of Sinnoh. The form is in maps.js.
 mpAdd({ id: 'sinnoh', gen: 4, n: 'Sinnoh', say: 'Mt. Coronet cuts it in two, with snow in the north and a marsh in the south.', c: '#8ab4ff', s: 1404, rough: 42,
   land: [[16, 58, 84, 58, 10], [26, 46, 46, 44, 8.5], [22, 76, 9.5], [66, 74, 76, 77, 7.5], [48, 14, 48, 44, 7], [72, 46, 86, 45, 7], [90, 58, 5], [40, 18, 58, 16, 6.5], [37, 72, 6.5], [62, 46, 7]],
-  sea: [[50, 94, 48, 82, 6], [15, 52, 15, 70, 1.6], [17, 78, 2.4], [87, 71, 2.6], [38, 17, 2.6]], isle: [[84, 17, 8], [9, 60, 4.5]],
+  sea: [[50, 94, 48, 82, 6], [15, 52, 15, 70, 1.6], [17, 78, 2.4], [87, 71, 2.6], [38, 17, 2.6]], isle: [[84, 17, 8], [9, 60, 4.5], [9, 37, 4.6]],
   peaks: [[50, 26, 50, 76, 4.6], [84, 15, 3], [90, 36, 3]], woods: [[34, 40, 5.5], [46, 26, 4], [24, 84, 3], [68, 50, 3]],
   towns: [
     { n: 'Hearthome City', x: 62, y: 63, gym: 1, th: mpTh(2, 5, 'fountain', 'fh', ['#c86a7a', '#8a5a9a', '#d8a05a', '#5a7ab0'], '#f6eee6', 'prv', { lm: mpLm('museum', 'CONTEST HALL', 'Contest Hall', '#b05a7a', '#f6ecec') }) },
@@ -19,9 +19,9 @@ mpAdd({ id: 'sinnoh', gen: 4, n: 'Sinnoh', say: 'Mt. Coronet cuts it in two, wit
   spots: [
     { n: 'Mt. Coronet', k: 'ruins', x: 50, y: 52, cave: { look: 2, up: 2, hab: 'victory', star: [444, 247, 375, 372], trove: { candy: 3, maxrev: 1, key: 1 } } },
     { n: 'Oreburgh Mine', k: 'ruins', x: 38, y: 74, cave: { look: 1, up: 0, hab: 'tunnel', star: [208, 95, 305], trove: { maxrev: 1, great: 4, candy: 1 } } },
-    { n: 'Iron Island', k: 'ruins', x: 77, y: 17, cave: { look: 0, up: 0, hab: 'moon', star: [142, 208, 36], trove: { moon: 1, candy: 2, ultra: 2 } } },
+    { n: 'Stark Mountain', k: 'ruins', x: 77, y: 17, cave: { look: 0, up: 0, hab: 'moon', star: [142, 208, 36], trove: { moon: 1, candy: 2, ultra: 2 } } },
     { n: 'Snowpoint Temple', k: 'ruins', x: 60, y: 15, cave: { look: 3, up: 2, hab: 'cerulean', star: [148, 131, 221], trove: { ultra: 4, full: 1, ice: 1 } } },
     { n: 'Pokémon League', k: 'hall', x: 89, y: 37, hall: ['LEAGUE', '#4a6ac0'] }, { n: 'Valley Windworks', k: 'hall', x: 17, y: 46, hall: ['WINDWORKS', '#4a90b8'] }, { n: 'Eterna Forest', k: 'camp', x: 32, y: 36 }, { n: 'Floaroma Meadow', k: 'camp', x: 26, y: 46 },
-    { n: 'Lake Verity', k: 'dock', x: 20, y: 74 }, { n: 'Lake Valor', k: 'dock', x: 84, y: 67 }, { n: 'Lake Acuity', k: 'dock', x: 41, y: 21 }, { n: 'Fight Area', k: 'camp', x: 90, y: 22 }],
-  lands: [{ k: 1, n: 'Snowpoint', x: 48, y: 13, x2: 48, y2: 24, r: 14, at: [49, 26] }, { k: 3, n: 'Stark Mountain', x: 84, y: 16, r: 11 }, { k: 4, n: 'Great Marsh', x: 73, y: 72, r: 8.5 }, { want: 9, n: 'Floaroma Meadow', x: 24, y: 47, r: 8 }],
-  roads: [['Jubilife City', 'Canalave City'], ['Mt. Coronet', 'Celestic Town'], ['Eterna City', 'Mt. Coronet'], ['Oreburgh City', 'Hearthome City'], ['Pokémon League', 'Fight Area']] });
+    { n: 'Lake Verity', k: 'dock', x: 20, y: 74 }, { n: 'Lake Valor', k: 'dock', x: 84, y: 67 }, { n: 'Lake Acuity', k: 'dock', x: 41, y: 21 }, { n: 'Fight Area', k: 'camp', x: 90, y: 22 }, { n: 'Iron Island', k: 'dock', x: 9, y: 37 }],
+  lands: [{ k: 1, n: 'Snowpoint', x: 48, y: 13, x2: 48, y2: 24, r: 14, at: [49, 26] }, { k: 3, n: 'Battle Zone', x: 84, y: 16, r: 11 }, { k: 4, n: 'Great Marsh', x: 73, y: 72, r: 8.5 }, { want: 9, n: 'Floaroma Meadow', x: 24, y: 47, r: 8 }],
+  roads: [['Jubilife City', 'Canalave City'], ['Mt. Coronet', 'Celestic Town'], ['Eterna City', 'Mt. Coronet'], ['Oreburgh City', 'Hearthome City'], ['Pokémon League', 'Fight Area'], ['Canalave City', 'Iron Island']] });

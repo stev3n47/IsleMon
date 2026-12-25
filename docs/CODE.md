@@ -23,7 +23,7 @@ A name used where it may not be shows as "not defined".
 
 ## A match
 
-- **Starting.** `brLaunch()` puts up the loading card, then `brStart()` builds everything from one number: the island (`islBuild(seed)`), who is in, the partners on offer, items, rides, wild Pokémon, the storm and the raid. It all ends up in one object, `BR`. Outside a match `BR` is null.
+- **Starting.** `brLaunch()` puts up the loading card, then `brStart()` builds everything from one number: the island (`islBuild(seed, map)`), who is in, the partners on offer, items, rides, wild Pokémon, the storm and the raid. It all ends up in one object, `BR`. Outside a match `BR` is null.
 - **Running.** `brFrame()` runs for every picture the screen shows. It takes as many steps of 1/60 second as have passed (`brStep(BR, brInput())`), then draws (`brRender(BR)`). What moves is drawn between its last two steps, so it is smooth at 90 or 120 Hz too, and the game runs at one speed everywhere.
 - **Phases.** `BR.ph` goes from `'pick'` (choosing a partner; the world waits) to `'ship'` (the airship) to `'play'`. `BR.won` is set when one trainer is left.
 - **Who is who.** `BR.self` is you and `BR.others` the rivals: trainers `t` with a party `t.party`, a pen, a bag, and the Pokémon that is out, `t.poke`. `BR.wilds` are the wild ones. `BR.all` is everything that can be hit.
@@ -44,7 +44,10 @@ The second line of every file says what it is for. The game:
 | `rules.js` | The match's own numbers: the island's size, how many play, the storm's phases, supply drops |
 | `trainers.js` | The trainers, their faces, and the walking sprites of their Pokémon |
 | `island.js` | A new island for every match: coast, towns, routes, woods and landmarks from one number |
-| `regions.js` | The four regions: where they lie, their ground, colours, scenery and landmarks |
+| `maps.js` | The maps: what one consists of, how a region's coast, wild country and roads are made from it, and who lives there |
+| `map_kanto.js` … `map_paldea.js` | One region each: its coast, towns, landmarks, caves, wild country and roads |
+| `where.js` | Which map a match is played on: the rule, surprises, today's, the small pictures and the cards to choose from |
+| `regions.js` | The four kinds of wild country, and room for four more: where they lie, their ground, colours, scenery and landmarks |
 | `ground.js` | The ground, painted texel by texel from our own colour ramps, and the marks fights leave on it |
 | `pixel.js` | Drawing on the island's own pixel grid (2 px of the world to a pixel): layers, ellipses, rings, the pixel letters, health bars, attack warnings |
 | `meadow.js` | Long grass and flowers, drawn blade by blade: wind, whoever walks through, burnt, cut and frozen patches |
@@ -132,7 +135,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cb` colour-blind help, `kp` a match that is kept, `ag` a second chance, `wa` watching, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `mp` the maps (`MP` all of them), `rg` the wild country in them (`RG` the kinds, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cb` colour-blind help, `kp` a match that is kept, `ag` a second chance, `wa` watching, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -155,7 +158,7 @@ node tests/run.js
 
 | | What it does | Needs |
 |---|---|---|
-| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket and the legendary that runs; and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
+| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket and the legendary that runs; every region by three numbers and a whole match in each (`maps1` to `maps9`, written in `maps.js`), and the rule that names one (`maps0`); and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages, knock-outs, money paid while a line is down, and people who watch | node |
 | `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection. `--shots <folder>` keeps pictures | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |

@@ -17,10 +17,11 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 
 ## What makes it its own
 
-- **A new island every match.** Up to ten towns with the character of their Kanto namesakes, up to fourteen landmarks, beaches, woods and open sea. Every house has rooms you can walk into, and walls that come down when a fight gets out of hand.
+- **Ten maps to play on.** All nine regions, from Kanto to Paldea, each with its own coast, towns, caves and wild country where you know them from, and its own Pokémon at home. Cross the bridges of Unova, wade between the islands of Alola, climb down into Paldea's great crater. Surprise me takes you somewhere new each time.
+- **And an island nobody has seen before.** The First Island is laid out anew every match: up to ten towns with the character of their Kanto namesakes, up to fourteen landmarks, beaches, woods and open sea. On every map each house has rooms you can walk into, and walls that come down when a fight gets out of hand.
 - **Four regions with a life of their own.** Snow falls on Mt. Silver and keeps your tracks, the air shimmers over the Desert Resort, lava bubbles round Mt. Ember, and fog drifts through the Great Marsh. Each has its own wild Pokémon.
 - **Caves in the dark.** Mt. Moon, Rock Tunnel, Victory Road and Cerulean Cave have two ways in, a treasure in the great hall, and Pokémon you rarely meet outside. Bring a Fire or Electric Pokémon to light the way.
-- **One number is a whole match.** It decides the island, the partners, the rivals, the items, the storm and the raid. Send a friend the number and you play the same match.
+- **One number is a whole match.** It decides the lie of the land, the partners, the rivals, the items, the storm and the raid. Send a friend the number and you play the same match.
 - **Pokémon that behave.** The colour of a wild one's level says whether it attacks on sight, fights back or runs. Some sleep. Sneak up on one and it is easier to catch.
 - **Wild Pokémon with lives of their own.** Herds graze and go to the water together, Meowth stalks Rattata, two Eevee play tag. When it rains they look for a tree, and when the storm comes they run.
 - **Twenty-five minutes, fifteen or six.** A whole match with 24 trainers, the same with a faster storm, or a quick one with 12. Stop whenever you like: a match on your own is kept, and goes on where you left it.

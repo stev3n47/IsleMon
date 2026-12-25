@@ -5,6 +5,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 "In tests" means scripted runs of whole matches. Where a person's play is measured, the stand-in player has human reaction times and human aim (`tools/humanbots/`).
 
 - [A match](#a-match): number, partners, the drop
+- [The maps](#the-maps): the nine regions, and which one you play on
 - [The island](#the-island): towns, landmarks, buildings, water
 - [Wild Pokémon](#wild-pokémon): where they live, tempers, catching, shinies
 - [Your Pokémon](#your-pokémon): party and pen, levels, moves, TMs, held items, healing
@@ -26,7 +27,7 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 **The match's number.** One number decides everything that is settled before the first step: the island, the six partners, the 23 rivals with their skill, Pokémon and landing spots, the airship's path, every item ball and what is in it, the 130 or so wild Pokémon that are there from the start, the six storm circles, the supply drops, and the raid with its landing spot. Each of these is drawn from its own stream of random numbers (`brRng`), so changing one, such as fewer rivals, leaves the others as they were. What happens during the match is not repeated. The number is in the corner of the partner card and of the result. SAME MATCH on the result plays it again, and PLAY AGAIN draws a new one.
 
-**Today's match.** Every day has a number of its own (`brDaySeed`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty, it does not move you on the ladder, and your own rival is not in it. It counts in the record like any other match. How the first try went (place, KOs, catches, time, and since 2.13.0 the team) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
+**Today's match.** Every day has a number of its own (`brDaySeed`), and since 2.37.0 a map of its own (`mpDayMap`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty, it does not move you on the ladder, and your own rival is not in it. It counts in the record like any other match. How the first try went (place, KOs, catches, time, and since 2.13.0 the team) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
 
 **How long.** Over PLAY you pick 25 minutes, 15 minutes (the shorter clock, below) or a quick match, and the page remembers it (`st.brn`, since 2.25.0). A match from a link is played as the link says, unless you pick a length after all.
 
@@ -87,9 +88,34 @@ A card under your party shows one goal: the thing that would help you most just 
 
 **Your first match** shows you how, in five steps on the same card: walk to a calm wild Pokémon, attack it, throw a ball, pick up an item ball, stay in the white ring. The button a step speaks of is ringed. Until the first four are done, two and a half minutes at most, no rival starts a fight with you, and the ordinary tips wait. A tap on the card skips a step. How far you got is kept (`st.gd`). Someone with a record is not shown round; *How to play* has a button that shows the steps again.
 
+## The maps
+
+Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.js`) a match is played on one of ten maps, all of them 8192 pixels square.
+
+| Map | Its shape | Its wild country |
+|---|---|---|
+| **Kanto** | two long shores with a bay between them, Cinnabar out in the south sea | Cinnabar Volcano, the Seafoam Islands' ice, the Safari Zone's marsh |
+| **Johto** | the Lake of Rage in the north, Cianwood off the west coast | Mt. Silver, the Ruins of Alph's sand, the marsh round the Lake of Rage |
+| **Hoenn** | land in the west, sea in the east, with Sootopolis and Mossdeep out in it | Mt. Chimney, the Route 111 Desert, the Route 119 Jungle |
+| **Sinnoh** | cut in two by Mt. Coronet, deep snow in the north, the Battle Zone across the water | Snowpoint, the Battle Zone's volcano, the Great Marsh |
+| **Unova** | rivers all round, and a city on its bridges | the Desert Resort, Twist Mountain, Reversal Mountain, the Moor of Icirrus |
+| **Kalos** | three parts round Lumiose City | Frost Cavern and the Snowbelle Woods, the Lumiose Badlands, Laverre Swamp |
+| **Alola** | four islands and Aether Paradise, joined by long sandbanks | Wela Volcano Park, the Haina Desert, Mount Lanakila, the Lush Jungle |
+| **Galar** | long and tall, with the Wild Area in the middle | the Crown Tundra and the snows of Route 8, the Dusty Bowl, the Glimwood Tangle |
+| **Paldea** | round, with the great crater in its middle | Area Zero's lava, Glaseado Mountain, the Asado Desert |
+| **First Island** | another one every time | Mt. Silver, the Desert Resort, Mt. Ember, the Great Marsh |
+
+**What stays and what changes.** A region's coast, towns, landmarks, caves and wild country lie in the same places every time. The match's number decides the rest: woods, rocks, yards, item balls, who has which Gym, who is where, and small bends of the shore. The First Island is made from the number alone, exactly as every island was before 2.37.0, so an old number still gives the same island and the same match.
+
+**Which one.** *Where to* on the start screen has a card for each, with a small picture of its real coast. *Surprise me*, which is chosen at first, takes you to a region you have not been to lately: the last five you played on are left out. The First Island is only played when you choose it, or on its day: [today's match](#a-match) goes round all ten, one a day, the same for everybody. A match on any map counts for your record and the ladder. The name stands in the result, in the Hall of Fame and in what you share.
+
+**Who lives there.** The Pokémon of a region's own generation are always at home on its map, whatever the mix, and come three times as often as others. All others can still turn up.
+
+**Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. Until a region has Leaders of its own, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
+
 ## The island
 
-8192 pixels square, made new for each match, with up to ten towns and fourteen landmarks between them.
+What follows is the First Island; the buildings, caves, light and water are the same on every map. 8192 pixels square, made new for each match, with up to ten towns and fourteen landmarks between them.
 
 **Towns.** Each takes the character of its Kanto namesake: the colours, the feel and a landmark, not the map. Every layout is generated. A town is a main street and a square, with a row of buildings either side and a lane behind the south row. Pallet and Lavender are villages; Cerulean, Vermilion, Celadon and Saffron are cities, wider and with more two-storey houses. Each has its own roofs, walls, paving, fences, flowers and square, and a landmark you can walk into:
 
@@ -104,7 +130,7 @@ A card under your party shows one goal: the thing that would help you most just 
 - Fuchsia City: the Safari Zone Gate, a pond, pink roofs, rail fences and a tree.
 - Cinnabar Island: the Old Mansion, with cracked walls and boarded windows, dark volcanic paving and boulders.
 
-**Regions** (since 2.19.0, `regions.js`). Four of them, in a new place on every island, each about an eighth of the land; the rest is home ground, green as ever.
+**Wild country** (since 2.19.0, `regions.js`). Four kinds, in a new place on every First Island, each about an eighth of the land; the rest is home ground, green as ever.
 
 | | Ground and scenery | At its heart | Town |
 |---|---|---|---|
@@ -113,7 +139,7 @@ A card under your party shows one goal: the thing that would help you most just 
 | **Mt. Ember** | ash, basalt with glowing cracks, lava, burnt trees, vents | a volcano | Cinnabar Island |
 | **Great Marsh** | shallow pools, reeds, trees on tall roots, giant mushrooms | a very old tree | Fuchsia City |
 
-The town goes there when the land allows it. Three item balls lie round each landmark, one of them of the best kind. Lava cannot be walked on, though shots and fliers cross it. Snow and ice are only ground: nobody slides, and nobody freezes. Every footprint in the snow stays for 45 seconds, in ash and mud for 25, whoever made it. The region's name is on the big map and comes up as you walk in.
+The town goes there when the land allows it. Three item balls lie round each landmark, one of them of the best kind. Lava cannot be walked on, though shots and fliers cross it. Snow and ice are only ground: nobody slides, and nobody freezes. Every footprint in the snow stays for 45 seconds, in ash and mud for 25, whoever made it. The name is on the big map and comes up as you walk in. On the other maps each has the name it has there, and some have only two or three of the four.
 
 **Landmarks** are named after Kanto places by what is round them: ruins in the rocks (Mt. Moon, Rock Tunnel, Victory Road, Cerulean Cave), docks on the shore (S.S. Anne Dock, Bill's Cottage), camps in the woods (Viridian Forest, Safari Zone) and halls in the open (Fighting Dojo, Silph Co.). Each has better item balls, and most have a building to enter.
 
@@ -507,7 +533,7 @@ Since 2.16.0 (`story.js`). While you play, the game notes your trail (a step eve
 
 Change the rules for everyone in the match: teams (everyone alone, or teams of two), the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, 15 min, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none), the weather (changing, always rain, always sun, always fair) and the difficulty. The 15 min storm is the shorter clock, and a fast one halves every time of it and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty and the 15 min storm alone don't count as a change, and teams have a record of their own.
 
-A link to a match has its number in `seed=`. The rest are optional: `start=land`, `half`, `final` or `quick`, `team=2`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `sky=rain`, `sun` or `off`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
+A link to a match has its number in `seed=`. The rest are optional: `map=` and a region in small letters, as in `map=hoenn` (without it: the First Island), `start=land`, `half`, `final` or `quick`, `team=2`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `sky=rain`, `sun` or `off`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
 
 ## Controls and screens
 
