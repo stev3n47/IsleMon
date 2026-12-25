@@ -34,6 +34,7 @@ const GAMES = {
   pairs: { seed: 61, people: 4, rule: { at: 'quick', team: '2' }, secs: 110, hunt: 1, cut: [[1, 20, 32]], reload: [[2, 50, 53]], leave: [[3, 90]] },
   raids: { seed: 67, people: 3, rule: { at: 'half' }, secs: 100, raid: [[382, 12], [40448, 34], [487, 56], [445, 78]], cut: [[1, 62, 66]] },
   gyms: { seed: 71, people: 3, rule: { at: 'half' }, secs: 85, gym: 8, cut: [[1, 40, 43]], reload: [[2, 60, 63]] },
+  leaders: { seed: 157, people: 3, rule: { at: 'half', map: 'johto' }, secs: 85, gym: 8, cut: [[1, 40, 43]], reload: [[2, 60, 63]] }, // a region's own Leaders and badges (since 2.41.0)
   caves: { seed: 73, people: 3, rule: { at: 'half' }, secs: 80, cave: 8, cut: [[1, 34, 38]], reload: [[2, 50, 53]] },
   house: { seed: 79, people: 3, rule: { at: 'half' }, secs: 55, house: 8, cut: [[1, 24, 28]], reload: [[2, 38, 41]] },
   abilities: { seed: 83, people: 3, rule: { at: 'half' }, secs: 50, abil: 6, cut: [[1, 20, 23]], reload: [[2, 34, 37]] },

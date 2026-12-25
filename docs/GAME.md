@@ -464,7 +464,7 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 - **If you leave** or have nobody left, the Leader calls it off after three seconds, rests for five, and starts afresh with the next one who comes. When the storm reaches the town, the Leader goes home.
 - **How hard each hits** was set so that a stand-in player with three Pokémon at the middle level and no items wins about six times in ten (`tools/humanbots/gyms.js`). A fight takes about a minute.
 - **The prize:** the Gym's item ball, the Leader's TM, two Rare Candies, a Revive, two Hyper Potions and two Ultra Balls. It is kept 15 seconds for whoever did the most damage. Each Pokémon beaten is worth half as much experience again as a wild one.
-- **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. A match with changed rules gives none.
+- **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. The start screen shows them region by region, beginning with the map you are about to play on. A match with changed rules gives none.
 - **Rivals** of the better kinds take one on when they pass near with two healthy Pokémon at about its level. In four matches they won four Gyms in the first three minutes.
 
 ### Johto and Hoenn: who is there
