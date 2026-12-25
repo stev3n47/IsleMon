@@ -6,6 +6,7 @@
 let brNudgeCls = false; // is the HEAL button pulsing
 const BR_PX_M = 16; // island pixels to a metre, for the distances the map and the waypoint arrow give
 function brStormLabel(B) { const Z = B.zone, sec = Math.max(0, Math.ceil(Z.left / 60)); // what the storm chip says
+  if (B.prac) return B.pr.ph === 'end' ? 'ALL LESSONS DONE' : Z.state === 'wait' || Z.state === 'shrink' ? (Z.state === 'wait' ? 'STORM IN ' : 'CLOSING ') + mmss(sec) : 'LESSON ' + (B.pr.i + 1) + ' OF ' + PR_N;
   return Z.state === 'off' ? 'NO STORM' : B.clock0 && B.ph === 'pick' ? 'STORM ' + (Z.phase + 1) + ' IS NEXT' : Z.state === 'calm' ? 'STORM IN ' + mmss(sec) : Z.state === 'wait' ? 'STORM ' + Z.phase + ' IN ' + mmss(sec) : Z.state === 'shrink' ? 'CLOSING ' + mmss(sec) : Z.state === 'hold' ? 'OVERTIME IN ' + mmss(Math.max(0, Math.round(B.clk.over * B.sk) - Math.floor(brClock(B) / 60))) : Z.state === 'over' ? (Z.sd ? 'SUDDEN DEATH ' : 'OVERTIME ') + mmss(sec) : 'NO SAFE ZONE'; } // (since 1.63.0 the closing storm and overtime count down, and sudden death says so)
 function brMapLive(B) { return !!B.mgr && B.mgr.tab === 'map' && B.self.alive && B.self.sky === 1 && !B.won; } // the map is open on the airship: the flight goes on under it
 function brMapInp(I) { return { mx: 0, my: 0, move: -1, roll: I.roll, sneak: false, cmd: null, at: null }; } // what counts of the input under it: only the jump

@@ -206,7 +206,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     const hp0 = D.hp; D.hp = Math.max(0, D.hp - v); D.hit = 8; D.hurtT = 14; brKnock(tgt, D, A, mv, frac, ax, ay);
     if (!src.wild) { const si = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); if (tgt.wild) { tgt.dmg = tgt.dmg || {}; tgt.dmg[si] = (tgt.dmg[si] || 0) + v; tgt.dmgAll = (tgt.dmgAll || 0) + v; } else { tgt.hurtBy = tgt.hurtBy || {}; tgt.hurtBy[si] = B.t; } } // who has been hitting whom: raid catch-share and kill assists both read this
     brRaidDown(B, tgt);
-    if (brSpare(tgt) && !src.wild && ((D.hp <= 0 && (hp0 > 1 || tgt.roam)) || D.holdT > B.t)) { // a wild Pokemon holds on at 1 HP instead of fainting (and for a moment after), so weakening it never costs the catch: hit it again to knock it out
+    if (brSpare(tgt) && !src.wild && ((D.hp <= 0 && (hp0 > 1 || tgt.roam || tgt.pr === 2)) || D.holdT > B.t)) { // a wild Pokemon holds on at 1 HP instead of fainting (and for a moment after), so weakening it never costs the catch: hit it again to knock it out
       D.hp = Math.max(1, D.hp); if (!(D.holdT > B.t)) { D.holdT = B.t + BR_HOLD_T; brHoldSay(B, D, src.self); } }
     if (D.hp <= 0 && D.held === 'band' && hp0 > 1 && Math.random() < 0.1) { D.hp = 1; brTxt(B, D.x, D.y - 68, 'HUNG ON!', '#ffd23f', true, D.y); if (tgt.self) B.feed.push({ msg: D.m.name + ' hung on using its Focus Band!', col: '#ffe08a', life: 180, dex: tgt.dex }); } // Focus Band
     if (D.hp <= 0) abHold(B, tgt, D, A, hp0); if (D.st && D.st.k === 2 && D.st.t < BR_STT[2] - 60) D.st = null; // a hit wakes a sleeper
@@ -288,7 +288,7 @@ function brHelped(B, t, src) { // who shares the credit for t: anyone who hurt i
   const L = []; if (!t.hurtBy && !t.dotBy) return L; const HB = Object.assign({}, t.dotBy || {}); if (t.hurtBy) for (const k in t.hurtBy) HB[k] = Math.max(HB[k] === undefined ? -1e9 : HB[k], t.hurtBy[k]); for (const k in HB) { const o = B.tr[+k]; if (o && o !== src && o !== t && o.alive && B.t - HB[k] < 900) L.push(o); } return L; }
 function brKOd(B, t, src) { mtKO(B, t, src); if (!src || src === t) return; src.kills = (src.kills || 0) + 1; if (src.poke) { const n = brXpFor(t.poke ? t.poke.lv : 10, src.poke.lv) * 1.25; brXp(B, src, n); brTeamXp(B, src, n); } } // a KO for whoever did it, and the experience (since 1.68.0: was twice)
 function brElim(B, t, src, storm) { // storm: lost to the storm (since 1.99.0 that comes here too)
-  if (agMay(B, t)) { agTake(B, t, src, storm); return; } /* (since 2.26.0, in a room: not out yet, the airship comes back for them) */ if (t.self) { B.wp = null; brBuzz(450, 1, 0.7); } // (since 1.50.0) your waypoint goes when you are out
+  if (B.prac && prSave(B, t)) return; /* (since 2.33.0: nobody goes out on the training island, but for the last lesson) */ if (agMay(B, t)) { agTake(B, t, src, storm); return; } /* (since 2.26.0, in a room: not out yet, the airship comes back for them) */ if (t.self) { B.wp = null; brBuzz(450, 1, 0.7); } // (since 1.50.0) your waypoint goes when you are out
   t.hp = 0; t.alive = false; t.elimT = 45; t.rollT = 0; t.ride = null; if (t.poke) { t.poke.cast = null; t.poke.act = null; t.poke.z = 0; }
   const L = brHelped(B, t, src); brOutSay(B, t, src, storm, L); brKOd(B, t, src);
   if (B.rv) rvOut(B, t, src); const it = brGone(B, t, src); if (RN) rnElim(B, t, src, storm, L, it); if (t.tm && (!RN || RN.host)) brTeamOut(B, t);

@@ -74,7 +74,7 @@ function brCapStart(B, w, b) { // the ball opens, the Pokemon goes in, and the s
   if (w.raid && !w.downed) { if (t.bag) t.bag[b.id] = (t.bag[b.id] || 0) + 1; if (brNear(B, P.x, P.y)) { sfx('deny'); brTxt(B, P.x, P.y - 48, "It's too strong! Knock it down first", '#ffb060', true, P.y); } return; } // a raid boss shrugs off any ball until it is downed (since 1.67.0 the ball comes back)
   if (w.free && w.free === t) { if (t.bag) t.bag[b.id] = (t.bag[b.id] || 0) + 1; if (brNear(B, P.x, P.y)) { sfx('deny'); brTxt(B, P.x, P.y - 48, "It won't come back to you!", '#c5cde4', true, P.y); } return; } // one you let go stays free of you (the ball comes back)
   if (w.net) { rnCapAsk(B, w, b); return; } // (online: the host rolls it)
-  let ok = false, sh = 0; const un0 = b.tw === w ? b.un : 0, a = brCatchA(t, w, b.id, un0);
+  let ok = false, sh = 0; const un0 = b.tw === w ? b.un : 0, a = B.prac ? 255 : brCatchA(t, w, b.id, un0); /* (the first catch of all is a sure one) */
   if (a >= 255) { ok = true; sh = 3; } else { const bb = 1048560 / Math.sqrt(Math.sqrt(16711680 / Math.max(1, a))); let n = 0; while (n < 4 && Math.random() * 65536 < bb) n++; ok = n === 4; sh = Math.min(3, n); }
   if (!ok && w.raid && w.downed && a < 255) { const p = brCatchP(t, w, b.id, un0), p0 = Math.pow(1048560 / Math.sqrt(Math.sqrt(16711680 / Math.max(1, a))) / 65536, 4); if (p > p0 && Math.random() < (p - p0) / (1 - p0)) { ok = true; sh = 3; } } // a downed raid boss: your share of the damage is a floor on the catch chance, as the ball tiles show (since 1.64.0: they showed it, but the roll left it out, so 80% was really about 3%)
   w.cap = { by: t, id: b.id, t: 0, sh: sh, ok: ok }; P.cast = P.act = null; P.z = 0; w.vx = w.vy = 0; if (RN) rnCapOut(B, w);

@@ -51,7 +51,7 @@ function kpMapIn(B, D) {
   D.f.forEach(function (q) { const f = M.rooms[q[0]].furn[q[1]]; f.hp = q[2]; if (q[3] > 1 && f.st < 2) fuCells(M, f, 0); f.st = q[3]; }); D.l.forEach(function (q) { M.rooms[q[0]].lamps[q[1]].on = q[2]; });
 }
 // ----- the match -----
-function kpMay(B) { return !!B && !RN && B.ph === 'play' && B.self.landT !== undefined && B.self.alive && !B.won; } // from your landing until you are out: leaving before that counts nothing anyway
+function kpMay(B) { return !!B && !RN && !B.prac && B.ph === 'play' && B.self.landT !== undefined && B.self.alive && !B.won; } // from your landing until you are out: leaving before that counts nothing anyway
 function kpOut(B) { // the match as text: a line about it for the start screen, and then all of it
   const Q = Object.assign({}, B); for (const k in Q) if (KP_SKIP[k] || /^_/.test(k)) delete Q[k]; Q.zone = Object.assign({}, B.zone, { flow: B.zone.flow ? 1 : 0 }); if (B.tips) Q.tips = B.tips.filter(function (T) { return !T.on; }); /* (a hint that waits for something on screen: a function, which can't be kept) */
   if (!B.kpA) B.kpA = kpAt(B.map); const A = B.kpA; delete Q.kpA; return JSON.stringify(kpSay(B)) + '\n' + JSON.stringify({ seed: B.seed, rule: B.rule, D: kpMap(B), B: kpPack(Q, A) });
