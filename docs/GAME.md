@@ -75,6 +75,7 @@ A card under your party shows one goal: the thing that would help you most just 
 | **Shake a berry tree** (since 2.28.0) | what is out is hurt, you carry nothing for it, and a ripe tree of the right kind is near |
 | **Throw Team Rocket out** (since 2.29.0) | they are here, the way is safe, you have two healthy Pokémon, and their boss is no more than three levels above you |
 | **Catch Raikou, Entei or Suicune** (since 2.30.0) | the one that runs is about, you carry three balls or more and two healthy Pokémon, and it is no more than four levels above you. It says where it was last seen and, close by, what to do |
+| **Beat the Champion** (since 2.32.0) | they are in their ring or about to land, nobody else is at it, the way is safe, you have two healthy Pokémon, and theirs are no more than five levels above yours. In the ring it says how many are left |
 | **Beat a rival** | one close by that you are clearly stronger than: by level, number of Pokémon and how hurt it is. The later in the match, the bolder. With three left, whoever is there |
 | **Keep away** from a rival or the raid | a rival near you is four levels or more above you; the raid is right beside you and you can't win it yet |
 | **Be first in the middle** | late in the match |
@@ -465,6 +466,19 @@ Once a match, in the full and the fifteen-minute one, Raikou, Entei or Suicune r
 - **How hard it is** was set with a stand-in player on foot with three Pokémon at the middle level and ten Great Balls (`tools/humanbots/roam.js`): alone on the island it takes them two minutes, with nine to fourteen stands and four or five balls, and they get it more than nine times in ten.
 - **Rivals** keep off for a minute and a half. After that a good one goes for it if it comes within 300 px, two at a time at most. In four whole matches none of them caught it.
 
+## A Champion
+
+Once a match, in the full and the fifteen-minute one, a Champion lands on the island (since 2.32.0, `champ.js`, drawn by `champkit.js`): 16 minutes in, 8¾ in the shorter match, when Team Rocket and the raid are over and only the storm was still to come. Not in quick matches, late starts or practice. Everybody hears of it, they fly right over your head on the way, and a crown marks the place on both maps.
+
+- **Who comes** follows from the match's number, and so do the place and three of the four Pokémon. The three Champions are this game's own: **Vela** of the Open Sky (dragons and fliers, last Salamence), **Orrin** of the Iron Peaks (steel and rock, last Tyranitar) and **Selka** of the Moon Tide (night and water, last Milotic).
+- **The ring** is 392 px wide and lies in the open inside the fourth circle. Step into it on foot with a Pokémon that can fight, and it begins: four Pokémon, one after another. Theirs stay in the ring, can't be caught and never hurt a trainer. Out of the ring for three seconds and it is off: they heal and wait again. With nobody left to fight, one of yours gets back on its feet with a third of its health.
+- **Nobody comes between you.** While you are in the ring no rival goes for you or for the Champion's Pokémon, unless you hit them from there.
+- **Their Pokémon** are three levels above the middle trainer, the last one, the star of the team, five. The star has nearly half as much health again as a trainer's own, and one Full Restore. None of the four heals itself with a move.
+- **How hard they hit** was set with a stand-in player who has three Pokémon at the middle level and one Hyper Potion (`tools/humanbots/champ.js`): they win 55 of 100 challenges against Vela, 51 against Orrin and 56 against Selka (518 played, at levels 22 to 37), in 73 to 88 seconds each. When they lose, two or three of the four are down. It is harder at the low levels, where the four's fully grown kinds count for more.
+- **What it brings.** A crown over your head until the match ends, for all to see. Your whole team, those in the pen too, is healed and goes a level up, and so is your partner's. ₽160 a level, and a prize kept 20 seconds for you: a Max Revive, two Full Restores and a held item (Quick Claw from Vela, Focus Band from Orrin, Leftovers from Selka).
+- **Rivals** want it too, one at a time: a good one with two healthy Pokémon who is near enough. It sets out 50 seconds after the landing, and not while somebody stands at the ring. One that only walks across does not begin a challenge, and neither does your partner.
+- **They leave** when the fourth circle has closed or when the storm reaches the ring. A challenge that is on may be finished first, as long as the ring is dry. In a match without a storm they stay until somebody has beaten them.
+
 ## Rivals
 
 23 computer trainers, in four ranks: Rookie, Ace, Veteran and Leader. Each rank has its own aim, dodging and reaction time. Your step on the ladder, or the difficulty you chose, sets the mix:
@@ -589,6 +603,8 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 **Team Rocket** (`rocketkit.js`). Their flags are hoisted on both sides of the door and wave there, a red light goes round in the hall with their R on its floor, and crates stand about. The cage is drawn bar by bar, with the Pokémon moving behind them; now and then it rattles at the bars. A beaten boss braces for it and flies off out of the picture, down to a twinkle, the cage bursts, and the Pokémon hops over to whoever freed it. With less motion asked for in the system, they fade out instead.
 
 **The legendary that runs** (`roamkit.js`). The news is a band across the screen that it runs right through: the words come up in its wake, it stops at the far end, looks round and is off. In flight three shadows of itself follow it, the grass parts and trees shake as it passes. Sparks leap from Raikou's coat to the ground. Entei's prints burn and cool from yellow to dark. Suicune's ribbons are drawn along the way it came, and its steps push the water itself (`wvPush`). With less motion asked for, the band only fades in and out, and there are no shadows, ribbons or sparks.
+
+**A Champion** (`champkit.js`). The news is a band that the Pokémon they ride flies across, wiping in the words. Then they really come: low over your head, with the shadow of the wings on the ground, grass and trees bending and the water chopped up beneath, once round the ring and down. The ground shakes, the ring spreads out from its middle, and four banners drop onto its rim with a thud each. The banners wave in the wind, and each turns to gold as one of the four is beaten; a light runs round the ring while somebody is in it. Afterwards the Champion walks over to you and bows, and the crown comes down on your head with rays of light. With less motion asked for, the ring and the banners are simply there, and nothing waves or drops.
 
 **Fishing** (`fishkit.js`). A shadow is drawn texel by texel in 16 headings with four beats of the tail, under the waves (`fiUnder`), so the swell goes over it. Small and middling ones leap once every 43 seconds and show their real picture. The rod bends with the pull (`fiLean`), the line hangs slack or stands taut, and the float dips, bobs and is dragged about; every pull and every leap pushes the water itself (`wvPush`). The ring closes round the float exactly in the time you have.
 
