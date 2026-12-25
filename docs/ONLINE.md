@@ -11,6 +11,7 @@ Up to eight people play one match together, and rivals fill the other seats. Eve
 5. **A second chance** (since 2.26.0): whoever is knocked out before the third circle is marked comes back once. The host can turn it off under Rules.
 6. Whoever comes while a match is on can **watch** it (since 2.26.0), and plays in the next one.
 7. After the match the host starts the next one from the result card or from the room. The room stays open until the host closes it.
+8. **If the host leaves** the match, closes the page or loses their connection for good, another player's page carries on (since 2.35.0). The code and the link stay the same, and that player is the host of the room from then on.
 
 ## The connection
 
@@ -40,7 +41,7 @@ The match runs whole on one machine when you play alone: camera, sounds, tips, t
 
 So you move, attack and dodge without any delay, however far away the host is. What you see of the others is late by the time the line takes.
 
-In the code, `rnGate(src, tgt)` answers "does this hit count here?" for every hit, status move and grip. `t.hum` is a trainer a person plays, `t.ni` its number in the roster (people first, the host 0), and `w.wid` a wild Pokémon's number. Alone, `RN` is null and none of this runs.
+In the code, `rnGate(src, tgt)` answers "does this hit count here?" for every hit, status move and grip. `t.hum` is a trainer a person plays, `t.ni` its number in the roster (people first, the one who started the match 0; `RN.hn` is whose page is the host now), and `w.wid` a wild Pokémon's number. Alone, `RN` is null and none of this runs.
 
 ## What travels
 
@@ -59,6 +60,7 @@ Guests talk only to the host, which passes on what the others should see. A mess
 - **Furniture** (since 2.21.0) stands the same on every machine, as the island does. The host alone counts what each piece takes and says when one is battered or in pieces (`fu`: room, piece, how it is, which way it went); someone who comes in later gets the whole list (`F` in the setup). How a piece shakes, what falls out of it, the marks on the floor and broken windows are looks, and every machine makes its own.
 - **Abilities** (since 2.22.0) hang on the kind, so nobody has to say who has which. What one changes in a blow is worked out with the blow, by whoever decides about the one that is hit. What comes back at the one who struck is sent to the machine that decides about them (`at`: who, by whom, what, how much), through the host. `ab` says that one has worked, for the plate over it.
 - **Fishing** (since 2.23.0). The shadows come from the match number and swim by the clock, so nobody has to say where they are. Each machine decides about its own player's line: `fi` says it is out, that something nibbles, bites, runs or tires, and how it ended (`fiSet` lists the words). The host puts what somebody landed on the shore and says how it flies there (`fa`). If two cast at the same shadow at the same moment, it goes to the one the host heard first, and the host tells everybody. Someone who comes in later gets the list of shadows that are gone (`I` in the setup).
+- **The copy** (since 2.35.0) is for one guest only, the one who would carry on if the host were gone: see [When the host leaves](#when-the-host-leaves).
 - **The start.** All build the island from the match number. The host then sends its list of items, rides, landing spots and the airship's path (13 to 14 KB, `rnSetup`), so a last digit that differs between two browsers' maths can't matter. The island's own sums use `islHyp`, `islSin` and `islCos`, which give the same digits everywhere.
 - **The clock.** The host's tick comes with every message; a guest runs up to 10% faster or slower until it agrees, and jumps ahead when it is far behind. One that is far ahead (the host's machine is slow) is never set back, since things that began a moment ago would then lie in the future: it notes how far ahead it is (`RN.sk`, `rnClock`). Times are sent as what is left.
 
@@ -87,10 +89,24 @@ On their own machine the match runs as a guest's does, with one difference: `B.s
 - **In a team** that rival stays with their partner. When someone is out and their partner plays on, the host tells both their place once it is settled (`brTeamOut`).
 - **Knocked out just as the line went:** nobody else has heard, so your machine says it again when it is back, and your place and the other's KO count.
 - **A dropped line or a reloaded page** comes back by itself. Each seat has a secret pass, kept in the tab (`sessionStorage`, good for 90 seconds). The same pass opened in a second tab moves the match there.
-- **The host's page stops** (a locked phone, another app): everyone waits, with a countdown after 8 seconds, for up to a minute. A host who only switches to another tab keeps the match going; their own trainer stands still.
-- **The host leaves or closes the page:** the match is over for everyone. The game asks before it lets them.
+- **The host's page stops** (a locked phone, another app): everyone waits, with a countdown after 8 seconds, for up to a minute. A host who is back by then keeps the match. After that another page carries on. A host who only switches to another tab keeps the match going; their own trainer stands still.
+- **The host leaves or closes the page:** another page carries on at once. If there is nobody who could, the match is over for everyone, and the game asks before it lets them.
 - **A guest leaves:** their trainer is out, in the place they had reached.
 - A match never waits for one person's pause card, bag or map.
+
+## When the host leaves
+
+Since 2.35.0 (`js/royale/hand.js`). Every guest's page runs the whole match already. What it lacks is what only the host knows, so the host tells one of them, the *deputy*, and that page can become the host in its own running match.
+
+- **Who it is.** The first in the room's order who is here and still in the match; if all of them are out, the first who looks on. It stays the same one for as long as it can (`hoPick`). Everyone is told (`hod`). Someone who came only to watch can't be the one.
+- **What it is told**, a little at a time with what it gets anyway: each trainer's party, pen, bag and money (`hot`), wild Pokémon out of its sight, with where they live and whom they follow (`how`), and the rest (`hos`): who has hurt a raid or a Leader how much, a Leader's Super Potion, when the legend's next tracks turn up. Only what has changed is sent. Something new that only the host knows needs a line in `HO_TAB`. This is no copy to go back to: what a page sees for itself (who is out, HP, the storm, what lies on the ground) is newer, so it stays as it is.
+- **The lock.** The room's code is the host's name at the matchmaking server, and the server gives it to one page only. The new host has to get it first; so there are never two, and nobody needs another code. A host who says goodbye (`ho`) lets go of it at once. One who went silent is waited for a minute, as ever; then the deputy asks for the code until the server lets go of it, for up to 45 seconds more.
+- **The change** (`hoTake`). The match stands still for up to 8 seconds, until everyone who was there is on the new line. Each brings word of their own trainer (`hoh`), of what they know to be over (who is out, what has been taken or caught, a Gym won) and gets everything the host decides about as at a start (`hok`). Whoever is known to be out stays out, whatever is known to be taken is gone. Who comes later finds that a rival has played on for them, as after any dropped line.
+- **What the old host left behind.** Their trainer is out if they left the match. If their page closed or fell silent, a rival plays on for them, and they get the trainer back when they return: they gave themselves a pass beforehand.
+- **Rivals think anew.** Where they were going is not passed on. A second is all it takes them.
+- **An old host who was only away for long** finds the code in other hands and asks there (`hoq`). The one with fewer guests gives way, then the one who came earlier (`tn` counts a room's hosts). It lets go of the match and comes back as a guest (`hoYield`).
+- **In the room**, before or after a match, the same happens: the first guest looks after it, with its rules, list and number.
+- **Nobody left to take over** (two players, and one leaves): the other's page carries on alone, against the rivals. The room stays open.
 
 ## The room
 
@@ -106,8 +122,11 @@ A room is separate from its matches (`ROOM`, functions `rm…` in `js/royale/roo
 | host | `room` | who is there and what they are doing, the rules, whether a match is on and can be watched |
 | host | `go` | a match begins (or you are let back in, or in to watch: `wa`): its number, rules, names, trainers |
 | host | `bye`, `ping` | the room is closed; still here |
+| host | `hd` | to the deputy only: all it takes to keep this room, the passes of every seat too (since 2.35.0) |
+| host | `ho` | goodbye, and which seat carries on |
+| anyone | `hoq` / `hoa` | I took myself for the host, with so many guests / you still are, or you are not |
 
-A guest who hears nothing for 5 seconds in a match (12 in the room) tries a new line and keeps the old one until the new one answers. It gives up after a minute. The host drops a guest who has been silent for 15 seconds.
+A guest who hears nothing for 5 seconds in a match (12 in the room) tries a new line and keeps the old one until the new one answers. It gives up after a minute, or 45 seconds later if someone could carry on. The host drops a guest who has been silent for 15 seconds.
 
 ## Trying it on one machine
 
@@ -116,7 +135,7 @@ node tests/server.js          # the game, and a small PeerServer beside it
 # open two windows at http://127.0.0.1:8099/?peer=127.0.0.1:8099/peer
 ```
 
-`node tests/net.js` plays online matches between several copies of the game in node, over a pretend line, with cuts, reloads, frozen pages, someone leaving, knock-outs at the worst moments and people who come to watch. Once a second it compares what every copy says about all trainers, Pokémon, items, rides, the storm and the clock.
+`node tests/net.js` plays online matches between several copies of the game in node, over a pretend line, with cuts, reloads, frozen pages, someone leaving, hosts who leave or fall silent, knock-outs at the worst moments and people who come to watch. Once a second it compares what every copy says about all trainers, Pokémon, items, rides, the storm and the clock. `node tests/room.js` plays the room itself, over a pretend matchmaking server: who holds the code after a host has left, crashed, hung or been cut off, and that there are never two.
 
 ## Measured
 
@@ -132,7 +151,7 @@ In node, with 60 to 90 ms each way, and a simple stand-in player each:
 
 ## Limits
 
-1. **The match lives on the host's page.** If that page crashes or is closed, the match is over for everyone. Handing it to another player would need every page to hold the rivals' plans too.
+1. **A crash costs the others a minute.** Nobody can tell a host whose page is gone from one who will be back in a moment, so the match waits that long before another page carries on. If the host and the deputy both go in the same moment, it is over for everyone.
 2. **A guest is trusted about itself.** It decides what hits it, and tells the host what its moves did (within limits). That is right for friends, not for strangers: a changed page could cheat.
 3. **Someone who joins during a match can watch it, not play in it.** They play in the next one.
 4. **Teams are pairs.** There are no teams of three or four, and a partner can't bring you back: the airship does, once.
