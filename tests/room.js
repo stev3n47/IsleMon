@@ -30,7 +30,7 @@ const GAMES = {
 };
 
 function play(name, log) {
-  const O = GAMES[name], t0 = Date.now(), P = [], bad = [], errs = []; let now = 1000, rs = 7, rm = 104729, code = '', rid = 0; const ids = new Map(), conns = [];
+  const O = Object.assign({}, GAMES[name]), t0 = Date.now(), P = [], bad = [], errs = []; let now = 1000, rs = 7, rm = 104729, code = '', rid = 0; const ids = new Map(), conns = [];
   Math.random = function () { rm = (rm * 16807) % 2147483647; return (rm - 1) / 2147483646; };
   console.error = function () { if (errs.length < 20) errs.push([].map.call(arguments, function (x) { return x && x.stack ? x.stack.split('\n').slice(0, 5).join(' | ') : String(x); }).join(' ').slice(0, 700)); };
   const say = function (what) { if (bad.indexOf(what) < 0) bad.push(what); }, wob = function () { rs = (rs * 48271) % 2147483647; return LAT * (0.7 + 0.6 * rs / 2147483647); };
@@ -75,6 +75,8 @@ function play(name, log) {
   for (let f = 1; f <= O.secs * 30 && errs.length < 10; f++) {
     now += STEP; const s = f / 30, at = function (x) { return Math.round(x * 30) === f; };
     if (at(1.5)) code = P[0].g.run('ROOM.code'); for (let k = 1; k < O.people; k++) if (at(1.5 + k * 0.4)) P[k].g.run('rmJoin(' + JSON.stringify(code) + ')'); if (at(4)) P[0].g.run('ROOM.seats.forEach(function (s) { s.zz = { of: s.name, a: [1, "x"] }; s.zf = function () { }; s.zo = { s: s }; }); rmTell();'); /* (what another file might keep on a seat, and says so with rmTell as for a new name: it goes along, but for what is no plain data) */ if (!O.start && at(5)) P[0].g.run('rmStart()');
+    if (at(O.do[0][0]) && O.do[0][1] === 0 && P[0].g.run('ROOM.dep ? ROOM.seats.indexOf(ROOM.dep) + 1 : 0') === 2) { // (the one who carries on is the first who was there as the match began. Here that is Cy, so Ben and Cy change parts)
+      const sw = function (k) { return k === 1 || k === 2 ? 3 - k : k; }, L = function (l) { return l && l.map(sw).sort(); }; O.do = O.do.map(function (u) { return [u[0], sw(u[1]), u[2]]; }); O.hosts = (O.hosts || []).map(function (u) { return [u[0], sw(u[1])]; }); O.want = { host: sw(O.want.host), room: L(O.want.room), plays: L(O.want.plays), over: L(O.want.over) }; }
     O.do.forEach(function (u) { if (!at(u[0])) return; if (log) console.log(s + ' s: ' + NAMES[u[1]] + ' ' + u[2]); const pg = P[u[1]]; if (pg) pg.g.setNow(now); ACT[u[2]](pg, u[1]); });
     ids.forEach(function (p, id) { const g = p.pg; if (g.on && g.net) return; if (now - g.off0 > 75000) ids.delete(id); });
     conns.forEach(function (c) { if (c.open && !c.pg.net && now - c.pg.off0 > 20000) { c.shut(); if (c.other) c.other.shut(); } });
