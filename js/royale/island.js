@@ -217,6 +217,7 @@ function islMake(seed, id) { // id: the map (maps.js; since 2.37.0). None: the f
       if (!inTown(T, ox, oy) || !free(x - 3, y - 3, x + 3, y + 2, false)) continue; got++;
       if (rnd() < 0.45) { block(x - 1, y - 1, x, y, 2); props.push({ x: x * C, y: (y + 1) * C, k: 'hg_tree', s: 1.25, sol: true, tall: true }); }
       else deco.push({ x0: x - 1 - (rnd() < 0.5 ? 1 : 0), y0: y - 1, x1: x + 1, y1: y, c: th.fl }); }
+    if (own && th.k) hsFurnish({ props: props, C: C }, T, ti, th, thing); // (since 2.39.0 how a region's houses are built, and the small things about them: townkit.js. It draws no number)
   });
   rgTidy(X, ter); rgBig(X, ter, sol, towns, props, loot, N, seed); const caves = cvPlace(seed, N, ter, sol, X, towns, props, loot, P);
   // ---- nature: trees, rocks, bushes on a jittered 3-cell lattice ----

@@ -56,7 +56,7 @@ const ISL_FLC = { r: '#e8453c', y: '#f3c544', w: '#ffffff', p: '#f08cc8', b: '#5
 function islBld(p) { // a Pokemon Center, Mart, Gym, house or a town's landmark in the top-down 3/4 view, drawn once and cached. Since 1.46.0: storeys, the
   // town's wall colour, framed windows with sills and flower boxes, shingled roofs with a ridge and eaves, flat roofs inside a parapet, and the
   // landmarks' own looks (a lab's dish, a school's clock, a museum's columns, a shop's awning, a harbour office's planks, a tower's spire...)
-  const sty = p.sty || '', fl = p.fl || 1, key = p.kind + p.w + 'x' + p.d + p.roof + (p.sign || '') + sty + fl + (p.wall || '') + (p.flc || ''); if (islBldC[key]) return islBldC[key]; if (HS_LM[sty]) return (islBldC[key] = hsFlat(p)); // (since 2.39.0 a landmark with a model of its own: landmarks.js)
+  const sty = p.sty || '', fl = p.fl || 1, key = p.kind + p.w + 'x' + p.d + p.roof + (p.sign || '') + sty + fl + (p.wall || '') + (p.flc || '') + (p.hk ? p.hk + p.hv : ''); if (islBldC[key]) return islBldC[key]; if (HS_LM[sty] || hsHouse(p)) return (islBldC[key] = hsFlat(p)); // (since 2.39.0 a landmark with a model of its own: landmarks.js)
   const flat = !!ISL_FLAT[sty], P = sty === 'tower' ? 24 : 10, w = p.w, base = p.kind === 'gym' ? 40 : p.kind === 'house' && !sty ? 28 : 34, wh = base + (fl - 1) * 22;
   const rd = flat ? Math.round(p.d * 0.6) + 8 : Math.round(p.d * 0.85) + 12, H = wh + rd, c = document.createElement('canvas');
   c.width = w + P * 2; c.height = H + P * 2; const g = c.getContext('2d'), L = P, R = P + w, Bt = P + H, Wt = Bt - wh, Rt = P, mid = L + w / 2;
@@ -145,6 +145,7 @@ function islPropW(p) { if (p.k === 'bld') return p.w; if (p.k.charAt(0) === 'r' 
 // cloud, half as dark along its edge) that are kept and slid along with the wind.
 function islSwayAmp(p) { return p.big ? (p.big === 4 ? 1.8 : 0) : p.tall ? 1.6 : /bush|tuft|g\d/.test(p.k) ? 0.7 : 0; } // (how far its top leans)
 function islDrawProp(g, p, t, fade) {
+  if (p.k.charAt(0) === 't' && p.k.charAt(1) === 'w' && (p.hk || !ATL[p.k])) return rgDrawFlat(g, p, fade); // (since 2.39.0 a town kit's lamps and small things have a model only: townkit.js)
   g.globalAlpha = fade ? 0.42 : 1;
   if (p.k === 'bld') { if (p.gone) { g.fillStyle = 'rgba(72,56,44,.95)'; g.beginPath(); g.ellipse(p.x, p.y - 6, p.w * 0.42, 13, 0, 0, 6.2832); g.fill(); g.fillStyle = p.roof || '#8a7460'; const h1 = Math.abs((p.x * 73 + p.y * 31) | 0); for (let k = 0; k < 6; k++) { const rx = p.x - p.w * 0.35 + ((h1 * (k + 3) * 37) % 60) / 60 * p.w * 0.7, ry = p.y - 13 - ((h1 * (k + 1) * 53) % 14); g.fillRect(rx, ry, 8 + (k % 3) * 5, 5 + (k % 2) * 3); } g.globalAlpha = 1; return; }
     const b = islBld(p); g.drawImage(b.c, Math.round(p.x - p.w / 2 - b.P), Math.round(p.y - b.H - b.P)); if (p.sty && !fade && HS_LM[p.sty] && g === ctx) { g.save(); g.translate(Math.round(p.x), Math.round(p.y - p.d / 2)); hsMove(p, STK.model(p), 1, 0); g.restore(); }

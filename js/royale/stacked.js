@@ -249,10 +249,10 @@ const STK = (function () {
     if (p.gone) return null; // (a fallen building: rubble, drawn the 2D way)
     if (p._s !== undefined) return p._s; let S = null; const sn = p.sn ? 's' : ''; SNW = !!p.sn;
     if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') S = rgModel(p); // (since 2.19.0 a region's own: regionkit.js)
-    else if (p.k === 'bld') { const key = 'b' + sn + ':' + p.kind + p.w + 'x' + p.d + p.roof + (p.sty || '') + (p.fl || 1) + (p.wall || '') + (p.sign || ''); S = MODELS[key] || (MODELS[key] = HS_LM[p.sty] ? hsModel(p) : mkBld(p)); }
+    else if (p.k === 'bld') { const key = 'b' + sn + ':' + p.kind + p.w + 'x' + p.d + p.roof + (p.sty || '') + (p.fl || 1) + (p.wall || '') + (p.sign || '') + (p.hk ? p.hk + p.hv + (p.flc || '') : ''); S = MODELS[key] || (MODELS[key] = HS_LM[p.sty] ? hsModel(p) : hsHouse(p) ? HS_TOWN.house(p) : mkBld(p)); } // (since 2.39.0: landmarks.js, townkit.js)
     else if (p.k === 'hg_tree' || /tree/.test(p.k)) { const big = (p.s || 1) >= 2, v = ((p.x * 7 + p.y * 13) >>> 3) & 3, key = 't' + big + v; S = MODELS[key] || (MODELS[key] = mkTree(101 + v * 17 + (big ? 5 : 0), big)); }
     else if (/rock/.test(p.k)) { const v = ((p.x * 5 + p.y * 3) >>> 3) % 3, key = 'r' + v; S = MODELS[key] || (MODELS[key] = mkRock(31 + v * 7, 1 + v * 0.12)); }
-    else if (p.k.charAt(2) === '_' && p.k.charAt(0) === 't' && p.k.charAt(1) === 'w') { const key = 'p' + sn + ':' + p.k; if (MODELS[key] === undefined) MODELS[key] = mkTown(p.k); S = MODELS[key]; }
+    else if (p.k.charAt(2) === '_' && p.k.charAt(0) === 't' && p.k.charAt(1) === 'w') { const key = 'p' + sn + ':' + p.k + (p.hk || ''); if (MODELS[key] === undefined) MODELS[key] = HS_TOWN.bit(p.k, p.hk) || mkTown(p.k); S = MODELS[key]; }
     else if (/tuft/.test(p.k)) { const v = ((p.x + p.y) >>> 3) % 3, key = 'u' + v; S = MODELS[key] || (MODELS[key] = mkTuft(77 + v)); }
     else { const k = p.k, key = 'p' + sn + ':' + k; if (MODELS[key] === undefined) MODELS[key] = k === 'cp_lantern' ? mkLantern() : k === 'cp_barrel' ? mkBarrel() : k === 'cp_crate' ? mkCrate(16) : k === 'cp_crate2' ? mkCrate(13) : /chest/.test(k) ? mkChest() : k === 'cp_pillar' ? mkPillar(34) : k === 'cp_pillar2' ? mkPillar(25) : k === 'cp_statue' ? mkStatue() : null; S = MODELS[key]; }
     SNW = false; return (p._s = S);

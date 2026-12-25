@@ -21,6 +21,7 @@
 //            also: [{ n, x, y, r }], further pieces of it with a name of their own (no great thing there)
 //   roads    pairs of names that must be joined, or [a, b, 'bar']: over water by a sandbank, not a bridge. The rest finds itself: the cheapest way round, water counting three times. loops: how many short cuts are added (4)
 //   bars     1: every road over water is a sandbank
+//   bridge   what its bridges are made of (HS_K in bridges.js: wood, plank, stone, sand, brick, steel); if not given, planks for a lane and boards for a road
 // And, all optional, what makes a region more itself. What is not there is as on the first island:
 //   gyms     its Leaders, as in GY_LEAD (at: the town's n, or a hall's sign; without k and t, which gyWho adds), pic: their picture in assets/ with its ?v=, laid out like br_leaders.png: 'br_johto.png?v=1'. Badges are kept
 //            in the save by the map (st.br.bm). None: the Leaders of Kanto on tour (gyWho)
@@ -32,6 +33,7 @@
 //            mon: [what grunts bring], loot: [what they steal], col: { a: their colour ('#e83848'; the rest is made from it, or say pale, ring, won, spray, on, off, cloth: [four, dark to light], band) },
 //            sign: their emblem, as rows of '#' and '.' (about 13 by 14), say: { out, last (@: who comes), ran, heal }: what a boss says, got: 'borrowed' where 'stolen' would be too hard a word }
 //            Its n stands in the news, on the card, in the goal, on the map and in your story, so it must read well in 'Throw Team Magma out' and 'Team Magma is beaten'.
+// A town's look can also name a way of building (th.k: a kit of HS_KIT in townkit.js): its houses, street lamps and small things follow it. Without one they are as on the first island.
 // A town's landmark (th.lm.sty) and a hall take any look stacked.js knows: a new one is made there.
 const MP = [{ id: '', gen: 0, n: 'First Island', say: 'Kanto’s towns, laid out anew every time. No two are alike.', c: '#9be36b' }], MP_BY = { '': MP[0] };
 function mpAdd(P) { // a region's file hands its map over
