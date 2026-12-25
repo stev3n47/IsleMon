@@ -72,7 +72,7 @@ function brCamK(touch) { const c = st.cam; return c === 'far' ? 1 : c === 'mid' 
 function brLabK(B) { const u = B.uk || 1; return u > 1.01 ? Math.pow(u, -0.65) : 1; } // in close, names and bars grow less than the world does
 function brZoom(zk) { // snapped so a baked ground pixel covers a whole number of device pixels (not while zoomed out over the airship, nor mid zoom)
   const uk = BR && BR.uk ? BR.uk : brCamK(BR && BR.touch);
-  const base = clamp(Math.min(vw / 1150, vh / 680), BR && BR.touch ? 0.8 : 0.6, 1.5) * uk * (zk || 1), q = 2 * dpr; // touch screens: no smaller than 0.8, or labels and item balls shrink to a few pixels
+  const base = clamp(Math.min(vw / 1150, vh / 680), BR && BR.touch ? 0.8 : 0.6, 1.5) * uk * (zk || 1), q = 2 * pfDpr(); /* (since 2.36.0 not the canvas' own sharpness: that goes down on a slow phone, and how far you see must not) */ // touch screens: no smaller than 0.8, or labels and item balls shrink to a few pixels
   if ((zk && zk < 0.995) || (BR && BR.ukGo)) return base; return Math.max(1, Math.round(base * q)) / q;
 }
 function brCamStep(B, d) { // the wheel, - or =: one step closer (d 1) or further out (-1)

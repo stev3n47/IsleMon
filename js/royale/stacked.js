@@ -42,25 +42,27 @@ const STK = (function () {
   Vox.prototype.box = function (x0, y0, z0, x1, y1, z1, m) { for (let z = z0; z < z1; z++) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) this.set(x, y, z, m); };
   Vox.prototype.disk = function (cx, cy, z, r, m, fn) { for (let y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) for (let x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, rr = fn ? fn(Math.atan2(dy, dx), r) : r; if (dx * dx + dy * dy <= rr * rr) this.set(x, y, z, m); } };
   // ---- the light, baked: each voxel gets a step of its material's ramp from the faces it shows ----
-  const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
   let SNW = false; // (since 2.19.0: what is being built stands in the snow)
   function cap(M, seed, cover, name, rmp) { // lays snow (moss, sand) on whatever of a model has nothing above it: cover of it, in patches, a second layer where it lies thickest, none on water, glass or a lamp
     const W = M.W, D = M.D, m = M.mat(name, rmp, { noise: 0.05 }) + 1, rnd = hash(seed + 71), a = rnd() * 6, b = rnd() * 6; for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) { let z = M.H - 1; while (z >= 0 && !M.a[M.i(x, y, z)]) z--; if (z < 0) continue; const i = M.i(x, y, z), v = M.a[i]; if (M.mats[v - 1].flat >= 0.5) continue;
       const n = 0.5 + 0.25 * Math.sin(x * 0.52 + a + 1.7 * Math.sin(y * 0.31 + b)) + 0.25 * Math.sin(y * 0.6 + b + 1.5 * Math.sin(x * 0.27 + a)) + (rnd() - 0.5) * 0.12; if (n > cover) continue; M.a[i] = m; M.tint[i] = 0; if (n < cover - 0.3 && z > 1 && M.a[i - W * D]) { M.a[i - W * D] = m; M.tint[i - W * D] = 0; } } }
+  // (since 2.36.0 every cell and the ones round it are looked up in one padded copy, PA: solid below the ground, empty beside and above. Asking Vox.get for each of the ninety neighbours took twenty times as long, and a model baked in the middle of a match was a freeze)
   function bake(M, seed, L) { if (SNW) cap(M, seed || 1, 0.74, 'snow', RGK.R.snow); // (L: where the sun is in the model's own frame, when that is not the world's: the airship)
     const W = M.W, D = M.D, H = M.H, rnd = hash(seed || 1), slices = [], SU = L || SUN, id = new ImageData(W, D), px = id.data; // (one image reused for every layer, each kept cropped to what it holds)
+    const pw = W + 2, pl = pw * (D + 2), PA = new Uint8Array(pl * (H + 4)), OV = []; PA.fill(255, 0, pl); for (let z = 0, i = 0; z < H; z++) for (let y = 0; y < D; y++, i += W) PA.set(M.a.subarray(i, i + W), (z + 1) * pl + (y + 1) * pw + 1);
+    for (let dz = 1; dz <= 3; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) OV.push(dz * pl + dy * pw + dx);
     for (let z = 0; z < H; z++) { let x0 = W, x1 = -1, y0 = D, y1 = -1;
-      for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) {
-        const v = M.a[M.i(x, y, z)]; if (!v) continue; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; const mt = M.mats[v - 1];
-        let nx = 0, ny = 0, nz = 0, open = 0; for (let k = 0; k < 6; k++) { const d = DIRS[k]; if (!M.get(x + d[0], y + d[1], z + d[2])) { nx += d[0]; ny += d[1]; nz += d[2]; open++; } }
+      for (let y = 0; y < D; y++) for (let x = 0, i = (z * D + y) * W, j = (z + 1) * pl + (y + 1) * pw + 1; x < W; x++, i++, j++) {
+        const v = PA[j]; if (!v) continue; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; const mt = M.mats[v - 1];
+        let nx = 0, ny = 0, nz = 0, open = 0; if (!PA[j + 1]) { nx++; open++; } if (!PA[j - 1]) { nx--; open++; } if (!PA[j + pw]) { ny++; open++; } if (!PA[j - pw]) { ny--; open++; } if (!PA[j + pl]) { nz++; open++; } if (!PA[j - pl]) { nz--; open++; }
         let s;
         if (!open && !M.lit) s = 0.15; // inside: never seen (a boulder lights them as the face they lie under: the stacked view shows a row of them between layers)
-        else { const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; const q = M.nf && M.nf(x, y, z); if (q) { nx = q[0]; ny = q[1]; nz = q[2]; } // (a smooth body can say its own normal: no stair-step bands)
+        else { const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l; const q = M.nf && M.nf(x, y, z); if (q) { nx = q[0]; ny = q[1]; nz = q[2]; } // (a smooth body can say its own normal: no stair-step bands)
           const d = Math.max(0, nx * SU[0] + ny * SU[1] + nz * SU[2]);
-          let occ = 0; if (open || M.lit !== 2) for (let dz = 1; dz <= 3; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (M.get(x + dx, y + dy, z + dz) && M.get(x + dx, y + dy, z + dz) !== 255) occ++; // what hangs over it
+          let occ = 0; if (open || M.lit !== 2) for (let k = 0; k < 27; k++) if (PA[j + OV[k]]) occ++; // what hangs over it
           s = 0.18 + 0.78 * d - 0.022 * occ + (nz > 0.5 ? 0.06 : 0);
           s = s * (1 - mt.flat) + 0.62 * mt.flat; }
-        s += mt.lift + (rnd() - 0.5) * mt.noise + M.tint[M.i(x, y, z)] * 0.12;
+        s += mt.lift + (rnd() - 0.5) * mt.noise + M.tint[i] * 0.12;
         const r = mt.r, k = Math.max(0, Math.min(r.length - 1, Math.round(s * (r.length - 1)))), col = r[k], o = (y * W + x) * 4;
         px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; px[o + 3] = 255;
       }
@@ -72,8 +74,7 @@ const STK = (function () {
     // the shadow it casts, in world directions (voxels): every voxel throws a point SH * z away from its foot
     const sw = Math.ceil(W + H * Math.abs(SH[0])) + 2, sd = Math.ceil(D + H * Math.abs(SH[1])) + 2, ox = SH[0] < 0 ? Math.ceil(H * -SH[0]) + 1 : 1, oy = SH[1] < 0 ? Math.ceil(H * -SH[1]) + 1 : 1;
     const sc = document.createElement('canvas'); sc.width = sw; sc.height = sd; const sg = sc.getContext('2d'), sid = sg.createImageData(sw, sd), sp = sid.data;
-    for (let z = 0; z < H; z++) for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) if (M.a[M.i(x, y, z)]) {
-      for (let t = 0; t <= 1; t += 0.5) { const zz = z + t, X = Math.floor(x + ox + zz * SH[0]), Y = Math.floor(y + oy + zz * SH[1]); if (X >= 0 && Y >= 0 && X < sw && Y < sd) sp[(Y * sw + X) * 4 + 3] = 255; } }
+    for (let z = 0; z < H; z++) for (let t = 0; t <= 1; t += 0.5) { const u = (z + t) * SH[0], v = (z + t) * SH[1]; for (let y = 0, i = z * D * W; y < D; y++) { const Y = Math.floor(y + oy + v); for (let x = 0; x < W; x++, i++) if (M.a[i]) { const X = Math.floor(x + ox + u); if (X >= 0 && Y >= 0 && X < sw && Y < sd) sp[(Y * sw + X) * 4 + 3] = 255; } } }
     for (let i = 0; i < sp.length; i += 4) if (sp[i + 3]) { sp[i] = 18; sp[i + 1] = 26; sp[i + 2] = 52; }
     sg.putImageData(sid, 0, 0);
     return { W: W, D: D, H: H, slices: slices, shadow: sc, sox: ox, soy: oy, pics: [], smk: M.smk };
@@ -345,6 +346,6 @@ const STK = (function () {
   // the sprite row facing the same way once the ground is turned (rows: down, down-right, right, up-right, up, ...)
   function rowFor(row, ang) { const a = (90 - 45 * row) * Math.PI / 180, b = a + ang; return ((Math.round((Math.PI / 2 - b) / (Math.PI / 4)) % 8) + 8) % 8; }
   // the island's models, built a few at a time while there is time (the starter card, the airship)
-  function prebake(M, ms) { if (M.stkDone) return; const t0 = performance.now(), P = M.props; let i = M.stkI || 0; while (i < P.length && performance.now() - t0 < ms) model(P[i++]); M.stkI = i; if (i >= P.length) M.stkDone = true; }
+  function prebake(M, ms) { if (M.stkDone) return; const t0 = performance.now(), P = M.stkQ || (M.stkQ = M.props.filter(function (p) { return p.k === 'bld' || /^rg_(cr|pe|ca|ru|ol)/.test(p.k); }).concat(M.props)); let i = M.stkI || 0; while (i < P.length && performance.now() - t0 < ms) model(P[i++]); M.stkI = i; if (i >= P.length) { M.stkDone = true; M.stkQ = null; } } // (since 2.36.0 the big ones first, while the starter card is up: one of those takes a weak phone half a second)
   return { kit: { Vox: Vox, bake: bake, hash: hash, cap: cap, tree: mkTree, rock: mkRock, tuft: mkTuft }, draw: draw, model: model, footX: footX, footY: footY, pic: pic, frame: frame, shadows: shadows, forget: forget, groundBegin: groundBegin, groundEnd: groundEnd, rowFor: rowFor, prebake: prebake, V: V, SH: SH, ship: ship, shipPic: shipPic };
 })();

@@ -49,6 +49,7 @@ The second line of every file says what it is for. The game:
 | `pixel.js` | Drawing on the island's own pixel grid (2 px of the world to a pixel): layers, ellipses, rings, the pixel letters, health bars, attack warnings |
 | `meadow.js` | Long grass and flowers, drawn blade by blade: wind, whoever walks through, burnt, cut and frozen patches |
 | `feel.js` | Weight: squash and stretch, held frames, the camera's kick, footprints, dust, cast shadows |
+| `smooth.js` | Running smoothly: the levels of looks, how sharp the canvas is, which pictures are drawn, ground painted ahead, the speed read-out, and what the hottest loops share |
 | `light.js` | The storm's wall and rain, the time of day, lamps, trees that shake, smoke, sparrows, butterflies and fireflies |
 | `places.js` | Building interiors, walls and doors, walking, finding a way for the rivals, and ground kept ready in chunks |
 | `caves.js` | The caves: where their mouths are, their shape, light and dark, lamps, who lives there, and how rivals go about in one |
@@ -132,7 +133,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cb` colour-blind help, `kp` a match that is kept, `ag` a second chance, `wa` watching, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `pf` running smoothly (`PF_` its numbers), `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cb` colour-blind help, `kp` a match that is kept, `ag` a second chance, `wa` watching, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -142,6 +143,7 @@ Serve the folder and open it: `node tests/server.js`, then http://127.0.0.1:8099
 |---|---|
 | `?seed=8` | that match, on a card with START |
 | `?royale=CODE` | join a room |
+| `?fps=1` | the speed read-out in a match: pictures a second, the slowest, the level of looks, and COPY REPORT |
 | `?sc=stand-in/` | drawn stand-ins for the Pokémon, for work without the internet (with `tests/server.js`) |
 | `?peer=127.0.0.1:8099/peer` | rooms brought together by `tests/server.js` instead of the public server |
 | `?sw=1`, `?sw=0` | with the service worker on a local server, or without it on the real one |
@@ -173,6 +175,28 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 
 **Fair to people.** `tools/humanbots/` plays with human reaction times and aim. Use it when you change how hard something hits, how fast it comes or how rivals think: being beaten by a machine that never blinks is no fun.
 
+## Running smoothly
+
+Since 2.36.0 (`js/royale/smooth.js`). The match runs 60 steps a second on every machine; what gives way on a slow one is the picture, in levels:
+
+| Level | | What goes |
+|---|---|---|
+| 0 | full | nothing |
+| 1 | a softer picture | the canvas has fewer dots (1.2 a point in place of 2 on most phones, a third of the area), and a screen of 120 Hz is drawn 60 times a second |
+| 2 | fewer small looks | `FEEL.lite`: shadows of bodies, haze, fog, small flakes, wings |
+| 3 | and calmer | cloud shadows and swaying trees (they fade out in a second or two) |
+| 4 | 30 pictures a second | every second picture |
+
+LOOKS in Settings and on the pause card: AUTO goes down and up by itself, FULL stays at 0, LIGHT never goes above 2. `pfJudge` decides, once every 1.5 seconds, from the mean of the best nine tenths of the times: two looks over 22 ms (one, if it is over 36) and it goes a level down; 12 seconds under 18.5 ms with at most 12 ms of our own work and it dares one up. If that was too much, the next try waits two and a half times as long, up to five minutes, so it doesn't flicker. A phone that keeps its screen at 30 to save power is noticed (three levels gain nothing) and gets its looks back. The level lasts from match to match and visit to visit.
+
+- **A level changes no match.** Bots go by how far you see (`brViewW`), so `brZoom` goes by the full sharpness, whatever the canvas has. A softer canvas still covers each texel of the ground with whole dots (`pfRes`).
+- **A new look that costs something** asks `FEEL.lite` (level 2), or multiplies by `pfCl` (1, and 0 from level 3 on, with a fade).
+- **Fewer pictures** (`pfDue`): paused 10 a second and 2 once you leave it alone, a screen you only read 30, with the match behind it as before.
+- **Nothing big in one picture.** The ground is painted in pieces of 64 x 64 texels before it comes into view (`pfAhead`), the models of the scenery are built while the starter card is up, the big ones first (`STK.prebake`).
+- **Long functions are cut up on purpose.** V8 never speeds up a function of more than 60 kB of its byte code, and starts over with one of its parts guessed wrong. That is why `brStep` hands over to `pfBot`, `pfMons`, `pfShot` and `pfRest`, and `brRender` to the functions inside it. Keep it so.
+
+**Measuring.** `node tools/smooth/measure.js town rain --old ../before` puts scenes of two copies on a pretend phone (`--view land`, `--slow 4`: a quarter of this machine's speed) and times them in turns, so that a busy machine is unfair to neither. `--garbage` and `--prof` say what is thrown away and where the time goes, `--count` what the graphics are asked for, `--same` whether both draw the same points, `--levels 0,2,3` what the levels save, `--long` lists the freezes of a whole match and its memory, `--start` times PLAY. The top of the file lists them all. From a real phone, ask for a report: `?fps=1` or SPEED READ-OUT in Settings, then COPY REPORT. It has the screen's size, the level, and the times by what was going on; it says nothing about who plays, and the game sends it nowhere.
+
 ## The tools
 
 | `tools/` | |
@@ -181,6 +205,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 | `sync_core.js` | Brings the shared code over from Pokémon Arena |
 | `eslint.config.mjs` | The layer check |
 | `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute), how hard each raid, each Gym Leader and Team Rocket should hit and how hard the legendary that runs is to catch (`raids.js`, `gyms.js`, `rocket.js` and `roam.js`, the same), whether doing what the goals say helps you win (`goals.js`, ten minutes), a walk past wild Pokémon. Each script says how to start it |
+| `smooth/` | What a picture costs, scene by scene, on a pretend phone, and one version against another (see Running smoothly) |
 | `lobby_pictures.js`, `make_icons.py` | The start screen's pictures and clips, taken from the game itself, and the app icon |
 | `build_br_moves.py`, `build_br_items.py` | The learnsets and TMs, and the item icons |
 | `import_gen4_trainers.py` (with `gen4_manifest.json`), `hgss/`, `ground/`, `town/`, `sfx/`, `pmdfx/`, `efk_export.py`, `pixelfx_bundle.mjs` | Trainers, scenery, sounds and effects from their sources. [ASSETS.md](ASSETS.md) says which makes what |
