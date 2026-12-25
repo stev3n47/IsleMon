@@ -10,7 +10,7 @@ mpAdd({ id: 'paldea', gen: 9, n: 'Paldea', say: 'Round as a coin, with the Great
     { n: 'Cortondo', x: 33, y: 73, gym: 1, th: mpTh(0, 1, 'fountain', 'fs', ['#c8743c', '#a8603c', '#d89a5a'], '#f4e6c8', 'yg', { lm: mpLm('shop', 'BAKERY', 'Patisserie Soapberry', '#d88a9a') }) },
     { n: 'Artazon', x: 71, y: 71, gym: 1, th: mpTh(1, 5, 'garden', 'fh', ['#5aa05a', '#e0b84a', '#d0705a'], '#f6f0de', 'ypr', { lm: mpLm('museum', 'GALLERY', 'Artazon Gallery', '#6aa07a', '#f4f0e2') }) },
     { n: 'Levincia', x: 87, y: 62, gym: 1, th: mpTh(2, 5, 'fountain', 'fw', ['#4ab0d8', '#7a6ad8', '#e05aa0', '#f0c84a'], '#f0f4fa', 'bpv', { water: 'harbor', lm: mpLm('station', 'STUDIO', 'Levincia Studio', '#5a5ac8', '#eaf0fa', 2) }) },
-    { n: 'Cascarrafa', x: 24, y: 53, gym: 1, th: mpTh(2, 1, 'fountain', 'fs', ['#4a9ab8', '#d8a05a', '#c8804a', '#5ab0a8'], '#f6e8cc', 'by', { water: 'canal' }) },
+    { n: 'Cascarrafa', x: 24, y: 53, gym: 1, th: mpTh(2, 1, 'fountain', 'fs', ['#4a9ab8', '#d8a05a', '#c8804a', '#5ab0a8'], '#f6e8cc', 'by', { water: 'canal', lm: mpLm('court', 'NOON COURT', 'Noon Court', '#5aa0d8', '#e6e0d2') }) },
     { n: 'Medali', x: 32, y: 37, gym: 1, th: mpTh(1, 4, 'statue', 'fs', ['#a86a4a', '#8a5a4a', '#c08a5a'], '#eedcc0', 'rn', { lm: mpLm('shop', 'EATERY', 'Treasure Eatery', '#b8503c') }) },
     { n: 'Montenevera', x: 52, y: 13, gym: 1, th: mpTh(0, 2, 'statue', 'fs', ['#6a7a9a', '#5a6a8a', '#8a9ab0'], '#eceff4', 'vw', { rocks: 1 }) },
     { n: 'Alfornada', x: 17, y: 80, gym: 1, th: mpTh(0, 1, 'fountain', 'fs', ['#c86a4a', '#a85a42', '#d88a5a'], '#f0dcc0', 'pr', { rocks: 1 }) },

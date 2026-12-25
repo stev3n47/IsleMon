@@ -14,7 +14,7 @@ mpAdd({ id: 'sinnoh', gen: 4, n: 'Sinnoh', say: 'Mt. Coronet cuts it in two, wit
     { n: 'Celestic Town', x: 63, y: 46, th: mpTh(0, 2, 'tablet', 'fb', ['#6a5a4a', '#7a6a52', '#5a6a5a'], '#e6dcc6', 'vw', { rocks: 1 }) },
     { n: 'Veilstone City', x: 81, y: 46, gym: 1, th: mpTh(2, 2, 'statue', 'fs', ['#8a6a9a', '#6a5a7a', '#a08a6a', '#7a7a8a'], '#e0dcd8', 'vn', { rocks: 1, lm: mpLm('dept', 'DEPT. STORE', 'Department Store', '#7a5a8a', '#ece8f0', 4) }) },
     { n: 'Pastoria City', x: 72, y: 79, gym: 1, th: mpTh(1, 0, 'garden', 'fb', ['#5a9a8a', '#7aa05a', '#4a8aa0'], '#eee8d4', 'gyb', { water: 'pond', lm: mpLm('gate', 'GREAT MARSH', 'Great Marsh Gate', '#5a8a5a', '#e6dcc2') }) },
-    { n: 'Snowpoint City', x: 49, y: 11, gym: 1, th: mpTh(1, 5, 'tree', 'fs', ['#8aa8c8', '#6a8ab0', '#a8bcd0'], '#f2f6fa', 'bw', {}) },
+    { n: 'Snowpoint City', x: 49, y: 11, gym: 1, th: mpTh(1, 5, 'tree', 'fs', ['#8aa8c8', '#6a8ab0', '#a8bcd0'], '#f2f6fa', 'bw', { lm: mpLm('frost', 'LANTERN HOUSE', 'Frost Lantern House', '#4a6a9a', '#b98f66') }) },
     { n: 'Sunyshore City', x: 91, y: 60, gym: 1, th: mpTh(1, 5, 'fountain', 'fw', ['#e0b83a', '#4a9ac8', '#f0c860'], '#f8f6ea', 'yb', { water: 'harbor', lm: mpLm('tower', 'VISTA LIGHTHOUSE', 'Vista Lighthouse', '#e0a03a', '#f8f8f4', 4) }) }],
   spots: [
     { n: 'Mt. Coronet', k: 'ruins', x: 50, y: 52, cave: { look: 2, up: 2, hab: 'victory', star: [444, 247, 375, 372], trove: { candy: 3, maxrev: 1, key: 1 } } },
