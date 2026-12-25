@@ -56,7 +56,7 @@ const ISL_FLC = { r: '#e8453c', y: '#f3c544', w: '#ffffff', p: '#f08cc8', b: '#5
 function islBld(p) { // a Pokemon Center, Mart, Gym, house or a town's landmark in the top-down 3/4 view, drawn once and cached. Since 1.46.0: storeys, the
   // town's wall colour, framed windows with sills and flower boxes, shingled roofs with a ridge and eaves, flat roofs inside a parapet, and the
   // landmarks' own looks (a lab's dish, a school's clock, a museum's columns, a shop's awning, a harbour office's planks, a tower's spire...)
-  const sty = p.sty || '', fl = p.fl || 1, key = p.kind + p.w + 'x' + p.d + p.roof + (p.sign || '') + sty + fl + (p.wall || '') + (p.flc || ''); if (islBldC[key]) return islBldC[key];
+  const sty = p.sty || '', fl = p.fl || 1, key = p.kind + p.w + 'x' + p.d + p.roof + (p.sign || '') + sty + fl + (p.wall || '') + (p.flc || ''); if (islBldC[key]) return islBldC[key]; if (HS_LM[sty]) return (islBldC[key] = hsFlat(p)); // (since 2.39.0 a landmark with a model of its own: landmarks.js)
   const flat = !!ISL_FLAT[sty], P = sty === 'tower' ? 24 : 10, w = p.w, base = p.kind === 'gym' ? 40 : p.kind === 'house' && !sty ? 28 : 34, wh = base + (fl - 1) * 22;
   const rd = flat ? Math.round(p.d * 0.6) + 8 : Math.round(p.d * 0.85) + 12, H = wh + rd, c = document.createElement('canvas');
   c.width = w + P * 2; c.height = H + P * 2; const g = c.getContext('2d'), L = P, R = P + w, Bt = P + H, Wt = Bt - wh, Rt = P, mid = L + w / 2;
@@ -147,7 +147,7 @@ function islSwayAmp(p) { return p.big ? (p.big === 4 ? 1.8 : 0) : p.tall ? 1.6 :
 function islDrawProp(g, p, t, fade) {
   g.globalAlpha = fade ? 0.42 : 1;
   if (p.k === 'bld') { if (p.gone) { g.fillStyle = 'rgba(72,56,44,.95)'; g.beginPath(); g.ellipse(p.x, p.y - 6, p.w * 0.42, 13, 0, 0, 6.2832); g.fill(); g.fillStyle = p.roof || '#8a7460'; const h1 = Math.abs((p.x * 73 + p.y * 31) | 0); for (let k = 0; k < 6; k++) { const rx = p.x - p.w * 0.35 + ((h1 * (k + 3) * 37) % 60) / 60 * p.w * 0.7, ry = p.y - 13 - ((h1 * (k + 1) * 53) % 14); g.fillRect(rx, ry, 8 + (k % 3) * 5, 5 + (k % 2) * 3); } g.globalAlpha = 1; return; }
-    const b = islBld(p); g.drawImage(b.c, Math.round(p.x - p.w / 2 - b.P), Math.round(p.y - b.H - b.P));
+    const b = islBld(p); g.drawImage(b.c, Math.round(p.x - p.w / 2 - b.P), Math.round(p.y - b.H - b.P)); if (p.lmk && !fade && HS_LM[p.sty] && g === ctx) { g.save(); g.translate(Math.round(p.x), Math.round(p.y - p.d / 2)); hsMove(p, STK.model(p), 1, 0); g.restore(); }
     if (p.stg > 0) { g.strokeStyle = 'rgba(28,20,14,' + (0.22 + p.stg * 0.14).toFixed(2) + ')'; g.lineWidth = 1.6; for (let k = 0; k < p.stg + 1; k++) { const sx = p.x - p.w / 2 + Math.abs((p.y * 7 + k * 41) % 53) / 53 * p.w, sy = p.y - p.d * (0.15 + k * 0.22); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 10 - k * 5, sy + 14); g.lineTo(sx - 4 + k * 3, sy + 27); g.stroke(); } }
     g.globalAlpha = 1; return; }
   if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') { rgDrawFlat(g, p, fade); return; }

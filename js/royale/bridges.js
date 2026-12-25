@@ -1,9 +1,10 @@
 'use strict';
 // Royale: the bridges: each one's own line across the water, and how its deck, rails, edge and shadow are painted along it.
 // ===== BRIDGES (since 2.39.0) =====
-// To the match a bridge is a strip of cells one can walk on (TT.BRIDGE, laid by islMake), and that has not changed. But cells are squares of 8 px, so one that runs aslant was a ragged strip, and its planks lay
-// across the screen whichever way it went. So islMake now also writes down the line each bridge follows (M.brg), and GRD asks here how far along it and how far off its middle a texel lies: the deck is cut
-// straight, its planks or stones lie across the way one walks, and what sticks out of it is water again. No random number is drawn for any of it: the same island, the same match.
+// To the match a bridge is a strip of cells one can walk on, laid by islMake, and that has not changed. But each step of a road made a path of the bridge its last step had laid (TT.BRIDGE was left at the edges
+// only), so a bridge was a ragged dirt road with odd planks beside it. So islMake now also writes down the line each bridge follows (M.brg) and which of the roads' cells were water (M.brw), and GRD asks here how
+// far along it and how far off its middle a texel lies: the deck is cut straight, its planks or stones lie across the way one walks, and what sticks out of it is water again. No random number is drawn for any of
+// it: the same island, the same match.
 //   M.brg    [{ p: [x, y, x, y ...] in cells, h: half its width in cells, k: what it is made of (HS_K) }]
 const HS_K = { // by what a region says (bridge), or by how wide it is. a: a plank or a course of stones in texels, along the bridge; r: the ramp of GRD it is painted with; rail: how wide its edge is; bay: from one post to the next
   wood: { a: 4, r: 'wood', rail: 2, bay: 14 }, plank: { a: 3, r: 'wood', rail: 1, bay: 10 }, stone: { a: 6, r: 'stone', rail: 3, bay: 22 }, sand: { a: 6, r: 'sandst', rail: 3, bay: 22 }, brick: { a: 4, r: 'brick', rail: 3, bay: 20 }, steel: { a: 8, r: 'slate', rail: 2, bay: 18 } };
