@@ -14,7 +14,7 @@
 //   rough    how ragged the coast is, in cells (40 if not given)
 //   peaks    where the mountains are, woods where the forests: rounds and strips; there the rock, the trees gather
 //   towns    ten to twelve of { n, x, y, gym: 1 for one with a Gym, th: its look, as ISL_THEME has it }. The first should lie well inland
-//   spots    the places between them: { n, k: 'ruins', 'dock', 'camp' or 'hall', x, y, hall: [sign, roof], cave: { look, up, hab, star, trove } }. cave (with ruins): two mouths and a cave between them (CV in caves.js says what the
+//   spots    the places between them: { n, k: 'ruins', 'dock', 'camp' or 'hall', x, y, hall: [sign, roof, and if it has a model of its own its name in HS_LM: 'great0' to 'great3'], cave: { look, up, hab, star, trove } }. cave (with ruins): two mouths and a cave between them (CV in caves.js says what the
 //            words mean; look also decides how it runs). At least two halls, or caves: Team Rocket wants one
 //   lands    its countries, 2 to 5: { k: the kind (RG), n: its name, x, y, r, x2, y2: a round or a strip, want: the kind it is to be once that one is painted (RG_ON), big: a great thing of its own: { k, w, d, h } as in RG_BIG }.
 //            Each kind once at most. No k: no country, until the one it wants is there. at: [x, y], where its great thing stands, if not in the middle;

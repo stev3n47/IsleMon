@@ -147,7 +147,7 @@ function islSwayAmp(p) { return p.big ? (p.big === 4 ? 1.8 : 0) : p.tall ? 1.6 :
 function islDrawProp(g, p, t, fade) {
   g.globalAlpha = fade ? 0.42 : 1;
   if (p.k === 'bld') { if (p.gone) { g.fillStyle = 'rgba(72,56,44,.95)'; g.beginPath(); g.ellipse(p.x, p.y - 6, p.w * 0.42, 13, 0, 0, 6.2832); g.fill(); g.fillStyle = p.roof || '#8a7460'; const h1 = Math.abs((p.x * 73 + p.y * 31) | 0); for (let k = 0; k < 6; k++) { const rx = p.x - p.w * 0.35 + ((h1 * (k + 3) * 37) % 60) / 60 * p.w * 0.7, ry = p.y - 13 - ((h1 * (k + 1) * 53) % 14); g.fillRect(rx, ry, 8 + (k % 3) * 5, 5 + (k % 2) * 3); } g.globalAlpha = 1; return; }
-    const b = islBld(p); g.drawImage(b.c, Math.round(p.x - p.w / 2 - b.P), Math.round(p.y - b.H - b.P)); if (p.lmk && !fade && HS_LM[p.sty] && g === ctx) { g.save(); g.translate(Math.round(p.x), Math.round(p.y - p.d / 2)); hsMove(p, STK.model(p), 1, 0); g.restore(); }
+    const b = islBld(p); g.drawImage(b.c, Math.round(p.x - p.w / 2 - b.P), Math.round(p.y - b.H - b.P)); if (p.sty && !fade && HS_LM[p.sty] && g === ctx) { g.save(); g.translate(Math.round(p.x), Math.round(p.y - p.d / 2)); hsMove(p, STK.model(p), 1, 0); g.restore(); }
     if (p.stg > 0) { g.strokeStyle = 'rgba(28,20,14,' + (0.22 + p.stg * 0.14).toFixed(2) + ')'; g.lineWidth = 1.6; for (let k = 0; k < p.stg + 1; k++) { const sx = p.x - p.w / 2 + Math.abs((p.y * 7 + k * 41) % 53) / 53 * p.w, sy = p.y - p.d * (0.15 + k * 0.22); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 10 - k * 5, sy + 14); g.lineTo(sx - 4 + k * 3, sy + 27); g.stroke(); } }
     g.globalAlpha = 1; return; }
   if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') { rgDrawFlat(g, p, fade); return; }

@@ -145,7 +145,7 @@ function islMake(seed, id) { // id: the map (maps.js; since 2.37.0). None: the f
           x0 = bx - (wc >> 1); y0 = by - dc + 1; x1 = x0 + wc - 1; y1 = by; ok = free(x0 - 1, y0 - 3, x1 + 1, y1 + 2, true); }
         if (!ok) continue;
         block(x0, y0, x1, y1, 2); for (let y = y1 + 1; y <= y1 + 3; y++) for (let x = bx - 1; x <= bx + 1; x++) if (ter[y * N + x] !== TT.TOWN) ter[y * N + x] = TT.PATH; // (a doorstep path to the yard)
-        props.push({ x: bx * C + (wc % 2 ? C / 2 : 0), y: (y1 + 1) * C, k: 'bld', kind: kind, w: wc * C, d: dc * C, roof: HL ? HL[1] : kind === 'gym' ? '#7c8296' : ISL_ROOFS[Math.floor(rnd() * ISL_ROOFS.length)], town: ti, sol: true, sign: HL ? HL[0] : null, name: T.name });
+        props.push({ x: bx * C + (wc % 2 ? C / 2 : 0), y: (y1 + 1) * C, k: 'bld', kind: kind, w: wc * C, d: dc * C, roof: HL ? HL[1] : kind === 'gym' ? '#7c8296' : ISL_ROOFS[Math.floor(rnd() * ISL_ROOFS.length)], town: ti, sol: true, sign: HL ? HL[0] : null, name: T.name }); if (HL && HL[2]) props[props.length - 1].sty = HL[2]; // (since 2.39.0 a hall can have a model of its own: landmarks.js)
         loot.push({ x: bx * C, y: (y1 + 2) * C + 6, tier: kind === 'gym' ? 2 : 1, town: ti, kind: kind, bi: props.length - 1 }); }
       const ring = T.lm === 'ruins' ? 6 : 4, b0 = rnd() * 6.2832;
       if (T.lm === 'ruins') { block(T.cx - 2, T.cy - 1, T.cx + 1, T.cy, 2); props.push({ x: T.x, y: T.y + C, k: 'cp_statue', s: 1, sol: true }); }

@@ -21,7 +21,7 @@ mpAdd({ id: 'unova', gen: 5, n: 'Unova', say: 'A city on its bridges, a desert b
     { n: 'Twist Mountain', k: 'ruins', x: 21, y: 24, cave: { look: 1, up: 1, hab: 'tunnel', star: [208, 305, 95], trove: { maxrev: 1, great: 4, candy: 1 } } },
     { n: 'Victory Road', k: 'ruins', x: 48, y: 10, cave: { look: 2, up: 2, hab: 'victory', star: [611, 634, 247, 444], trove: { candy: 3, maxrev: 1, key: 1 } } },
     { n: 'Chargestone Cave', k: 'ruins', x: 13, y: 47, cave: { look: 3, up: 1, hab: 'cerulean', star: [604, 137, 148], trove: { ultra: 4, full: 1, thunder: 1 } } },
-    { n: 'Pokémon League', k: 'hall', x: 56, y: 9, hall: ['LEAGUE', '#4a6ac0'] }, { n: 'Cold Storage', k: 'hall', x: 28, y: 67, hall: ['STORAGE', '#5a8ab0'] }, { n: 'Pinwheel Forest', k: 'camp', x: 69, y: 78 }, { n: 'White Forest', k: 'camp', x: 83, y: 41 },
+    { n: 'Pokémon League', k: 'hall', x: 56, y: 9, hall: ['LEAGUE', '#5a5a9a', 'great2'] }, { n: 'Cold Storage', k: 'hall', x: 28, y: 67, hall: ['STORAGE', '#5a8ab0'] }, { n: 'Pinwheel Forest', k: 'camp', x: 69, y: 78 }, { n: 'White Forest', k: 'camp', x: 83, y: 41 },
     { n: 'Village Bridge', k: 'dock', x: 77, y: 27 }, { n: 'Liberty Pier', k: 'dock', x: 55, y: 76 }, { n: 'Relic Castle', k: 'camp', x: 45, y: 67 }],
   lands: [{ k: 1, n: 'Twist Mountain', x: 19, y: 20, r: 10.5 }, { k: 2, n: 'Desert Resort', x: 47, y: 66, r: 10 }, { k: 3, n: 'Reversal Mountain', x: 87, y: 17, r: 8 }, { k: 4, n: 'Moor of Icirrus', x: 42, y: 20, r: 8 }, { want: 7, n: 'Abundant Shrine', x: 81, y: 39, r: 8 }],
   pic: 'br_unova.png?v=1', gyms: [
