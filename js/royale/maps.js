@@ -30,7 +30,7 @@
 //   team     who takes over a hall or a cave there; none: Team Rocket. Or a list of them, and the number draws one. What is left out is as Team Rocket has it (rkTeam in rocket.js):
 //            { n: 'Team Magma', s: 'Magma' (alone, as in 'Magma Grunt'; if not given, n without 'Team'), pic: 'br_magma.png?v=1' (32 px each, in one row, as br_rocket.png), pics: [[0], [1], [2], [3]] (which of those pictures each of who has), who: [two grunts, then one or more bosses: as RK_WHO],
 //            mon: [what grunts bring], loot: [what they steal], col: { a: their colour ('#e83848'; the rest is made from it, or say pale, ring, won, spray, on, off, cloth: [four, dark to light], band) },
-//            sign: their emblem, as rows of '#' and '.' (about 13 by 14), say: { out, last (@: who comes), ran, heal }: what a boss says }
+//            sign: their emblem, as rows of '#' and '.' (about 13 by 14), say: { out, last (@: who comes), ran, heal }: what a boss says, got: 'borrowed' where 'stolen' would be too hard a word }
 //            Its n stands in the news, on the card, in the goal, on the map and in your story, so it must read well in 'Throw Team Magma out' and 'Team Magma is beaten'.
 // A town's landmark (th.lm.sty) and a hall take any look stacked.js knows: a new one is made there.
 const MP = [{ id: '', gen: 0, n: 'First Island', say: 'Kanto’s towns, laid out anew every time. No two are alike.', c: '#9be36b' }], MP_BY = { '': MP[0] };
