@@ -109,7 +109,7 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 
 **Which one.** *Where to* on the start screen has a card for each, with a small picture of its real coast. *Surprise me*, which is chosen at first, takes you to a region you have not been to lately: the last five you played on are left out. The First Island is only played when you choose it, or on its day: [today's match](#a-match) goes round all ten, one a day, the same for everybody. A match on any map counts for your record and the ladder. The name stands in the result, in the Hall of Fame and in what you share.
 
-**Who lives there.** The Pokémon of a region's own generation are always at home on its map, whatever the mix, and come three times as often as others. All others can still turn up.
+**Who lives there.** The Pokémon of a region's own generation are always at home on its map, whatever the mix, and come more often: about half of what you meet where several of them live, a fifth where only one does. All others can still turn up.
 
 **Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. Until a region has Leaders of its own, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
 

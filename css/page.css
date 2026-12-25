@@ -120,7 +120,7 @@ body.boot #brgo::after{content:'';position:absolute;left:0;bottom:0;width:40%;he
   .sheet{align-items:center}.sheet>div{max-width:600px;max-height:88%;border-radius:22px}.grab{display:none}
   #diffbox{display:grid;grid-template-columns:420px 1fr;align-items:center;gap:6px 18px}#diffbox .lbl{grid-column:1/-1;margin:2px 2px 0}#diffbox #diffsub{margin:0}
 }
-@media (min-width:1000px){#wherec{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;overflow:visible}#wherec button{width:auto}#wherec canvas{width:156px;height:156px}#wherec b{font-size:15px}#wherec span{font-size:12px}}
+@media (min-width:1000px){#wherec{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;overflow:visible}#wherec button{width:auto;min-width:0}#wherec canvas{width:140px;height:140px}#wherec b{font-size:15px}#wherec span{font-size:12px}}
 @media (max-height:500px) and (orientation:landscape){#hero{height:78vh}#name h1{font-size:54px}#name p{margin-top:10px;font-size:14px}#bar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}#bar #brgo{min-height:46px;flex-direction:row;gap:12px}#bar{flex-wrap:nowrap}#brlen{flex:0 0 230px;align-self:center}#bar #brlen button{height:40px}#menu{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media (max-width:359px){#name h1{font-size:42px}#name p{font-size:14px}#steps b{font-size:14px}}
 html.ts1 #name h1,html.ts2 #name h1{font-size:clamp(40px,11vw,84px)}html.ts2 #steps{grid-template-columns:1fr}

@@ -21,7 +21,8 @@ let dayOn = 0; function dayDraw() { // the card of today's match: its six partne
 }
 // ===== WHERE TO (since 2.37.0): a card for each map (js/royale/where.js), the chosen one alive =====
 const whereStage = { on: false, raf: 0, f: -1 };
-function whereDraw() { const v = st.mp, P = mpOf(v); mpCards($('wherec'), v, function (q) { mpPick(q); whereDraw(); }); $('wheres').textContent = v === 'any' ? 'Another region every time you play.' : P.n + '. ' + P.say; $('where').style.setProperty('--c', v === 'any' ? '#ffd23f' : P.c); whereRun(); }
+const whereWide = matchMedia('(min-width:1000px)'); if (whereWide.addEventListener) whereWide.addEventListener('change', function () { $('wherec').textContent = ''; whereDraw(); });
+function whereDraw() { const v = st.mp, P = mpOf(v); mpCards($('wherec'), v, function (q) { mpPick(q); whereDraw(); }, whereWide.matches ? 70 : 0); /* (a wide page has room for finer pictures) */ $('wheres').textContent = v === 'any' ? 'Another region every time you play.' : P.n + '. ' + P.say; $('where').style.setProperty('--c', v === 'any' ? '#ffd23f' : P.c); whereRun(); }
 function whereRun() { whereStage.f = -1; if (!whereStage.raf && whereStage.on) whereStage.raf = requestAnimationFrame(whereStep); }
 function whereStep(now) { const S = whereStage, f = Math.floor(now / 83), b = $('wherec').querySelector('.on'); S.raf = S.on && !game() && !document.hidden && !RMQ.matches ? requestAnimationFrame(whereStep) : 0; if (f === S.f || !b) return; S.f = f; mpPaint(b.firstElementChild.getContext('2d'), b.dataset.v, RMQ.matches ? 40 : f); }
 // ===== THE HALL OF FAME (since 2.13.0): your wins, the last one on the podium =====
