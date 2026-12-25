@@ -119,7 +119,7 @@ function islPaint(M, X0, Y0, B) { // B x B texels of ground from (X0, Y0), paint
   const sol = function (bx, by) { const cx = bx >> 2, cy = by >> 2; return cx >= 0 && cy >= 0 && cx < N && cy < N && M.sol[cy * N + cx]; };
   const ts = M.tsty, sty = ts ? function (bx, by) { const cx = bx >> 2, cy = by >> 2; if (cx < 1 || cy < 1 || cx >= N - 1 || cy >= N - 1) return 0; const i = cy * N + cx; return ts[i] || ts[i - 1] || ts[i + 1] || ts[i - N] || ts[i + N]; } : null; // (a town's paving style; the warp can put paving a cell off its own)
   const c0x = X0 >> 3, c0y = Y0 >> 3, c1x = c0x + (B >> 2), c1y = c0y + (B >> 2), deco = (M.deco || []).filter(function (e) { return e.x1 >= c0x && e.x0 < c1x && e.y1 >= c0y && e.y0 < c1y; });
-  GRD.paint({ B: B, P: P, X0: X0, Y0: Y0, tq: tq, d: im.data, H: islHash, ter: ter, sol: sol, mot: mot, hv: hv, sty: sty, deco: deco });
+  GRD.paint({ B: B, P: P, X0: X0, Y0: Y0, tq: tq, d: im.data, H: islHash, ter: ter, sol: sol, mot: mot, hv: hv, sty: sty, deco: deco, brg: hsNear(M, X0 / 8 - 6, Y0 / 8 - 6, (X0 + B * 2) / 8 + 6, (Y0 + B * 2) / 8 + 6) });
   return { im: im, tq: tq, W: W, P: P };
 }
 function islGround(g, M, x0, y0, x1, y1, pad) { // draw the baked chunks under the view; once the first screen is up, bake at most one a frame; pad: world px each chunk spills over its edges (the stacked view's turned ground, so no seam shows between them)
