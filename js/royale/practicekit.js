@@ -11,7 +11,7 @@ const PR_HOW = { // how it is done. For the keyboard, the controller and the tou
   walk: [['W', 'A', 'S', 'D'], 'to walk', ['ls'], 'Left stick', ['ls'], 'Drag the stick'], roll: [['SPACE'], 'while you walk', ['A'], 'while you walk', ['DODGE'], 'while you walk'], swap: [['Q', 'E'], 'or click it, top left', ['LB', 'RB'], '', ['+'], 'Tap it, top left'],
   ball: [['G'], 'throws it', ['↑'], 'on the D-pad', ['poke'], 'Tap it by your bag'], heal: [['R'], 'heals', ['B'], 'heals', ['HEAL'], 'Tap it'], ride: [['M'], 'or click it, top left', ['←'], 'on the D-pad', ['RIDE'], 'Tap it, top left'],
   m0: [['mL'], 'Point and click', ['RT'], 'It aims by itself', ['*'], 'Tap it'], m1: [['mR'], 'Point and right-click', ['LT'], 'It aims by itself', ['*'], 'Tap it'], m2: [['3'], 'Point and press', ['X'], 'It aims by itself', ['*'], 'Tap it'], m3: [['4'], 'Point and press', ['Y'], 'It aims by itself', ['*'], 'Tap it'] };
-const PR_YES = ['WELL DONE!', 'GREAT!', 'GOTCHA!', 'JUST LIKE THAT!', 'WHAT A ROLL!', 'ALL BETTER!', 'NICE AND WARM!', 'GIDDY UP!', 'SAFE AND SOUND!', 'YOU WON!'];
+const PR_YES = ['WELL DONE!', 'GREAT!', 'GOTCHA!', 'JUST LIKE THAT!', 'WHAT A ROLL!', 'ALL BETTER!', 'FULLY RESTED!', 'GIDDY UP!', 'SAFE AND SOUND!', 'YOU WON!'];
 // ----- on the island -----
 function prEnts(ents, B, VR) { // who stands there besides the match's own: the Professor, Joey once he has lost, and a ring round where to go
   if (VR || B.ph !== 'play') return; const R = B.pr, G = B.gl.g, q = G && R.ph === 'do' ? G.o : null; ents.push({ e: 3, y: R.o.y, t: R.o, pr: 1 }); if (R.k) ents.push({ e: 3, y: R.k.y, t: R.k, pr: 1 }); if (q && !q.wild && !q.party && !q.items && !q.poke) ents.push({ e: 3, y: q.y - 12, t: q, pr: 2 }); }
