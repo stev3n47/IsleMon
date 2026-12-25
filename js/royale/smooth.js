@@ -17,19 +17,20 @@ function pfSort(L) { // sorts L by the numbers in pfK, equal ones staying in the
   if (A !== L) for (let i = 0; i < n; i++) L[i] = A[i]; pfL2.length = 0; }
 // ----- the ground, painted ahead a piece at a time -----
 // A chunk of the ground (places.js) takes a weak phone up to a quarter of a second to paint. In view it has to be there, but what is about to come into view, and on the airship the whole island,
-// is painted in pieces of 64 x 64 texels (each texel comes from its place alone, so they are the same), a few ms a picture. PF_AHEAD: how many ms, in play and before it.
-const PF_PC = 64, PF_AHEAD = [2.5, 6]; let pfG = null, pfOwe = 0, pfAX = 0, pfAY = 0; // pfG: the chunk being painted { M, key, c, g, i: pieces done }; pfOwe: ms spent too many, taken off the next pictures
+// is painted in pieces of 64 x 64 texels (each texel comes from its place alone, so they are the same), a few ms a picture. PF_AHEAD: how many ms, in play, before it, and in play for the rest of the island, where a phone has room for that.
+const PF_PC = 64, PF_AHEAD = [2.5, 6, 1]; let pfG = null, pfOwe = 0, pfBusy = 99, pfAX = 0, pfAY = 0; // pfG: the chunk being painted { M, key, c, g, i: pieces done }; pfOwe: ms spent too many, taken off the next pictures; pfBusy: how long the last picture took us
 function pfPiece(M, key) { // one more piece of a chunk; the last also looks up what grows on it. True once it is done
   if (!pfG || pfG.M !== M || pfG.key !== key) { const c = document.createElement('canvas'); c.width = c.height = ISL_CB; pfG = { M: M, key: key, c: c, g: c.getContext('2d'), i: 0 }; }
   const P = pfG, n = ISL_CB / PF_PC, ci = key % ISL_NCH, cj = Math.floor(key / ISL_NCH), u = P.i % n, v = Math.floor(P.i / n); if (P.i++ < n * n) { P.g.putImageData(islPaint(M, ci * ISL_CH + u * PF_PC * 2, cj * ISL_CH + v * PF_PC * 2, PF_PC).im, u * PF_PC, v * PF_PC); return false; }
   M.chunks[key] = { c: P.c, art: true, gr: mdGrows(M, ci, cj) }; pfG = null; return true; }
 function pfChunk(M, ci, cj) { const key = cj * ISL_NCH + ci; if (!pfG || pfG.M !== M || pfG.key !== key || pfG.i < 4) return islBakeChunk(M, ci, cj); while (!pfPiece(M, key)); return M.chunks[key]; } // (in view: the rest of it at once)
-function pfAhead(M, i0, i1, j0, j1, all) { // the chunk outside the view (i0 to i1, j0 to j1) that is wanted next, nearest first and rather the way you are going; all: anywhere on the island. False: there is none
-  let cx = pfAX, cy = pfAY; if (!all) { const x = (i0 + i1) / 2, y = (j0 + j1) / 2; cx = x + clamp(x - pfAX, -1, 1); cy = y + clamp(y - pfAY, -1, 1); pfAX += (x - pfAX) * 0.02; pfAY += (y - pfAY) * 0.02; i0--; i1++; j0--; j1++; } else { i0 = j0 = 0; i1 = j1 = ISL_NCH - 1; }
-  let best = -1; const P = pfG && pfG.M === M && pfG.i ? pfG.key : -1; if (P >= 0) { const u = P % ISL_NCH, v = Math.floor(P / ISL_NCH); if (u >= i0 && u <= i1 && v >= j0 && v <= j1 && !M.chunks[P]) best = P; }
-  const ms = PF_AHEAD[all ? 1 : 0]; if (pfOwe > ms) { pfOwe -= ms; return true; }
-  const t0 = performance.now(); let t = t0; do { if (best < 0) { let bd = 1e9; for (let j = Math.max(0, j0); j <= Math.min(ISL_NCH - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(ISL_NCH - 1, i1); i++) { if (M.chunks[j * ISL_NCH + i]) continue; const d = (i - cx) * (i - cx) + (j - cy) * (j - cy); if (d < bd) { bd = d; best = j * ISL_NCH + i; } } if (best < 0) return t !== t0; }
-    if (pfPiece(M, best)) best = -1; t = performance.now(); } while (t - t0 + pfOwe < ms); pfOwe = Math.min(40, Math.max(0, t - t0 + pfOwe - ms)); return true; }
+function pfNext(M, i0, i1, j0, j1, cx, cy) { // the unpainted chunk among those that lies nearest to cx, cy (the one that is begun first); -1: there is none
+  i0 = Math.max(0, i0); j0 = Math.max(0, j0); i1 = Math.min(ISL_NCH - 1, i1); j1 = Math.min(ISL_NCH - 1, j1); if (pfG && pfG.M === M && pfG.i && !M.chunks[pfG.key]) { const u = pfG.key % ISL_NCH, v = Math.floor(pfG.key / ISL_NCH); if (u >= i0 && u <= i1 && v >= j0 && v <= j1) return pfG.key; }
+  let best = -1, bd = 1e9; for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { if (M.chunks[j * ISL_NCH + i]) continue; const d = (i - cx) * (i - cx) + (j - cy) * (j - cy); if (d < bd) { bd = d; best = j * ISL_NCH + i; } } return best; }
+function pfAhead(M, i0, i1, j0, j1, w) { // paints on at the chunk that is wanted next, nearest first and rather the way you are going. w: how eagerly (PF_AHEAD): 0: just outside the view (chunks i0 to i1, j0 to j1), 1 and 2: anywhere on the island. False: there was nothing to do
+  if (M.allBaked) return false; let cx = pfAX, cy = pfAY; if (!w) { const x = (i0 + i1) / 2, y = (j0 + j1) / 2; cx = x + clamp(x - pfAX, -1, 1); cy = y + clamp(y - pfAY, -1, 1); pfAX += (x - pfAX) * 0.02; pfAY += (y - pfAY) * 0.02; i0--; i1++; j0--; j1++; } else { i0 = j0 = 0; i1 = j1 = ISL_NCH - 1; }
+  let k = pfNext(M, i0, i1, j0, j1, cx, cy); if (k < 0) return false; const ms = PF_AHEAD[w]; if (pfOwe > ms) { pfOwe -= ms; return true; }
+  const t0 = performance.now(); let t = t0; do { pfPiece(M, k); t = performance.now(); } while (t - t0 + pfOwe < ms && (k = pfNext(M, i0, i1, j0, j1, cx, cy)) >= 0); pfOwe = Math.min(40, Math.max(0, t - t0 + pfOwe - ms)); return true; }
 // ----- the levels of looks -----
 // 0: everything. 1: the canvas a step softer, and a fast screen drawn 60 times a second, not 120. 2: also without the small looks (FEEL.lite: the flakes' shade, footprints' puffs, haze, fog).
 // 3: also no cloud shadows, and trees that stand still; softer again where a screen has room for it. 4: also only 30 pictures a second (the match itself always runs 60 steps, and is the same at every level).
@@ -65,7 +66,7 @@ function pfDue(B, now, idle) { // is a picture due? The match goes on either way
   const i = Math.min(16.7, snapM > 2 ? snapM : 16.7), quiet = now - pfTap > 1200, mg = B.mgr && !brMapLive(B), gap = idle ? (paused && now - pfTap > 6000 ? 500 : 100) : PF.lv > 3 || (mg && quiet) ? 33.4 : PF.lv > 0 ? 16.7 : 0; // (paused, ten a second and, left alone, two; a screen you only read, 30)
   pfT1 = performance.now(); pfGone = idle || paused || !!B.mgr || B.ph === 'pick' || (!!B.self.sky && !(B.map.stkDone && B.map.allBaked)); return !gap || restRs !== rsGen || now - pfAt >= gap - (idle ? 0 : 0.6 * i); }
 function pfShut(B, now, d, drawn) { // and last thing: d ms since the last turn, whether a picture was drawn
-  const t = performance.now(), s = pfT1 - pfT0, w = drawn ? t - pfT1 : -1; if (drawn) { if (!paused && now - pfAt < 1000) pfNote(B, now - pfAt, s, w); pfAt = now; }
+  const t = performance.now(), s = pfT1 - pfT0, w = drawn ? t - pfT1 : -1; if (drawn) { pfBusy = s + w; if (!paused && now - pfAt < 1000) pfNote(B, now - pfAt, s, w); pfAt = now; }
   if (pfGone) { PF.n = PF.sum = PF.sw = PF.dw = PF.dn = 0; PF.rest = Math.max(PF.rest, 400); } else if (st.pf !== 'full') { const l = PF.lv, q = pfJudge(PF, d, s, w); if (q !== l) { pfSet(q); st.pfl = q; save(); } } if (pfOn) pfShow(now); }
 ['pointerdown', 'pointermove', 'keydown', 'wheel'].forEach(function (k) { window.addEventListener(k, function () { pfTap = performance.now(); }, { passive: true, capture: true }); });
 // ----- how it runs, for you and for us -----

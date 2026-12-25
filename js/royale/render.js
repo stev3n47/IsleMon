@@ -20,7 +20,7 @@ function brRender(B) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#285ca8'; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.setTransform(z * dpr, 0, 0, z * dpr, ox, oy); ctx.imageSmoothingEnabled = false;
   const G = turned ? STK.groundBegin(cs, sn, zd, cx, cy) : ctx; // (turned, the ground goes through a buffer, so its pixels stay square)
-  islGround(G, M, x0, y0, x1, y1, turned ? Math.max(1, Math.round(zd)) / zd : 0); if (B.ph !== 'play' || B.self.sky) islPrebake(M);
+  islGround(G, M, x0, y0, x1, y1, turned ? Math.max(1, Math.round(zd)) / zd : 0); islPrebake(M, B.ph !== 'play' || !!B.self.sky);
   if (!VR) { rgfHeat(G, B, M, x0, y0, x1, y1); brScarTick(B); brScars(G, B, x0, y0, x1, y1); rgfGround(G, B, M, x0, y0, x1, y1); } // what the fights have done to it
   if (GS.length && !VR && !turned) gsFloor(ctx, function (g, a, b, c, d) { islGround(g, M, a, b, c, d); brScars(g, B, a, b, c, d); }); // big hits heave the ground
   islCrests(G, M, B.t, x0, y0, x1, y1); islWaves(G, M, B.t, x0, y0, x1, y1); // the sea's crests and the surf

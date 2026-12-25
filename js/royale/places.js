@@ -122,17 +122,17 @@ function islPaint(M, X0, Y0, B) { // B x B texels of ground from (X0, Y0), paint
   GRD.paint({ B: B, P: P, X0: X0, Y0: Y0, tq: tq, d: im.data, H: islHash, ter: ter, sol: sol, mot: mot, hv: hv, sty: sty, deco: deco });
   return { im: im, tq: tq, W: W, P: P };
 }
-function islGround(g, M, x0, y0, x1, y1, pad) { // draw the baked chunks under the view; once the first screen is up, bake at most one a frame; pad: world px each chunk spills over its edges (the stacked view's turned ground, so no seam shows between them)
-  let budget = M.warm ? 1 : 99; const art = !!artImg(ATL_URL), need = function (ch) { return !ch || (art && !ch.art); }, b0 = budget;
+function islGround(g, M, x0, y0, x1, y1, pad) { // draw the baked chunks under the view; pad: world px each chunk spills over its edges (the stacked view's turned ground, so no seam shows between them)
+  let n = 0; const art = !!artImg(ATL_URL), need = function (ch) { return !ch || (art && !ch.art); };
   const i0 = Math.floor(x0 / ISL_CH), i1 = Math.floor(x1 / ISL_CH), j0 = Math.floor(y0 / ISL_CH), j1 = Math.floor(y1 / ISL_CH);
   for (let cj = Math.max(0, j0); cj <= Math.min(ISL_NCH - 1, j1); cj++)
     for (let ci = Math.max(0, i0); ci <= Math.min(ISL_NCH - 1, i1); ci++) {
       const key = cj * ISL_NCH + ci; let ch = M.chunks[key];
-      if (need(ch) && budget > 0) { budget--; ch = M.chunks[key] = pfChunk(M, ci, cj); }
+      if (need(ch)) { n++; ch = M.chunks[key] = pfChunk(M, ci, cj); } // (all that is in view, since 2.36.0: it is nearly always painted already, and where you jump to unpainted ground, one long picture is better than holes in it)
       if (ch && g) { const p = pad || 0; g.drawImage(ch.c, ci * ISL_CH - p, cj * ISL_CH - p, ISL_CH + p * 2, ISL_CH + p * 2); } // (no g: only bake)
     }
-  M.warm = true; M.bakedNow = budget < b0 || pfAhead(M, i0, i1, j0, j1, false); // (since 2.36.0 what lies just outside is painted ahead in pieces, a few ms a picture: smooth.js)
+  M.bakedNow = n > 0 || pfAhead(M, i0, i1, j0, j1, 0); // (since 2.36.0 what lies just outside is painted ahead in pieces, a few ms a picture: smooth.js)
 }
-function islPrebake(M) { // while nobody can see the ground move (the starter card, the airship), the rest of the island too (since 2.36.0 from where the camera is outwards, and in pieces: a chunk a picture held a weak phone to fifteen pictures a second all through the flight)
-  if (M.bakedNow || M.allBaked) return; if (!pfAhead(M, 0, 0, 0, 0, true)) M.allBaked = true;
+function islPrebake(M, sky) { // while nobody can see the ground move (sky: the starter card, the airship), the rest of the island too, and in play a little at a time where the phone has room (since 2.36.0 from where the camera is outwards, and in pieces: a chunk a picture held a weak phone to fifteen pictures a second all through the flight)
+  if (M.bakedNow || M.allBaked || (!sky && pfBusy > 9)) return; if (!pfAhead(M, 0, 0, 0, 0, sky ? 1 : 2)) M.allBaked = true;
 }
