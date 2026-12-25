@@ -57,10 +57,10 @@ const GAMES = {
   couples: { seed: 233, people: 4, rule: { at: 'quick', team: '2' }, secs: 100, hunt: 2, move: [[30, 'shut', 1.5, 50], [70, 'bye', 1]] },
   onlooker: { seed: 239, people: 3, secs: 110, hunt: 1, watch: [[10]], move: [[45, 'lost', 5, 70], [85, 'bye', 1]] },
   raidmove: { seed: 241, people: 3, rule: { at: 'half' }, secs: 70, raid: [[382, 12]], move: [[20, 'lost', 3, 40]] },
-  gymmove: { seed: 251, people: 3, rule: { at: 'half' }, secs: 100, gym: 8, move: [[14, 'shut', 1, 40]] },
+  gymmove: { seed: 251, people: 3, rule: { at: 'half' }, secs: 130, gym: 8, move: [[14, 'shut', 1, 40]] },
   rockmove: { seed: 113, people: 3, rule: { at: 'land' }, secs: 80, rocket: 6, move: [[11, 'shut', 1, 24], [30, 'lost', 3, 50]] },
   roammove: { seed: 263, people: 3, rule: { at: 'land' }, secs: 70, roam: 6, rocatch: 48, move: [[20, 'lost', 3, 38]] },
-  paymove: { seed: 269, people: 3, rule: { at: 'half' }, secs: 50, pay: [[1, 6], [2, 9], [0, 12], [1, 17.9], [2, 17.5], [2, 34], [0, 38]], buy: [[1, 14], [2, 30], [0, 42]], cut: [[2, 17, 24.9]], move: [[18, 'shut', 1, 32, [2, 7]]] },
+  paymove: { seed: 269, people: 3, rule: { at: 'half' }, secs: 50, pay: [[1, 6], [2, 9], [0, 12], [1, 17.7], [2, 17.9], [2, 26], [0, 38]], buy: [[1, 14], [2, 30], [0, 42]], cut: [[1, 17, 24.9]], move: [[18, 'shut', 1, 32, [1, 7]]] },
   downmove: { seed: 271, people: 4, rule: { at: 'land' }, secs: 80, hunt: 1, down: [[0, 12], [1, 16], [2, 19.98], [3, 19.98], [1, 40], [0, 44], [3, 56]], move: [[20, 'lost', 4], [60, 'bye', 1]] },
   deaf: { seed: 277, people: 5, rule: { at: 'land' }, secs: 80, down: [[3, 12], [2, 14], [3, 39.2], [2, 39.3], [4, 39.3]], fall: [39.4], move: [[40, 'lost', 3, 62, [2, 5], [[1, 3], 1]]] },
   duo: { seed: 63, people: 3, rule: { at: 'final', team: '2', foes: 11 }, secs: 300, hunt: 1, cut: [[1, 30, 38]] }
@@ -201,7 +201,7 @@ function play(name, log) {
     now += 1000 / 60; const s = f / 60, at = function (x) { return Math.round(x * 60) === f; };
     eyes.forEach(function (u, j) { const k = n + j; if (at(u.at)) look(k); if (at(u.cut[0])) { both(k, function (c) { c.down = true; c.q = []; }); G[hst].run('waHold(RN.peers[' + seat(k) + '])'); } if (at(u.cut[1])) look(k, true); });
     O.move.forEach(function (u) { if (u[5] && at(u[0] - u[5][1])) u[5][0].forEach(function (i) { out[i].down = true; out[i].q = []; }); // the host goes, someone takes over, the old one comes back
-      if (at(u[0])) { const g = G[hst], left = u[1] === 'bye'; take = { was: hst, how: u[1], k: +g.run('RN.dep'), left: left, late: u[4], cost: JSON.parse(g.run('JSON.stringify(HOC)')), knew: JSON.parse(g.run('KNOWN()')) }; calm = s; if (take.k < 0) { say('nobody could carry on', s, hst); take = null; return; } if (log) console.log(s + ' s: ' + NAMES[hst] + ' goes (' + u[1] + '), ' + NAMES[take.k] + ' carries on; the copy so far: ' + JSON.stringify(take.cost)); if (u[1] !== 'lost') { g.setNow(now); g.run('hoLast(BR)'); } if (left) gone[hst] = true; else still[hst] = true; u.was = hst; if (u[1] === 'lost') both(hst, function (c) { c.down = true; c.q = []; }); }
+      if (at(u[0])) { const g = G[hst], left = u[1] === 'bye'; take = { was: hst, how: u[1], k: +g.run('RN.dep'), left: left, late: u[4], cost: JSON.parse(g.run('JSON.stringify(HOC)')), knew: JSON.parse(g.run('KNOWN()')) }; calm = s; if (take.k < 0 || (u[4] && u[4][0] === take.k)) { say('nobody could carry on', s, hst); take = null; return; } if (log) console.log(s + ' s: ' + NAMES[hst] + ' goes (' + u[1] + '), ' + NAMES[take.k] + ' carries on; the copy so far: ' + JSON.stringify(take.cost)); if (u[1] !== 'lost') { g.setNow(now); g.run('hoLast(BR)'); } if (left) gone[hst] = true; else still[hst] = true; u.was = hst; if (u[1] === 'lost') both(hst, function (c) { c.down = true; c.q = []; }); }
       if (at(u[0] + u[2]) && take) { const w = take; moved(w.k, w.left, s); if (went) knows(w, s); if (w.late) due[w.late[0]] = u[0] + w.late[1]; }
       if (u[3] && at(u[3]) && u.was >= 0) { still[u.was] = false; anew[u.was] = true; rejoin(u.was, true); calm = Math.max(calm, s - 0.5); } });
     for (let k = 0; k < G.length; k++) { if (!G[k]) continue; if (due[k] && s >= due[k]) { due[k] = 0; if (k !== hst && !gone[k]) { rejoin(k, false); if (take && take.late && take.late[0] === k) calm = s; } }
