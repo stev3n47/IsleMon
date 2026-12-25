@@ -216,7 +216,7 @@ function brMntMark(c, x, y, r, taxi) { // on the maps and over their heads: a ho
 function brMntLab(W) { return (W.taxi ? 'FLY: ' : 'RIDE ') + W.poke.m.name.toUpperCase(); }
 function brMntTag(B, W, lab) { // over its head: its name, and on the one you could get on now, the key
   const P = W.poke, set = brSet(P.dex), on = B.mntN === W, cd = on && B.self.rideCd > 0, top = P.y - (set ? set.h : 24) * 1.3 * P.big - 7; lab(P.x, P.y, P.x, top);
-  const txt = cd ? 'READY IN ' + Math.ceil(B.self.rideCd / 60) + ' s' : on ? brMntLab(W) : P.m.name, key = on && !cd && !B.touch ? (padOn ? '←' : 'M') : ''; const sz = on ? 10 : 9, w = pxWide(ctx, txt, sz) + 23 + (key ? 17 : 0), h = on ? 18 : 14, x = P.x - w / 2, y = top - h;
+  const txt = cd ? 'READY IN ' + Math.ceil(B.self.rideCd / 60) + ' s' : on ? brMntLab(W) : P.m.name, key = on && !cd && !B.touch ? (padOn ? '←' : 'M') : ''; const sz = on ? 10 : 9, w = pxWide(ctx, txt, sz) + 23 + (key ? 17 : 0), h = on ? 18 : 14, x = P.x - w / 2, y = top - h; syKeep(B, x, y, w, h, W, 1, on ? 160 : 40);
   hudRound(ctx, x, y, w, h, 5); ctx.fillStyle = on && !cd ? 'rgba(20,48,86,.95)' : 'rgba(14,20,40,.82)'; ctx.fill(); if (on) { ctx.strokeStyle = cd ? '#8a93b0' : '#9fe0ff'; ctx.lineWidth = 1.5; ctx.stroke(); }
   brMntMark(ctx, x + 9.5, y + h / 2 + 0.3, on ? 4 : 3.3, W.taxi); pxSay(ctx, txt, cd ? '#c5cde4' : on ? '#ffffff' : '#bfe6fa', x + 17.5, y + h / 2 + 3.8, 0, sz);
   if (key) { hudRound(ctx, x + w - 18, y + 3, 14, h - 6, 3); ctx.fillStyle = '#9fe0ff'; ctx.fill(); ctx.fillStyle = '#0e1428'; ctx.textAlign = 'center'; ctx.font = '900 10px "Trebuchet MS",system-ui,sans-serif'; ctx.fillText(key, x + w - 11, y + h / 2 + 3.6); ctx.textAlign = 'left'; }

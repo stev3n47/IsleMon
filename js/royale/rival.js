@@ -45,7 +45,7 @@ function rvRes(V, r) { return r === 2 ? 'You beat ' + V.n : r === 1 ? 'You outla
 function rvSay(B, t, s, T) { B.rvW = { t: t, s: s, at: B.t, T: T }; } // over their head
 function rvBox(B, s, T, d) { B.rvB = { s: s, at: B.t, T: T, d: d }; } // on a card, while you are still on the airship
 function rvWords(B, lab) { const W = B.rvW; if (!W || W.t.sky) return; const T = B.t - W.at, t = W.t; if (T > W.T) { B.rvW = null; return; } if ((t.room || null) !== ((!B.self.alive && B.spec ? B.spec : B.self).room || null)) return;
-  lab(t.x, t.y, t.x, t.y - 58); gyBub(t.x, t.y - 58, W.s, RMQ.matches ? W.s : W.s.slice(0, Math.ceil(T * 0.9)), clamp(T / 8, 0, 1) * clamp((W.T - T) / 10, 0, 1)); }
+  lab(t.x, t.y, t.x, t.y - 58); gyBub(t.x, t.y - 58, W.s, RMQ.matches ? W.s : W.s.slice(0, Math.ceil(T * 0.9)), clamp(T / 8, 0, 1) * clamp((W.T - T) / 10, 0, 1), undefined, false, t); }
 function rvCard(B, y1) { // in the air: their face, what they say, and the partner they took. y1: its lower edge
   const C = B.rvB, V = st.br.rv, r = B.rv; if (!C || !V || !r) return; const T = B.t - C.at; if (T > C.T || !B.self.sky) { B.rvB = null; return; } const nar = vw < 560, W = Math.min(nar ? 340 : 460, vw - 24), H = 74, X = Math.round((vw - W) / 2), e = RMQ.matches ? 1 : clamp(T / 14, 0, 1), k = clamp((C.T - T) / 14, 0, 1), Y = Math.round(y1 - H + (1 - e) * (1 - e) * 40), tone = TRAINER[r.dex].tone || '#ffd23f';
   ctx.globalAlpha = Math.min(e, k); hudRound(ctx, X - 2, Y - 2, W + 4, H + 4, 14); ctx.fillStyle = '#0a0e1c'; ctx.fill(); hudRound(ctx, X, Y, W, H, 12); ctx.fillStyle = '#fbf7ea'; ctx.fill(); hudRound(ctx, X + 4, Y + 4, W - 8, H - 8, 9); ctx.strokeStyle = tone; ctx.lineWidth = 2; ctx.stroke(); drawPortraitCircle(ctx, r.dex, X + 38, Y + H / 2, 24);
