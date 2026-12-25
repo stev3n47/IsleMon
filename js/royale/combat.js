@@ -12,7 +12,8 @@ const BR_REST_T = 300, BR_REST_F = [0.01, 0.04], BR_ROUND_T = 2700; // a Pokemon
 function brRoundIn(t) { let b = 1e9; for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; if (p.hp <= 0 && !p.evo) b = Math.min(b, BR_ROUND_T - (p.ko || 0)); } return b < 1e9 ? Math.max(1, Math.ceil(b / 60)) : 0; } // seconds until the first fainted one in your party comes round (0: none will)
 const BR_WADE_SP = 0.72; // a trainer on foot in shallow water walks at 72% (deep water still needs a Pokemon to carry you)
 // Pokemon that fly or float stay above the water and are not slowed; Water types swim it at full speed; the rest wade at 75%
-const BR_HOVER = new Set([41, 42, 81, 82, 92, 93, 109, 110, 144, 145, 146, 150, 151, 200, 233, 329, 330, 355, 374, 375, 376, 429, 462, 474, 477, 608, 609, 635, 637, 679, 680, 681, 708, 738, 885, 886, 887]);
+const BR_HOVER = new Set([41, 42, 81, 82, 92, 93, 109, 110, 144, 145, 146, 150, 151, 200, 233, 329, 330, 355, 374, 375, 376, 429, 462, 474, 477, 608, 609, 635, 637, 679, 680, 681, 708, 738, 885, 886, 887,
+  187, 188, 189, 201, 292, 337, 338, 351, 353, 354, 358, 433, 436, 437, 476, 479, 517, 518, 562, 563, 577, 578, 579, 599, 600, 601, 605, 615, 669, 670, 671, 703, 707, 764, 774, 781, 826, 854, 855, 969, 970, 1012, 1013, 380, 381, 481, 484, 488, 785, 786, 787, 788, 792, 800, 890, 1004]); // (the second line: since 2.40.0, the regions' own)
 function brHovers(P) { return (P.m.base || P.m).ty.indexOf(2) >= 0 || BR_HOVER.has(P.dex); }
 function brSwims(P) { return P.m.ty.indexOf(10) >= 0 || brHovers(P); }
 const BR_LV0 = 5, BR_LVMAX = 50, BR_ROLL_T = 11, BR_ROLL_SP = 5.6, BR_ROLL_CD = 90, BR_EXPOSE = 1, BR_PC_T = 120, BR_PC_CD = 2400, BR_SEEK = 520;

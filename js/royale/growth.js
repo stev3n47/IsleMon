@@ -13,7 +13,7 @@ function brEvoNext(dex) { const E = BR_EVO[dex]; if (!E) return null; // [what i
   for (let i = 0; i < E.length; i++) { const e = E[i][1], L = typeof e === 'number' ? e : dex === 133 ? 0 : E[i][2] || BR_EVO_FB[e] || 0; if (L && BYDEX[E[i][0]]) return [E[i][0], Math.max(BR_LV0 + 2, Math.round(L * BR_PACE))]; }
   return null; }
 (function () { // a species learns each move at the earliest level any stage of its line does (Blastoise's Hydro Pump at Squirtle's 47, not 68), at the Royale's pace
-  const pre = {}, src = {}; for (const f in BR_EVO) BR_EVO[f].forEach(function (e) { pre[e[0]] = +f; }); for (const d in BR_LEARN) src[d] = BR_LEARN[d];
+  const pre = {}, src = {}; for (const f in BR_EVO) BR_EVO[f].forEach(function (e) { if (!LG_OLDER.has(e[0])) pre[e[0]] = +f; }); for (const d in BR_LEARN) src[d] = BR_LEARN[d];
   for (const d in src) { const at = {}, ord = []; for (let x = +d, k = 0; x && k < 3; x = pre[x], k++) { const L = src[x]; if (L) for (let i = 0; i < L.length; i += 2) { const id = L[i + 1]; if (!(id in at)) { at[id] = L[i]; ord.push(id); } else if (L[i] < at[id]) at[id] = L[i]; } }
     const r = []; ord.map(function (id, i) { return [brPaceLv(at[id]), i, id]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (e) { r.push(e[0], e[2]); }); BR_LEARN[d] = r; }
 })();
@@ -23,7 +23,7 @@ function brNext(P) { // what a Pokemon's next levels bring: mv [move, level] and
   if (to) { const N = BR_LEARN[to] || []; for (let i = 0; i < N.length; i += 2) if (N[i] <= at && !had[N[i + 1]] && P.mv.indexOf(N[i + 1]) < 0) nw.push(N[i + 1]); }
   return { mv: mv, evo: to ? [to, E ? 0 : at, nw] : null }; }
 function brGrows(dex) { // how a line grows over a match: its first form, what that starts with, and [level, move or -1, what it becomes] in order (since 1.116.0)
-  const pre = {}; for (const f in BR_EVO) BR_EVO[f].forEach(function (e) { pre[e[0]] = +f; });
+  const pre = {}; for (const f in BR_EVO) BR_EVO[f].forEach(function (e) { if (!LG_OLDER.has(e[0])) pre[e[0]] = +f; });
   let d = dex; while (pre[d] && brEvoNext(pre[d])) d = pre[d]; // (Vaporeon starts its own line: which stone Eevee gets is up to you)
   const first = d, mv0 = brMovesAt(BYDEX[d], BR_LV0), have = {}, ev = []; let lv = BR_LV0; mv0.forEach(function (id) { have[id] = 1; });
   { const L = BR_LEARN[d] || []; for (let i = 0; i < L.length; i += 2) if (L[i] <= BR_LV0) have[L[i + 1]] = 1; }
