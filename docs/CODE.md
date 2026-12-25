@@ -45,6 +45,7 @@ The second line of every file says what it is for. The game:
 | `rules.js` | The match's own numbers: the island's size, how many play, the storm's phases, supply drops |
 | `trainers.js` | The trainers, their faces, and the walking sprites of their Pokémon |
 | `island.js` | A new island for every match: coast, towns, routes, woods and landmarks from one number |
+| `bridges.js` | The bridges (`hs`): the line each one follows across the water, and how its deck, rails and shadow are painted along it |
 | `maps.js` | The maps: what one consists of, how a region's coast, wild country and roads are made from it, and who lives there |
 | `map_kanto.js` … `map_paldea.js` | One region each: its coast, towns, landmarks, caves, wild country and roads |
 | `where.js` | Which map a match is played on: the rule, surprises, today's, the small pictures and the cards to choose from |
@@ -117,6 +118,8 @@ The second line of every file says what it is for. The game:
 | `pokemon.js`, `bag.js`, `map.js` | The three tabs of the screen behind Tab: your Pokémon, the bag, the map with its waypoints |
 | `stacked.js` | Sprite stacking: trees, houses and the airship built from layers, so the view can turn |
 | `regionkit.js` | The regions' own models: pines, palms, cactus, crystals, mushrooms, and the four landmarks |
+| `landmarks.js` | Landmarks and the great halls of the regions (`HS_LM`): one model each and what moves on it, by the look (`sty`) a town or a hall names in its map file |
+| `townkit.js` | How a region's towns are built: ten ways to build a house, with the lamps and small things that go with each (`HS_KIT`, named by `th.k`) |
 | `cavekit.js` | The caves' rock, floors and pools, painted piece by piece, what stands in them, and their mouths outside |
 | `roomkit.js` | Floors, walls and windows of every kind of room, and the furniture's models: whole, battered and in pieces |
 | `render.js` | One picture of the match (`brRender`) |
@@ -169,7 +172,7 @@ node tests/run.js
 |---|---|---|
 | `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the training island (`learn`), the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket, the legendary that runs, the medals and the Champion; every region by three numbers, its Leaders and villains checked and beaten, and a whole match in each (`maps1` to `maps9`, written in `maps.js`; `who1` to `who9` only the Leaders and villains), and the rule that names one (`maps0`); and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages, knock-outs, money paid while a line is down, and people who watch | node |
-| `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection, and the training island from the start screen to the last card (`learn`). `--shots <folder>` keeps pictures | Playwright |
+| `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection, the training island from the start screen to the last card (`learn`), and a region's landmarks, halls and town kits (`town`). `--shots <folder>` keeps pictures | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |
 | `run.js code` | Every script can be read, the big effects that play are fetched, names used where they may not be, and the usual slips (the layer check) | ESLint 9 for the last two |
 
