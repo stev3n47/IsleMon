@@ -187,7 +187,7 @@ function brRender(B) {
     const tr = TRAINER[t.dex] || {}, label = e.self ? (t.sneak && t.alive ? 'YOU · SNEAKING' : 'YOU') : cbName(B, t) + (t.nick || tr.name || 'Rival'), exposed = !(t.poke && t.poke.hp > 0);
     if (turned) up(t.x, t.y); else ctx.setTransform(zd, 0, 0, zd, ox, oy); if (lk !== 1) ctx.scale(lk, lk);
     const lw = pxWide(ctx, label, 9), npW = lw + 26, npH = 14, nx = t.x - npW / 2, rH = t.ride && t.rdH !== undefined ? t.rdH : 0, ny = t.y - 52 - rH; // (rH: as high as it sits on a ride just now)
-    lab(t.x, t.y, t.x, ny + npH + 2); const off = e.self ? null : syKeep(B, nx, ny, npW, 22, t, 1, syMust(B, t) ? 260 : 64); // (the plate shrinks toward the health bar under it)
+    lab(t.x, t.y, t.x, ny + npH + 2); const off = e.self ? syMine(B, nx, ny, npW, 22) : syKeep(B, nx, ny, npW, 22, t, 1, syMust(B, t) ? 260 : 64); // (the plate shrinks toward the health bar under it)
     hudRound(ctx, nx, ny, npW, npH, 4); ctx.fillStyle = 'rgba(14,20,40,.85)'; ctx.fill();
     hudRound(ctx, nx, ny, npW, 2, 4); ctx.fillStyle = !e.self && brOwn(t, B.self) ? BR_MATE : tr.tone || '#ffd23f'; ctx.fill();
     drawPortraitCircle(ctx, t.dex, nx + 7, ny + 7, 5);
@@ -226,7 +226,7 @@ function brRender(B) {
   const nud = brHealNudge(B); if (!!(nud && touch) !== brNudgeCls) { brNudgeCls = !!(nud && touch); $('basic').classList.toggle('nudge', brNudgeCls); } // (since 1.49.0) low on HP with a heal in the bag
   // Player card: you, then your Pokemon with its level, health and experience, and your party under it
   if (me.alive && B.ph !== 'pick') {
-    const tr = TRAINER[me.dex] || {}, hpf = me.hp / me.mhp, X = 16, Y = cardY, hc = brHudC(B), W = Math.round(300 - 64 * hc), H = Math.round(120 - 70 * hc); // (hc, since 2.8.0: on a touch screen the card is small while you are under way: see brHudC)
+    const tr = TRAINER[me.dex] || {}, hpf = me.hp / me.mhp, X = 16, Y = cardY, hc = brHudC(B), W = Math.round(300 - (narrow && touch ? clamp(384 - (mmX - 4) / hs, 64, 104) : 64) * hc), H = Math.round(120 - 70 * hc); // (hc, since 2.8.0: on a touch screen the card is small while you are under way: see brHudC. On a phone under 380 wide a little smaller still, or the button beside it lies under the small map)
     hudRound(ctx, X, Y, W, H, 12); ctx.fillStyle = 'rgba(14,20,40,.84)'; ctx.fill();
     hudRound(ctx, X, Y, W, 5, 12); ctx.fillStyle = tr.tone || '#ffd23f'; ctx.fill();
     if (hc > 0) { ctx.save(); hudRound(ctx, X, Y, W, H, 12); ctx.clip(); ctx.globalAlpha = Math.abs(hc * 2 - 1); }
