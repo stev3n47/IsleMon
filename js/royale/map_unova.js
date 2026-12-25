@@ -47,6 +47,7 @@ mpAdd({ id: 'unova', gen: 5, n: 'Unova', say: 'A city on its bridges, a desert b
       { n: 'N', d: 1.25, tone: '#a4e0a0', team: [519, 532, 570], hi: ['I can hear your Pokémon. What do they wish for? Let’s ask.'], out: ['They fight because they like you. I must think about that…'] },
       { n: 'Ghetsis', d: 1, tone: '#d8bc68', team: [562, 624, 633], hi: ['Kneel! Soon nobody but me will have any Pokémon!'], out: ['Beaten by a child? There was no hole in my plan!'] },
       { n: 'Colress', d: 1.25, tone: '#80c4f8', team: [81, 605, 599], hi: ['What makes a Pokémon strong? You’re my next test!'], out: ['Splendid data! It’s trust, then. I must write that down.'] }] },
+  start: [[495], [498], [501], [506, 529, 559, 610, 624, 532, 577, 570]],
   raids: [643, 644, 646],
   roam: [641, 642, 645],
   roads: [['Nacrene City', 'Pinwheel Forest'], ['Pinwheel Forest', 'Castelia City'], ['Castelia City', 'Relic Castle'], ['Relic Castle', 'Nimbasa City'], ['Nimbasa City', 'Driftveil City'], ['Driftveil City', 'Chargestone Cave'], ['Icirrus City', 'Opelucid City'], ['Nimbasa City', 'Black City'], ['Village Bridge', 'Undella Town'], ['Nacrene City', 'Black City'], ['Opelucid City', 'Village Bridge'], ['Nimbasa City', 'Opelucid City']] });

@@ -49,6 +49,7 @@ mpAdd({ id: 'paldea', gen: 9, n: 'Paldea', say: 'Round as a coin, with the Great
       { n: 'Giacomo', d: 0.95, tone: '#b088f0', team: [624, 198, 965], hi: ['You’re not on the guest list. I’ll play you out!'], out: ['Lights on, music off. Party’s over, everyone…'] },
       { n: 'Atticus', d: 1.12, tone: '#e070b0', team: [88, 434, 965], hi: ['Hold, stranger! Thou hast found the ninja’s den.'], out: ['Alas, I am undone! Squad, into the mist!'] },
       { n: 'Ortega', d: 0.75, tone: '#f4a8dc', team: [926, 183, 965], hi: ['Do you know who my father is? No? Then look at ME!'], out: ['That’s not fair! I had everything just the way I like it!'] }] },
+  start: [[906], [909], [912], [938, 932, 967, 915, 940, 957]],
   raids: [1007, 1005, 1024],
   roam: [1017, 1009],
   roads: [['Mesagoza', 'Zero Gate'], ['Mesagoza', 'Artazon'], ['Mesagoza', 'Cortondo'], ['Medali', 'Dalizapa Passage'], ['Dalizapa Passage', 'Glaseado Trail'], ['Glaseado Trail', 'Montenevera'], ['Medali', 'Cascarrafa'], ['Star Barrage', 'Zapapico'], ['Cortondo', 'Alfornada']] });

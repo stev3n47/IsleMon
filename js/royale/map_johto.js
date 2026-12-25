@@ -45,6 +45,7 @@ mpAdd({ id: 'johto', gen: 2, n: 'Johto', say: 'Old towns under tall trees, a red
     { n: 'Proton', d: 1.05, tone: '#68c8b4', team: [19, 41, 109], hi: ['They say nobody here is scarier than me. They are right.'], out: ['Enjoy it while it lasts. I never forget a face.'] },
     { n: 'Archer', d: 1.05, tone: '#78c8d8', team: [41, 109, 228], hi: ['Giovanni will come back to us. You won’t be in his way.'], out: ['All that work… undone by one trainer. Team Rocket, fall back!'] },
     { n: 'Ariana', d: 1.12, tone: '#e05050', team: [23, 43, 198], hi: ['What a brave little face. It will look better in tears.'], out: ['Keep the poor thing, then. We take what we want anyway!'] }] },
+  start: [[152], [155], [158], [179, 231, 214, 177, 175, 215, 216, 209]],
   raids: [249, 250],
   roam: [243, 244, 245],
   roads: [['Olivine City', 'Whirl Islands'], ['Whirl Islands', 'Cianwood City'], ['Mahogany Town', 'Ice Path'], ['Ice Path', 'Blackthorn City'], ['Ecruteak City', 'Olivine City'], ['Goldenrod City', 'National Park'], ['National Park', 'Ecruteak City'], ['Azalea Town', 'Ilex Forest'], ['Ilex Forest', 'Goldenrod City'], ['Violet City', 'Union Cave'], ['Union Cave', 'Azalea Town']] });

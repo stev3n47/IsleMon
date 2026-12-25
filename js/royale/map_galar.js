@@ -44,6 +44,7 @@ mpAdd({ id: 'galar', gen: 8, n: 'Galar', say: 'Long and tall: meadows in the sou
       { n: 'Yell Grunt', d: 0.85, tone: '#f470b0', hi: ['TOOOT! No ticket, no entry!', 'Shhh! It’s only a loan, for Marnie’s big show!', 'Go, Marnie! Oh. You’re not Marnie.'], out: ['My horn! You bent my horn!', 'Good match! Want a scarf?'] },
       { n: 'Yell Grunt', d: 0.85, tone: '#f470b0', hi: ['Hold my towel! No, the other end!', 'You can’t come in! We’re practisin’ our song!', 'Are you a fan too? No? Then shoo!'], out: ['I’ve no voice left anyway…', 'Please don’t tell Marnie!'] },
       { n: 'Piers', d: 0.65, tone: '#d8d8f0', team: [559, 686, 862], hi: ['Sorry ’bout this lot. They mean well. Let’s make it loud!'], out: ['That was the last song. Give it back, you lot, and go home.'] }] },
+  start: [[810], [813], [816], [821, 878, 877, 871, 852, 843]],
   raids: [888, 889, 890],
   roam: [896, 897],
   roads: [['Postwick', 'Slumbering Weald'], ['Turffield', 'Max Lair'], ['Hulbury', 'Warm-Up Tunnel'], ['Motostoke', 'Hammerlocke'], ['Stow-on-Side', 'Glimwood Tangle'], ['Glimwood Tangle', 'Ballonlea'], ['Circhester', 'Battle Tower'], ['Battle Tower', 'Wyndon'], ['Postwick', 'Max Lair', 'bar']] });

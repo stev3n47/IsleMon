@@ -19,6 +19,7 @@ mpAdd({ id: 'kanto', gen: 1, n: 'Kanto', say: 'Two long shores, a bay between th
   lands: [{ k: 1, n: 'Seafoam Islands', x: 41, y: 92, r: 8 }, { k: 3, n: 'Cinnabar Volcano', x: 20, y: 89, r: 10, at: [20, 86] }, { k: 4, n: 'Safari Zone', x: 68, y: 79, r: 9 }, { want: 9, n: 'Celadon Gardens', x: 41, y: 42, r: 8 }],
   wild: { own: 0.8, add: {
     snow: [[86, 5], [90, 4], [124, 2], [41, 3], [131, 0.8], [54, 2], [120, 2]], volcano: [[88, 2], [126, 1], [111, 1.5]], swamp: [[29, 3], [32, 3], [102, 4], [111, 3], [84, 3], [46, 3], [118, 2], [128, 1.6], [123, 1.2], [127, 1.2], [115, 1], [113, 0.8], [147, 0.5]], flowers: [[69, 3], [52, 2], [114, 1.5], [102, 2], [133, 1], [25, 1.5]], tree: [[56, 3], [16, 3], [63, 1]] } },
+  start: [[1], [4], [7], [66, 56, 74, 27, 104, 81]],
   raids: [144, 145, 146, MGA + 150],
   roam: [243, 244, 245],
   roads: [['Celadon City', 'Fuchsia City'], ['Pallet Town', 'Cinnabar Island'], ['Cinnabar Island', 'Seafoam Islands'], ['Seafoam Islands', 'Fuchsia City'], ['Lavender Town', 'Silence Bridge'], ['Silence Bridge', 'Safari Zone'], ['Pewter City', 'Mt. Moon'], ['Mt. Moon', 'Cerulean City']] });
