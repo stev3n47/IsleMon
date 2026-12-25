@@ -288,13 +288,15 @@ const STK = (function () {
   function frame(at, to) { spent = 0; tgt = at === to ? -1 : ((Math.round(to / 0.7853982) % 8) + 8) % 8 * 3; bud = tgt < 0 ? 5 : 9; } // each drawn frame may spend about 5 ms building pictures (9 while the camera turns, the pictures for where it is turning to first)
   function build(S, a, R, old) {
     const cs = Math.cos(a), sn = Math.sin(a), hw = S.W * R / 2, hd = S.D * R / 2, rx = Math.abs(cs) * hw + Math.abs(sn) * hd, ry = Math.abs(sn) * hw + Math.abs(cs) * hd;
-    const W = Math.ceil(rx * 2) + 4, H = Math.ceil(ry * 2 + S.H * R) + 4, ax = W / 2, ay = H - Math.ceil(ry) - 2;
+    let W = Math.ceil(rx * 2) + 4, H = Math.ceil(ry * 2 + S.H * R) + 4, ax = W / 2, ay = H - Math.ceil(ry) - 2, l = W, r = 0, t = H, u = 0;
+    for (let z = 0; z < S.H; z++) { const sl = S.slices[z]; if (!sl) continue; for (let k = 0; k < 4; k++) { const x = -hw + (sl._x + (k & 1) * sl.width) * R, y = -hd + (sl._y + (k >> 1) * sl.height) * R, X = ax + cs * x - sn * y, Y = ay - z * R + sn * x + cs * y; if (X < l) l = X; if (X > r) r = X; if (Y - R < t) t = Y - R; if (Y > u) u = Y; } }
+    l = Math.max(0, Math.floor(l) - 2); t = Math.max(0, Math.floor(t) - 2); W = Math.max(1, Math.min(W, Math.ceil(r) + 2) - l); H = Math.max(1, Math.min(H, Math.ceil(u) + 2) - t); ax -= l; ay -= t; // (since 2.38.0 no bigger than what is in it, by whole pixels: a tree's picture was a third empty air, and all of it was laid down each frame)
     if (!scr) scr = document.createElement('canvas'); scr.width = W; scr.height = H; const g = scr.getContext('2d'); g.imageSmoothingEnabled = false; // (a resize also clears it)
     for (let z = 0; z < S.H; z++) { const sl = S.slices[z]; if (!sl) continue; for (let k = 0; k < R; k++) { g.setTransform(cs, sn, -sn, cs, ax, ay - z * R - k); g.drawImage(sl, -hw + sl._x * R, -hd + sl._y * R, sl.width * R, sl.height * R); } } // each layer turned, one voxel higher up the screen than the last
     g.setTransform(1, 0, 0, 1, 0, 0);
     const o = old ? old.c : document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d'); // a dark one-pixel outline, so it stands off the ground
     og.drawImage(scr, -1, 0); og.drawImage(scr, 1, 0); og.drawImage(scr, 0, -1); og.drawImage(scr, 0, 1); og.globalCompositeOperation = 'source-in'; og.fillStyle = 'rgba(24,26,30,.62)'; og.fillRect(0, 0, W, H); og.globalCompositeOperation = 'source-over'; og.drawImage(scr, 0, 0);
-    const f = V / R; return { c: o, ax: ax * f, ay: ay * f, w: W * f, h: H * f, px: W * H };
+    const f = V / R; return { c: o, ax: ax * f, ay: ay * f, w: W * f, h: H * f, bw: (Math.ceil(rx * 2) + 4) * f, px: W * H }; // (bw: how wide it stands, for who is behind it)
   }
   // a model's picture for the camera's turn: kept for 24 turns (15 degrees apart); the 8 the camera rests at are sharp (2 pixels a voxel) and always exact,
   // the ones between, seen only while it turns, are half as fine and can stand in for each other
