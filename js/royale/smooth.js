@@ -33,14 +33,15 @@ function pfAhead(M, i0, i1, j0, j1, all) { // the chunk outside the view (i0 to 
 // ----- the levels of looks -----
 // 0: everything. 1: the canvas a step softer, and a fast screen drawn 60 times a second, not 120. 2: also without the small looks (FEEL.lite: the flakes' shade, footprints' puffs, haze, fog).
 // 3: also no cloud shadows, and trees that stand still; softer again where a screen has room for it. 4: also only 30 pictures a second (the match itself always runs 60 steps, and is the same at every level).
-// LOOKS in Settings and on the pause card: AUTO goes down and up by how long the pictures take (pfJudge), FULL stays at 0, LIGHT is never above 2.
+// LOOKS in Settings and on the pause card: AUTO goes down and up by how long the pictures take (pfJudge), FULL stays at 0, LIGHT never shows more than 2 does.
 // A softer canvas still has whole dots: a texel of the ground covers n dots at full sharpness, and fewer at a softer step, never under three fifths of them. How far you see (brZoom, which bots go by) is always that of the full one.
 svIn({ pf: 'auto', pfl: 0, pfr: false }, function (s) { if (s.pf === 'full' || s.pf === 'light') st.pf = s.pf; if (s.pfl > 0 && s.pfl < 5) st.pfl = Math.floor(s.pfl); svOn(s, ['pfr']); }); // (pfl: the level the last visit ended on, so a slow phone needn't find it again; pfr: the read-out)
-const PF_TOP = 4, PF_WIN = 1500, PF_SLOW = 22, PF_OK = 18.5, PF_ROOM = 12, PF_WAIT = 12000, PF_MAXW = 300000; // a look at the times every PF_WIN ms; slower than PF_SLOW ms a picture is too slow, under PF_OK is fine; PF_ROOM: at most this much work of our own a picture before it dares more; PF_WAIT: how long it has to be fine first
-const PF_NAME = ['all of it', 'a softer picture', 'fewer small looks', 'and calmer', '30 pictures a second'], PF_MODE = ['auto', 'full', 'light'], PF_MODEN = { auto: 'LOOKS: AUTO', full: 'LOOKS: FULL', light: 'LOOKS: LIGHT' };
+const PF_TOP = 4, PF_WIN = 1500, PF_SLOW = 20, PF_OK = 18.5, PF_ROOM = 12, PF_WAIT = 12000, PF_MAXW = 300000; // a look at the times every PF_WIN ms; slower than PF_SLOW ms a picture is too slow, under PF_OK is fine; PF_ROOM: at most this much work of our own a picture before it dares more; PF_WAIT: how long it has to be fine first
+const PF_NAME = ['all of it', 'a softer picture', 'fewer small looks', 'calmer', '30 pictures a second'], PF_MODE = ['auto', 'full', 'light'], PF_MODEN = { auto: 'LOOKS: AUTO', full: 'LOOKS: FULL', light: 'LOOKS: LIGHT' };
 function pfNew(lv) { return { lv: lv, d: new Float64Array(400), n: 0, sum: 0, sw: 0, dw: 0, dn: 0, bad: 0, good: 0, wait: PF_WAIT, up: -1e9, clk: 0, rest: 2000, m0: 0, held: false, downs: 0, ups: 0 }; }
-let PF = pfNew(st.pfl), pfOn = false; // (pfOn: the read-out shows)
+function pfFrom() { return st.pf === 'full' ? 0 : Math.max(pfLo(), st.pfl); } // the level to begin with
 function pfLo() { return st.pf === 'light' ? 2 : 0; }
+let PF = pfNew(pfFrom()), pfOn = false; // (pfOn: the read-out shows)
 function pfHas(l) { return l !== 1 || pfDpr() > 1 || (snapM > 0 && snapM < 10); } // does level l save anything here? (the first does nothing for a screen of 60 pictures a second and one dot a point)
 function pfJudge(P, d, s, w) { // one more turn of the frame loop: d ms since the last, s ms of it in the match's steps, w ms in the drawing (below 0: none was drawn). Returns the level it should be; only P is changed, so that a test can feed it any times it likes
   if (d > 250) return P.lv; P.clk += d; if (P.rest > 0) { P.rest -= d; return P.lv; } // (the page was away; or a change is still settling)
@@ -57,7 +58,7 @@ function pfRes(l, zk) { // and at level l, zk being how close the camera is
 let pfCl = 1, pfZk = 1, pfTap = -1e9, pfAt = -1e9, pfT0 = 0, pfT1 = 0, pfGone = false; // pfCl: how much of level 3's calm is still to come (1: clouds drift and trees sway, 0: neither; it takes a second or two); pfTap: when you last touched anything; pfAt: when the last picture was drawn; pfT0, pfT1: when this turn's steps and its drawing began; pfGone: this turn doesn't count
 function pfFit() { const B = BR; if (!B) return; if (!B.ukGo && B.zk === pfZk) { const c = pfRes(PF.lv, B.zk >= 0.995 ? B.zk : 1); if (Math.abs(c - rsCap) > 1e-6) { rsCap = c; if (Math.abs(Math.min(c, window.devicePixelRatio || 1) - dpr) > 1e-6) rsDue = true; } } pfZk = B.zk; } // the canvas as sharp as the level says, once the camera stands (in a room it is another distance, and so another share)
 function pfSet(l) { PF.lv = l; FEEL.lite = l > 1; pfFit(); }
-function pfMode(v) { st.pf = PF_MODEN[v] ? v : 'auto'; PF = pfNew(v === 'full' ? 0 : v === 'light' ? Math.max(2, st.pfl) : st.pfl); pfSet(PF.lv); save(); brHudPills(); }
+function pfMode(v) { st.pf = PF_MODEN[v] ? v : 'auto'; PF = pfNew(pfFrom()); pfSet(PF.lv); save(); brHudPills(); }
 function pfOpen(now) { // from the frame loop, first thing
   pfT0 = performance.now(); pfFit(); const c = PF.lv > 2 ? 0 : 1; if (pfCl !== c) pfCl = Math.abs(c - pfCl) < 0.02 ? c : pfCl + (c - pfCl) * 0.04; }
 function pfDue(B, now, idle) { // is a picture due? The match goes on either way
