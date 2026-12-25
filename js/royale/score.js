@@ -5,17 +5,18 @@
 // look about, picks up as soon as you and another trainer (or the raid) hurt each other, and turns grand for the last circle. It only knows what you know:
 // nobody near you, seen or not, changes it before the first blow, so it never gives a hidden rival away.
 const BGM = { B: null, sc: '', at: 0, want: '', n: 0, q: 0, f: null, nz: null, ca: 0, wv: 0, sv: 0 }; // sc: the scene, at: since when; want: the track asked for; n: how many fights; q: until when the calm one rests; f: the filter everything goes through
-const BGM_HOLD = 780, BGM_MIN = 240, BGM_RANK = { calm: 0, drop: 1, fight: 2, raid: 3, last: 4, gym: 5 }; // a fight's music goes on 13 s after its last blow, and no scene gives way to a quieter one within 4 s
+const BGM_HOLD = 780, BGM_MIN = 240, BGM_RANK = { calm: 0, drop: 1, fight: 2, raid: 3, last: 4, gym: 5, champ: 6 }; // a fight's music goes on 13 s after its last blow, and no scene gives way to a quieter one within 4 s
 const BGM_REST = 2100; // the calm track plays through once and then leaves 35 s to the island itself
 function bgmScene(B) { // what is going on, for whoever you are looking at
   const s = !B.self.alive && B.spec && B.spec.alive ? B.spec : B.self, G = s.room && s.room.gy, R = B.raid; if (s.sky) return 'drop';
+  if (s === B.self && cmHot(B)) return 'champ'; // (since 2.32.0) a Champion
   if (s === B.self && rkHot(B)) return 'gym'; // (since 2.29.0) Team Rocket
   if (G && s === B.self && s.alive && (G.st === 'talk' || G.st === 'send' || G.st === 'fight')) return 'gym';
   if (B.zone.state !== 'off' && B.zone.phase >= B.zone.maxPhase) return 'last'; let n = 0; for (let i = 0; i < B.tr.length; i++) if (B.tr[i].alive) n++; if (n <= (B.rule.team ? 4 : 3) && B.tr.length > 6) return 'last';
   if (R && R.alive && !s.room && R.foe && Math.hypot(R.x - s.x, R.y - s.y) < 620) return 'raid'; if (s === B.self && roHot(B)) return 'raid'; // (since 2.30.0) after the legendary that runs
   return s.pvpT !== undefined && B.t - s.pvpT < BGM_HOLD ? 'fight' : 'calm'; }
 function bgmTrack(B, sc) { const hard = ldHard(brRuleV(B.rule, 'diff')), n = BGM.n % 2; // (a hard match has the graver ones)
-  return sc === 'calm' ? 'town' : sc === 'last' ? 'final' : sc === 'gym' ? (hard ? 'final' : 'decisive' + (1 + (B.self.room && B.self.room.gy ? B.self.room.gy.i : 1) % 2)) : sc === 'raid' ? 'decisive' + (2 - n) : (hard ? 'decisive' : 'battle') + (1 + n); }
+  return sc === 'calm' ? 'town' : sc === 'last' || sc === 'champ' ? 'final' : sc === 'gym' ? (hard ? 'final' : 'decisive' + (1 + (B.self.room && B.self.room.gy ? B.self.room.gy.i : 1) % 2)) : sc === 'raid' ? 'decisive' + (2 - n) : (hard ? 'decisive' : 'battle') + (1 + n); }
 function bgmLen(k) { const T = MUS[k]; return (T.ls + T.ll) / 44100 * 60; } // once through, in ticks
 function bgmGo(B, k) { // over to track k ('': silence). It is fetched and unpacked first, while the old one still plays: so there is no hole between them
   if (BGM.want === k) return; BGM.want = k; if (!k || !AC || !st.mus) { music(k); return; }
@@ -27,7 +28,7 @@ function bgmTick(B) { // after wxTick
   if (sc !== BGM.sc && (up || B.t - BGM.at > BGM_MIN)) { if (sc === 'fight' && BGM.sc !== 'raid') BGM.n++; BGM.sc = sc; BGM.at = B.t; BGM.q = 0; bgmGo(B, bgmTrack(B, sc)); return; }
   if (BGM.sc !== 'calm') return; const L = Math.round(bgmLen('town')); if (!BGM.q && B.t - BGM.at > L) { BGM.q = B.t + BGM_REST; bgmGo(B, ''); } else if (BGM.q && B.t >= BGM.q) { BGM.q = 0; BGM.at = B.t; bgmGo(B, 'town'); } }
 // ----- how it sounds from where you are: softer behind walls, dull in the storm, far away when you are nearly out -----
-function bgmCut(B) { const s = B.self, Z = B.zone; if (B.won || !s.alive || BGM.sc === 'gym') return 20000; if (s.hp <= 25) return 1300; if (Z.phase > 0 && !s.sky && (s.x - Z.cx) * (s.x - Z.cx) + (s.y - Z.cy) * (s.y - Z.cy) > Z.r * Z.r && !s.room) return 1700; return s.room ? (s.room.cave ? 1500 : 2600) : 20000; }
+function bgmCut(B) { const s = B.self, Z = B.zone; if (B.won || !s.alive || BGM.sc === 'gym' || BGM.sc === 'champ') return 20000; if (s.hp <= 25) return 1300; if (Z.phase > 0 && !s.sky && (s.x - Z.cx) * (s.x - Z.cx) + (s.y - Z.cy) * (s.y - Z.cy) > Z.r * Z.r && !s.room) return 1700; return s.room ? (s.room.cave ? 1500 : 2600) : 20000; }
 function bgmTone(B) { if (!AC || AC.state !== 'running' || !st.mus) return; try { const t = AC.currentTime, hz = bgmCut(B);
     if (!BGM.f) { const b = musBusOn(), f = BGM.f = AC.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 0.4; f.frequency.value = 20000; b.disconnect(); b.connect(f); f.connect(AC.destination); }
     const F = BGM.f.frequency; F.cancelScheduledValues(t); F.setTargetAtTime(hz, t, 0.22); F.setTargetAtTime(20000, t + 0.9, 0.3); } catch (e) { /* it plays on as it was */ } } // (told anew every tenth of a second, and open again by itself when nobody does: paused, over, back at the start screen)
