@@ -11,10 +11,10 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
     { n: 'Rustboro City', x: 12, y: 36, gym: 1, th: mpTh(1, 4, 'statue', 'fs', ['#8a6a5a', '#a07a62', '#6b7583'], '#e0d4c4', 'wr', { k: 'brick', lm: mpLm('museum', 'DEVON CORP.', 'Devon Corporation', '#7a7f8c', '#ece6da') }) },
     { n: 'Dewford Town', x: 15, y: 92, gym: 1, th: mpTh(0, 1, 'none', 'fb', ['#4a90b8', '#5ab0a8', '#7a9a6a'], '#f2ecd8', 'by', { k: 'palm', rocks: 1 }) },
     { n: 'Slateport City', x: 43, y: 65, th: mpTh(2, 1, 'fountain', 'fb', ['#5ab0c8', '#e08a5a', '#4a8ac0', '#f0b050'], '#f8f0dc', 'rby', { k: 'shore', water: 'harbor', lm: mpLm('museum', 'OCEANIC', 'Oceanic Museum', '#4a90b0', '#f0f4f4') }) },
-    { n: 'Lavaridge Town', x: 27, y: 24, gym: 1, th: mpTh(0, 6, 'tablet', 'fs', ['#a04a34', '#8a3a30', '#c86a3a'], '#eedccc', 'rn', { k: 'tile', rocks: 1, lm: mpLm('baths', 'STEAM BATHS', 'Steam Baths', '#8a4438', '#eedccc') }) },
-    { n: 'Fortree City', x: 55, y: 14, gym: 1, th: mpTh(1, 0, 'tree', 'fb', ['#5a9a4a', '#3f8a5a', '#7aa04a'], '#e8dcc0', 'gyw', { k: 'log', road: 'path', lm: mpLm('lodge', 'CANOPY LODGE', 'Canopy Lodge', '#5f8f4a', '#e8dcc0') }) },
+    { n: 'Lavaridge Town', x: 27, y: 24, gym: 1, th: mpTh(0, 6, 'tablet', 'fs', ['#a04a34', '#8a3a30', '#c86a3a'], '#eedccc', 'rn', { k: 'tile', rocks: 1, lm: mpLm('baths', 'HOT SPRINGS', 'Lavaridge Hot Springs', '#8a4438', '#eedccc') }) },
+    { n: 'Fortree City', x: 55, y: 14, gym: 1, th: mpTh(1, 0, 'tree', 'fb', ['#5a9a4a', '#3f8a5a', '#7aa04a'], '#e8dcc0', 'gyw', { k: 'log', road: 'path', lm: mpLm('faTree', 'TREE HOUSES', 'Fortree Tree Houses', '#c39a4e', '#e8dcc0') }) },
     { n: 'Lilycove City', x: 71, y: 23, th: mpTh(2, 5, 'fountain', 'fw', ['#d06a8a', '#5a8ad0', '#6ab0a0', '#e09a5a'], '#f6f2ec', 'prw', { k: 'shore', water: 'harbor', lm: mpLm('dept', 'DEPT. STORE', 'Department Store', '#5a8a9a', '#eef2f2', 4) }) },
-    { n: 'Mossdeep City', x: 88, y: 35, gym: 1, th: mpTh(1, 3, 'statue', 'fw', ['#6a8ab0', '#8a94b8', '#5aa6a0'], '#eef0f2', 'bw', { k: 'palm', lm: mpLm('stars', 'STAR HOUSE', 'Star House', '#4f9c86', '#e9ebf0') }) },
+    { n: 'Mossdeep City', x: 88, y: 35, gym: 1, th: mpTh(1, 3, 'statue', 'fw', ['#6a8ab0', '#8a94b8', '#5aa6a0'], '#eef0f2', 'bw', { k: 'palm', lm: mpLm('faSpace', 'SPACE CENTER', 'Space Center', '#4a86c8', '#f2f4f6') }) },
     { n: 'Sootopolis City', x: 71, y: 53, gym: 1, th: mpTh(1, 5, 'fountain', 'fs', ['#e8ecf0', '#c8d8e4', '#a8c4d8'], '#ffffff', 'wb', { k: 'sun', water: 'canal' }) }],
   spots: [
     { n: 'Meteor Falls', k: 'ruins', x: 13, y: 20, cave: { look: 0, up: 0, hab: 'moon', star: [371, 246, 142], trove: { moon: 1, candy: 2, ultra: 2 } } },
@@ -22,7 +22,7 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
     { n: 'Victory Road', k: 'ruins', x: 90, y: 68, cave: { look: 2, up: 2, hab: 'victory', star: [372, 247, 444, 375], trove: { candy: 3, maxrev: 1, key: 1 } } },
     { n: 'Seafloor Cavern', k: 'ruins', x: 58, y: 88, cave: { look: 3, up: 2, hab: 'cerulean', star: [131, 148, 350], trove: { ultra: 4, full: 1, water: 1 } } },
     { n: 'Pokémon League', k: 'hall', x: 90, y: 76, hall: ['LEAGUE', '#2f8a9a', 'great5'] },
-    { n: 'New Mauville', k: 'hall', x: 51, y: 39, hall: ['POWER', '#c8a02a'] }, { n: 'Weather Institute', k: 'hall', x: 44, y: 12, hall: ['WEATHER', '#4a90b8'] }, { n: 'Petalburg Woods', k: 'camp', x: 15, y: 49 }, { n: 'Safari Zone', k: 'camp', x: 60, y: 24 },
+    { n: 'New Mauville', k: 'hall', x: 51, y: 39, hall: ['POWER', '#c8a02a'] }, { n: 'Weather Institute', k: 'hall', x: 44, y: 12, hall: ['WEATHER', '#4a90b8', 'faWeather'] }, { n: 'Petalburg Woods', k: 'camp', x: 15, y: 49 }, { n: 'Safari Zone', k: 'camp', x: 60, y: 24 },
     { n: 'Shoal Cave', k: 'dock', x: 90, y: 14 }, { n: 'Abandoned Ship', k: 'dock', x: 53, y: 70 }, { n: 'Fallarbor Farm', k: 'camp', x: 27, y: 11 }],
   lands: [{ k: 2, n: 'Route 111 Desert', x: 40, y: 34, r: 7.5 }, { k: 3, n: 'Mt. Chimney', x: 27, y: 35, r: 9.5 }, { k: 4, want: 8, n: 'Route 119 Jungle', x: 48, y: 18, x2: 60, y2: 14, r: 9 }],
   // its Leaders and their badges (since 2.41.0), in the order of the picture (tools/gym/hoenn.py)
