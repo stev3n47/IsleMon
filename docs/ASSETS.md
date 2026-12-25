@@ -37,6 +37,8 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `assets/br_leaders.png` | The eleven Gym Leaders and their badges | Drawn by us, texel by texel, in `tools/gym/leaders.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_johto.png`, `assets/br_hoenn.png` | The eight Gym Leaders of Johto and of Hoenn, and their badges | Drawn by us, texel by texel, in `tools/gym/johto.py` and `tools/gym/hoenn.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_rocket_johto.png`, `assets/br_magma.png`, `assets/br_aqua.png` | Johto's Team Rocket: two grunts, Petrel, Proton, Archer and Ariana; Team Magma: two grunts, Maxie, Tabitha and Courtney; Team Aqua: two grunts, Archie, Shelly and Matt | Drawn by us, texel by texel, in `tools/rocket/johto.py`, `magma.py` and `aqua.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_sinnoh.png` | The eight Gym Leaders of Sinnoh and their badges | Drawn by us, texel by texel, in `tools/gym/sinnoh.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_galactic.png` | Team Galactic: two grunts, Cyrus, Mars, Jupiter and Saturn | Drawn by us, texel by texel, in `tools/rocket/galactic.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_kalos.png`, `assets/br_alola.png` | The Leaders of Kalos and the Captains and Kahunas of Alola, eight each, with their badges and Z-Crystals | Drawn by us, texel by texel, in `tools/gym/kalos.py` and `alola.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_flare.png`, `assets/br_skull.png` | Team Flare: two grunts, Lysandre, Celosia, Bryony and Xerosic. Team Skull: two grunts, Guzma, Plumeria and Gladion | Drawn by us, texel by texel, in `tools/rocket/flare.py` and `skull.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/music/` | Eight tracks (8 MB): `town` on the start screen and while a match is calm; `battle1` and `battle2` in turn for a fight, on Hard `decisive1` and `decisive2`, which also go with the raid and the Gyms; `final` for the last circle; `victory` and `defeat` at its end | [16-Bit Fantasy & Adventure](https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack) by Marllon Silva (xDeviruchi), cut at his loop points and re-encoded | Free to use with credit; no redistribution of the pack as it is |
@@ -76,6 +78,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `tools/build_br_moves.py` | The learnsets and TM tables in `js/royale/items.js` |
 | `tools/build_br_items.py` | `assets/br_items.png` |
 | `tools/gym/leaders.py` | `assets/br_leaders.png` |
+| `tools/gym/sinnoh.py`, `tools/rocket/galactic.py` | `assets/br_sinnoh.png`, `assets/br_galactic.png` |
 | `tools/gym/kalos.py`, `alola.py` | `assets/br_kalos.png`, `assets/br_alola.png` |
 | `tools/gym/oak.py` | `trainers/sprite/30027/`, from Oak in `leaders.py` and the Rich Boy in `trainers/` |
 | `tools/mart/clerks.py` | `assets/br_clerks.png` |

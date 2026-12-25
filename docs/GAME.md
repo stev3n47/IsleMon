@@ -498,6 +498,21 @@ Since 2.41.0 both have eight Leaders of their own, one in every Gym, and since 2
 - **Johto's Team Rocket** wears the R too, but other people lead it: Petrel, Proton, Archer or Ariana. They steal Slowpoke, Dratini, Larvitar, Togepi, Lapras, Heracross, Miltank, Skarmory, Shuckle or Stantler.
 - **Hoenn has two teams,** and the match's number says which one is about. **Team Magma** (Maxie, Tabitha or Courtney) wants more land and comes with fire and ground; **Team Aqua** (Archie, Shelly or Matt) wants more sea and comes with water. Magma steals Beldum, Bagon, Trapinch, Absol, Torkoal, Mawile, Anorith, Ralts, Zangoose or Larvitar, Aqua Feebas, Castform, Lapras, Relicanth, Clamperl, Wailmer, Spheal, Dratini, Corsola or Sableye.
 
+### Sinnoh: who is there
+
+Since 2.41.0 Sinnoh has eight Leaders of its own too (`gyms` in `map_sinnoh.js`), one in every Gym.
+
+| Sinnoh | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Roark | Oreburgh City | Rock | Coal | Rock Tomb |
+| Gardenia | Eterna City | Grass | Forest | Bullet Seed |
+| Maylene | Veilstone City | Fighting | Cobble | Brick Break |
+| Crasher Wake | Pastoria City | Water | Fen | Waterfall |
+| Fantina | Hearthome City | Ghost | Relic | Shadow Ball |
+| Byron | Canalave City | Steel | Mine | Iron Tail |
+| Candice | Snowpoint City | Ice | Icicle | Ice Beam |
+| Volkner | Sunyshore City | Electric | Beacon | Thunderbolt |
+
 ### Kalos and Alola: who is there
 
 Since 2.41.0 both have eight of their own too (`gyms` in `map_kalos.js` and `map_alola.js`), one in every Gym.
@@ -539,6 +554,8 @@ Once a match, in the full and the fifteen-minute one, Team Rocket takes a place 
 - **What it brings.** ₽45 a level for each grunt and ₽130 for the boss, for everyone who did at least a tenth of the damage. The boss drops two Rare Candies, a Max Revive, two Hyper Potions, three Ultra Balls and a TM, kept 15 seconds for whoever did the most. And the Pokémon from the cage goes with them. With party and pen full, the lowest one of the pen goes free to make room.
 - **Rivals** want it too: three at a time at most, good ones with two healthy Pokémon who are near enough. They set out 50 seconds after the news, so you can be there first.
 - **When the storm reaches the place** they are gone, and the stolen Pokémon with them.
+
+**In Sinnoh it is Team Galactic** (since 2.42.0): cold, sure of themselves, and every grunt with the same haircut. The boss is Cyrus, Mars, Jupiter or Saturn. They steal Riolu, Gible, Pachirisu, Spiritomb, Munchlax, Eevee, Togepi, Happiny, Lapras, Piplup, Chimchar or Turtwig.
 
 **In Kalos it is Team Flare** (since 2.42.0): vain, rich and very well dressed. The boss is Lysandre, Celosia and Bryony together, or Xerosic. They steal what is rare or loved there: Goomy, Honedge, Noibat, Hawlucha, Dedenne, Eevee, Riolu, Lapras, Bagon, Tyrunt, Amaura or Froakie.
 
