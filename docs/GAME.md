@@ -139,14 +139,14 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 | Region | Its own kinds | Partners | Raids | On the run |
 |---|---|---|---|---|
 | **Kanto** | 80% | Bulbasaur, Charmander, Squirtle; Machop, Geodude, Magnemite, Jigglypuff, Clefairy, Pinsir, Drowzee, Tauros | Articuno, Zapdos, Moltres, Mega Mewtwo | Raikou, Entei, Suicune |
-| **Johto** | 77% | Chikorita, Cyndaquil, Totodile; Mareep, Phanpy, Heracross, Natu, Togepi, Sneasel, Teddiursa, Snubbull | Lugia, Ho-Oh | Raikou, Entei, Suicune |
-| **Hoenn** | 77% | Treecko, Torchic, Mudkip; Aron, Ralts, Bagon, Beldum, Makuhita, Swablu | Kyogre, Groudon, Mega Rayquaza | Latias, Latios |
+| **Johto** | 76% | Chikorita, Cyndaquil, Totodile; Mareep, Phanpy, Heracross, Natu, Togepi, Sneasel, Teddiursa, Snubbull | Lugia, Ho-Oh | Raikou, Entei, Suicune |
+| **Hoenn** | 76% | Treecko, Torchic, Mudkip; Aron, Ralts, Bagon, Beldum, Makuhita, Swablu | Kyogre, Groudon, Mega Rayquaza | Latias, Latios |
 | **Sinnoh** | 73% | Turtwig, Chimchar, Piplup; Shinx, Starly, Riolu, Gible, Drifloon, Bronzor, Hippopotas | Dialga, Palkia, Giratina | Mesprit, Cresselia |
-| **Unova** | 74% | Snivy, Tepig, Oshawott; Lillipup, Drilbur, Scraggy, Axew, Pawniard, Timburr, Solosis, Zorua | Reshiram, Zekrom, Kyurem | Tornadus, Thundurus, Landorus |
-| **Kalos** | 74% | Chespin, Fennekin, Froakie; Honedge, Goomy, Pancham, Dedenne, Klefki, Swirlix, Espurr | Xerneas, Yveltal, Zygarde | Articuno, Zapdos, Moltres |
-| **Alola** | 70% | Rowlet, Litten, Popplio; Grubbin, Jangmo-o, Mudbray, Cutiefly, Stufful, Togedemaru, Mimikyu | Solgaleo, Lunala, Necrozma | Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini |
-| **Galar** | 78% | Grookey, Scorbunny, Sobble; Rookidee, Cufant, Morpeko, Pincurchin, Clobbopus, Silicobra | Zacian, Zamazenta, Eternatus | Glastrier, Spectrier |
-| **Paldea** | 77% | Sprigatito, Fuecoco, Quaxly; Tadbulb, Nacli, Cyclizar, Lechonk, Wattrel, Tinkatink | Koraidon, Roaring Moon, Terapagos | Ogerpon, Walking Wake |
+| **Unova** | 75% | Snivy, Tepig, Oshawott; Lillipup, Drilbur, Scraggy, Axew, Pawniard, Timburr, Solosis, Zorua | Reshiram, Zekrom, Kyurem | Tornadus, Thundurus, Landorus |
+| **Kalos** | 73% | Chespin, Fennekin, Froakie; Honedge, Goomy, Pancham, Dedenne, Klefki, Swirlix, Espurr | Xerneas, Yveltal, Zygarde | Articuno, Zapdos, Moltres |
+| **Alola** | 71% | Rowlet, Litten, Popplio; Grubbin, Jangmo-o, Mudbray, Cutiefly, Stufful, Togedemaru, Mimikyu | Solgaleo, Lunala, Necrozma | Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini |
+| **Galar** | 79% | Grookey, Scorbunny, Sobble; Rookidee, Cufant, Morpeko, Pincurchin, Clobbopus, Silicobra | Zacian, Zamazenta, Eternatus | Glastrier, Spectrier |
+| **Paldea** | 79% | Sprigatito, Fuecoco, Quaxly; Tadbulb, Nacli, Cyclizar, Lechonk, Wattrel, Tinkatink | Koraidon, Roaring Moon, Terapagos | Ogerpon, Walking Wake |
 
 - **Where it is written.** Each region's file says it in its slots `wild` (which kinds, where and how often), `start`, `raids` and `roam`. The First Island has none of them and is as it always was.
 - **How it was measured.** `node tools/humanbots/homes.js` counts every wild Pokémon of six islands of each region as a match begins, and again once they have grown. A kind counts as the region's own if it or what it grew from is of its generation.
@@ -486,6 +486,7 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 - **They fight like a good trainer's:** they keep their distance, circle and pick their moves. They cannot be caught, and none of them leaves the room.
 - **If you leave** or have nobody left, the Leader calls it off after three seconds, rests for five, and starts afresh with the next one who comes. When the storm reaches the town, the Leader goes home.
 - **How hard each hits** was set so that a stand-in player with three Pokémon at the middle level and no items wins about six times in ten (`tools/humanbots/gyms.js`). A fight takes about a minute.
+- **They evolve** with their level, as the villains' do (since 2.40.0), but never into one that stands in the same team already: Milo's Gossifleur stays a Gossifleur beside his Eldegoss.
 - **The prize:** the Gym's item ball, the Leader's TM, two Rare Candies, a Revive, two Hyper Potions and two Ultra Balls. It is kept 15 seconds for whoever did the most damage. Each Pokémon beaten is worth half as much experience again as a wild one.
 - **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. The start screen shows them region by region, beginning with the map you are about to play on. A match with changed rules gives none.
 - **Rivals** of the better kinds take one on when they pass near with two healthy Pokémon at about its level. In four matches they won four Gyms in the first three minutes.
