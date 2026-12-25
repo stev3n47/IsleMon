@@ -74,7 +74,7 @@ function play(name, log) {
   for (let k = 0; k < O.people; k++) page(k); P[0].g.run('rmHost()'); let two = 0, last = [], gap = {}; const outs = {}, trail = NAMES.map(function () { return ''; }), begun = O.start || 5;
   for (let f = 1; f <= O.secs * 30 && errs.length < 10; f++) {
     now += STEP; const s = f / 30, at = function (x) { return Math.round(x * 30) === f; };
-    if (at(1.5)) code = P[0].g.run('ROOM.code'); for (let k = 1; k < O.people; k++) if (at(1.5 + k * 0.4)) P[k].g.run('rmJoin(' + JSON.stringify(code) + ')'); if (at(4)) P[0].g.run('ROOM.seats.forEach(function (s) { s.zz = { of: s.name, a: [1, "x"] }; s.zf = function () { }; s.zo = { s: s }; })'); /* (what another file might keep on a seat: it goes along, but for what is no plain data) */ if (!O.start && at(5)) P[0].g.run('rmStart()');
+    if (at(1.5)) code = P[0].g.run('ROOM.code'); for (let k = 1; k < O.people; k++) if (at(1.5 + k * 0.4)) P[k].g.run('rmJoin(' + JSON.stringify(code) + ')'); if (at(4)) P[0].g.run('ROOM.seats.forEach(function (s) { s.zz = { of: s.name, a: [1, "x"] }; s.zf = function () { }; s.zo = { s: s }; }); rmTell();'); /* (what another file might keep on a seat, and says so with rmTell as for a new name: it goes along, but for what is no plain data) */ if (!O.start && at(5)) P[0].g.run('rmStart()');
     O.do.forEach(function (u) { if (!at(u[0])) return; if (log) console.log(s + ' s: ' + NAMES[u[1]] + ' ' + u[2]); const pg = P[u[1]]; if (pg) pg.g.setNow(now); ACT[u[2]](pg, u[1]); });
     ids.forEach(function (p, id) { const g = p.pg; if (g.on && g.net) return; if (now - g.off0 > 75000) ids.delete(id); });
     conns.forEach(function (c) { if (c.open && !c.pg.net && now - c.pg.off0 > 20000) { c.shut(); if (c.other) c.other.shut(); } });
