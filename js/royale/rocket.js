@@ -37,7 +37,7 @@ function rkPosts(B, R, K) { // who stands where: the lookouts, the grunts inside
   const b = L[L.length - 1], c = rkFree(M, b.x + (tm.who[K.who].two ? 78 : 62), b.y - 2); K.cx = c.x; K.cy = c.y; return L; }
 function rkBossOf(K) { return K.P[K.P.length - 1]; }
 function rkLv(B, p) { return clamp(brMedLv(B) + (p.boss ? 2 : p.R ? 0 : -1), 5, BR_LVMAX - 4); } // about as strong as the middle trainer still standing
-function rkForm(p) { const as = p.boss && p.L.as; return as && as.indexOf(p.dex[p.n]) >= 0 ? p.dex[p.n] : brWildForm(p.dex[Math.min(p.n, p.dex.length - 1)], p.lv + 2); } // who comes next (as: some stay as they are, as Jessie and James's Meowth does)
+function rkForm(p) { const as = p.boss && p.L.as; return as && as.indexOf(p.dex[p.n]) >= 0 ? p.dex[p.n] : lgForm(p.dex[Math.min(p.n, p.dex.length - 1)], p.lv + 2); } // who comes next (as: some stay as they are, as Jessie and James's Meowth does)
 function rkName(K) { return K.R ? K.R.b.name : ''; }
 function rkOwner(p) { return p.L.own ? p.L.own[clamp(p.n, 0, p.L.own.length - 1)] : p.L.n; } // whose the one that is out is
 function rkOn(B) { return !!B.rkt && B.rkt.st === 'on'; }
