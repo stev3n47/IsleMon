@@ -134,7 +134,24 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 
 **Which one.** *Where to* on the start screen has a card for each, with a small picture of its real coast. *Surprise me*, which is chosen at first, takes you to a region you have not been to lately: the last five you played on are left out. The First Island is only played when you choose it, or on its day: [today's match](#a-match) goes round all ten, one a day, the same for everybody. A match on any map counts for your record and the ladder. The name stands in the result, in the Hall of Fame and in what you share.
 
-@@WHO@@
+**Who lives there** (since 2.40.0). Seven to eight of every ten wild Pokémon you meet in a region are from there, whatever the mix, and they live where they belong: its birds, bugs and rodents in the long grass where a journey begins, its fish off its shores, its miners in its caves. In every kind of place they are at least about half. The rare ones stay rare. The rest are visitors, so a match on the same map is not the same twice. A region's partners, raids and the legend on the run are its own as well.
+
+| Region | Its own kinds | Partners | Raids | On the run |
+|---|---|---|---|---|
+| **Kanto** | 80% | Bulbasaur, Charmander, Squirtle; Machop, Geodude, Magnemite, Jigglypuff, Clefairy, Pinsir, Drowzee, Tauros | Articuno, Zapdos, Moltres, Mega Mewtwo | Raikou, Entei, Suicune |
+| **Johto** | 77% | Chikorita, Cyndaquil, Totodile; Mareep, Phanpy, Heracross, Natu, Togepi, Sneasel, Teddiursa, Snubbull | Lugia, Ho-Oh | Raikou, Entei, Suicune |
+| **Hoenn** | 77% | Treecko, Torchic, Mudkip; Aron, Ralts, Bagon, Beldum, Makuhita, Swablu | Kyogre, Groudon, Mega Rayquaza | Latias, Latios |
+| **Sinnoh** | 73% | Turtwig, Chimchar, Piplup; Shinx, Starly, Riolu, Gible, Drifloon, Bronzor, Hippopotas | Dialga, Palkia, Giratina | Mesprit, Cresselia |
+| **Unova** | 74% | Snivy, Tepig, Oshawott; Lillipup, Drilbur, Scraggy, Axew, Pawniard, Timburr, Solosis, Zorua | Reshiram, Zekrom, Kyurem | Tornadus, Thundurus, Landorus |
+| **Kalos** | 74% | Chespin, Fennekin, Froakie; Honedge, Goomy, Pancham, Dedenne, Klefki, Swirlix, Espurr | Xerneas, Yveltal, Zygarde | Articuno, Zapdos, Moltres |
+| **Alola** | 70% | Rowlet, Litten, Popplio; Grubbin, Jangmo-o, Mudbray, Cutiefly, Stufful, Togedemaru, Mimikyu | Solgaleo, Lunala, Necrozma | Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini |
+| **Galar** | 78% | Grookey, Scorbunny, Sobble; Rookidee, Cufant, Morpeko, Pincurchin, Clobbopus, Silicobra | Zacian, Zamazenta, Eternatus | Glastrier, Spectrier |
+| **Paldea** | 77% | Sprigatito, Fuecoco, Quaxly; Tadbulb, Nacli, Cyclizar, Lechonk, Wattrel, Tinkatink | Koraidon, Roaring Moon, Terapagos | Ogerpon, Walking Wake |
+
+- **Where it is written.** Each region's file says it in its slots `wild` (which kinds, where and how often), `start`, `raids` and `roam`. The First Island has none of them and is as it always was.
+- **How it was measured.** `node tools/humanbots/homes.js` counts every wild Pokémon of six islands of each region as a match begins, and again once they have grown. A kind counts as the region's own if it or what it grew from is of its generation.
+- **The 27 first partners** (Bulbasaur to Quaxly) live in the wild in their own region only.
+- **The three others** on offer are drawn from the list, and no two of the six share a type. They were measured against the First Island's partners, some 50 to 280 fights each. Those chosen win 36 to 75 of 100. Of the first partners themselves three are weaker: Cyndaquil (30), Snivy (33) and Treecko (35). They are on offer all the same, because Johto, Unova and Hoenn would not be the same without them.
 
 **Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. The regions have [Leaders and villains of their own](#johto-and-hoenn-who-is-there). On a map without, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
 
@@ -414,7 +431,7 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 - **A great Pokémon as it is** in about half the matches: Articuno, Zapdos, Moltres, Raikou, Entei, Suicune, Lugia, Ho-Oh, Kyogre, Groudon, Garchomp or Giratina, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health (the five toughest 2.3 to 3.2 times). Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. It leaves trainers five or more levels below it alone, and flies away once the last circles start. These twelve come to the First Island; [each region has its own](#the-maps).
 - **A Pokémon that Mega Evolves** in the others: Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl, Mewtwo, Rayquaza or Lucario. It does nothing until someone comes close or hits it, then changes in front of them. Nothing can hurt it while it does. Kangaskhan comes 3 levels lower than the others would, Mewtwo 4, Rayquaza 5. Caught, it turns back into itself and leaves a Key Stone.
 - **The eight newer ones** (Lugia, Ho-Oh, Kyogre, Groudon, Garchomp, Giratina, Rayquaza and Lucario) come twice as often as the first thirteen.
-- **How hard each hits** was set so that a stand-in player alone, with three Pokémon at the middle level, who gets out of two marks in three, beats any that Mega Evolves in about six fights of ten and any other in about three of four (`tools/humanbots/raids.js`).
+- **How hard each hits** was set so that a stand-in player alone, with three Pokémon at the middle level, who gets out of two marks in three, beats any that Mega Evolves in about six fights of ten and any other in about three of four (`tools/humanbots/raids.js`). The regions' seventeen were set to the same (since 2.40.0, some 200 fights each): a fight lasts 40 to 75 seconds, where Articuno, Lugia and Groudon take 40 to 55.
 - **Its marks** have an edge of light and dark dashes that runs round them, and stripes inside, so that they stand out by brightness and movement and not by their red alone (`pxTell`, since 2.12.0). With *reduce motion* set the edge stands still.
 - **The prize** for beating it: a Master Ball, 3 Ultra Balls, 2 Rare Candies and a Max Revive, and a Key Stone from one that Mega Evolved. It is kept 15 seconds for whoever did the most damage, who also gets double experience.
 - **A Key Stone** Mega Evolves your own Pokémon of those nine for 90 seconds: 100 more stat points, and sometimes a new type. The seconds stop while it is in its ball. Three or so also lie in the island's best item balls, and rivals use them too.
@@ -572,7 +589,7 @@ Once a match, in the full and the fifteen-minute one, Raikou, Entei or Suicune, 
 - **Its breath** is the bar over it. It lasts five and a half seconds flat out, and three and a half when it is paralysed, which slows it as well. Then it stands for four seconds, whether you have caught up or not. If it has nowhere to go while you are close, it is cornered and stands at once. After that it breaks out, with two thirds of its breath back.
 - **While it stands** it fights whoever is nearest, and a ball holds it half as easily again. Balls, holds, sleep and traps work on it as on any wild Pokémon, except that you never take it by surprise.
 - **It keeps pace:** three levels above the middle trainer until someone hurts it, with 2.8 times the HP of its kind. Its wounds stay from one meeting to the next. It is never knocked out: the last HP stays.
-- **How hard it is** was set with a stand-in player on foot with three Pokémon at the middle level and ten Great Balls (`tools/humanbots/roam.js`): alone on the island it takes them two minutes, with nine to fourteen stands and four or five balls, and they get it more than nine times in ten.
+- **How hard it is** was set with a stand-in player on foot with three Pokémon at the middle level and ten Great Balls (`tools/humanbots/roam.js`): alone on the island it takes them two minutes, with nine to fourteen stands and four or five balls, and they get it about nine times in ten. The regions' own are as hard (since 2.40.0): caught 85 to 94 times in a hundred, after two to three and a half minutes.
 - **Rivals** keep off for a minute and a half. After that a good one goes for it if it comes within 300 px, two at a time at most. In four whole matches none of them caught it.
 
 ## A Champion

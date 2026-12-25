@@ -56,7 +56,7 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
       { n: 'Archie', d: 0.98, tone: '#58b0f8', team: [261, 41, 319], hi: ['Ahoy, scamp! The sea wants its own back, and I’m its hand!'], out: ['Har har! You’ve got guts! Weigh anchor, we’re off!'] },
       { n: 'Shelly', d: 1.12, tone: '#70c8f0', team: [261, 88, 318], hi: ['Look at that. A minnow swims right into my net.'], out: ['Tch! Slippery little thing. Keep it, then.'] },
       { n: 'Matt', d: 1.05, tone: '#e0a070', team: [41, 72, 318], hi: ['Feel that, bro? That’s my heart! Come on, let’s go!'], out: ['Whoa! You hit like the tide, bro! I’m all fired up!'] }] }],
-  start: [[252], [255], [258], [304, 280, 371, 374, 296, 333, 300]],
+  start: [[252], [255], [258], [304, 280, 371, 374, 296, 333]],
   raids: [382, 383, MGA + 384],
   roam: [380, 381],
   roads: [['Petalburg City', 'Dewford Town', 'bar'], ['Abandoned Ship', 'Seafloor Cavern', 'bar'], ['Lilycove City', 'Mossdeep City', 'bar'], ['Mossdeep City', 'Sootopolis City', 'bar'], ['Lilycove City', 'Sootopolis City'], ['Mossdeep City', 'Victory Road', 'bar'], ['Mossdeep City', 'Shoal Cave', 'bar'], ['Slateport City', 'Abandoned Ship']] });
