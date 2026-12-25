@@ -137,6 +137,26 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 
 **Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. Until a region has Leaders of its own, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
 
+### Galar and Paldea: who is there
+
+Since 2.42.0 both have eight Leaders with badges of their own, and a villain team in place of Team Rocket. Everything else about them is as under [Gym Leaders](#gym-leaders) and [Team Rocket](#team-rocket).
+
+| Galar | Where | Type | | Paldea | Where | Type |
+|---|---|---|---|---|---|---|
+| Milo | Turffield | Grass | | Katy | Cortondo | Bug |
+| Nessa | Hulbury | Water | | Brassius | Artazon | Grass |
+| Kabu | Motostoke | Fire | | Iono | Levincia | Electric |
+| Bea | Stow-on-Side | Fighting | | Kofu | Cascarrafa | Water |
+| Opal | Ballonlea | Fairy | | Larry | Medali | Normal |
+| Gordie | Circhester | Rock | | Ryme | Montenevera | Ghost |
+| Marnie | Spikemuth | Dark | | Tulip | Alfornada | Psychic |
+| Raihan | Hammerlocke | Dragon | | Grusha | Glaseado Gym | Ice |
+
+- **The badges** are named after their types. Galar's are pieces of one ring, with the Dragon Badge in the middle; Paldea's are crystals set in gold.
+- **Wyndon has no Gym,** as it has the league. **The Glaseado Gym** stands alone in the snow, west of Montenevera.
+- **Team Yell** (Galar) are Marnie's fans: painted faces, horns and towels. They have not stolen the Pokémon in the cage, only borrowed it for her show, and the news says so (`got` in `team`). Their one boss is her brother Piers.
+- **Team Star** (Paldea) are pupils who skip school, with a star on the helmet and glasses like stars. One of four squad bosses is there: Mela, Giacomo, Atticus or Ortega, each with a Revavroom at the end.
+
 ## The island
 
 What follows is the First Island; the buildings, caves, light and water are the same on every map. 8192 pixels square, made new for each match, with up to ten towns and fourteen landmarks between them.
