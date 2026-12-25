@@ -52,4 +52,7 @@ mpAdd({ id: 'paldea', gen: 9, n: 'Paldea', say: 'Round as a coin, with the Great
   start: [[906], [909], [912], [938, 932, 967, 915, 940, 957]],
   raids: [1007, 1005, 1024],
   roam: [1017, 1009],
+  champ: { n: 'Ximena', ti: 'the Red Canyons', d: 1.2, tone: '#f4844c', fly: 962, big: 1.6, team: [968, 934, 930, 979, 937], gift: 'egg',
+    hi: ['The clay remembers every step. Let us leave some deep ones!', 'My kiln is hot and so am I. Come closer.'], out: ['Cracked right down the middle! The best pots do. It is yours.'], off: 'The kiln needs wood, and nobody needs me. Until next time!', last: 'Straight from the fire: @!',
+    look: { c: '#e4643c', l: '#ffe4b8', d: '#7c2c20', g: '255,140,80', bg: ['#4c1c24', '#b85c30'], ty: 4, fx: 'fire', e: ['.....a.....', '.a...a...a.', '..a.aaa.a..', '...aaaaa...', '..aaaaaaa..', 'aaaaaaaaaaa', '..aaaaaaa..', '...aaaaa...', '..a.aaa.a..', '.a...a...a.', '.....a.....'] } },
   roads: [['Mesagoza', 'Zero Gate'], ['Mesagoza', 'Artazon'], ['Mesagoza', 'Cortondo'], ['Medali', 'Dalizapa Passage'], ['Dalizapa Passage', 'Glaseado Trail'], ['Glaseado Trail', 'Montenevera'], ['Medali', 'Cascarrafa'], ['Star Barrage', 'Zapapico'], ['Cortondo', 'Alfornada']] });

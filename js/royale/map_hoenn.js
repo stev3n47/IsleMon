@@ -59,4 +59,7 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
   start: [[252], [255], [258], [304, 280, 371, 374, 296, 333]],
   raids: [382, 383, MGA + 384],
   roam: [380, 381],
+  champ: { n: 'Nerea', ti: 'the Coral Reefs', d: 1.2, tone: '#ff8c78', fly: 279, big: 1.7, team: [319, 272, 346, 340, 365], gift: 'sitrus',
+    hi: ['I just came up for air, and look who is here. Dive in!', 'Deep breath! You will need it.'], out: ['Phew! I am out of air, and you are still going. Yours!'], off: 'The tide is right. Back down I go!', last: 'From the very bottom: @!',
+    look: { c: '#f87060', l: '#ffe0d0', d: '#8c2c40', g: '255,130,110', bg: ['#0c3054', '#1c7ca0'], ty: 10, fx: 'magic', e: ['.a...a...a.', '.a...a...a.', '.aa..a..aa.', '..a..a..a..', 'a.aa.a.aa.a', 'a..aaaaa..a', 'aa..aaa..aa', '.aaaaaaaaa.', '....aaa....', '....aaa....', '..aaaaaaa..'] } },
   roads: [['Petalburg City', 'Dewford Town', 'bar'], ['Abandoned Ship', 'Seafloor Cavern', 'bar'], ['Lilycove City', 'Mossdeep City', 'bar'], ['Mossdeep City', 'Sootopolis City', 'bar'], ['Lilycove City', 'Sootopolis City'], ['Mossdeep City', 'Victory Road', 'bar'], ['Mossdeep City', 'Shoal Cave', 'bar'], ['Slateport City', 'Abandoned Ship']] });

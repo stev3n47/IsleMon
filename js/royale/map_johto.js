@@ -48,4 +48,7 @@ mpAdd({ id: 'johto', gen: 2, n: 'Johto', say: 'Old towns under tall trees, a red
   start: [[152], [155], [158], [179, 231, 214, 177, 175, 215, 216, 209]],
   raids: [249, 250],
   roam: [243, 244, 245],
+  champ: { n: 'Tobiah', ti: 'the Bell Towers', d: 1.2, tone: '#f0b040', fly: 164, big: 1.6, team: [214, 227, 232, 241, 181], gift: 'bell',
+    hi: ['Hush. Do you hear it? The bells ring when someone strong comes near.', 'One bell to begin. Four to finish.'], out: ['Listen! Every tower is ringing, and it is for you.'], off: 'The evening bell. I must go and pull the rope.', last: 'The last bell. @, let it ring!',
+    look: { c: '#e8a030', l: '#fff0b4', d: '#7c4414', g: '255,200,90', bg: ['#3c2230', '#a8602c'], ty: 12, fx: 'magic', e: ['.....a.....', '....aaa....', '...aaaaa...', '...aaaaa...', '..aaaaaaa..', '..aaaaaaa..', '..aaaaaaa..', '.aaaaaaaaa.', 'aaaaaaaaaaa', '...........', '....aaa....'] } },
   roads: [['Olivine City', 'Whirl Islands'], ['Whirl Islands', 'Cianwood City'], ['Mahogany Town', 'Ice Path'], ['Ice Path', 'Blackthorn City'], ['Ecruteak City', 'Olivine City'], ['Goldenrod City', 'National Park'], ['National Park', 'Ecruteak City'], ['Azalea Town', 'Ilex Forest'], ['Ilex Forest', 'Goldenrod City'], ['Violet City', 'Union Cave'], ['Union Cave', 'Azalea Town']] });
