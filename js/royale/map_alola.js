@@ -37,7 +37,7 @@ mpAdd({ id: 'alola', gen: 7, n: 'Alola', say: 'Four warm islands and a white one
       { n: 'Skull Grunt', d: 0.85, tone: '#b8a8e8', hi: ['Yo! You’re on Skull turf! Uh… what do we do now?', 'We took this place fair and square! Don’t ask how.', 'Boss said look scary. Am I scary? Be honest.'], out: ['Aw, man! I’m telling Big Sis!', 'My bandana! I just washed it!'] },
       { n: 'Skull Grunt', d: 0.85, tone: '#b8a8e8', hi: ['Hold up! I practised this pose all day!', 'No ticket, no entry! …We forgot to print tickets.', 'Hands off! We don’t know what it does either!'], out: ['Whatever! I wasn’t even trying!', 'Don’t tell the boss! Pretty please!'] },
       { n: 'Guzma', d: 1, tone: '#d8dcec', team: [167, 283, 768], hi: ['Big bad Guzma’s in the house! Let’s break something!'], out: ['Aw, come ON! How do I lose to THAT?!'], last: 'Now you made me mad! @, wreck ’em!' },
-      { n: 'Plumeria', d: 1.2, tone: '#f0a0c8', team: [41, 88, 757], hi: ['You pushed my dummies around? Only I get to do that.'], out: ['Fine. You’re tougher than you look, kid.'] },
+      { n: 'Plumeria', d: 1.5, tone: '#f0a0c8', team: [41, 88, 757], hi: ['You pushed my dummies around? Only I get to do that.'], out: ['Fine. You’re tougher than you look, kid.'] },
       { n: 'Gladion', d: 1.05, tone: '#e8dc98', team: [41, 215, 447], hi: ['I only work here. Still, you should leave.'], out: ['Hmph. My partner deserved better.'] }],
     mon: [19, 41, 96, 757, 568, 674, 167, 52, 88, 92], loot: [744, 778, 728, 725, 722, 782, 131, 143, 133, 147, 777, 780],
     col: { a: '#ece8f8', pale: '#d4c4f8', ring: '#ece8f8', won: '#ffffff', spray: '#b070e0', on: '#c490ff', off: '#58407c', cloth: ['#101018', '#22222e', '#30303e', '#424254'], band: '#24242e' },
