@@ -26,7 +26,7 @@ function brVoltSay(B, L) { if (brNear(B, L.x, L.y)) { cry(100, 1.15, 0.45); brTx
 function brPickup(B, t) { // walk over an item ball, or a fallen trainer's bag, to take what fits
   for (let i = B.loot.length - 1; i >= 0; i--) { const L = B.loot[i]; if (Math.abs(L.x - t.x) > 20 || Math.abs(L.y - t.y) > 16) continue;
     if (L.guise) { B.loot.splice(i, 1); if (RN) rnEmit(['gv', L.id, t.ni]); if (!RN || RN.host) brVolt(B, t, L); brVoltSay(B, L); continue; }
-    if (!brResOk(B, t, L)) { if (t.self && !(t.resMsgT > B.t)) { t.resMsgT = B.t + 120; brTxt(B, t.x, t.y - 62, (L.room ? 'The Leader’s prize' : 'The raid prize') + ' is kept for ' + brName(L.res) + ' a few seconds', '#c5cde4', false, t.y); } continue; }
+    if (!brResOk(B, t, L)) { if (t.self && !(t.resMsgT > B.t)) { t.resMsgT = B.t + 120; brTxt(B, t.x, t.y - 62, (L.room ? 'This prize' : 'The raid prize') + ' is kept for ' + brName(L.res) + ' a few seconds', '#c5cde4', false, t.y); } continue; }
     if (!L.items) L.items = L.roll || brLootRoll(L.tier, L.kind);
     if (t.self) brMakeRoom(B, t, L.items);
     const had = Object.assign({}, t.bag), left = brGive(t, L.items), got = [];

@@ -24,6 +24,7 @@
 // And, all optional, what makes a region more itself. What is not there is as on the first island:
 //   gyms     its Leaders, as in GY_LEAD (at: the town's n, or a hall's sign; without k and t, which gyWho adds), pic: their picture in assets/ with its ?v=, laid out like br_leaders.png: 'br_johto.png?v=1'. Badges are kept
 //            in the save by the map (st.br.bm). None: the Leaders of Kanto on tour (gyWho)
+//   bdg      what those badges are called on the start screen, where they are none: 'Z-Crystals'
 //   start    the three rows its Grass, Fire and Water partners are drawn from: [[152], [155], [158]]
 //   wild     { own: how much of what comes is of its own generation, where three kinds of it or more live (0.5; it is more by itself in Kanto), add: { tall: [[number, weight] ...] ... }, not: [numbers] }: over BR_HAB and MP_HAB. Those in add count as its own
 //   raids    who can come as its raid (each needs its attack in SG and its HP in BR_RHP; from MGA up: one that Mega Evolves). roam: who can be its legend on the run (each needs its line in RO_LOOK)

@@ -467,6 +467,34 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 - **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. A match with changed rules gives none.
 - **Rivals** of the better kinds take one on when they pass near with two healthy Pokémon at about its level. In four matches they won four Gyms in the first three minutes.
 
+### Kalos and Alola
+
+Since 2.41.0 both have their own (`gyms` in `map_kalos.js` and `map_alola.js`), one in every Gym of the region.
+
+| Kalos | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Viola | Santalune City | Bug | Bug | Aerial Ace |
+| Grant | Cyllage City | Rock | Cliff | Rock Tomb |
+| Korrina | Shalour City | Fighting | Rumble | Brick Break |
+| Ramos | Coumarine City | Grass | Plant | Giga Drain |
+| Clemont | Lumiose City | Electric | Voltage | Thunderbolt |
+| Valerie | Laverre City | Fairy | Fairy | Calm Mind |
+| Olympia | Anistar City | Psychic | Psychic | Psychic |
+| Wulfric | Snowbelle City | Ice | Iceberg | Ice Beam |
+
+Alola has no Gym Leaders in the games. Its eight are Captains and Kahunas, near where they live, and what they give are Z-Crystals. That is said in their names (`n: 'Captain Lana'`), in `badge` and, on the start screen, in the map's `bdg`. Everything else is as in any Gym.
+
+| Alola | Where | Type | Gives | TM |
+|---|---|---|---|---|
+| Kahuna Hala | Iki Town | Fighting | Fightinium Z | Brick Break |
+| Captain Ilima | Hau’oli City | Normal | Normalium Z | Facade |
+| Captain Kiawe | Paniola Town | Fire | Firium Z | Flamethrower |
+| Captain Lana | Heahea City | Water | Waterium Z | Surf |
+| Kahuna Olivia | Konikoni City | Rock | Rockium Z | Rock Tomb |
+| Captain Sophocles | Malie City | Electric | Electrium Z | Thunderbolt |
+| Captain Acerola | Tapu Village | Ghost | Ghostium Z | Shadow Ball |
+| Captain Mina | Seafolk Village | Fairy | Fairium Z | Calm Mind |
+
 ## Team Rocket
 
 So far they are the villains on every map; a region can have a team of its own (`team` in `maps.js`).
@@ -480,6 +508,10 @@ Once a match, in the full and the fifteen-minute one, Team Rocket takes a place 
 - **What it brings.** ₽45 a level for each grunt and ₽130 for the boss, for everyone who did at least a tenth of the damage. The boss drops two Rare Candies, a Max Revive, two Hyper Potions, three Ultra Balls and a TM, kept 15 seconds for whoever did the most. And the Pokémon from the cage goes with them. With party and pen full, the lowest one of the pen goes free to make room.
 - **Rivals** want it too: three at a time at most, good ones with two healthy Pokémon who are near enough. They set out 50 seconds after the news, so you can be there first.
 - **When the storm reaches the place** they are gone, and the stolen Pokémon with them.
+
+**In Kalos it is Team Flare** (since 2.42.0): vain, rich and very well dressed. The boss is Lysandre, Celosia and Bryony together, or Xerosic. They steal what is rare or loved there: Goomy, Honedge, Noibat, Hawlucha, Dedenne, Eevee, Riolu, Lapras, Bagon, Tyrunt, Amaura or Froakie.
+
+**In Alola it is Team Skull:** loud, and not good at it. The boss is Guzma, Plumeria or Gladion. They steal Rockruff, Mimikyu, Popplio, Litten, Rowlet, Jangmo-o, Lapras, Snorlax, Eevee, Dratini, Togedemaru or Drampa.
 
 ## The legendary that runs
 
