@@ -37,9 +37,9 @@ mpAdd({ id: 'kalos', gen: 6, n: 'Kalos', say: 'A star of land in three parts, wi
     who: [
       { n: 'Flare Grunt', d: 0.85, tone: '#f0683c', hi: ['Careful! This suit cost more than your whole team!', 'Red is our colour. Do not copy it.', 'You will crease my jacket. Out!'], out: ['My hair! Look at my hair!', 'Beaten, but still the best dressed.'] },
       { n: 'Flare Grunt', d: 0.85, tone: '#f0683c', hi: ['There is a dress code here. You fail it.', 'All that is beautiful belongs to us. Shoo!', 'Those shoes? In this light?'], out: ['A stain! On my sleeve!', 'We shall never speak of this.'] },
-      { n: 'Lysandre', d: 1.12, tone: '#f07830', team: [198, 667, 130], hi: ['I am making a beautiful world. You are in the way.'], out: ['No! How ugly it is to lose…'] },
-      { n: 'Celosia and Bryony', own: ['Celosia', 'Bryony', 'Bryony'], d: 1.12, tone: '#b888e0', two: true, team: [309, 509, 624], hi: ['Two of us and one of you. Such lovely odds!'], out: ['We had worked it all out! What went wrong?'] },
-      { n: 'Xerosic', d: 1.12, tone: '#e85858', team: [41, 81, 686], hi: ['A test subject! And it walked in all by itself!'], out: ['Fascinating! Let us never repeat it.'] }],
+      { n: 'Lysandre', d: 0.94, tone: '#f07830', team: [198, 667, 130], hi: ['I am making a beautiful world. You are in the way.'], out: ['No! How ugly it is to lose…'] },
+      { n: 'Celosia and Bryony', own: ['Celosia', 'Bryony', 'Bryony'], d: 1.02, tone: '#b888e0', two: true, team: [309, 509, 624], hi: ['Two of us and one of you. Such lovely odds!'], out: ['We had worked it all out! What went wrong?'] },
+      { n: 'Xerosic', d: 1.05, tone: '#e85858', team: [41, 81, 686], hi: ['A test subject! And it walked in all by itself!'], out: ['Fascinating! Let us never repeat it.'] }],
     mon: [228, 309, 453, 559, 41, 316, 509, 261, 434, 624], loot: [704, 679, 714, 701, 702, 133, 447, 131, 371, 696, 698, 656],
     col: { a: '#f0582c', cloth: ['#140a0c', '#2a1a1e', '#3a2428', '#4c3034'], band: '#2c1c20' },
     sign: ['...........#.', '.....#####.##', '...#########.', '..#########..', '.####........', '.####....#...', '.####...##...', '.#########...', '.########....', '.####........', '.###.........', '.###.........', '..##.........', '...#.........'],
