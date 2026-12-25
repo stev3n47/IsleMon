@@ -7,7 +7,7 @@
 const BR_PACE = 0.7, BR_EVO_FB = { cable: 38, fire: 34, water: 34, thunder: 34, leaf: 34, moon: 34, sun: 34, ice: 34, shiny: 34 };
 function brPaceLv(L) { return L <= 1 ? 1 : Math.max(2, Math.round(L * BR_PACE)); }
 let brShCan = null; function brShinyCan(dex) { // (since 1.124.0) can you have a shiny one in the Royale: 1 yes, 2 yes, and by evolving one too, 0 no (the legendaries, and what never appears wild)
-  if (!brShCan) { brShCan = {}; const add = function (d, k) { if (!BYDEX[d] || (brShCan[d] && brShCan[d] <= k)) return; brShCan[d] = k; (BR_EVO[d] || []).forEach(function (e) { add(e[0], 2); }); }; for (const h in BR_HAB) BR_HAB[h].forEach(function (e) { add(e[0], 1); }); }
+  if (!brShCan) { brShCan = {}; const add = function (d, k) { if (!BYDEX[d] || (brShCan[d] && brShCan[d] <= k)) return; brShCan[d] = k; (BR_EVO[d] || []).forEach(function (e) { add(e[0], 2); }); }; for (const h in BR_HAB) BR_HAB[h].forEach(function (e) { add(e[0], 1); }); MP.forEach(function (P) { const W = P.wild && P.wild.add || {}; for (const h in W) W[h].forEach(function (e) { add(e[0], 1); }); }); }
   return brShCan[dex] || 0; }
 function brEvoNext(dex) { const E = BR_EVO[dex]; if (!E) return null; // [what it becomes, the level it does at] by level, or null
   for (let i = 0; i < E.length; i++) { const e = E[i][1], L = typeof e === 'number' ? e : dex === 133 ? 0 : E[i][2] || BR_EVO_FB[e] || 0; if (L && BYDEX[E[i][0]]) return [E[i][0], Math.max(BR_LV0 + 2, Math.round(L * BR_PACE))]; }

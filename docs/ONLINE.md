@@ -7,7 +7,7 @@ Up to eight people play one match together, and rivals fill the other seats. Eve
 1. Start screen → **Royale with friends**, type a name, **Create a room**. A 5-character code appears (no look-alikes such as O/0 or I/1).
 2. Send the code, or tap **Copy link** / **Share** (`?royale=CODE`). Friends type the code and tap **Join**, or just open the link.
 3. The host chooses **Everyone alone** or **Teams of two**. In teams the list shows the pairs, **Mix the teams** makes others, and a rival plays beside whoever is left over.
-4. The host picks the other rules (**Rules**, the same choices as Royale your way) and taps **Start**. Everyone lands in the same match and chooses a partner; it begins once all have chosen, or after 20 seconds.
+4. The host picks where to and the other rules (**Rules**, the same choices as Royale your way) and taps **Start**. Everyone lands in the same match and chooses a partner; it begins once all have chosen, or after 20 seconds.
 5. **A second chance** (since 2.26.0): whoever is knocked out before the third circle is marked comes back once. The host can turn it off under Rules.
 6. Whoever comes while a match is on can **watch** it (since 2.26.0), and plays in the next one.
 7. After the match the host starts the next one from the result card or from the room. The room stays open until the host closes it.
@@ -103,8 +103,8 @@ A room is separate from its matches (`ROOM`, functions `rm…` in `js/royale/roo
 | guest | `watch` | let me see the match that is on (since 2.26.0) |
 | guest | `name`, `gone`, `bye`, `ping` | a new name, trainer or card; the page is closing or reloading; leaving for good; still here |
 | host | `no` | `full`, `version` (both must run the same), or `moved` (another tab has the seat) |
-| host | `room` | who is there, their cards and what they are doing, the rules, whether a match is on and can be watched |
-| host | `go` | a match begins (or you are let back in, or in to watch: `wa`): its number, rules, names, trainers |
+| host | `room` | who is there, their cards and what they are doing, the rules (with them where to, since 2.37.0), whether a match is on and can be watched |
+| host | `go` | a match begins (or you are let back in, or in to watch: `wa`): its number, rules, names, trainers. A surprise has been decided by then: `map` in the rules names the region, and every page builds it from that and the number |
 | host | `bye`, `ping` | the room is closed; still here |
 
 **A trainer card** is a few numbers and ids (`mlCard`): rank, favourite, medals, badges and record. The host and every guest read it with `mlCardRead`, which leaves out whatever can't be, and draw it themselves. It is honour only, and nobody checks whether it is true.

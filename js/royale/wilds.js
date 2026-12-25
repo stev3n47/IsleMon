@@ -2,7 +2,7 @@
 // Royale: wild Pokemon: who lives where, how they behave, and the raid.
 // ---- wild Pokemon ----
 function brHabitats(M) { // the cells each kind of wild Pokemon spawns on, gathered once (every other cell is plenty)
-  const N = ISL_N, H = { tall: [], forest: [], rock: [], shore: [], grass: [], water: [], long: [], snow: [], desert: [], volcano: [], swamp: [], n: [0, 0, 0, 0, 0] }; // (long: all the tall grass, wherever; n: how much land each region has, 0 what is in none)
+  const N = ISL_N, H = { tall: [], forest: [], rock: [], shore: [], grass: [], water: [], long: [], snow: [], desert: [], volcano: [], swamp: [], autumn: [], jungle: [], flowers: [], glow: [], n: RG_OF.map(function () { return 0; }) }; // (long: all the tall grass, wherever; n: how much land each region has, 0 what is in none)
   for (let cy = 4; cy < N - 4; cy += 2) for (let cx = 4; cx < N - 4; cx += 2) {
     const i = cy * N + cx, t = M.ter[i];
     if (t <= TT.SHAL && M.sol[i] === 1) { H.water.push(i); continue; } // open water: aquatic spawns live here (the swimmers)
@@ -18,8 +18,9 @@ function brHabitats(M) { // the cells each kind of wild Pokemon spawns on, gathe
 // Each island has its own mix (since 2.5.0): a draw from the match's number decides which lines live there, about half of them. So no two islands are alike, what does live there
 // comes up often enough to be found again, and a phone has only so many sprites to fetch in one match.
 let brMix = null; // the island's own BR_HAB
-function brMixOf(seed) { const R = brRng(seed, 10), D = {}, C = {}; Object.keys(BR_HAB).forEach(function (h) { BR_HAB[h].forEach(function (e) { D[e[0]] = 1; }); }); Object.keys(D).forEach(function (d) { D[d] = R(); });
-  Object.keys(BR_HAB).forEach(function (h) { const L = BR_HAB[h].slice().sort(function (a, b) { return D[a[0]] - D[b[0]]; }), all = L.reduce(function (a, e) { return a + e[1]; }, 0); let w = 0; C[h] = L.filter(function (e) { const on = D[e[0]] < 0.5 || w < all * 0.35; if (on) w += e[1]; return on; }); }); return C; } // (each place keeps at least a third of what could live in it)
+function brMixOf(seed, P) { // P: the map (maps.js; since 2.37.0)
+  const R = brRng(seed, 10), D = {}, C = {}; Object.keys(BR_HAB).forEach(function (h) { BR_HAB[h].forEach(function (e) { D[e[0]] = 1; }); }); Object.keys(D).forEach(function (d) { D[d] = R(); });
+  Object.keys(BR_HAB).forEach(function (h) { const L = BR_HAB[h].slice().sort(function (a, b) { return D[a[0]] - D[b[0]]; }), all = L.reduce(function (a, e) { return a + e[1]; }, 0); let w = 0; C[h] = L.filter(function (e) { const on = D[e[0]] < 0.5 || w < all * 0.35; if (on) w += e[1]; return on; }); }); return P && P.id ? mpMix(P, C) : C; } // (each place keeps at least a third of what could live in it)
 function brWildPick(hab, tier) { // tier 0 rim / 1 mid / 2 core: the island's own difficulty gradient — stronger species nearer the heart, dragons deep inland
   const L = (brMix || BR_HAB)[hab]; let tot = 0; const w = new Array(L.length);
   for (let i = 0; i < L.length; i++) { const pk = BR_PACK[L[i][0]], s = BYDEX[L[i][0]] ? BYDEX[L[i][0]].bst : 300;
@@ -44,12 +45,12 @@ function brSeesOther(B, x, y) { for (let i = 0; i < B.hum.length; i++) { const o
 function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the safe circle (the next one, while it is announced); far: out of your sight; nr: within 900 px of you, so it shows on your minimap, at about your level ({x, y, lv})
   const Z = B.zone, H = B.hab; let hab = 'tall', r = Math.random();
   for (let i = 0; i < BR_HABW.length; i++) { r -= BR_HABW[i][1]; if (r <= 0) { hab = BR_HABW[i][0]; break; } }
-  if (hab !== 'water' && hab !== 'shore') { const n = H.n, near = nr ? rgAt(B.map, nr.x, nr.y) : 0; if (nr) { if (near && Math.random() < 0.8) hab = RG_K[near]; } else { let q = Math.random() * (n[0] + n[1] + n[2] + n[3] + n[4]); for (let k = 1; k < 5; k++) { q -= n[k]; if (q < 0) { hab = RG_K[k]; break; } } } } // (since 2.19.0) each region gets as many as its share of the land; near you: those of where you are
+  if (hab !== 'water' && hab !== 'shore') { const n = H.n, near = nr ? rgAt(B.map, nr.x, nr.y) : 0; if (nr) { if (near && Math.random() < 0.8) hab = RG_K[near]; } else { let q = Math.random() * n.reduce(function (a, v) { return a + v; }, 0); for (let k = 1; k < n.length; k++) { q -= n[k]; if (q < 0) { hab = RG_K[k]; break; } } } } // (since 2.19.0) each region gets as many as its share of the land; near you: those of where you are
   if (!H[hab].length) hab = 'tall'; if (!H[hab].length || (Z.closing ? Z.targetR : Z.r) < 60) return null;
   const cx = Z.closing ? Z.tcx : Z.cx, cy = Z.closing ? Z.tcy : Z.cy, zr = Math.max(0, (Z.closing ? Z.targetR : Z.r) - 30), vx = vw / (B.zoom || 1) * 0.6 + 60, vy = vh / (B.zoom || 1) * 0.6 + 60, vR = B.self && B.self.room, cvx = vR ? islX(B.self) : B.camX, cvy = vR ? islY(B.self) : B.camY; // (indoors: what you see on the way out)
   const gap = clamp(zr * 0.35, 70, 240), seen = zr < Math.max(vx, vy) * 1.1; // since 1.42.0: the gap kept round trainers shrinks with the circle, and once the circle fits on screen a wild may come out of the grass in sight
   let cells = H[hab];
-  if (zr < ISL_W * 0.2) { const hs = [hab, 'tall', 'grass', 'forest', 'rock', 'shore', 'snow', 'desert', 'volcano', 'swamp']; cells = []; // a small circle: draw from the cells inside it (sixteen draws from the whole island almost never landed in a circle under 1% of it)
+  if (zr < ISL_W * 0.2) { const hs = [hab, 'tall', 'grass', 'forest', 'rock', 'shore', 'snow', 'desert', 'volcano', 'swamp', 'autumn', 'jungle', 'flowers', 'glow']; cells = []; // a small circle: draw from the cells inside it (sixteen draws from the whole island almost never landed in a circle under 1% of it)
     for (let j = 0; j < hs.length && !cells.length; j++) { const L = H[hs[j]]; for (let i = 0; i < L.length; i++) { const c = L[i], x = (c % ISL_N) * 8 + 4, y = Math.floor(c / ISL_N) * 8 + 4; if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= zr * zr) cells.push(c); } if (cells.length) hab = hs[j]; }
     if (!cells.length) return null; }
   for (let k = 0; k < (nr ? 96 : 16); k++) { // (before, the 240 px gap round every trainer, the rule against spawning in view and those draws left nowhere to spawn from about 8:30: no wilds at all in the last circles)
