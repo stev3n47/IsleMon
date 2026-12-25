@@ -20,6 +20,7 @@ mpAdd({ id: 'galar', gen: 8, n: 'Galar', say: 'Long and tall: meadows in the sou
     { n: 'Max Lair', k: 'ruins', x: 13, y: 90, cave: { look: 3, up: 2, hab: 'cerulean', star: [131, 148, 221], trove: { ultra: 4, full: 1, ice: 1 } } },
     { n: 'Warm-Up Tunnel', k: 'ruins', x: 90, y: 75, cave: { look: 0, up: 0, hab: 'moon', star: [142, 36, 611], trove: { moon: 1, candy: 2, ultra: 2 } } },
     { n: 'Giant’s Cap', k: 'ruins', x: 61, y: 53, cave: { look: 2, up: 2, hab: 'victory', star: [887, 247, 444, 611], trove: { candy: 3, maxrev: 1, key: 1 } } },
+    { n: 'Pokémon League', k: 'hall', x: 41, y: 10, hall: ['LEAGUE', '#8a3a6a', 'great8'] },
     { n: 'Energy Plant', k: 'hall', x: 63, y: 42, hall: ['POWER', '#c84a6a'] }, { n: 'Battle Tower', k: 'hall', x: 56, y: 22, hall: ['TOWER', '#5a6ab0'] }, { n: 'Slumbering Weald', k: 'camp', x: 42, y: 85 }, { n: 'Glimwood Tangle', k: 'camp', x: 33, y: 38 },
     { n: 'Lake of Outrage', k: 'dock', x: 40, y: 54 }, { n: 'Isle of Armor', k: 'dock', x: 92, y: 82 }, { n: 'Wedgehurst', k: 'camp', x: 58, y: 82 }],
   lands: [{ k: 1, n: 'Crown Tundra', x: 14, y: 90, r: 12, also: [{ n: 'Route 8 Snows', x: 66, y: 25, r: 10 }] }, { k: 2, n: 'Dusty Bowl', x: 53, y: 54, r: 7.5 }, { k: 4, want: 10, n: 'Glimwood Tangle', x: 33, y: 33, r: 9 }, { want: 9, n: 'Turffield Meadows', x: 34, y: 78, r: 8 }],

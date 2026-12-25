@@ -20,6 +20,7 @@ mpAdd({ id: 'johto', gen: 2, n: 'Johto', say: 'Old towns under tall trees, a red
     { n: 'Mt. Mortar', k: 'ruins', x: 54, y: 24, cave: { look: 1, up: 0, hab: 'tunnel', star: [208, 95, 305], trove: { maxrev: 1, great: 4, candy: 1 } } },
     { n: 'Dragon’s Den', k: 'ruins', x: 87, y: 12, cave: { look: 2, up: 2, hab: 'victory', star: [148, 247, 444, 611], trove: { candy: 3, maxrev: 1, key: 1 } } },
     { n: 'Ice Path', k: 'ruins', x: 78, y: 30, cave: { look: 3, up: 1, hab: 'cerulean', star: [131, 148, 221], trove: { ultra: 3, ice: 1, candy: 2 } } },
+    { n: 'Pokémon League', k: 'hall', x: 91, y: 60, hall: ['LEAGUE', '#a8483a', 'great4'] },
     { n: 'Radio Tower', k: 'hall', x: 50, y: 60, hall: ['RADIO', '#c84a4a'] }, { n: 'Rocket Hideout', k: 'hall', x: 60, y: 17, hall: ['STORE', '#5a5a6a'] }, { n: 'Ilex Forest', k: 'camp', x: 42, y: 75 }, { n: 'National Park', k: 'camp', x: 33, y: 50 },
     { n: 'Moomoo Farm', k: 'camp', x: 29, y: 29 }, { n: 'Lake of Rage', k: 'dock', x: 75, y: 13 }, { n: 'Whirl Islands', k: 'dock', x: 17, y: 59 }, { n: 'Ruins of Alph', k: 'camp', x: 53, y: 51 }],
   lands: [{ k: 1, n: 'Mt. Silver', x: 92, y: 47, r: 10 }, { k: 2, n: 'Ruins of Alph', x: 53, y: 51, r: 7.5 }, { k: 4, n: 'Lake of Rage', x: 67, y: 12, r: 10.5 }, { want: 7, n: 'Ecruteak Woods', x: 38, y: 28, r: 11 }],

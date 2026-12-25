@@ -21,6 +21,7 @@ mpAdd({ id: 'kalos', gen: 6, n: 'Kalos', say: 'A star of land in three parts, wi
     { n: 'Terminus Cave', k: 'ruins', x: 84, y: 62, cave: { look: 1, up: 1, hab: 'tunnel', star: [208, 305, 95], trove: { maxrev: 1, great: 4, candy: 1 } } },
     { n: 'Victory Road', k: 'ruins', x: 92, y: 84, cave: { look: 2, up: 2, hab: 'victory', star: [715, 247, 444, 611], trove: { candy: 3, maxrev: 1, key: 1 } } },
     { n: 'Glittering Cave', k: 'ruins', x: 27, y: 68, cave: { look: 3, up: 1, hab: 'cerulean', star: [148, 113, 303], trove: { ultra: 4, full: 1, candy: 2 } } },
+    { n: 'Pokémon League', k: 'hall', x: 84, y: 89, hall: ['LEAGUE', '#5a6a8a', 'great6'] },
     { n: 'Poké Ball Factory', k: 'hall', x: 52, y: 25, hall: ['FACTORY', '#c84a4a'] }, { n: 'Power Plant', k: 'hall', x: 72, y: 38, hall: ['POWER', '#c8a02a'] }, { n: 'Santalune Forest', k: 'camp', x: 52, y: 78 }, { n: 'Frost Cavern', k: 'camp', x: 88, y: 20 },
     { n: 'Pokémon Village', k: 'camp', x: 70, y: 70 }, { n: 'Azure Bay', k: 'dock', x: 8, y: 38 }, { n: 'Couriway Falls', k: 'dock', x: 74, y: 56 }],
   lands: [{ k: 1, n: 'Frost Cavern', x: 84, y: 22, r: 11, also: [{ n: 'Snowbelle Woods', x: 83, y: 76, r: 10 }] }, { k: 2, n: 'Lumiose Badlands', x: 69, y: 38, r: 7.5 }, { k: 4, n: 'Laverre Swamp', x: 58, y: 17, r: 10.5 }, { want: 9, n: 'Rivière Walk', x: 36, y: 45, r: 8.5 }],

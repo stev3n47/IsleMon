@@ -20,6 +20,7 @@ mpAdd({ id: 'alola', gen: 7, n: 'Alola', say: 'Four warm islands and a white one
     { n: 'Diglett’s Tunnel', k: 'ruins', x: 72, y: 36, cave: { look: 1, up: 0, hab: 'tunnel', star: [208, 95, 305], trove: { maxrev: 1, great: 4, candy: 1 } } },
     { n: 'Vast Poni Canyon', k: 'ruins', x: 26, y: 73, cave: { look: 2, up: 2, hab: 'victory', star: [784, 247, 444, 611], trove: { candy: 3, maxrev: 1, key: 1 } } },
     { n: 'Seaward Cave', k: 'ruins', x: 84, y: 82, cave: { look: 3, up: 1, hab: 'cerulean', star: [131, 148, 113], trove: { ultra: 4, full: 1, ice: 1 } } },
+    { n: 'Pokémon League', k: 'hall', x: 92, y: 74, hall: ['LEAGUE', '#d8683a', 'great7'] },
     { n: 'Hokulani Observatory', k: 'hall', x: 78, y: 63, hall: ['OBSERVATORY', '#5a6ab0'] }, { n: 'Geothermal Plant', k: 'hall', x: 76, y: 49, hall: ['POWER', '#c8a02a'] }, { n: 'Lush Jungle', k: 'camp', x: 66, y: 13 }, { n: 'Melemele Meadow', k: 'camp', x: 32, y: 24 },
     { n: 'Brooklet Hill', k: 'dock', x: 57, y: 17 }, { n: 'Exeggutor Island', k: 'dock', x: 38, y: 82 }, { n: 'Ruins of Hope', k: 'camp', x: 14, y: 76 }],
   lands: [{ k: 1, n: 'Mount Lanakila', x: 80, y: 77, r: 8.5 }, { k: 2, n: 'Haina Desert', x: 72, y: 72, r: 7.5, at: [70, 75] }, { k: 3, n: 'Wela Volcano Park', x: 82, y: 13, r: 8.5 }, { k: 4, want: 8, n: 'Lush Jungle', x: 64, y: 15, r: 8 }, { want: 9, n: 'Melemele Meadow', x: 32, y: 23, r: 6 }],
