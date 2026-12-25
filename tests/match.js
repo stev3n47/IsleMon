@@ -8,9 +8,9 @@
 // same start every time. The random numbers of these runs are fixed, so --hash compares two versions: where the numbers are the same, nothing in the
 // match has changed. PAGE=<index.html> picks the other version.
 'use strict';
-const load = require('./load.js').load, player = require('./player.js');
+const load = require('./load.js').load, player = require('./player.js'), pupil = require('./pupil.js');
 const MATCHES = { 3: {}, 41: { storm: 'mid' }, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
-const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'gyms', 'rival', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'fishing', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'keep0', 'keep1', 'keep2', 'keep3']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
+const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'learn', 'gyms', 'rival', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'fishing', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'keep0', 'keep1', 'keep2', 'keep3']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
 const HUNTS = [5, 8, 21, 77], LONG = 27 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
@@ -125,6 +125,25 @@ function goals() {
   const t0 = Date.now(), g = start(7, { at: 'land', storm: 'off' }, 4242); g.run('brPickStarter(BR, 0); BR.zoom = brZoom(BR.zk); BR.ph = "play"; st.goal = true; st.gd = 5;'); const R = JSON.parse(g.run(GOALS)), bad = [];
   R.forEach(function (r) { if (!r.ok) bad.push(r.what + ': the card says "' + r.got + '"'); if (r.done === false) bad.push(r.what + ': "' + r.got + '" was done and does not count'); else if (r.paid === false) bad.push(r.what + ': the prize ' + r.pz + ' did not come'); });
   console.log((bad.length ? 'FAIL ' : 'PASS ') + 'goals: ' + R.length + ' situations, ' + R.filter(function (r) { return r.done; }).length + ' seen through to the end (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.forEach(function (w) { console.log('     ' + w); }); return !bad.length;
+}
+
+// the training island (since 2.33.0): whoever reads the card and does what it says gets through all ten lessons, whoever they chose and however slowly they read. Whoever does nothing is told more
+// clearly, may go on without a lesson, and comes back to the next one. Whoever presses anything at all, or loses everybody, is never out. None of it counts, and a match you had left stays as it is
+function learn() {
+  const t0 = Date.now(), bad = [], NONE = '({ mx: 0, my: 0, move: -1, roll: false, sneak: false, cmd: null, at: null })', secs = []; let n = 0;
+  const begin = function (from, rs, pick) { const g = load(); g.run('globalThis.RS = ' + rs + '; Math.random = function () { RS = (RS * 16807) % 2147483647; return (RS - 1) / 2147483646; };' + START + WATCH + 'brLaunch = function (f) { f(); }; st.br.n = 4; st.gd = 0; st.br.pr = ' + from + '; localStorage.setItem(KP_KEY, "a match you left"); brSeedQ = 55; brRuleQ = { foes: 5 }; globalThis.OWN = function () { return JSON.stringify(Object.assign({}, st.br, { pr: 0 })); }; globalThis.OWN0 = OWN(); prGo();'); g.now = 0; g.pick = function () { g.run('brPickStarter(BR, ' + pick + ');'); }; return g; };
+  const go = function (g, what, most, input, end) { // so many seconds at most: how many it took, or -1
+    for (let i = 1; i <= most * 60; i++) { g.now += 1000 / 60; g.setNow(g.now); try { g.run('BR.zoom = brZoom(BR.zk); brStep(BR, ' + input + ');'); } catch (e) { bad.push(what + ', at ' + (i / 60).toFixed(1) + ' s: ' + String(e.stack).split('\n').slice(0, 3).join(' | ')); return -1; }
+      if (i % 60 === 0) g.run('WATCH(BR)').concat(g.run('BR.self.alive && !BR.won && BR.tr.length === 2 && BR.self.hp > 0') ? [] : ['somebody is out'], g.run('BR.others[0].alive || BR.pr.i === PR_N - 1') ? [] : ['Joey is out too soon']).forEach(function (w) { if (bad.length < 20) bad.push(what + ', at ' + i / 60 + ' s: ' + w); }); if (end && i % 6 === 0 && g.run(end)) return i / 60; } return -1; };
+  const kept = function (g, what, gd) { const r = JSON.parse(g.run('JSON.stringify([OWN() === OWN0, localStorage.getItem(KP_KEY), kpMay(BR), brSeedQ, brRuleQ && brRuleQ.foes, st.gd, st.br.pr])')); if (!r[0]) bad.push(what + ': something of it is on your record: ' + g.run('OWN()')); if (r[1] !== 'a match you left' || r[2]) bad.push(what + ': the match you had left is gone: ' + r[1]); if (r[3] !== 55 || r[4] !== 5) bad.push(what + ': the match from the link is forgotten: ' + r[3]); if (r[5] !== gd) bad.push(what + ': the first match begins with step ' + r[5] + ', not ' + gd); if (r[6] !== 10) bad.push(what + ': ' + r[6] + ' lessons are remembered'); };
+  if (begin(0, 5, 0).run('START(BR)') !== begin(0, 77, 0).run('START(BR)')) bad.push('not the same island each time'); if (load().run('BR_RULE.at[2].indexOf("learn") >= 0 || !!brRuleRead(new URLSearchParams("at=learn")).at')) bad.push('a link or the sheet of rules leads there');
+  [[0, 0], [1, 60], [2, 240]].forEach(function (q) { const g = begin(0, 4242 + q[0], q[0]), what = 'partner ' + q[0] + ', reading ' + q[1] + ' steps'; g.pick(); g.run(pupil(q[1])); const s = go(g, what, 300, 'PUPIL(BR)', 'BR.pr.ph === "end"'); if (s < 0) { bad.push(what + ': stuck at lesson ' + g.run('BR.pr.i + 1 + ", " + BR.gl.g.tx')); return; } n += g.run('BR.pr.dn'); secs.push(Math.round(s)); if (g.run('BR.pr.dn') !== 10) bad.push(what + ': only ' + g.run('BR.pr.dn') + ' done'); go(g, what, 3, NONE); if (!g.run('prEndUp(BR)')) bad.push(what + ': the last card does not come up'); kept(g, what, 5); });
+  for (let k = 0; k < 10; k++) { const what = 'lesson ' + (k + 1), g = begin(k, 900 + k, k % 3); g.pick(); go(g, what, 2, NONE); if (g.run('BR.pr.i') !== k) bad.push(what + ': you come back to ' + (g.run('BR.pr.i') + 1)); if (g.run('st.br.pr') !== k) bad.push(what + ' counts as done at once'); if (k === 2 && !g.run('!!BR.pr.d.w && BR.pr.d.w.poke.hp === BR.pr.d.w.poke.mhp && brCatchP(BR.self, BR.pr.d.w, "poke") === 1')) bad.push('the first ball is not a sure one'); // left alone: first the hint, then the way on
+    if (go(g, what, 40, NONE, 'BR.pr.hn >= 1 && !!BR.pr.o.say') < 0) bad.push(what + ': no hint'); if (go(g, what, 60, NONE, 'BR.pr.hn === 2') < 0) bad.push(what + ': nobody says that you may skip it'); if (g.run('BR.pr.i') !== k) bad.push(what + ' does itself');
+    g.run('prSkip(BR);'); go(g, what, 1, NONE); if (g.run('BR.pr.ph === "end" ? 10 : BR.pr.i') !== k + 1 || g.run('st.br.pr') !== k + 1) bad.push(what + ': skipped, and then comes ' + g.run('BR.pr.i') + ', and ' + g.run('st.br.pr') + ' are remembered'); g.run(pupil(30)); if (go(g, what, 200, 'PUPIL(BR)', 'BR.pr.ph === "end"') < 0) bad.push(what + ' skipped: then stuck at lesson ' + g.run('BR.pr.i + 1 + ", " + BR.gl.g.tx')); }
+  [3, 8].forEach(function (rs) { const what = 'anything at all (' + rs + ')', g = begin(0, rs, rs % 3); g.pick(); g.run(player(rs * 31 + 5, false, 0)); go(g, what, 100, 'PLAY(BR)', 'BR.pr.ph === "end"'); // and everybody down, a blow that would be the last, and Joey, who is not to be had yet
+    g.run('brElim(BR, BR.self, null); if (BR.pr.ph !== "end" && BR.pr.i < 9) { BR.others[0].hp = 0; brElim(BR, BR.others[0], BR.self); }'); go(g, what, 1, NONE); g.run('BR.self.party.forEach(function (p) { p.hp = 0; });'); go(g, what, 3, NONE); if (!g.run('BR.self.poke.hp > 0')) bad.push(what + ': nobody gets up again'); g.run(pupil(30)); if (go(g, what, 260, 'PUPIL(BR)', 'BR.pr.ph === "end"') < 0) bad.push(what + ': then stuck at lesson ' + g.run('BR.pr.i + 1 + ", " + BR.gl.g.tx + ", " + BR.gl.g.how')); });
+  console.log((bad.length ? 'FAIL ' : 'PASS ') + 'the training island: ' + n + ' lessons done by the card in ' + secs.join(', ') + ' s, ten left alone and skipped, two who press anything (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.slice(0, 14).forEach(function (w) { console.log('     ' + w); }); return !bad.length;
 }
 
 // the Gyms: every Leader on three islands, all eleven of them, challenged and beaten; what is won, by whom, and what must not happen: a ball that takes one, a Leader who fights an empty room
@@ -528,6 +547,7 @@ const args = process.argv.slice(2), hash = args.indexOf('--hash') >= 0, one = ar
 if (args.indexOf('mates') >= 0) process.exit(mates() ? 0 : 1);
 else if (args.indexOf('sky') >= 0) process.exit(sky() ? 0 : 1);
 else if (args.indexOf('goals') >= 0) process.exit(goals() ? 0 : 1);
+else if (args.indexOf('learn') >= 0) process.exit(learn() ? 0 : 1);
 else if (args.indexOf('gyms') >= 0) process.exit(gyms() ? 0 : 1);
 else if (args.indexOf('rival') >= 0) process.exit(rival() ? 0 : 1);
 else if (args.indexOf('life') >= 0) process.exit(life() ? 0 : 1);

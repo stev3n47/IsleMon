@@ -6,10 +6,9 @@
 const PR_SEED = 2, PR_OFFER = [1, 4, 7], PR_RULE = { at: 'learn', storm: 'off', sky: 'off', wild: 'none' }; // the island (Professor Oak lives there), the partners on offer: the first three anybody ever chose from
 const PR_OAK = 30027, PR_YAY = 118, PR_HINT = 660, PR_HINT2 = 1500, PR_SOFT = 0.4; // his number among the trainers; how long a lesson is celebrated; how long nothing has to come of it before he says it more clearly, and before he offers to go on without it; how much of a blow yours take here
 const PR_RING = { x: 5066, y: 2694, r: 232, wait: 200, shut: 960 }; // the white ring: where, how large, how long the storm waits and how long it takes
-let prHad = null; // a match from a link that was waiting on PLAY: it waits on
 // ----- the lessons -----
-// at: where the Professor waits; from: where you stand if you come back to go on with this one; on: as it begins; go: three times in 60 steps... how far you are (1: done). It fills in the card: tx what to do,
-// how which buttons (prKeys), sub what else to say, o where, hi which button is ringed. gd: the step of a first match that it teaches (GL_STEP), which need not be shown again.
+// at: where the Professor waits; from: where you stand if you come back to go on with this one; on: as it begins; go: every third step, how far you are (1: done). It fills in the card: tx what to do,
+// how which buttons (PR_HOW), sub what else to say, o where, hi which button is ringed. gd: the step of a first match that it teaches (GL_STEP), which need not be shown again.
 const PR_L = [
   { k: 'walk', ic: 'prWalk', c: '#8fe0ff', at: [5126, 2640], from: [4960, 2704], gd: 0, say: ['Hello there! I am Professor Oak. Welcome to my training island!', 'Come along, I will show you how it goes.'], hint: 'Over here! Follow the yellow arrow.', yay: 'That is it! Now for something to do.',
     on: function (B, R) { R.d = { x: R.o.x, y: R.o.y, w: 0 }; },
@@ -44,12 +43,12 @@ const PR_L = [
 ];
 const PR_N = PR_L.length;
 // ----- on your marks -----
-function prGo() { if (BR || brLoadEl) return; prHad = brSeedQ > 0 || brRuleQ ? [brSeedQ, brRuleQ] : null; brSeedQ = PR_SEED; brRuleQ = Object.assign({}, PR_RULE); brLaunch(); } // (the one way in: the start screen and How to play)
+function prGo() { // the one way in: from the start screen and from How to play. (A match from a link that was waiting on PLAY waits on)
+  if (BR || brLoadEl) return; brLaunch(function () { const n = brSeedQ, r = brRuleQ; brSeedQ = PR_SEED; brRuleQ = Object.assign({}, PR_RULE); try { brStart(); } finally { brSeedQ = n; brRuleQ = r; } }); }
 function prIs(rule) { return !!rule && rule.at === 'learn'; }
 function prDone() { return st.br.pr >= PR_N; }
 function prInit(B) { // the island is built: make a school of it
   const s = B.self, J = B.others[0], n = prDone() ? 0 : clamp(st.br.pr || 0, 0, PR_N - 1), L = PR_L[n], M = B.map, p = rkFree(M, L.from[0], L.from[1]), a = Math.atan2(L.at[1] - p.y, L.at[0] - p.x), o = rkFree(M, p.x + Math.cos(a) * 62, p.y + Math.sin(a) * 50), j = rkFree(M, 5414, 3122);
-  if (prHad) { brSeedQ = prHad[0]; brRuleQ = prHad[1]; prHad = null; }
   B.prac = true; B.loot = []; B.mnts = []; B.mntN = null; B.plan.raid = null; B.gyms.forEach(function (G) { G.R.gy = null; }); B.gyms = []; /* (nobody waits in a Gym: he has his own in some matches, and can't be in two places) */ B.rkt = null; B.roam = null; s.bag = { poke: 5 }; s.dropX = p.x; s.dropY = p.y;
   J.dex = s.dex === 30001 ? 30022 : 30001; J.nick = 'Joey'; J.tier = 0; J.dropX = j.x; J.dropY = j.y; J.poke = brMon(19, 4, j.x + 18, j.y + 2); J.party = [J.poke]; J.bag = {}; J.hp = J.mhp = 46; J.agg = 0.3; J.pref = brPref(J.poke); scGet(J.dex); scGet(PR_OAK, true); scGet(25);
   B.pr = { i: n, n0: n, ph: 'do', t0: 0, t1: 0, hn: 0, d: {}, dn: 0, down: 0, o: prWho(PR_OAK, o.x, o.y, s), jo: { t: J, on: 0, th: 60, sd: 1 }, k: null, fx: 0 }; B.gl = { g: null, rest: {}, n: 0, fx: null, hold: 0, gi: 0, w: null }; prHorse(B); if (n > 8) { /* (the storm has come already) */ prStorm(B, { x: p.x, y: p.y }, true); } }
@@ -79,12 +78,12 @@ function prMv(R, s) { // the move to press: the one it was, unless that has to c
   const P = s.poke; if (!P) return 0; const ok = function (k) { return P.mv[k] !== undefined && brAtk(BRM[P.mv[k]]); }; if (!(R.m >= 0) || !ok(R.m) || P.cds[R.m] > 24) { let b = -1; for (let k = 0; k < 4; k++) if (ok(k) && (b < 0 || (P.cds[k] || 0) < (P.cds[b] || 0))) b = k; R.m = Math.max(0, b); } return R.m; }
 function prRollGo(B, R, s, G) { // the Voltorb: it lights its fuse beside you, slower than a real one, and is in earnest all the same
   const d = R.d, w = d.w, P = s.poke, C = w && w.alive ? w.poke.cast : null; G.tx = 'Roll out of the ring'; G.how = 'roll'; G.hi = d.st === 1 ? 'roll' : ''; if (s.ride) { G.hi = G.how = 'ride'; G.sub = 'Get down first'; return 0; }
-  if (d.st === 1) { if (s.rollT > 0) d.r = 1; if (P && P.hp < d.h) d.hit = 1; if (C) return 0.5; d.st = 2; d.at = B.t + 150; if (w.cap || (s.caught || 0) > d.c || w.poke.hp > 0) { if (!w.cap) prTidy(B); prSay(R, 'Ha, that stops it too! Now try it with a roll.'); return 0; } /* (a ball, or something that made it think again. Otherwise it has gone up) */ d.n++; prHeal(s, 0.5); if (d.r && (!d.hit || d.n > 1)) return 1; R.o.hop = d.r ? B.t : -999; prSay(R, d.r ? 'So close! Roll right out of the ring. Once more!' : 'Ouch! ' + brKey(B, 'Press SPACE', 'Press A', 'Tap DODGE') + ' when you see the ring. Once more!'); return 0; }
+  if (d.st === 1) { if (s.rollT > 0) d.r = 1; if (P && P.hp < d.h) d.hit = 1; if (C) return 0.5; d.st = 2; d.at = B.t + 150; if (w.cap || (s.caught || 0) > d.c || w.poke.hp > 0) { if (!w.cap) prTidy(B); prSay(R, 'Ha, that stops it too! Now try it with a roll.'); return 0; } /* (a ball, or something that made it think again. Otherwise it has gone up) */ d.n++; prHeal(s, 0.5); if (d.r && (!d.hit || d.n > 1)) return 1; R.o.hop = d.r ? B.t : -999; if (d.n > 3) { prMind(B, R); return 0; } prSay(R, d.r ? 'So close! Roll right out of the ring. Once more!' : 'Ouch! ' + brKey(B, 'Press SPACE', 'Press A', 'Tap DODGE') + ' when you see the ring. Once more!'); return 0; }
   const e = Math.hypot(s.x - R.o.tx, s.y - R.o.ty); if (e > 210) { G.tx = 'Walk to Professor Oak'; G.how = 'walk'; G.o = { x: R.o.tx, y: R.o.ty }; return 0; } if (B.t < d.at || (R.o.say && !d.n && B.t - R.t0 < 900)) { G.tx = 'Get ready…'; G.how = ''; G.sub = 'Watch the ground for a ring'; return 0.1; }
   const v = prPut(B, 100, 3, s.x + (s.x > R.o.tx ? -86 : 86), s.y + 4, 3); v.poke.mv[0] = PR_BOOM; v.poke.cds[0] = 0; brCast(B, v, 0, s.x, s.y); const K = v.poke.cast; if (!K) { prTidy(B); d.at = B.t + 30; return 0.1; } K.t = K.t0 = 150; d.w = v; d.st = 1; d.r = d.hit = 0; d.h = P ? P.hp : 0; d.c = s.caught || 0; v.pr = 2; G.hi = 'roll'; brTxt(B, v.poke.x, v.poke.y - 44, '!', '#ff9a5a', true, v.poke.y); return 0.3; }
 const PR_BOOM = Object.keys(BRM).map(Number).find(function (id) { return BRM[id].n === 'Self-Destruct'; });
 function prStorm(B, s, now) { // the storm comes in on the court from as far out as you are; now: it has closed already
-  const Z = B.zone, C = PR_RING, r = Math.max(560, Math.hypot(s.x - C.x, s.y - C.y) + 170); Z.phase = Z.maxPhase = 1; Z.tcx = Z.scx = Z.cx = C.x; Z.tcy = Z.scy = Z.cy = C.y; Z.targetR = C.r; Z.r = Z.sr = now ? C.r : r; Z.state = now ? 'hold' : 'wait'; Z.closing = !now; Z.left = Z.len = now ? 999999 : C.wait; Z.sdT = 0; Z.flow = null; if (!now) brStormSay(B, 'mark'); }
+  const Z = B.zone, C = PR_RING, r = Math.max(560, Math.hypot(s.x - C.x, s.y - C.y) + 170); Z.phase = Z.maxPhase = 1; Z.tcx = Z.scx = Z.cx = C.x; Z.tcy = Z.scy = Z.cy = C.y; Z.targetR = C.r; Z.r = Z.sr = now ? C.r : r; Z.state = now ? 'hold' : 'wait'; Z.closing = !now; Z.left = Z.len = now ? 999999 : C.wait; Z.sdT = 0; Z.flow = null; }
 function prCalm(B) { const Z = B.zone; Z.state = 'off'; Z.phase = 0; Z.closing = false; Z.r = Z.sr = Z.targetR = 6000; Z.left = Z.len = 1e9; } // it is over
 function prHeal(s, f) { s.party.forEach(function (p) { if (p.hp > 0 && p !== s.poke) return; const up = p.hp <= 0; p.hp = Math.max(p.hp, Math.round(p.mhp * f)); if (!up) return; p.st = null; p.conf = 0; p.faintT = 0; p.ko = 0; p.cast = p.act = null; p.z = 0; if (p === s.poke) { p.x = s.x + 18; p.y = s.y + 4; s.sendT = 0; hc.brMon = -1; } }); }
 // ----- Youngster Joey -----
@@ -106,12 +105,13 @@ function prSave(B, t) { // nobody goes out here: but for Joey, by your hand, in 
 // ----- each step -----
 function prStep(B) { // once a tick, in the place of the goals
   const R = B.pr, s = B.self, G = B.gl.g; if (B.ph !== 'play') return; if (!G) { prBegin(B, true); return; }
-  if (B.learn && B.learn.length) B.learn.length = 0; /* (new moves on a card would be one thing too many) */ B.uaT = -1e9; if (B.touch) B.banner = null; /* (a phone's lesson stands where a town's name would) */ prOak(B, R.o, s); if (R.k) { prSpeak(B, R.k); prFace(R.k, s); } prAir(B);
+  if (B.learn && B.learn.length) B.learn.length = 0; /* (new moves on a card would be one thing too many) */ B.uaT = -1e9; if (B.touch) { B.banner = null; B.feed.length = 0; } /* (a phone's lesson stands where a town's name would, and the news under it or over the Professor's words) */ prOak(B, R.o, s); if (R.k) { prSpeak(B, R.k); prFace(R.k, s); } prAir(B);
   if (s.party.every(function (p) { return p.hp <= 0; })) { if (++R.down > 80) { R.down = 0; prHeal(s, 0.7); prSay(R, 'There, there. Up you get, and once more!'); sfx('heal'); } } else R.down = 0;
   if (R.ph === 'end') { prParty(B, R); return; }
   if (R.ph === 'yay') { if (B.t - R.t0 >= PR_YAY) prNext(B); return; }
   if (B.t % 3) return; const was = G.p, p = prLook(B); if (p >= 1) { prWin(B); return; } G.p = p; if (p > was + 0.04) R.t1 = B.t; // (something is happening: no hint yet)
-  const T = B.t - Math.max(R.t0, R.t1); if (!R.hn && T > PR_HINT) { R.hn = 1; R.o.hop = B.t; prSay(R, prTx(PR_L[R.i].hint, B)); } else if (R.hn === 1 && T > PR_HINT2) { R.hn = 2; prSay(R, 'Never mind! ' + brKey(B, 'Click SKIP', 'Pause (Menu) and choose SKIP', 'Tap SKIP') + ' and we go on without it.'); } else if (R.hn === 2 && T > PR_HINT2 * 2) { R.hn = 1; R.t1 = B.t; } }
+  const T = B.t - Math.max(R.t0, R.t1); if (!R.hn && T > PR_HINT) { R.hn = 1; R.o.hop = B.t; prSay(R, prTx(PR_L[R.i].hint, B)); } else if (R.hn === 1 && T > PR_HINT2) prMind(B, R); else if (R.hn === 2 && T > PR_HINT2 * 2) { R.hn = 1; R.t1 = B.t; } }
+function prMind(B, R) { R.hn = 2; prSay(R, 'Never mind! ' + brKey(B, 'Click SKIP', 'Pause (Menu) and choose SKIP', 'Tap SKIP') + ' and we go on without it.'); }
 function prAir(B) { const Z = B.zone; if (Z.state === 'off') return; Z.sdT = 0; B.t0 = B.t - 7200; if (Z.state === 'shrink' && Z.len > PR_RING.shut) Z.left = Z.len = PR_RING.shut; } // (the clock stands at two minutes: no overtime here, and the ring takes its own time)
 // ----- the Professor -----
 function prSay(R, L) { R.o.q = [].concat(L); if (R.o.say && BR && BR.t - R.o.sayT < R.o.sayL) R.o.sayL = Math.min(R.o.sayL, BR.t - R.o.sayT + 6); } // what he says next, instead of what he was going to
