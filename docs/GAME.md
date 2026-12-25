@@ -528,6 +528,21 @@ Both have eight Leaders since 2.41.0 and a villain team of their own since 2.42.
 - **Team Yell** (Galar) are Marnie's fans: painted faces, horns and towels. They have not stolen the Pokémon in the cage, only borrowed it for her show, and the news says so (`got` in `team`). Their one boss is her brother Piers. They borrow Dreepy, Duraludon, Toxel, Indeedee, Eiscue, Cufant, Wooloo, Axew, Snorlax or Lapras.
 - **Team Star** (Paldea) are pupils who skip school, with a star on the helmet and glasses like stars. The boss is that of one of four squads: Mela, Giacomo, Atticus or Ortega, each with a Varoom at the end. They steal Frigibax, Charcadet, Pawmi, Tatsugiri, Cyclizar, Glimmet, Fidough, Deino, Dratini, Rotom or Dreepy.
 
+### Unova: who is there
+
+| Unova | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Cilan | Striaton City | Grass | Trio Badge | Giga Drain |
+| Lenora | Nacrene City | Normal | Basic Badge | Secret Power |
+| Burgh | Castelia City | Bug | Insect Badge | Aerial Ace |
+| Elesa | Nimbasa City | Electric | Bolt Badge | Thunderbolt |
+| Clay | Driftveil City | Ground | Quake Badge | Earthquake |
+| Skyla | Mistralton City | Flying | Jet Badge | Fly |
+| Brycen | Icirrus City | Ice | Freeze Badge | Ice Beam |
+| Iris | Opelucid City | Dragon | Legend Badge | Dragon Claw |
+
+- **Team Plasma** are knights in hoods of mail, with a P and a Z on their shield. They say that they set Pokémon free, and lock one up for it. The boss is N, who hears what Pokémon say and is the only one to mean it, Ghetsis, who wants them all for himself, or Colress, who measures how strong they can get. They steal Zorua, Axew, Deino, Larvesta, Litwick, Minccino, Deerling, Audino, Eevee, Riolu or Archen.
+
 ## Team Rocket
 
 They are the villains of the island and of Kanto. A region can have a team of its own, or several, of which the match's number draws one (`team` in `maps.js`). All that follows holds for them too; only who comes, what they bring and steal, what they say, their colours and their sign are their own.
