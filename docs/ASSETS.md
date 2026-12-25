@@ -41,6 +41,10 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `assets/br_galar.png`, `assets/br_paldea.png` | The eight Gym Leaders of Galar and of Paldea, and their badges | Drawn by us, texel by texel, in `tools/gym/galar.py` and `tools/gym/paldea.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_yell.png`, `assets/br_star.png` | Team Yell: two grunts and Piers; Team Star: two grunts, Mela, Giacomo, Atticus and Ortega | Drawn by us, texel by texel, in `tools/rocket/yell.py` and `tools/rocket/star.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_unova.png`, `assets/br_plasma.png` | The eight Gym Leaders of Unova and their badges; Team Plasma: two grunts, N, Ghetsis and Colress | Drawn by us, texel by texel, in `tools/gym/unova.py` and `tools/rocket/plasma.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_sinnoh.png` | The eight Gym Leaders of Sinnoh and their badges | Drawn by us, texel by texel, in `tools/gym/sinnoh.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_galactic.png` | Team Galactic: two grunts, Cyrus, Mars, Jupiter and Saturn | Drawn by us, texel by texel, in `tools/rocket/galactic.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_kalos.png`, `assets/br_alola.png` | The Leaders of Kalos and the Captains and Kahunas of Alola, eight each, with their badges and Z-Crystals | Drawn by us, texel by texel, in `tools/gym/kalos.py` and `alola.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_flare.png`, `assets/br_skull.png` | Team Flare: two grunts, Lysandre, Celosia, Bryony and Xerosic. Team Skull: two grunts, Guzma, Plumeria and Gladion | Drawn by us, texel by texel, in `tools/rocket/flare.py` and `skull.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/music/` | Eight tracks (8 MB): `town` on the start screen and while a match is calm; `battle1` and `battle2` in turn for a fight, on Hard `decisive1` and `decisive2`, which also go with the raid and the Gyms; `final` for the last circle; `victory` and `defeat` at its end | [16-Bit Fantasy & Adventure](https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack) by Marllon Silva (xDeviruchi), cut at his loop points and re-encoded | Free to use with credit; no redistribution of the pack as it is |
 | `assets/sfx/` | 38 short sound effects (1.1 MB): balls, hits by effectiveness, conditions, doors, level-ups, items, menus and the rest. `sfx.json` says which file plays for which sound | [Pokémon Emerald sound effects](https://sounds.spriters-resource.com/game_boy_advance/pokemonemerald/asset/397734/), ripped by iteachvader, and two [HeartGold/SoulSilver jingles](https://sounds.spriters-resource.com/ds_dsi/pokemonheartgoldsoulsilver/asset/393812/), ripped by spaceemotion. Which sound goes with what is Emerald's own choice, from pret/pokeemerald's code (`tools/sfx/map.json`) | Official game audio, no licence |
 | `assets/efk/` | GPU effects. This game plays three: the heal mat's (`heal`), a knock-out's and an evolution's (`burst`), and a level-up's (`power`, where the pixel effect for it can't play). The rest are Pokémon Arena's, for its ultimates and Protect, and are not fetched here: `efx` in `js/royale/game.js` names those that are | Sample effects from the [Effekseer](https://effekseer.github.io) editor by NextSoft, tktk, AndrewFM, Pierre and the Effekseer project. [assets/efk/README.md](../assets/efk/README.md) | CC0, credit asked |
@@ -78,6 +82,8 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `tools/build_br_moves.py` | The learnsets and TM tables in `js/royale/items.js` |
 | `tools/build_br_items.py` | `assets/br_items.png` |
 | `tools/gym/leaders.py` | `assets/br_leaders.png` |
+| `tools/gym/sinnoh.py`, `tools/rocket/galactic.py` | `assets/br_sinnoh.png`, `assets/br_galactic.png` |
+| `tools/gym/kalos.py`, `alola.py` | `assets/br_kalos.png`, `assets/br_alola.png` |
 | `tools/gym/oak.py` | `trainers/sprite/30027/`, from Oak in `leaders.py` and the Rich Boy in `trainers/` |
 | `tools/mart/clerks.py` | `assets/br_clerks.png` |
 | `tools/rocket/rocket.py` | `assets/br_rocket.png` |
@@ -87,6 +93,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `tools/gym/galar.py`, `tools/gym/paldea.py` (with `sheet.py`) | `assets/br_galar.png`, `assets/br_paldea.png` |
 | `tools/rocket/yell.py`, `tools/rocket/star.py` (with `tools/gym/sheet.py`) | `assets/br_yell.png`, `assets/br_star.png` |
 | `tools/gym/unova.py`, `tools/rocket/plasma.py` (with `tools/gym/sheet.py`) | `assets/br_unova.png`, `assets/br_plasma.png` |
+| `tools/rocket/flare.py`, `skull.py` | `assets/br_flare.png`, `assets/br_skull.png` |
 | `tools/pmdfx/build_mfx.py` | The move effect tables in `js/core/movefx.js`, from a checkout of audinowho/DumpAsset |
 | `tools/sfx/import_sfx.py` (+ `map.json`) | `assets/sfx/`, from ripped sound files |
 | `tools/hgss/build_hgss_strip.py`, `tools/ground/grid_sprites.py`, `tools/town/town_sprites.py` | The strips of `assets/arena.png` and their names in `ATL`, in this order |

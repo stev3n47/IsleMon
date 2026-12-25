@@ -35,9 +35,9 @@ function brEvoItem(P, id) { const E = BR_EVO[P.dex]; if (!E || P.evo) return 0; 
 function brWildKind(dex, L) { // (since 2.5.0) a wild one where its line parts: any of the ways, so there are Politoed as well as Poliwrath, and out here an Eevee of that level has found a stone of some kind
   for (let k = 0; k < 3; k++) { const E = BR_EVO[dex], e = brEvoNext(dex) || (dex === 133 ? [0, brPaceLv(BR_EVO_FB.moon)] : null); if (!e || L < e[1]) break; dex = E.length > 1 ? E[Math.floor(Math.random() * E.length)][0] : e[0]; } return dex; }
 function brWildForm(dex, L) { for (let k = 0; k < 3; k++) { const e = brEvoNext(dex); if (!e || L < e[1]) break; dex = e[0]; } return dex; }
-const LG_AS = new Set([261, 315, 476]); // (since 2.40.0) kinds nobody meets on the First Island but in a trainer's hands: Team Rocket's Poochyena, Erika's Roselia, the Champion Orrin's Probopass. There they are as they always were, though they evolve and have an ability in the regions
-function lgAs(dex) { return !!BR && !BR.map.mp && LG_AS.has(dex); }
-function lgForm(dex, L) { return lgAs(dex) ? dex : brWildForm(dex, L); } // what a trainer's Pokémon is by that level
+const LG_AS = { 261: 1, 315: 0, 476: 1 }; // (since 2.40.0) kinds nobody meets on the First Island but in a trainer's hands: Team Rocket's Poochyena, Erika's Roselia, the Champion Orrin's Probopass. There they are as they always were: none evolves, and those with a 1 have no ability (Roselia always had hers)
+function lgAs(dex) { return !!BR && !BR.map.mp && LG_AS[dex] !== undefined; }
+function lgForm(dex, L, T) { if (lgAs(dex)) return dex; for (let k = 0; k < 3; k++) { const e = brEvoNext(dex); if (!e || L < e[1] || T.indexOf(e[0]) >= 0) break; dex = e[0]; } return dex; } // what a trainer's Pokémon is by that level: as far along its line as it gets without being one that stands in the team T already (Milo's Gossifleur beside his Eldegoss)
 // ---- experience, levels and evolution ----
 function brGain(B, t, P, n) { // n experience for one Pokemon; levels it up and starts an evolution it has earned
   if (!P || P.hp <= 0 || P.lv >= BR_LVMAX || n <= 0) return; P.xp += n; let up = false; const lv0 = P.lv;

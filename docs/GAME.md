@@ -566,6 +566,49 @@ Both have eight Leaders since 2.41.0 and a villain team of their own since 2.42.
 
 - **Team Plasma** are knights in hoods of mail, with a P and a Z on their shield. They say that they set Pokémon free, and lock one up for it. The boss is N, who hears what Pokémon say and is the only one to mean it, Ghetsis, who wants them all for himself, or Colress, who measures how strong they can get. They steal Zorua, Axew, Deino, Larvesta, Litwick, Minccino, Deerling, Audino, Eevee, Riolu or Archen.
 
+### Sinnoh: who is there
+
+Since 2.41.0 Sinnoh has eight Leaders of its own too (`gyms` in `map_sinnoh.js`), one in every Gym.
+
+| Sinnoh | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Roark | Oreburgh City | Rock | Coal | Rock Tomb |
+| Gardenia | Eterna City | Grass | Forest | Bullet Seed |
+| Maylene | Veilstone City | Fighting | Cobble | Brick Break |
+| Crasher Wake | Pastoria City | Water | Fen | Waterfall |
+| Fantina | Hearthome City | Ghost | Relic | Shadow Ball |
+| Byron | Canalave City | Steel | Mine | Iron Tail |
+| Candice | Snowpoint City | Ice | Icicle | Ice Beam |
+| Volkner | Sunyshore City | Electric | Beacon | Thunderbolt |
+
+### Kalos and Alola: who is there
+
+Since 2.41.0 both have eight of their own too (`gyms` in `map_kalos.js` and `map_alola.js`), one in every Gym.
+
+| Kalos | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Viola | Santalune City | Bug | Bug | Aerial Ace |
+| Grant | Cyllage City | Rock | Cliff | Rock Tomb |
+| Korrina | Shalour City | Fighting | Rumble | Brick Break |
+| Ramos | Coumarine City | Grass | Plant | Giga Drain |
+| Clemont | Lumiose City | Electric | Voltage | Thunderbolt |
+| Valerie | Laverre City | Fairy | Fairy | Calm Mind |
+| Olympia | Anistar City | Psychic | Psychic | Psychic |
+| Wulfric | Snowbelle City | Ice | Iceberg | Ice Beam |
+
+Alola has no Gym Leaders in the games. Its eight are Captains and Kahunas, near where they live, and what they give are Z-Crystals. That is said in their names (`n: 'Captain Lana'`), in `badge` and, on the start screen, in the map's `bdg`. Everything else is as in any Gym.
+
+| Alola | Where | Type | Gives | TM |
+|---|---|---|---|---|
+| Kahuna Hala | Iki Town | Fighting | Fightinium Z | Brick Break |
+| Captain Ilima | Hau’oli City | Normal | Normalium Z | Facade |
+| Captain Kiawe | Paniola Town | Fire | Firium Z | Flamethrower |
+| Captain Lana | Heahea City | Water | Waterium Z | Surf |
+| Kahuna Olivia | Konikoni City | Rock | Rockium Z | Rock Tomb |
+| Captain Sophocles | Malie City | Electric | Electrium Z | Thunderbolt |
+| Captain Acerola | Tapu Village | Ghost | Ghostium Z | Shadow Ball |
+| Captain Mina | Seafolk Village | Fairy | Fairium Z | Calm Mind |
+
 ## Team Rocket
 
 They are the villains of the island and of Kanto. A region can have a team of its own, or several, of which the match's number draws one (`team` in `maps.js`). All that follows holds for them too; only who comes, what they bring and steal, what they say, their colours and their sign are their own.
@@ -579,6 +622,12 @@ Once a match, in the full and the fifteen-minute one, Team Rocket takes a place 
 - **What it brings.** ₽45 a level for each grunt and ₽130 for the boss, for everyone who did at least a tenth of the damage. The boss drops two Rare Candies, a Max Revive, two Hyper Potions, three Ultra Balls and a TM, kept 15 seconds for whoever did the most. And the Pokémon from the cage goes with them. With party and pen full, the lowest one of the pen goes free to make room.
 - **Rivals** want it too: three at a time at most, good ones with two healthy Pokémon who are near enough. They set out 50 seconds after the news, so you can be there first.
 - **When the storm reaches the place** they are gone, and the stolen Pokémon with them.
+
+**In Sinnoh it is Team Galactic** (since 2.42.0): cold, sure of themselves, and every grunt with the same haircut. The boss is Cyrus, Mars, Jupiter or Saturn. They steal Riolu, Gible, Pachirisu, Spiritomb, Munchlax, Eevee, Togepi, Happiny, Lapras, Piplup, Chimchar or Turtwig.
+
+**In Kalos it is Team Flare** (since 2.42.0): vain, rich and very well dressed. The boss is Lysandre, Celosia and Bryony together, or Xerosic. They steal what is rare or loved there: Goomy, Honedge, Noibat, Hawlucha, Dedenne, Eevee, Riolu, Lapras, Bagon, Tyrunt, Amaura or Froakie.
+
+**In Alola it is Team Skull:** loud, and not good at it. The boss is Guzma, Plumeria or Gladion. They steal Rockruff, Mimikyu, Popplio, Litten, Rowlet, Jangmo-o, Lapras, Snorlax, Eevee, Dratini, Togedemaru or Drampa.
 
 ## The legendary that runs
 
@@ -706,7 +755,15 @@ A link to a match has its number in `seed=`. The rest are optional: `map=` and a
 
 **The HUD** draws at 100% on a phone at least 375 pixels wide, smaller on a smaller one down to 80%, and bigger on a large screen up to 150%. HUD SIZE in Settings makes it smaller or larger. A green chip by your card says when R would help, and whom.
 
-**The small cards.** On a touch screen the cards at the top left draw in once you have walked for 0.4 seconds or a fight has begun, and open again after 3 seconds at rest with no fight. On an upright phone they then reach down to 15% of the screen, not 27%. The two buttons move beside them.
+**The small cards.** On a touch screen the cards at the top left draw in once you have walked for 0.4 seconds or a fight has begun, and open again after 3 seconds at rest with no fight. On an upright phone they then reach down to 15% of the screen, not 27%. The two buttons move beside them; on a phone held sideways they always stand there, so that your goal stays clear of the stick.
+
+**One thing at a time.** News cards, banners and tips take turns in the middle of the screen. The order when several come at once: a tip that cannot wait, a news card (the legendary, then Team Rocket), a banner (a win, a prize), a tip about what is on screen, the name of a place, any other tip. The rest wait and start afresh when it is their turn; what is no longer true is dropped, and so is what has waited too long (a news card a minute, a win 20 seconds, a region's name three seconds). While you are locked on to somebody or somebody fights you, no news comes, and in the thick of it only a tip that helps in it. The storm on you, UNDER ATTACK and a move on offer never wait: whatever is up makes room within a third of a second.
+
+**The feed** shows three lines on a computer, two on a phone held sideways, one on an upright phone, and one less in a fight, when only what bears on the fight comes up. Alike lines become one ("New in your Pokédex: 3 kinds"). A line stays about four and a half seconds, two and a half in a fight.
+
+**Words over the island** (names, levels, catch chances, OUT OF BREATH, what people say, damage) slide to the nearest free spot when the edge of the screen, a button or a panel would cover them. If that is far off, a small yellow arrow points back. On a touch screen the camera also moves over a little, slowly, when whom you fight stands behind the buttons or right at the edge, as far as you yourself stay in clear view. Less motion turns that off.
+
+**The small map** keeps to what matters now: you, your partner, the circle and the next one, your goal and your waypoint, the raid, Team Rocket, the legendary's tracks, supply drops, the airship, the rivals near you, the nearest Pokémon Center when one of you is below half health, and the nearest open Poké Mart when you have the money for something you need. The big map has everything. SMALL MAP: EVERYTHING in Settings and on the pause card brings it all back, and it is all there anyway once the map has zoomed in on the last circles.
 
 **The camera** has three distances, also as CAMERA in Settings. On a computer CLOSE shows about 600 by 340 pixels of the island, FAR about 1150 by 680, and MID lies between them. Each is a whole-pixel scale, so the pixels stay even.
 

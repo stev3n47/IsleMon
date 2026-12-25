@@ -24,6 +24,7 @@
 // And, all optional, what makes a region more itself. What is not there is as on the first island:
 //   gyms     its Leaders, as in GY_LEAD (at: the town's n, or a hall's sign; without k and t, which gyWho adds), pic: their picture in assets/ with its ?v=, laid out like br_leaders.png: 'br_johto.png?v=1'. Badges are kept
 //            in the save by the map (st.br.bm). None: the Leaders of Kanto on tour (gyWho)
+//   bdg      what those badges are called on the start screen, where they are none: 'Z-Crystals'
 //   start    the three rows its Grass, Fire and Water partners are drawn from, and (since 2.40.0) a fourth with others of its own, taken before those of the first island: [[152], [155], [158], [179, 231 ...]]. No two of the six
 //            share a type, and tools/humanbots/partners.js says who can fight
 //   wild     { own: how much of what comes is of its own generation, where three kinds of it or more live (0.5; it is more by itself in Kanto), add: { tall: [[number, weight] ...] ... }, not: [numbers of BR_HAB and MP_HAB that do not live there; add can put them back, fewer or elsewhere] }. Those in add count as its own, and one that is only in add of some region lives nowhere else. The first partners of a journey (LG_FIRST) live wild in their own region only. How it comes out: tools/humanbots/homes.js
