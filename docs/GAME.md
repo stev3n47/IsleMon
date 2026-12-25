@@ -544,6 +544,49 @@ Both have eight Leaders since 2.41.0 and a villain team of their own since 2.42.
 
 - **Team Plasma** are knights in hoods of mail, with a P and a Z on their shield. They say that they set Pokémon free, and lock one up for it. The boss is N, who hears what Pokémon say and is the only one to mean it, Ghetsis, who wants them all for himself, or Colress, who measures how strong they can get. They steal Zorua, Axew, Deino, Larvesta, Litwick, Minccino, Deerling, Audino, Eevee, Riolu or Archen.
 
+### Sinnoh: who is there
+
+Since 2.41.0 Sinnoh has eight Leaders of its own too (`gyms` in `map_sinnoh.js`), one in every Gym.
+
+| Sinnoh | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Roark | Oreburgh City | Rock | Coal | Rock Tomb |
+| Gardenia | Eterna City | Grass | Forest | Bullet Seed |
+| Maylene | Veilstone City | Fighting | Cobble | Brick Break |
+| Crasher Wake | Pastoria City | Water | Fen | Waterfall |
+| Fantina | Hearthome City | Ghost | Relic | Shadow Ball |
+| Byron | Canalave City | Steel | Mine | Iron Tail |
+| Candice | Snowpoint City | Ice | Icicle | Ice Beam |
+| Volkner | Sunyshore City | Electric | Beacon | Thunderbolt |
+
+### Kalos and Alola: who is there
+
+Since 2.41.0 both have eight of their own too (`gyms` in `map_kalos.js` and `map_alola.js`), one in every Gym.
+
+| Kalos | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Viola | Santalune City | Bug | Bug | Aerial Ace |
+| Grant | Cyllage City | Rock | Cliff | Rock Tomb |
+| Korrina | Shalour City | Fighting | Rumble | Brick Break |
+| Ramos | Coumarine City | Grass | Plant | Giga Drain |
+| Clemont | Lumiose City | Electric | Voltage | Thunderbolt |
+| Valerie | Laverre City | Fairy | Fairy | Calm Mind |
+| Olympia | Anistar City | Psychic | Psychic | Psychic |
+| Wulfric | Snowbelle City | Ice | Iceberg | Ice Beam |
+
+Alola has no Gym Leaders in the games. Its eight are Captains and Kahunas, near where they live, and what they give are Z-Crystals. That is said in their names (`n: 'Captain Lana'`), in `badge` and, on the start screen, in the map's `bdg`. Everything else is as in any Gym.
+
+| Alola | Where | Type | Gives | TM |
+|---|---|---|---|---|
+| Kahuna Hala | Iki Town | Fighting | Fightinium Z | Brick Break |
+| Captain Ilima | Hau’oli City | Normal | Normalium Z | Facade |
+| Captain Kiawe | Paniola Town | Fire | Firium Z | Flamethrower |
+| Captain Lana | Heahea City | Water | Waterium Z | Surf |
+| Kahuna Olivia | Konikoni City | Rock | Rockium Z | Rock Tomb |
+| Captain Sophocles | Malie City | Electric | Electrium Z | Thunderbolt |
+| Captain Acerola | Tapu Village | Ghost | Ghostium Z | Shadow Ball |
+| Captain Mina | Seafolk Village | Fairy | Fairium Z | Calm Mind |
+
 ## Team Rocket
 
 They are the villains of the island and of Kanto. A region can have a team of its own, or several, of which the match's number draws one (`team` in `maps.js`). All that follows holds for them too; only who comes, what they bring and steal, what they say, their colours and their sign are their own.
@@ -557,6 +600,12 @@ Once a match, in the full and the fifteen-minute one, Team Rocket takes a place 
 - **What it brings.** ₽45 a level for each grunt and ₽130 for the boss, for everyone who did at least a tenth of the damage. The boss drops two Rare Candies, a Max Revive, two Hyper Potions, three Ultra Balls and a TM, kept 15 seconds for whoever did the most. And the Pokémon from the cage goes with them. With party and pen full, the lowest one of the pen goes free to make room.
 - **Rivals** want it too: three at a time at most, good ones with two healthy Pokémon who are near enough. They set out 50 seconds after the news, so you can be there first.
 - **When the storm reaches the place** they are gone, and the stolen Pokémon with them.
+
+**In Sinnoh it is Team Galactic** (since 2.42.0): cold, sure of themselves, and every grunt with the same haircut. The boss is Cyrus, Mars, Jupiter or Saturn. They steal Riolu, Gible, Pachirisu, Spiritomb, Munchlax, Eevee, Togepi, Happiny, Lapras, Piplup, Chimchar or Turtwig.
+
+**In Kalos it is Team Flare** (since 2.42.0): vain, rich and very well dressed. The boss is Lysandre, Celosia and Bryony together, or Xerosic. They steal what is rare or loved there: Goomy, Honedge, Noibat, Hawlucha, Dedenne, Eevee, Riolu, Lapras, Bagon, Tyrunt, Amaura or Froakie.
+
+**In Alola it is Team Skull:** loud, and not good at it. The boss is Guzma, Plumeria or Gladion. They steal Rockruff, Mimikyu, Popplio, Litten, Rowlet, Jangmo-o, Lapras, Snorlax, Eevee, Dratini, Togedemaru or Drampa.
 
 ## The legendary that runs
 
