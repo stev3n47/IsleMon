@@ -14,6 +14,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 - [The storm, supply drops and the raid](#the-storm-supply-drops-and-the-raid)
 - [Rivals](#rivals)
 - [The end, and your record](#the-end-and-your-record)
+- [Medals and your trainer card](#medals-and-your-trainer-card)
 - [Royale your way, and links](#royale-your-way-and-links)
 - [Controls and screens](#controls-and-screens)
 - [How it looks and sounds](#how-it-looks-and-sounds)
@@ -74,6 +75,7 @@ A card under your party shows one goal: the thing that would help you most just 
 | **Shake a berry tree** (since 2.28.0) | what is out is hurt, you carry nothing for it, and a ripe tree of the right kind is near |
 | **Throw Team Rocket out** (since 2.29.0) | they are here, the way is safe, you have two healthy Pokémon, and their boss is no more than three levels above you |
 | **Catch Raikou, Entei or Suicune** (since 2.30.0) | the one that runs is about, you carry three balls or more and two healthy Pokémon, and it is no more than four levels above you. It says where it was last seen and, close by, what to do |
+| **Beat the Champion** (since 2.32.0) | they are in their ring or about to land, nobody else is at it, the way is safe, you have two healthy Pokémon, and theirs are no more than five levels above yours. In the ring it says how many are left |
 | **Beat a rival** | one close by that you are clearly stronger than: by level, number of Pokémon and how hurt it is. The later in the match, the bolder. With three left, whoever is there |
 | **Keep away** from a rival or the raid | a rival near you is four levels or more above you; the raid is right beside you and you can't win it yet |
 | **Be first in the middle** | late in the match |
@@ -85,7 +87,30 @@ A card under your party shows one goal: the thing that would help you most just 
 - **Only people have goals,** and they are the same online: each machine sees to its own player's. GOALS in Settings and on the pause card turns them off.
 - **Do they help?** A stand-in player with a person's aim and pace played 16 quick matches twice, matches the goals had not been tuned on: doing what the card says it came 1.6th of 12 on average and won 10, going its own way 5.3rd and won 3 (`tools/humanbots/goals.js`). Where it went wrong before shaped the rules: it chased rivals who ran, went to raids while the others gained levels, and still looked for wild Pokémon with two rivals left.
 
-**Your first match** shows you how, in five steps on the same card: walk to a calm wild Pokémon, attack it, throw a ball, pick up an item ball, stay in the white ring. The button a step speaks of is ringed. Until the first four are done, two and a half minutes at most, no rival starts a fight with you, and the ordinary tips wait. A tap on the card skips a step. How far you got is kept (`st.gd`). Someone with a record is not shown round; *How to play* has a button that shows the steps again.
+**Your first match** shows you how, in five steps on the same card: walk to a calm wild Pokémon, attack it, throw a ball, pick up an item ball, stay in the white ring. The button a step speaks of is ringed. Until the first four are done, two and a half minutes at most, no rival starts a fight with you, and the ordinary tips wait. A tap on the card skips a step. How far you got is kept (`st.gd`). Someone with a record is not shown round; *How to play* has a button that shows the steps again. Steps you did on the training island are left out.
+
+## The training island
+
+Since 2.33.0 (`practice.js`): the game, learnt by doing it, in ten lessons and about five minutes. The start screen offers it to anyone who has never played, right under the title. For everyone else it stands beside *Royale your way*, and in *How to play*. It is for one player, never in a room.
+
+| | Lesson | Done when |
+|---|---|---|
+| 1 | Walk to Professor Oak | you are there |
+| 2 | Attack a Pidgey | it is beaten, or caught |
+| 3 | Weaken a Pikachu and throw a ball | it is caught. Every ball holds here |
+| 4 | Send out the other one | it stands beside you |
+| 5 | Roll out of a Voltorb's ring | you rolled and were not hit. From the second try on, a roll is enough |
+| 6 | Pick up an item ball and heal | a Potion is used |
+| 7 | The Pokémon Center | the mat has healed your team |
+| 8 | Ride a Rapidash | you have ridden 210 pixels |
+| 9 | Get inside the white ring | you are in it as the storm closes |
+| 10 | Beat Youngster Joey | his Rattata is down, and then he is |
+
+- **A match of its own.** Always the same island (number 2), in and around Pallet Town, with three partners on offer: Bulbasaur, Charmander and Squirtle. No rival but Joey, no Gym, no raid, and nothing wild but what a lesson brings. The storm waits for its lesson.
+- **Professor Oak** walks ahead and waits when you fall behind. The card names the lesson and shows the keys, buttons or taps for what you are playing with. On a touch screen a hand points at the button. Nothing done for 11 seconds, and he says it more plainly; after 25 he offers to go on without it.
+- **You can't lose.** Hits on you and yours do 40% of their damage. Whoever would be out gets up again, and so does a team that is down.
+- **SKIP** is on the card and on the pause card. Leave when you like: the start screen takes you back to the lesson you were at (`st.br.pr`).
+- **It counts nowhere.** Not in the record, the Pokédex, the ladder or your rival's score, and a match you left to go on with stays as it is. The steps of a first match that you did there are not shown again.
 
 ## The island
 
@@ -441,6 +466,19 @@ Once a match, in the full and the fifteen-minute one, Raikou, Entei or Suicune r
 - **How hard it is** was set with a stand-in player on foot with three Pokémon at the middle level and ten Great Balls (`tools/humanbots/roam.js`): alone on the island it takes them two minutes, with nine to fourteen stands and four or five balls, and they get it more than nine times in ten.
 - **Rivals** keep off for a minute and a half. After that a good one goes for it if it comes within 300 px, two at a time at most. In four whole matches none of them caught it.
 
+## A Champion
+
+Once a match, in the full and the fifteen-minute one, a Champion lands on the island (since 2.32.0, `champ.js`, drawn by `champkit.js`): 16 minutes in, 8¾ in the shorter match, when Team Rocket and the raid are over and only the storm was still to come. Not in quick matches, late starts or practice. Everybody hears of it, they fly right over your head on the way, and a crown marks the place on both maps.
+
+- **Who comes** follows from the match's number, and so do the place and three of the four Pokémon. The three Champions are this game's own: **Vela** of the Open Sky (dragons and fliers, last Salamence), **Orrin** of the Iron Peaks (steel and rock, last Tyranitar) and **Selka** of the Moon Tide (night and water, last Milotic).
+- **The ring** is 392 px wide and lies in the open inside the fourth circle. Step into it on foot with a Pokémon that can fight, and it begins: four Pokémon, one after another. Theirs stay in the ring, can't be caught and never hurt a trainer. Out of the ring for three seconds and it is off: they heal and wait again. With nobody left to fight, one of yours gets back on its feet with a third of its health.
+- **Nobody comes between you.** While you are in the ring no rival goes for you or for the Champion's Pokémon, unless you hit them from there.
+- **Their Pokémon** are three levels above the middle trainer, the last one, the star of the team, five. The star has nearly half as much health again as a trainer's own, and one Full Restore. None of the four heals itself with a move.
+- **How hard they hit** was set with a stand-in player who has three Pokémon at the middle level and one Hyper Potion (`tools/humanbots/champ.js`): they win 55 of 100 challenges against Vela, 51 against Orrin and 56 against Selka (518 played, at levels 22 to 37), in 73 to 88 seconds each. When they lose, two or three of the four are down. It is harder at the low levels, where the four's fully grown kinds count for more.
+- **What it brings.** A crown over your head until the match ends, for all to see. Your whole team, those in the pen too, is healed and goes a level up, and so is your partner's. ₽160 a level, and a prize kept 20 seconds for you: a Max Revive, two Full Restores and a held item (Quick Claw from Vela, Focus Band from Orrin, Leftovers from Selka).
+- **Rivals** want it too, one at a time: a good one with two healthy Pokémon who is near enough. It sets out 50 seconds after the landing, and not while somebody stands at the ring. One that only walks across does not begin a challenge, and neither does your partner.
+- **They leave** when the fourth circle has closed or when the storm reaches the ring. A challenge that is on may be finished first, as long as the ring is dry. In a match without a storm they stay until somebody has beaten them.
+
 ## Rivals
 
 23 computer trainers, in four ranks: Rookie, Ace, Veteran and Leader. Each rank has its own aim, dodging and reaction time. Your step on the ladder, or the difficulty you chose, sets the mix:
@@ -482,6 +520,23 @@ If nobody left has a Pokémon that can fight or a way to get one, sudden death s
 When you are out, the camera pulls back over the island and a card shows your place, who knocked you out, KOs, catches, best level and time. Watch the rest, play again, or play the same match again. A knockout names everyone who hurt the trainer in the 15 seconds before.
 
 Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in the browser. QUIT during a match asks first and counts as out; before you land it counts nothing. LEAVE FOR NOW keeps the match instead (below). A save code (Settings → Save code) carries all of it to another device.
+
+## Medals and your trainer card
+
+Since 2.34.0 there are 40 medals in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 111 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
+
+- **What counts** is what counts for your record: the whole match on either clock, quick matches, teams of two, today's match, and rooms with the usual rules. A match with changed rules, practice and watching add nothing.
+- **In a room** each player's own page counts for them. What everyone does together, like beating Team Rocket's boss, counts for all who helped.
+- **An old save has its medals at once,** for all that its record, badges, Hall of Fame, ladder and Pokédex prove. Those carry no date.
+- **Nothing counts twice.** A match gone on with from an earlier moment does some of it again, and only what goes beyond the last time is added.
+- **A few need explaining.** All badges means the eleven of the Leaders above, Professor Oak to the Karate King, and stays so if more Leaders come. The card shows these eleven as well. To dodge a raid's attack you must be within 260 px of it for at least 60% of the attack, with no hit on your Pokémon. A win "without a Pokémon Center" or "without once being hurt" must be seen from its first minute on, so one from a room whose page was loaded again gives neither. Three in a row better than your rival means lasting longer than they did, as in their own count.
+- **In a match** a medal drops in on its ribbon, turns, catches the light and leaves after about 4 seconds. It waits until you have not fought for 4 seconds (6 after a trainer's hit) and no other news is on the screen, and goes when a fight begins. Three at most in a match, 15 seconds apart.
+- **On the result** they come one after another into a row above the buttons, the three finest held up large first. A tap skips that. Tap one in the row to read what it was for.
+- **On the start screen** the case shows the newest, and what you are closest to. All medals has every one, by group or newest first, with how far you are. The light on the metal follows the pointer, or a phone as you tilt it, where its browser tells the page.
+
+**The trainer card** has two sides. In front are your name, trainer, best rank, favourite Pokémon and three medals: the ones you chose, or else your finest. On the back are matches, wins, wins in a row, KOs, catches, Pokédex, shinies and badges. Your favourite is the one you have had with you most often at the end of a match, or one you pick, from the list under the card or from its page in a match. From Ultra Ball 1 up the card is foil, and it grows richer with the rank. It can be shared or saved as a picture, 1200 by 630. In a room everyone can look at everyone's card.
+
+All of it is kept in `st.br.ml` and goes along in the save code.
 
 ## Going on later
 
@@ -525,7 +580,15 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **The HUD** draws at 100% on a phone at least 375 pixels wide, smaller on a smaller one down to 80%, and bigger on a large screen up to 150%. HUD SIZE in Settings makes it smaller or larger. A green chip by your card says when R would help, and whom.
 
-**The small cards.** On a touch screen the cards at the top left draw in once you have walked for 0.4 seconds or a fight has begun, and open again after 3 seconds at rest with no fight. On an upright phone they then reach down to 15% of the screen, not 27%. The two buttons move beside them.
+**The small cards.** On a touch screen the cards at the top left draw in once you have walked for 0.4 seconds or a fight has begun, and open again after 3 seconds at rest with no fight. On an upright phone they then reach down to 15% of the screen, not 27%. The two buttons move beside them; on a phone held sideways they always stand there, so that your goal stays clear of the stick.
+
+**One thing at a time.** News cards, banners and tips take turns in the middle of the screen. The order when several come at once: a tip that cannot wait, a news card (the legendary, then Team Rocket), a banner (a win, a prize), a tip about what is on screen, the name of a place, any other tip. The rest wait and start afresh when it is their turn; what is no longer true is dropped, and so is what has waited too long (a news card a minute, a win 20 seconds, a region's name three seconds). While you are locked on to somebody or somebody fights you, no news comes, and in the thick of it only a tip that helps in it. The storm on you, UNDER ATTACK and a move on offer never wait: whatever is up makes room within a third of a second.
+
+**The feed** shows three lines on a computer, two on a phone held sideways, one on an upright phone, and one less in a fight, when only what bears on the fight comes up. Alike lines become one ("New in your Pokédex: 3 kinds"). A line stays about four and a half seconds, two and a half in a fight.
+
+**Words over the island** (names, levels, catch chances, OUT OF BREATH, what people say, damage) slide to the nearest free spot when the edge of the screen, a button or a panel would cover them. If that is far off, a small yellow arrow points back. On a touch screen the camera also moves over a little, slowly, when whom you fight stands behind the buttons or right at the edge, as far as you yourself stay in clear view. Less motion turns that off.
+
+**The small map** keeps to what matters now: you, your partner, the circle and the next one, your goal and your waypoint, the raid, Team Rocket, the legendary's tracks, supply drops, the airship, the rivals near you, the nearest Pokémon Center when one of you is below half health, and the nearest open Poké Mart when you have the money for something you need. The big map has everything. SMALL MAP: EVERYTHING in Settings and on the pause card brings it all back, and it is all there anyway once the map has zoomed in on the last circles.
 
 **The camera** has three distances, also as CAMERA in Settings. On a computer CLOSE shows about 600 by 340 pixels of the island, FAR about 1150 by 680, and MID lies between them. Each is a whole-pixel scale, so the pixels stay even.
 
@@ -548,6 +611,8 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 **Team Rocket** (`rocketkit.js`). Their flags are hoisted on both sides of the door and wave there, a red light goes round in the hall with their R on its floor, and crates stand about. The cage is drawn bar by bar, with the Pokémon moving behind them; now and then it rattles at the bars. A beaten boss braces for it and flies off out of the picture, down to a twinkle, the cage bursts, and the Pokémon hops over to whoever freed it. With less motion asked for in the system, they fade out instead.
 
 **The legendary that runs** (`roamkit.js`). The news is a band across the screen that it runs right through: the words come up in its wake, it stops at the far end, looks round and is off. In flight three shadows of itself follow it, the grass parts and trees shake as it passes. Sparks leap from Raikou's coat to the ground. Entei's prints burn and cool from yellow to dark. Suicune's ribbons are drawn along the way it came, and its steps push the water itself (`wvPush`). With less motion asked for, the band only fades in and out, and there are no shadows, ribbons or sparks.
+
+**A Champion** (`champkit.js`). The news is a band that the Pokémon they ride flies across, wiping in the words. Then they really come: low over your head, with the shadow of the wings on the ground, grass and trees bending and the water chopped up beneath, once round the ring and down. The ground shakes, the ring spreads out from its middle, and four banners drop onto its rim with a thud each. The banners wave in the wind, and each turns to gold as one of the four is beaten; a light runs round the ring while somebody is in it. Afterwards the Champion walks over to you and bows, and the crown comes down on your head with rays of light. With less motion asked for, the ring and the banners are simply there, and nothing waves or drops.
 
 **Fishing** (`fishkit.js`). A shadow is drawn texel by texel in 16 headings with four beats of the tail, under the waves (`fiUnder`), so the swell goes over it. Small and middling ones leap once every 43 seconds and show their real picture. The rod bends with the pull (`fiLean`), the line hangs slack or stands taut, and the float dips, bobs and is dragged about; every pull and every leap pushes the water itself (`wvPush`). The ring closes round the float exactly in the time you have.
 

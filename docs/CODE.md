@@ -74,6 +74,8 @@ The second line of every file says what it is for. The game:
 | `rocketkit.js` | How Team Rocket looks and sounds: the people, the cage, the flags, the hall's red light, the news and the marks on the maps |
 | `roam.js` | The legendary that runs: who comes, where it goes, what it notices, how it flees and when it stands, and its tracks |
 | `roamkit.js` | How it looks and sounds: sparks, burning prints, ribbons, the news, the words over it, the paws on the maps |
+| `champ.js` | A Champion: when and where they land, the ring, the challenge, the crown and what comes with it, and the rivals who want it too |
+| `champkit.js` | How a Champion looks and sounds: the flight in and out, the ring and its banners, the crown, the news, the marks on the maps |
 | `shapes.js` | Colour-blind help: the shapes, stripes and signs that stand beside a colour |
 | `rain.js` | The falling rain and its splashes, and the rainbow after it |
 | `regionfx.js` | The regions in motion: snow, heat, tumbleweeds, embers, lava, fog, tracks |
@@ -86,12 +88,18 @@ The second line of every file says what it is for. The game:
 | `life.js` | What wild Pokémon do while nobody bothers them: eating, drinking, playing, hunting, rain and sun, herds and their young |
 | `loot.js` | What lies on the ground, going out, and the drop from the airship |
 | `goals.js` | Goals: what would help you most right now, its card, arrow and prize, and the steps of a first match |
+| `practice.js` | The training island: the ten lessons, what each needs and when it is done, Professor Oak and Youngster Joey, and what does not happen there |
+| `practicekit.js` | How it looks: the lesson's card with its keys, the pointing hand, the speech bubbles, and the last card |
 | `marts.js` | Money, what the Poké Marts sell, buying and selling, and rivals who shop |
 | `martkit.js` | How money and the Marts look: the clerks, the mat, the coins, the marks on the maps and the shop's page |
 | `gyms.js` | The Gym Leaders: who is where, the challenge, the prize and the badges, and how their Gyms look |
 | `fame.js` | The scene after a win, the Hall of Fame, and the picture of a match to share |
 | `story.js` | How your match went: what is noted on the way, the map of it, the moments and the tip |
 | `rival.js` | Your own rival: who they are, their partner, when they come, what they say and what is kept |
+| `medals.js` | Medals: every one there is (`ML`), what counts for it, and what is kept. A new medal is one row, here or added by another file with `mlAdd`, and an emblem in `medalart.js` |
+| `medalart.js` | The medals as pictures: emblems, metals, ribbons, and how the light falls on them |
+| `medalkit.js` | A medal in a match, and the medals on the result |
+| `medalcard.js` | The case and the sheet of all medals on the start screen, and the trainer card with its picture |
 | `bots.js` | How the rivals think: threats, fleeing, finding a way, using items |
 | `team.js` | Teams of two: who is with whom, places, what partners share, and a rival who plays beside someone |
 | `match.js` | A match from start to end: `brStart`, one step of it (`brStep`), the storm, winning, leaving; and the camera |
@@ -99,6 +107,7 @@ The second line of every file says what it is for. The game:
 | `hand.js` | When the host leaves an online match: who carries on, what they are told beforehand, how the match and the room change hands, and that there are never two hosts |
 | `again.js` | A second chance in a room: the airship comes back once for whoever is out early |
 | `watch.js` | Watching a match you are not in: the host's place for a watcher, and what stands in for a trainer on their machine |
+| `calm.js` | A calm screen: whose turn it is among news cards, banners and tips, the feed's lines, room for every word over the island, the camera making room on a phone, and what the small map leaves out |
 | `hud.js` | Tips, buttons, the item bar, the party, choosing a partner, results and spectating |
 | `keep.js` | A match on your own is kept as you play and goes on later: everything in `BR` as JSON (`kpOut`), and put in the place of a fresh one of the same number (`kpIn`). Also what PLAY starts: how long, or CONTINUE |
 | `who.js` | Who you are: the trainers to choose from, what brings each one, their sheet, and how a choice goes into a match |
@@ -133,7 +142,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cb` colour-blind help, `kp` a match that is kept, `ag` a second chance, `wa` watching, `ho` followed by a capital or `HO_` an online match that changes hands, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `pr` followed by a capital or `PR_` the training island, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `ml` followed by a capital or `ML` medals and the trainer card, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cm` followed by a capital or `CM` the Champion, `cb` colour-blind help, `sy` a calm screen, `kp` a match that is kept, `ag` a second chance, `wa` watching, `ho` followed by a capital or `HO_` an online match that changes hands, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -156,14 +165,14 @@ node tests/run.js
 
 | | What it does | Needs |
 |---|---|---|
-| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket and the legendary that runs; and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
+| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the training island (`learn`), the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket, the legendary that runs, the medals and the Champion; and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages, knock-outs, money paid while a line is down, people who watch, and hosts who leave, crash or come back late | node |
 | `tests/room.js` | The room of an online match over a pretend matchmaking server, on pretend time: who holds the code when a host leaves, crashes, hangs or is cut off, that there are never two, and that everyone gets back in | node |
-| `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection. `--shots <folder>` keeps pictures. `gone` stops, cuts off and kills the pages that run a match; six minutes, so it only runs when named (Linux) | Playwright |
+| `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection, and the training island from the start screen to the last card (`learn`). `--shots <folder>` keeps pictures. `gone` stops, cuts off and kills the pages that run a match; six minutes, so it only runs when named (Linux) | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |
 | `run.js code` | Every script can be read, the big effects that play are fetched, names used where they may not be, and the usual slips (the layer check) | ESLint 9 for the last two |
 
-The rest of `tests/` is what these share: `load.js` puts the game into node, `player.js` is the stand-in player, `duel.js` lets two rivals fight it out in an open field, `server.js` serves the page and brings rooms together, and `many.js` runs several cases side by side.
+The rest of `tests/` is what these share: `load.js` puts the game into node, `player.js` is the stand-in player, `pupil.js` the one on the training island, who does what the card says, `duel.js` lets two rivals fight it out in an open field, `server.js` serves the page and brings rooms together, and `many.js` runs several cases side by side.
 
 What needs something that is not installed is skipped, and `run.js` says so. `node tests/run.js match` runs one part alone. For all of it: `npm install --no-save eslint@9 playwright && npx playwright install chromium`.
 
@@ -182,7 +191,7 @@ What needs something that is not installed is skipped, and `run.js` says so. `no
 | `release.js` | A release: the version number everywhere it stands |
 | `sync_core.js` | Brings the shared code over from Pokémon Arena |
 | `eslint.config.mjs` | The layer check |
-| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute), how hard each raid, each Gym Leader and Team Rocket should hit and how hard the legendary that runs is to catch (`raids.js`, `gyms.js`, `rocket.js` and `roam.js`, the same), whether doing what the goals say helps you win (`goals.js`, ten minutes), a walk past wild Pokémon. Each script says how to start it |
+| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute), how hard each raid, each Gym Leader, Team Rocket and each Champion should hit and how hard the legendary that runs is to catch (`raids.js`, `gyms.js`, `rocket.js`, `champ.js` and `roam.js`, the same), whether doing what the goals say helps you win (`goals.js`, ten minutes), a walk past wild Pokémon. Each script says how to start it |
 | `lobby_pictures.js`, `make_icons.py` | The start screen's pictures and clips, taken from the game itself, and the app icon |
 | `build_br_moves.py`, `build_br_items.py` | The learnsets and TMs, and the item icons |
 | `import_gen4_trainers.py` (with `gen4_manifest.json`), `hgss/`, `ground/`, `town/`, `sfx/`, `pmdfx/`, `efk_export.py`, `pixelfx_bundle.mjs` | Trainers, scenery, sounds and effects from their sources. [ASSETS.md](ASSETS.md) says which makes what |

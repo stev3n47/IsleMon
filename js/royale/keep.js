@@ -12,13 +12,13 @@ const KP_KEY = SITE.id + '.run', KP_EVERY = 3600, KP_WAIT = 7200; // kept every 
 const KP_VAL = [['$u', undefined], ['$n', NaN], ['$i', Infinity], ['$m', -Infinity]], KP_SKIP = { map: 1, hab: 1, touch: 1, ui: 1, uiP: 1, uiHold: 1, dropHold: 1, hudDom: 1, hudDomT: 1, mgr: 1, marks: 1, mkQ: 1, mkJ: 1 }; // (KP_SKIP: made anew, or of the moment: buttons, a finger held down, the open screen; marks: what fights have burnt into the ground, which are pictures and fade anyway)
 function kpAt(M) { // everything that is there anyway, and what it is called
   const A = new Map(), put = function (o, n) { if (o && typeof o === 'object' && !A.has(o)) A.set(o, n); }, all = function (L, c) { for (const i in L) put(L[i], '@' + c + i); };
-  all(MONS, 'k'); all(BRM, 'b'); all(MOVES, 'v'); all(BR_CLK, 'c'); all(GY_LEAD, 'g'); all(RK_WHO, 'q'); all(SG, 's'); put(M, '@M'); all(M.rooms, 'r'); all(M.props, 'p'); all(M.towns, 't');
+  all(MONS, 'k'); all(BRM, 'b'); all(MOVES, 'v'); all(BR_CLK, 'c'); all(GY_LEAD, 'g'); all(RK_WHO, 'q'); all(CM_WHO, 'h'); all(SG, 's'); put(M, '@M'); all(M.rooms, 'r'); all(M.props, 'p'); all(M.towns, 't');
   M.rooms.forEach(function (R, i) { ['ways', 'furn', 'lamps', 'balls'].forEach(function (k) { if (R[k]) for (let j = 0; j < R[k].length; j++) put(R[k][j], '@R' + i + '.' + k + '.' + j); }); if (R.cave) { put(R.cave, '@C' + i); if (R.cave.trove) put(R.cave.trove, '@T' + i); } });
   return A;
 }
 function kpNamed(M, s) { // the other way: '@r3' -> the room
   const c = s[1], n = s.slice(2); if (c === 'M') return M; if (c === 'C') return M.rooms[n].cave; if (c === 'T') return M.rooms[n].cave.trove;
-  if (c === 'R') { const p = n.split('.'); return M.rooms[p[0]][p[1]][p[2]]; } return { k: MONS, b: BRM, v: MOVES, c: BR_CLK, g: GY_LEAD, q: RK_WHO, s: SG, r: M.rooms, p: M.props, t: M.towns }[c][n];
+  if (c === 'R') { const p = n.split('.'); return M.rooms[p[0]][p[1]][p[2]]; } return { k: MONS, b: BRM, v: MOVES, c: BR_CLK, g: GY_LEAD, q: RK_WHO, h: CM_WHO, s: SG, r: M.rooms, p: M.props, t: M.towns }[c][n];
 }
 function kpPack(o, A) { // o and all it leads to, as plain JSON. A: kpAt
   const no = new Map();
@@ -51,7 +51,7 @@ function kpMapIn(B, D) {
   D.f.forEach(function (q) { const f = M.rooms[q[0]].furn[q[1]]; f.hp = q[2]; if (q[3] > 1 && f.st < 2) fuCells(M, f, 0); f.st = q[3]; }); D.l.forEach(function (q) { M.rooms[q[0]].lamps[q[1]].on = q[2]; });
 }
 // ----- the match -----
-function kpMay(B) { return !!B && !RN && B.ph === 'play' && B.self.landT !== undefined && B.self.alive && !B.won; } // from your landing until you are out: leaving before that counts nothing anyway
+function kpMay(B) { return !!B && !RN && !B.prac && B.ph === 'play' && B.self.landT !== undefined && B.self.alive && !B.won; } // from your landing until you are out: leaving before that counts nothing anyway
 function kpOut(B) { // the match as text: a line about it for the start screen, and then all of it
   const Q = Object.assign({}, B); for (const k in Q) if (KP_SKIP[k] || /^_/.test(k)) delete Q[k]; Q.zone = Object.assign({}, B.zone, { flow: B.zone.flow ? 1 : 0 }); if (B.tips) Q.tips = B.tips.filter(function (T) { return !T.on; }); /* (a hint that waits for something on screen: a function, which can't be kept) */
   if (!B.kpA) B.kpA = kpAt(B.map); const A = B.kpA; delete Q.kpA; return JSON.stringify(kpSay(B)) + '\n' + JSON.stringify({ seed: B.seed, rule: B.rule, D: kpMap(B), B: kpPack(Q, A) });

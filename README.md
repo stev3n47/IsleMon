@@ -34,12 +34,15 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Gym Leaders in the towns.** Beat Brock, Misty or one of nine others in their own Gym for a strong prize and a badge you keep.
 - **Team Rocket.** Once a match they take over a hall or a cave with a stolen Pokémon in a cage. Beat the grunts and their boss, and it comes with you.
 - **A legend on the run.** Raikou, Entei or Suicune races across the island. Follow its tracks on the map, sneak up, cut it off, run it out of breath, and catch it.
+- **A Champion lands.** Late in the match one of three Champions flies in over your head and waits in a ring. Win four fights, and the crown is yours until the match ends.
 - **Money and real Poké Marts.** Every trainer you beat pays you. Spend it at the counter on balls, medicine, TMs and the stone your Eevee is waiting for.
 - **A ladder that grows with you.** Each win takes you a step up, from Poké Ball 1 to Champion, and the others get better with every step.
 - **A rival of your own.** One trainer is in every match, with a partner that beats yours and a memory of who won last time.
 - **See how your match went.** A map with your trail, your catches and your fights plays after every match, with one tip for next time that fits what happened.
+- **Medals for feats.** 40 of them, from your first landing to a win without a scratch, on ribbons in a case, and a trainer card to show them off.
 - **A win worth keeping.** Your team celebrates with you as the storm clears, takes its place in the Hall of Fame, and there is a picture to send to your friends.
 - **A raid in the middle.** One of 21 great Pokémon, from Articuno to Giratina and Mega Rayquaza. Each has a big attack of its own to dodge, and is wide open right after it.
+- **Learn it by playing.** Professor Oak takes new players round a quiet training island: ten short lessons, about five minutes, from the first step to the first battle.
 - **Goals that help you win.** One card always shows what would help you most right now, points the way, and pays in what you are short of. In your first match it shows you how to play.
 - **Weather that matters.** Rain makes Water moves stronger and puts out fires, strong sun helps Fire, and each brings out other Pokémon. The rain comes in sheets and splashes where it lands, and after it a rainbow runs across the sky.
 - **An island in slices.** Trees, houses and the airship are little voxel models, cut into slices and stacked up off the ground. Turn the camera and they turn with it.

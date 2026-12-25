@@ -45,6 +45,10 @@ addEventListener('error', function (e) {
       <canvas id="contc" width="140" height="60" aria-hidden="true"></canvas>
       <div><h2 id="conth"><button id="contgo" type="button">Your match goes on</button></h2><b id="contt"></b><p id="contp"></p></div>
     </section>
+    <section id="learn" class="hid" aria-labelledby="learnh">
+      <canvas id="learnc" width="140" height="60" aria-hidden="true"></canvas>
+      <div><h2 id="learnh"><button id="learngo" type="button">New here? Learn by playing</button></h2><b id="learnt"></b><p id="learnp"></p></div>
+    </section>
     <dl id="rec" class="hid" aria-label="Your record"></dl>
     <ol id="steps" class="hid" aria-label="How a match goes">
       <li><img src="assets/lobby/step1.webp" alt="" width="320" height="180" loading="lazy"><b>Pick a partner</b><span>Six to choose from, a new six every match.</span></li>
@@ -75,6 +79,12 @@ addEventListener('error', function (e) {
       <div id="bdgp"></div>
       <p id="bdgs" role="status"></p>
     </section>
+    <section id="mls" aria-labelledby="mlsh">
+      <h2 id="mlsh">Medals <b id="mlsn"></b></h2>
+      <canvas id="mlsc" width="96" height="74" aria-hidden="true"></canvas>
+      <p id="mlss"></p>
+      <div id="mlsb"><button id="mlsgo" class="btn" type="button">All medals</button><button id="tcgo" class="btn" type="button">Trainer card</button></div>
+    </section>
     <section id="hof" aria-labelledby="hofh">
       <h2 id="hofh">Hall of Fame <b id="hofn"></b></h2>
       <canvas id="hofc" width="96" height="64" aria-hidden="true"></canvas>
@@ -82,7 +92,7 @@ addEventListener('error', function (e) {
       <p id="hofs"></p>
       <div id="hofl" class="scroller"></div>
     </section>
-    <div id="modes"><button id="rmb" class="mode" type="button"><b>Royale with friends</b><span>Up to 8 of you on one island, alone or in teams of two.</span></button><button id="brsb" class="mode" type="button"><b>Royale your way</b><span>Start late, change the rules, or play a match by its number.</span></button></div>
+    <div id="modes"><button id="rmb" class="mode" type="button"><b>Royale with friends</b><span>Up to 8 of you on one island, alone or in teams of two.</span></button><button id="brsb" class="mode" type="button"><b>Royale your way</b><span>Start late, change the rules, or play a match by its number.</span></button><button id="learnb" class="mode" type="button"><b>Training island</b><span id="learns">Ten short lessons with Professor Oak.</span></button></div>
     <section id="guide" aria-labelledby="guideh">
       <h2 id="guideh">Pokédex</h2>
       <div id="dexp"><p id="dext"></p><i role="presentation"><u id="dexb"></u></i></div>
@@ -100,17 +110,29 @@ addEventListener('error', function (e) {
 <div id="settings" class="sheet hid" role="dialog" aria-modal="true" aria-label="Settings"><div><div class="grab"></div><h2 style="margin:0">Settings</h2><button class="btn" id="howb" type="button">How to play</button><div id="setrow" class="col"></div><button class="btn" id="saveb" type="button">Save code</button><button class="btn" id="credb" type="button">Credits</button><button class="btn primary" id="setx" type="button">Done</button><div class="ver"><span id="verl"></span><span id="vers"></span></div></div></div>
 <div id="how" class="sheet hid" role="dialog" aria-modal="true" aria-label="How to play"><div><div class="grab"></div>
   <h2 style="margin:0">How to play</h2>
+  <section id="h-min"><h3>The match in one minute</h3>
+    <ol>
+      <li>Pick a partner, then jump off the airship where you like.</li>
+      <li>Fight and catch wild Pokémon. Up to three fight at your side.</li>
+      <li>They grow stronger with every win, and evolve.</li>
+      <li>Item balls and Poké Marts give you balls and medicine.</li>
+      <li>Roll out of anything that is marked on the ground.</li>
+      <li>Stay inside the white ring: outside it, the storm hurts.</li>
+      <li>Beat a trainer’s Pokémon, then the trainer. The last one standing wins.</li>
+    </ol>
+    <button class="btn primary" id="learnhow" type="button">Learn by playing, 5 minutes</button></section>
+  <p id="h-all">Everything else, to look up when you want it:</p>
   <nav id="howto" aria-label="Sections"></nav>
   <section id="h-goal"><h3>The match</h3>
     <p>You and 23 other trainers land on one island. The storm closes in, and the last trainer standing wins. A match takes about 25 minutes. The whole island stays open for the first eight, so there is time for a Gym, a cave or some fishing before the circles draw everyone together.</p>
     <p><b>Your partner.</b> You pick one of six Pokémon, new every match: a Grass, a Fire and a Water starter and three others, all good enough to win with. Each card says what it becomes, and when it can carry you.</p>
     <p><b>The jump.</b> Leave the airship when you like and steer to where you want to land. The map shows it flying: set a waypoint there and jump, and you glide toward it. For your first half minute on the ground no rival starts a fight with you, unless you hit it first.</p>
     <p><b>Goals.</b> The card under your party shows the one thing that would help you most right now: catch a second Pokémon, catch up in levels, heal, get into the circle, take the raid. The arrow points to it. Most goals bring a prize, and it is what you are short of. Tap the card for another one. Goals can be turned off in Settings.</p>
-    <p><b>Your first match</b> shows you how to play in five short steps, on the same card. No rival bothers you meanwhile.</p>
+    <p><b>Your first match</b> shows you how to play in five short steps, on the same card. No rival bothers you meanwhile. What you learnt on the training island it leaves out.</p>
     <button class="btn" id="glagain" type="button">Show me the steps again</button></section>
   <section id="h-ctl"><h3>Controls</h3>
     <p class="ct"><b>Phone.</b> The stick moves you, and a light push sneaks. Tap a move to use it on the nearest target: a trainer who just hit you comes first, and the shot leads one on the move. Or drag the move to aim it yourself. DODGE rolls and HEAL heals. RIDE mounts; with a ride or a sky taxi beside you, the button says which. Tap a rival or a wild Pokémon to lock on to it, and a shadow in the water to fish for it.</p>
-    <p class="ct">Tap your party to switch, and hold the Pokémon that is out to release it. Tap an item in the bar to use it, or BAG at its start to see the whole bag. Tap the minimap for the big map, then a spot or a town for a waypoint. The round buttons by the map turn the camera; the compass turns it back to north. The cards at the top draw in while you walk or fight, and open again when you stand still.</p>
+    <p class="ct">Tap your party to switch, and hold the Pokémon that is out to release it. Tap an item in the bar to use it, or BAG at its start to see the whole bag. Tap the minimap for the big map, then a spot or a town for a waypoint. The small one shows only what matters now; SMALL MAP in Settings makes it show everything. The round buttons by the map turn the camera; the compass turns it back to north. The cards at the top draw in while you walk or fight, and open again when you stand still.</p>
     <p class="ck"><b>Computer.</b> WASD moves and the mouse aims. Left and right click, or 1 to 4, use moves; hold one to keep using it. Space rolls, C sneaks, Q and E switch, G or middle click throws a ball, R heals, X uses the best item, M rides and gets down, F casts your fishing rod, Shift locks on to a target. V twice releases the Pokémon that is out.</p>
     <p class="ck">Tab or I opens your Pokémon, B your bag, N the map and Esc the pause card. When a move is on offer, T and then 1 to 4 picks the one to forget, and N skips it. On the map, click a spot for a waypoint; C clears it, Z puts it in the safe zone and H at the nearest Pokémon Center. [ and ] turn the camera, and the mouse wheel brings it closer.</p>
     <p class="cp"><b>Controller.</b> Press any button and the game shows its buttons. The left stick moves, and a light push sneaks. The right stick aims, and settles on a rival a little off its line. RT, LT, X and Y are your moves. A rolls and jumps, B heals, LB and RB switch. On the D-pad: up throws a ball, down uses an item, left rides, right opens the map. View opens your Pokémon; hold it and press LB or RB to turn the camera, or A to cast your fishing rod. Press the right stick to lock on. Menu pauses.</p></section>
@@ -146,7 +168,7 @@ addEventListener('error', function (e) {
     <p>Beat a trainer and they pay you, more for a higher level, plus half of the money they carry. Gym Leaders pay for a badge. You start with ₽500, and what you have shows beside your knock-outs.</p>
     <p>Spend it at a Poké Mart: both maps mark them in blue. Stand on the mat at the counter and the shop opens. All of them sell balls, medicine and drinks, and better ones as the match goes on or as you win badges. Each has a few TMs and evolution stones of its own, one of each for you. The Department Store has them all. SELL gives you half of what a thing costs. The match goes on without you while you shop only when you play with friends.</p></section>
   <section id="h-gym"><h3>Gym Leaders</h3>
-    <p>Most towns have a Gym with its Leader in. A banner with their badge hangs beside the door, and both maps mark it with a diamond, grey once it is over. Step onto the arena and the Leader sends out three Pokémon of one type, one after another. They are a little above everyone's level, so bring two or three healthy ones of your own.</p>
+    <p>Most towns have a Gym with its Leader in. A banner with their badge hangs beside the door, and the big map marks it with a diamond, grey once it is over. Step onto the arena and the Leader sends out three Pokémon of one type, one after another. They are a little above everyone's level, so bring two or three healthy ones of your own.</p>
     <p>Beat all three for the Leader's TM, Rare Candies and more. The badge is yours for good and shows on the start screen. Rivals go for the Gyms too, and each Leader can be beaten once a match.</p></section>
   <section id="h-rk"><h3>Team Rocket</h3>
     <p>Once a match, about six minutes in, Team Rocket takes over a hall or a cave. A black <b>R</b> on the map shows where. Grunts fight you as soon as they see you, so sneak past, or take them on one by one: run, and they call their Pokémon back.</p>
@@ -154,10 +176,15 @@ addEventListener('error', function (e) {
   <section id="h-ro"><h3>A legend on the run</h3>
     <p>About four minutes in, Raikou, Entei or Suicune comes to the island and runs from one end to the other. Paws on both maps show where it was seen last, and an arrow which way it went. New ones turn up every 20 seconds.</p>
     <p>It runs as soon as it notices you, faster than you can. Sneak up on it, cut it off, paralyse it or go after it on a ride. The bar over it is its breath. When that is gone, or when it is cornered, it stands and fights: strike then, and throw. It can't be knocked out, and it stays as hurt as you left it. It leaves before the last circles.</p></section>
+  <section id="h-cm"><h3>A Champion</h3>
+    <p>About 16 minutes in, a Champion flies in and waits in a ring in the open. A crown marks it on both maps. Step into the ring on foot, and four Pokémon come at you one after another. The last one is the strongest. Leave the ring for three seconds and they heal and wait again. While you are in it, rivals leave you alone, unless you hit them.</p>
+    <p>Win, and you wear the crown until the match ends. Your whole team is healed and goes a level up, and there is a prize on the ground. They leave when the storm comes.</p></section>
   <section id="h-lad"><h3>Your rank, rival and result</h3>
     <p><b>The ladder</b> goes from Poké Ball 1 up to Champion. Each win takes you one step up, and the others get a little better. You never fall back. If a step is too tough, go one down on the start screen, and up again when you like. Today's match, rooms and changed rules don't count for it.</p>
     <p><b>Your rival</b> is in every match that counts. They pick a partner that beats yours, so catch something that beats theirs. In the middle of the match they come to find you, and their face shows on the map. Whoever lasts longer wins between the two of you. Beat them yourself and they drop Rare Candies and a Hyper Potion.</p>
-    <p><b>How your match went.</b> The result shows a map with your trail, your catches and your fights, and one tip for next time. Click it, tap it or press H to watch it from start to finish. Pick a moment in the list to see where it was.</p></section>
+    <p><b>How your match went.</b> The result shows a map with your trail, your catches and your fights, and one tip for next time. Click it, tap it or press H to watch it from start to finish. Pick a moment in the list to see where it was.</p>
+    <p><b>Medals</b> are for feats: a big fish, a whole raid attack dodged, a win with your first partner. They give you nothing in a match but honour, and most have several steps. A match with changed rules and practice don't count for them. All medals on the start screen says what each one takes.</p>
+    <p><b>Your trainer card</b> shows your rank, your favourite Pokémon and three medals of your choice. Tap it to turn it over, and share it as a picture. In a room you can look at everyone's.</p></section>
   <section id="h-sky"><h3>The weather</h3>
     <p>Rain and strong sun come and go during a match. The badge at the corner of the small map shows them, and how long they last. In rain, Water moves hit harder and Fire moves softer, and fires go out quickly. In strong sun it is the other way round, and Solar Beam charges much faster. A green ▲ on a move means it is better now, a red ▼ that it is worse.</p>
     <p>Rain brings out Water, Electric and Bug types, sun Fire, Grass and Ground types. Kyogre brings the rain with it, and Groudon the sun.</p></section>
@@ -229,6 +256,19 @@ addEventListener('error', function (e) {
   <div id="whog" role="group" aria-labelledby="whosh"></div>
   <div class="acts"><div id="whost" class="onstat" role="status"></div><button class="btn primary" id="whox" type="button">Done</button></div>
 </div></div>
+<div id="mlset" class="sheet hid" role="dialog" aria-modal="true" aria-labelledby="mlh"><div><div class="grab"></div>
+  <h2 id="mlh" style="margin:0">Medals</h2>
+  <div id="mlone"><canvas id="mlc" width="64" height="57" aria-hidden="true"></canvas><div><div role="status"><b id="mln"></b><span id="mlm"></span><p id="mlt"></p></div><div id="mlpr"><i><u id="mlpb"></u></i><span id="mlpn"></span></div><button class="btn" id="mlput" type="button">Show on my card</button></div></div>
+  <div id="mlby" class="seg" role="group" aria-label="Order"><button type="button" id="mlbyg">By group</button><button type="button" id="mlbyn">Newest first</button></div>
+  <div id="mlg"></div>
+  <div class="acts"><div class="row"><button class="btn" id="mltc" type="button">Trainer card</button><button class="btn primary" id="mlx" type="button">Done</button></div></div>
+</div></div>
+<div id="tcset" class="sheet hid" role="dialog" aria-modal="true" aria-labelledby="tch"><div><div class="grab"></div>
+  <h2 id="tch" style="margin:0">Your trainer card</h2>
+  <div id="tcw"><button id="tc" type="button"><span><canvas id="tcf"></canvas><canvas id="tcb"></canvas></span></button><p id="tcp" role="status"></p></div>
+  <div id="tcmine"><div class="lbl" id="tcfl">Your favourite</div><div id="tcfav" class="scroller" role="group" aria-labelledby="tcfl"></div></div>
+  <div class="acts"><div class="row"><button class="btn" id="tcm" type="button">Medals</button><button class="btn" id="tcsh" type="button">Share</button><button class="btn" id="tcsv" type="button">Save picture</button><button class="btn primary" id="tcx" type="button">Done</button></div></div>
+</div></div>
 <div id="kpset" class="sheet hid" role="dialog" aria-modal="true" aria-labelledby="kpsh"><div><div class="grab"></div>
   <h2 id="kpsh" style="margin:0">You have a match under way</h2><p id="kpsp"></p>
   <button class="btn primary" id="kpsc" type="button">Go on with it</button><button class="btn" id="kpsn" type="button">End it and start this one</button></div></div>
@@ -265,7 +305,7 @@ addEventListener('error', function (e) {
     <button class="mv glass" id="m2" type="button"></button><button class="mv glass" id="m3" type="button"></button>
     <button class="mv glass" id="basic" type="button"><b>HEAL</b><span></span></button><button class="mv glass" id="dodge" type="button"><b>DODGE</b><div class="cdw" id="dcd"></div><i class="key">SPACE</i></button>
   </div>
-  <div id="paused" class="hid" role="dialog" aria-label="Paused"><h2>Paused</h2><div class="row" id="pzset"></div><div class="row"><button class="pill on" id="resume" type="button">RESUME</button><button class="pill" id="quit" type="button">QUIT</button></div><div class="row inbr" id="laterow"><button class="pill" id="later" type="button">LEAVE FOR NOW, GO ON LATER</button></div><p id="pzk">Esc or P resumes · Tab or the arrows move · Enter chooses</p></div>
+  <div id="paused" class="hid" role="dialog" aria-label="Paused"><h2>Paused</h2><div class="row" id="pzset"></div><div class="row"><button class="pill on" id="resume" type="button">RESUME</button><button class="pill" id="quit" type="button">QUIT</button></div><div class="row inbr" id="laterow"><button class="pill" id="later" type="button">LEAVE FOR NOW, GO ON LATER</button></div><div class="row inbr hid" id="prskip"><button class="pill" id="prskipb" type="button">SKIP THIS LESSON</button></div><p id="pzk">Esc or P resumes · Tab or the arrows move · Enter chooses</p></div>
 </div>
 <script>
 'use strict';
@@ -339,14 +379,22 @@ try {
 <script src="js/royale/berry.js?v=2.30.0"></script>
 <script src="js/royale/loot.js?v=2.30.0"></script>
 <script src="js/royale/goals.js?v=2.30.0"></script>
+<script src="js/royale/practice.js?v=2.30.0"></script>
+<script src="js/royale/practicekit.js?v=2.30.0"></script>
 <script src="js/royale/gyms.js?v=2.30.0"></script>
 <script src="js/royale/rocket.js?v=2.30.0"></script>
 <script src="js/royale/rocketkit.js?v=2.30.0"></script>
 <script src="js/royale/roam.js?v=2.30.0"></script>
 <script src="js/royale/roamkit.js?v=2.30.0"></script>
+<script src="js/royale/champ.js?v=2.30.0"></script>
+<script src="js/royale/champkit.js?v=2.30.0"></script>
 <script src="js/royale/marts.js?v=2.30.0"></script>
 <script src="js/royale/fame.js?v=2.30.0"></script>
 <script src="js/royale/rival.js?v=2.30.0"></script>
+<script src="js/royale/medals.js?v=2.30.0"></script>
+<script src="js/royale/medalart.js?v=2.30.0"></script>
+<script src="js/royale/medalkit.js?v=2.30.0"></script>
+<script src="js/royale/medalcard.js?v=2.30.0"></script>
 <script src="js/royale/bots.js?v=2.30.0"></script>
 <script src="js/royale/team.js?v=2.30.0"></script>
 <script src="js/royale/match.js?v=2.30.0"></script>
@@ -355,6 +403,7 @@ try {
 <script src="js/royale/watch.js?v=2.30.0"></script>
 <script src="js/royale/hand.js?v=2.30.0"></script>
 <script src="js/royale/online.js?v=2.30.0"></script>
+<script src="js/royale/calm.js?v=2.30.0"></script>
 <script src="js/royale/hud.js?v=2.30.0"></script>
 <script src="js/royale/draw.js?v=2.30.0"></script>
 <script src="js/royale/pokemon.js?v=2.30.0"></script>

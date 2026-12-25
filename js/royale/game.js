@@ -14,7 +14,7 @@ function brAimReset() { held.drag = null; held.drags = {}; held.aimDir = null; h
 function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   const B = BR, o = B.learn && B.learn[0], armed = !!o && o.arm > B.t, out = !B.self.alive || B.won; if (e.target.tagName === 'INPUT') return false; // (o: a move on offer; armed: its card waits for 1-4 or N)
   if (RN && RN.over && !out) { if ((k === 'enter' || k === 'escape' || k === ' ') && !e.repeat) brQuit(); return true; } // (an online match that has ended without a winner)
-  if (pauseKey(e, k)) return false;
+  if (!e.repeat && prKey(k)) return true; if (pauseKey(e, k)) return false;
   if (fmOn(B)) { if ((k === 'enter' || k === 'escape' || k === ' ') && !e.repeat) fmSkip(B); return true; } // (since 2.13.0) the scene after a win
   if (B.mgr && !paused) { if (o && (k === 't' || ((/^[1-4]$/.test(k) || k === 'n') && armed))) { if (!e.repeat) { if (k === 't') o.arm = armed ? 0 : B.t + 300; else held.brCmd = k === 'n' ? 'nolearn' : 'learn' + (+k - 1); } } else if (!e.repeat || /^arrow|^[wasd]$/.test(k)) brMgrKey(B, k); return true; } // the Pokemon screen is open: it takes every key (a move card over it takes T, then 1-4 or N, as the card says; a bare digit picks a pocket or a Pokemon and a bare N switches tabs, so neither costs a move: since 1.49.0 and 1.50.0)
   if (moveKey(k, 1)) return true;
@@ -41,7 +41,7 @@ function brPad(p) {
   const B = BR, s = B.self, o = B.learn && B.learn[0], armed = !!o && o.arm > B.t, b = p.b, tap = p.tap, rel = p.rel, rep = p.rep, ls = p.ls, rs = p.rs, up = p.up, dn = p.dn, lf = p.lf, rt = p.rt;
   if (paused) { padPause(p); return; }
   if (RN && RN.over && s.alive && !B.won) { if (tap(0) || tap(1) || tap(9)) brQuit(); return; }
-  if (fmOn(B)) { if (tap(0) || tap(1) || tap(9)) fmSkip(B); return; }
+  if (fmOn(B)) { if (tap(0) || tap(1) || tap(9)) fmSkip(B); return; } if (prEndUp(B)) { if (tap(0)) prPlay(); else if (tap(1)) brQuit(); return; }
   if (B.ph === 'pick') { const n = B.offer.length; if (!(B.pickSel >= 0)) B.pickSel = 0;
     if (rep('l', lf)) B.pickSel = (B.pickSel + n - 1) % n; if (rep('r', rt)) B.pickSel = (B.pickSel + 1) % n; if (rep('u', up)) B.pickSel = (B.pickSel + n - (B.pickCols || 3)) % n; if (rep('d', dn)) B.pickSel = (B.pickSel + (B.pickCols || 3)) % n;
     if (tap(0) && B.t > 20) brPickStarter(B, B.pickSel); else if (tap(9)) padKey('Escape'); return; }
@@ -86,13 +86,13 @@ function brBind() {
   { let wAcc = 0, wT = 0, wLock = 0; cv.addEventListener('wheel', function (e) { if (!BR || paused || BR.mgr) return; e.preventDefault(); const now = performance.now(); if (now < wLock) return; if (now - wT > 300) wAcc = 0; wT = now; wAcc += e.deltaY * (e.deltaMode === 1 ? 40 : 1); // the wheel: one camera step per notch (a trackpad's flick adds up to one)
     if (Math.abs(wAcc) >= 60) { brCamStep(BR, wAcc < 0 ? 1 : -1); wAcc = 0; wLock = now + 280; } }, { passive: false }); }
   window.addEventListener('gamepadconnected', function () { if (BR && BR.ph === 'play') brTip(BR, 'Controller ready: left stick moves, right stick aims, RT LT X Y are your moves, A rolls, B heals', true); });
-  const sr = $('setrow'); if (GAMES.length > 1) sr.appendChild(el('h3', 'setsub', 'ROYALE')); sr.appendChild(brViewPill()); sr.appendChild(brCamPill()); sr.appendChild(brHudPill()); sr.appendChild(glPill()); sr.appendChild(cbPill()); if (buzzOk()) sr.appendChild(brBuzzPill()); // Settings: the view (stacked, since 1.37.0, or flat), the camera's distance, the size of the HUD (since 1.51.0)
-  { const row = $('pzset'), b = brHudPill(), v = brViewPill(), c = brCamPill(), g = glPill(), q0 = cbPill(), s = el('button', 'pill on', 'SHARE THIS MATCH'); b.id = 'pzhud'; v.id = 'pzview'; c.id = 'pzcam'; s.id = 'pzshare'; s.type = 'button'; s.onclick = function () { brShOpen(true); }; [b, v, c, g, q0, s].forEach(function (q) { q.classList.add('inbr'); row.appendChild(q); }); brHudPills(); } // and on its pause card (VIEW and CAMERA too since 1.62.0: Settings cannot be opened mid-match)
-  $('brgo').onclick = brGoMain; [].forEach.call($('brlen').children, function (c) { c.onclick = function () { brLenPick(this.dataset.l); }; }); kpBind(); bindBrSheet(); bindRoom(); brgoSub(); }
+  const sr = $('setrow'); if (GAMES.length > 1) sr.appendChild(el('h3', 'setsub', 'ROYALE')); sr.appendChild(brViewPill()); sr.appendChild(brCamPill()); sr.appendChild(brHudPill()); sr.appendChild(glPill()); sr.appendChild(syPill()); sr.appendChild(cbPill()); if (buzzOk()) sr.appendChild(brBuzzPill()); // Settings: the view (stacked, since 1.37.0, or flat), the camera's distance, the size of the HUD (since 1.51.0)
+  { const row = $('pzset'), b = brHudPill(), v = brViewPill(), c = brCamPill(), g = glPill(), m = syPill(), q0 = cbPill(), s = el('button', 'pill on', 'SHARE THIS MATCH'); b.id = 'pzhud'; v.id = 'pzview'; c.id = 'pzcam'; s.id = 'pzshare'; s.type = 'button'; s.onclick = function () { brShOpen(true); }; $('prskipb').onclick = function () { togglePause(); if (BR && BR.prac) prSkip(BR); }; [b, v, c, g, m, q0, s].forEach(function (q) { q.classList.add('inbr'); row.appendChild(q); }); brHudPills(); } // and on its pause card (VIEW and CAMERA too since 1.62.0: Settings cannot be opened mid-match)
+  $('brgo').onclick = brGoMain; [].forEach.call($('brlen').children, function (c) { c.onclick = function () { brLenPick(this.dataset.l); }; }); kpBind(); bindBrSheet(); bindRoom(); mlBind(); brgoSub(); }
 let quitArm = 0;
 function brQuitAsk() { // QUIT on the pause card; mid-match it asks first, and leaving counts as being out (since 1.55.0; on the airship and in the fall, before you land, it leaves at once and counts nothing, since 1.96.0)
   if (RN) { const n = rmLeft(BR), t0 = performance.now(); if (n && !(quitArm > t0)) { quitArm = t0 + 3000; $('quit').textContent = n === 2 ? 'LEAVE? ENDS IT FOR ALL' : 'LEAVE? COUNTS AS OUT'; setTimeout(function () { if (!(quitArm > performance.now())) $('quit').textContent = RN ? 'LEAVE' : 'QUIT'; }, 3050); return; } quitArm = 0; rmBack(); return; }
-  const B = BR, mid = B.ph === 'play' && B.self.alive && !B.won, now = performance.now();
+  const B = BR, mid = B.ph === 'play' && B.self.alive && !B.won && !B.prac, now = performance.now();
   if (mid && !(quitArm > now)) { quitArm = now + 3000; $('quit').textContent = 'LEAVE? COUNTS AS OUT'; setTimeout(function () { if (!(quitArm > performance.now()) && $('quit').textContent !== 'QUIT') $('quit').textContent = 'QUIT'; }, 3050); return; }
   quitArm = 0; if (mid) { B.place = brPlcNow(B); brRecord(B); kpDrop(); }
   brQuit();
@@ -105,7 +105,7 @@ function brMonPage(m, box, live) { // on a Pokemon's page: how it grows here, le
   if (brDexSet().has(m.dex)) { const w = el('div', 'shr'), p = el('p', 'dwk'), got = st.br.sh.indexOf(m.dex) >= 0, can = brShinyCan(m.dex), at = GAMES.length > 1 ? ' in the Royale' : ''; // (since 1.124.0) its usual and its shiny colours, moving, and whether you have had a shiny one
     [[m.dex, 'Usual'], [m.dex + SHI, '★ Shiny']].forEach(function (q, i) { const f = el('figure'), c = el('canvas'); c.width = c.height = 144; c.setAttribute('role', 'img'); c.setAttribute('aria-label', (i ? 'Shiny ' : '') + m.name); f.appendChild(c); f.appendChild(el('figcaption', '', q[1])); w.appendChild(f); live.push({ cv: c, dex: q[0], y: 116, mh: 84 }); });
     p.appendChild(el('b', '', got ? '★ In your shiny collection. ' : 'Shiny colours. ')); p.appendChild(document.createTextNode(got ? 'You have had a shiny ' + m.name + at + '.' : can ? 'About one wild Pokémon in 300 is shiny' + at + '. ' + (can > 1 ? 'Catch a shiny ' + m.name + ', or evolve a shiny one into it,' : 'Catch a shiny ' + m.name) + ' and it joins your collection.' : m.name + ' is never shiny' + at + '.'));
-    w.appendChild(p); box.appendChild(w); }
+    w.appendChild(p); box.appendChild(w); mlFavBtn(m, box); }
 }
 const brGame = addGame({
   on: function () { return !!BR; }, busy: function () { return !!brLoadEl; }, stop: function () { if (BR) brClear(); }, clock: function () { return BR.t; },
@@ -114,7 +114,7 @@ const brGame = addGame({
   bind: brBind, sets: brHudPills, mon: brMonPage, key: brKeyDn, keyUp: brKeyUp, pad: brPad, padKeys: { basic: 'B' }, down: brDown, moved: brMoved, held: mvHoldBtns, up: brUp,
   stick: function (u) { return u < 0.4 ? u * 1.25 : Math.min(1, 0.5 + (u - 0.4) * 2); }, // (since 1.69.0) full speed from two thirds of the way out, half speed (sneaking) up to 40%: a thumb at 70% walked slower than the bots, and 0 of 24 got away
   letGo: function () { mvHold.length = 0; held.sneak = 0; brAimReset(); },
-  pausing: function () { if (RN && RN.over) return false; brHudPills(); quitArm = 0; held.brCmd = null; brAimReset(); $('pzshare').classList.toggle('hid', !!RN); $('laterow').classList.toggle('hid', !kpMay(BR)); return true; },
+  pausing: function () { if (RN && RN.over) return false; brHudPills(); quitArm = 0; held.brCmd = null; brAimReset(); $('pzshare').classList.toggle('hid', !!RN || !!BR.prac); $('laterow').classList.toggle('hid', !kpMay(BR)); $('prskip').classList.toggle('hid', !BR.prac || BR.ph !== 'play'); return true; },
   away: function () { return !RN && BR.ph !== 'pick' && BR.self.alive && !BR.won; }, quit: brQuitAsk,
   back: function () { if (BR.mgr) brMgrClose(BR); else if (BR.ph === 'pick' || !BR.self.alive || BR.won || (RN && RN.over)) brQuit(); else togglePause(); },
   saved: function (v) { return !!v.br && typeof v.br === 'object'; }, sum: function (v) { const r = v.br || {}; return plur(cnt(r.n), 'Royale match', 'Royale matches') + ' (' + plur(cnt(r.w), 'win') + ')' + (Array.isArray(r.dx) && r.dx.length ? ', ' + r.dx.length + ' in the Pokédex' : ''); }
@@ -122,6 +122,7 @@ const brGame = addGame({
 ROOMS.royale = { open: function (v) { rmOpen(); $('rmcode').value = rmCodeIn(v); rmJoin(v); }, due: function () { return !!rmDue(); }, forget: rmForget };
 SHEET.rmset = { hold: rmHold }; SHEET.brset = { shut: rmRulesOff }; SHEET.whoset = { shut: function () { PAGE.shiny(); } };
 function brMark(B) { // before a step: where everything that moves stands
+  if (B.pr) [B.pr.o, B.pr.k].forEach(function (o) { if (o) { o._px = o.x; o._py = o.y; } });
   B._pcx = B.camX; B._pcy = B.camY; const A = B.all, P = B.proj, L = B.balls;
   for (let i = 0; i < A.length; i++) { const o = A[i], q = o.poke; o._px = o.x; o._py = o.y; if (q) { q._px = q.x; q._py = q.y; } }
   for (let i = 0; i < P.length; i++) { P[i]._px = P[i].x; P[i]._py = P[i].y; }
@@ -138,7 +139,7 @@ function brLerp(B, a) { // draw everything that moves a part a (0 to 1) of the w
   for (let i = 0; i < A.length; i++) { lerp1(A[i], a); lerp1(A[i].poke, a); }
   for (let i = 0; i < P.length; i++) lerp1(P[i], a);
   for (let i = 0; i < L.length; i++) lerp1(L[i], a);
-  lerp1(B.ship, a);
+  lerp1(B.ship, a); if (B.pr) { lerp1(B.pr.o, a); lerp1(B.pr.k, a); }
   for (let i = 0; i < B.birds.length; i++) { const b = B.birds[i]; lerp1(b, a); if (b._pz !== undefined) { brLZ.push(b, b.z); b.z = b._pz + (b.z - b._pz) * a; } }
   for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (!(t.sky > 1)) continue; lerp1(t, a); if (t._pz !== undefined && t.z !== t._pz && Math.abs(t.z - t._pz) < 64) { brLZ.push(t, t.z); t.z = t._pz + (t.z - t._pz) * a; } } // the drop, smooth on a fast screen: until 1.99.0 the camera slid between steps and a falling trainer didn't, so it shook on screen at 90 Hz and up
 }
@@ -151,5 +152,5 @@ function brFrame(now) {
   else if (BR.mgr) { acc = 0; if (!paused && BR.self.swapCd > 0) BR.self.swapCd -= dt / TICK; const c = held.brCmd; held.brCmd = null; if (c === 'nolearn') brLearnPick(BR, BR.self, -1); else if (c && c.slice(0, 5) === 'learn') brLearnPick(BR, BR.self, +c.slice(5)); } // the Pokemon screen: the match waits (a move card over it still takes its answer; since 1.98.0 the switch wait runs down, so a swap it refused goes through a second later: it had never run out while the screen was open)
   if (!!BR.mgr !== !!BR.mgrCls) { BR.mgrCls = !!BR.mgr; $('battle').classList.toggle('brmgr', BR.mgrCls); brStkT = -1e9; } // (the touch controls step aside)
   if (paused || BR.mgr) BR.uiHold = null; else brUiHoldTick(BR);
-  const B = BR, idle = (paused && !RN) || (B.won && B.t - B.wonT > (B.fm ? B.fm.end : 0) + 240); brCamTurn(B, dt); if (!(idle && now - restAt < 100 && restRs === rsGen)) { restAt = now; restRs = rsGen; brLerp(B, (paused || (B.mgr && !brMapLive(B))) && !RN ? 1 : acc / TICK); try { brRender(B); } finally { brUnlerp(B); if (brLoadEl && brLoadEl.old !== B) { brLoadEl.remove(); brLoadEl = null; } } } brCursor(B); /* (paused, the island is drawn 10 times a second, not 60: since 1.83.0, as in Battle; since 1.102.0 also 4 s after the match is decided, as Battle's result card) */ // (the new match's first frame: PLAY AGAIN's old match draws on till then)
+  const B = BR, idle = (paused && !RN) || (B.won && B.t - B.wonT > (B.fm ? B.fm.end : 0) + 240 && !mlRun(B)); brCamTurn(B, dt); if (!(idle && now - restAt < 100 && restRs === rsGen)) { restAt = now; restRs = rsGen; brLerp(B, (paused || (B.mgr && !brMapLive(B))) && !RN ? 1 : acc / TICK); try { brRender(B); } finally { brUnlerp(B); if (brLoadEl && brLoadEl.old !== B) { brLoadEl.remove(); brLoadEl = null; } } } brCursor(B); /* (paused, the island is drawn 10 times a second, not 60: since 1.83.0, as in Battle; since 1.102.0 also 4 s after the match is decided, as Battle's result card) */ // (the new match's first frame: PLAY AGAIN's old match draws on till then)
 }
