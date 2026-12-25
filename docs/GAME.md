@@ -14,6 +14,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 - [The storm, supply drops and the raid](#the-storm-supply-drops-and-the-raid)
 - [Rivals](#rivals)
 - [The end, and your record](#the-end-and-your-record)
+- [Medals and your trainer card](#medals-and-your-trainer-card)
 - [Royale your way, and links](#royale-your-way-and-links)
 - [Controls and screens](#controls-and-screens)
 - [How it looks and sounds](#how-it-looks-and-sounds)
@@ -505,6 +506,23 @@ If nobody left has a Pokémon that can fight or a way to get one, sudden death s
 When you are out, the camera pulls back over the island and a card shows your place, who knocked you out, KOs, catches, best level and time. Watch the rest, play again, or play the same match again. A knockout names everyone who hurt the trainer in the 15 seconds before.
 
 Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in the browser. QUIT during a match asks first and counts as out; before you land it counts nothing. LEAVE FOR NOW keeps the match instead (below). A save code (Settings → Save code) carries all of it to another device.
+
+## Medals and your trainer card
+
+Since 2.34.0 there are 40 medals in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 111 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
+
+- **What counts** is what counts for your record: the whole match on either clock, quick matches, teams of two, today's match, and rooms with the usual rules. A match with changed rules, practice and watching add nothing.
+- **In a room** each player's own page counts for them. What everyone does together, like beating Team Rocket's boss, counts for all who helped.
+- **An old save has its medals at once,** for all that its record, badges, Hall of Fame, ladder and Pokédex prove. Those carry no date.
+- **Nothing counts twice.** A match gone on with from an earlier moment does some of it again, and only what goes beyond the last time is added.
+- **A few need explaining.** All badges means the eleven of the Leaders above, Professor Oak to the Karate King, and stays so if more Leaders come. The card shows these eleven as well. To dodge a raid's attack you must be within 260 px of it for at least 60% of the attack, with no hit on your Pokémon. A win "without a Pokémon Center" or "without once being hurt" must be seen from its first minute on, so one from a room whose page was loaded again gives neither. Three in a row better than your rival means lasting longer than they did, as in their own count.
+- **In a match** a medal drops in on its ribbon, turns, catches the light and leaves after about 4 seconds. It waits until you have not fought for 4 seconds (6 after a trainer's hit) and no other news is on the screen, and goes when a fight begins. Three at most in a match, 15 seconds apart.
+- **On the result** they come one after another into a row above the buttons, the three finest held up large first. A tap skips that. Tap one in the row to read what it was for.
+- **On the start screen** the case shows the newest, and what you are closest to. All medals has every one, by group or newest first, with how far you are. The light on the metal follows the pointer, or a phone as you tilt it, where its browser tells the page.
+
+**The trainer card** has two sides. In front are your name, trainer, best rank, favourite Pokémon and three medals: the ones you chose, or else your finest. On the back are matches, wins, wins in a row, KOs, catches, Pokédex, shinies and badges. Your favourite is the one you have had with you most often at the end of a match, or one you pick, from the list under the card or from its page in a match. From Ultra Ball 1 up the card is foil, and it grows richer with the rank. It can be shared or saved as a picture, 1200 by 630. In a room everyone can look at everyone's card.
+
+All of it is kept in `st.br.ml` and goes along in the save code.
 
 ## Going on later
 

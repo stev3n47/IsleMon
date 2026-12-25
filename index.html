@@ -79,6 +79,12 @@ addEventListener('error', function (e) {
       <div id="bdgp"></div>
       <p id="bdgs" role="status"></p>
     </section>
+    <section id="mls" aria-labelledby="mlsh">
+      <h2 id="mlsh">Medals <b id="mlsn"></b></h2>
+      <canvas id="mlsc" width="96" height="74" aria-hidden="true"></canvas>
+      <p id="mlss"></p>
+      <div id="mlsb"><button id="mlsgo" class="btn" type="button">All medals</button><button id="tcgo" class="btn" type="button">Trainer card</button></div>
+    </section>
     <section id="hof" aria-labelledby="hofh">
       <h2 id="hofh">Hall of Fame <b id="hofn"></b></h2>
       <canvas id="hofc" width="96" height="64" aria-hidden="true"></canvas>
@@ -173,7 +179,9 @@ addEventListener('error', function (e) {
   <section id="h-lad"><h3>Your rank, rival and result</h3>
     <p><b>The ladder</b> goes from Poké Ball 1 up to Champion. Each win takes you one step up, and the others get a little better. You never fall back. If a step is too tough, go one down on the start screen, and up again when you like. Today's match, rooms and changed rules don't count for it.</p>
     <p><b>Your rival</b> is in every match that counts. They pick a partner that beats yours, so catch something that beats theirs. In the middle of the match they come to find you, and their face shows on the map. Whoever lasts longer wins between the two of you. Beat them yourself and they drop Rare Candies and a Hyper Potion.</p>
-    <p><b>How your match went.</b> The result shows a map with your trail, your catches and your fights, and one tip for next time. Click it, tap it or press H to watch it from start to finish. Pick a moment in the list to see where it was.</p></section>
+    <p><b>How your match went.</b> The result shows a map with your trail, your catches and your fights, and one tip for next time. Click it, tap it or press H to watch it from start to finish. Pick a moment in the list to see where it was.</p>
+    <p><b>Medals</b> are for feats: a big fish, a whole raid attack dodged, a win with your first partner. They give you nothing in a match but honour, and most have several steps. A match with changed rules and practice don't count for them. All medals on the start screen says what each one takes.</p>
+    <p><b>Your trainer card</b> shows your rank, your favourite Pokémon and three medals of your choice. Tap it to turn it over, and share it as a picture. In a room you can look at everyone's.</p></section>
   <section id="h-sky"><h3>The weather</h3>
     <p>Rain and strong sun come and go during a match. The badge at the corner of the small map shows them, and how long they last. In rain, Water moves hit harder and Fire moves softer, and fires go out quickly. In strong sun it is the other way round, and Solar Beam charges much faster. A green ▲ on a move means it is better now, a red ▼ that it is worse.</p>
     <p>Rain brings out Water, Electric and Bug types, sun Fire, Grass and Ground types. Kyogre brings the rain with it, and Groudon the sun.</p></section>
@@ -244,6 +252,19 @@ addEventListener('error', function (e) {
   <p id="whop"></p>
   <div id="whog" role="group" aria-labelledby="whosh"></div>
   <div class="acts"><div id="whost" class="onstat" role="status"></div><button class="btn primary" id="whox" type="button">Done</button></div>
+</div></div>
+<div id="mlset" class="sheet hid" role="dialog" aria-modal="true" aria-labelledby="mlh"><div><div class="grab"></div>
+  <h2 id="mlh" style="margin:0">Medals</h2>
+  <div id="mlone"><canvas id="mlc" width="64" height="57" aria-hidden="true"></canvas><div><div role="status"><b id="mln"></b><span id="mlm"></span><p id="mlt"></p></div><div id="mlpr"><i><u id="mlpb"></u></i><span id="mlpn"></span></div><button class="btn" id="mlput" type="button">Show on my card</button></div></div>
+  <div id="mlby" class="seg" role="group" aria-label="Order"><button type="button" id="mlbyg">By group</button><button type="button" id="mlbyn">Newest first</button></div>
+  <div id="mlg"></div>
+  <div class="acts"><div class="row"><button class="btn" id="mltc" type="button">Trainer card</button><button class="btn primary" id="mlx" type="button">Done</button></div></div>
+</div></div>
+<div id="tcset" class="sheet hid" role="dialog" aria-modal="true" aria-labelledby="tch"><div><div class="grab"></div>
+  <h2 id="tch" style="margin:0">Your trainer card</h2>
+  <div id="tcw"><button id="tc" type="button"><span><canvas id="tcf"></canvas><canvas id="tcb"></canvas></span></button><p id="tcp" role="status"></p></div>
+  <div id="tcmine"><div class="lbl" id="tcfl">Your favourite</div><div id="tcfav" class="scroller" role="group" aria-labelledby="tcfl"></div></div>
+  <div class="acts"><div class="row"><button class="btn" id="tcm" type="button">Medals</button><button class="btn" id="tcsh" type="button">Share</button><button class="btn" id="tcsv" type="button">Save picture</button><button class="btn primary" id="tcx" type="button">Done</button></div></div>
 </div></div>
 <div id="kpset" class="sheet hid" role="dialog" aria-modal="true" aria-labelledby="kpsh"><div><div class="grab"></div>
   <h2 id="kpsh" style="margin:0">You have a match under way</h2><p id="kpsp"></p>
@@ -365,6 +386,10 @@ try {
 <script src="js/royale/marts.js?v=2.30.0"></script>
 <script src="js/royale/fame.js?v=2.30.0"></script>
 <script src="js/royale/rival.js?v=2.30.0"></script>
+<script src="js/royale/medals.js?v=2.30.0"></script>
+<script src="js/royale/medalart.js?v=2.30.0"></script>
+<script src="js/royale/medalkit.js?v=2.30.0"></script>
+<script src="js/royale/medalcard.js?v=2.30.0"></script>
 <script src="js/royale/bots.js?v=2.30.0"></script>
 <script src="js/royale/team.js?v=2.30.0"></script>
 <script src="js/royale/match.js?v=2.30.0"></script>

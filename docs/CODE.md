@@ -94,6 +94,10 @@ The second line of every file says what it is for. The game:
 | `fame.js` | The scene after a win, the Hall of Fame, and the picture of a match to share |
 | `story.js` | How your match went: what is noted on the way, the map of it, the moments and the tip |
 | `rival.js` | Your own rival: who they are, their partner, when they come, what they say and what is kept |
+| `medals.js` | Medals: every one there is (`ML`), what counts for it, and what is kept. A new medal is one row, here or added by another file with `mlAdd`, and an emblem in `medalart.js` |
+| `medalart.js` | The medals as pictures: emblems, metals, ribbons, and how the light falls on them |
+| `medalkit.js` | A medal in a match, and the medals on the result |
+| `medalcard.js` | The case and the sheet of all medals on the start screen, and the trainer card with its picture |
 | `bots.js` | How the rivals think: threats, fleeing, finding a way, using items |
 | `team.js` | Teams of two: who is with whom, places, what partners share, and a rival who plays beside someone |
 | `match.js` | A match from start to end: `brStart`, one step of it (`brStep`), the storm, winning, leaving; and the camera |
@@ -134,7 +138,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `pr` followed by a capital or `PR_` the training island, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cb` colour-blind help, `kp` a match that is kept, `ag` a second chance, `wa` watching, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `pr` followed by a capital or `PR_` the training island, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `ml` followed by a capital or `ML` medals and the trainer card, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cb` colour-blind help, `kp` a match that is kept, `ag` a second chance, `wa` watching, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -157,7 +161,7 @@ node tests/run.js
 
 | | What it does | Needs |
 |---|---|---|
-| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the training island (`learn`), the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket and the legendary that runs; and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
+| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the training island (`learn`), the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket, the legendary that runs and the medals; and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages, knock-outs, money paid while a line is down, and people who watch | node |
 | `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection, and the training island from the start screen to the last card (`learn`). `--shots <folder>` keeps pictures | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |

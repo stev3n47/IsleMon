@@ -326,7 +326,7 @@ function brStep(B, inp) {
   }
   if (B.gz.length) brGzTick(B);
   brBallTick(B);
-  brStorm(B); wxStep(B); abTick(B); fiStep(B); beStep(B); gyStep(B); rkStep(B); rkFx(B); roStep(B); mtStep(B); glStep(B); hwStep(B); if (B.rv) rvTick(B);
+  brStorm(B); wxStep(B); abTick(B); fiStep(B); beStep(B); gyStep(B); rkStep(B); rkFx(B); roStep(B); mtStep(B); glStep(B); hwStep(B); mlTick(B); if (B.rv) rvTick(B);
   if (!B.raid && !B.raidAnnT && B.plan.raid && (!RN || RN.host) && (Z.phase >= 2 || (Z.state === 'off' && brClock(B) > brClkAt(B.clk, 1) * 60)) && B.ph === 'play' && !B.won) { B.raidAnnT = B.t + 900; brRaidScr(B, B.plan.raid.d); if (RN) rnEmit(['rd', 0, B.plan.raid.d]); } // (without a storm it comes when the second circle would have been marked)
   if (B.raidAnnT && B.t >= B.raidAnnT && !B.won) { B.raidAnnT = 0; brRaidSpawn(B); }
   if (B.t % 120 === 31 && B.self.bag && B.self.bag.key > 0 && B.self.party) B.self.party.forEach(function (P) { if (BR_MEGA[P.dex]) brMgFetch(P.dex); }); // (your Key Stone would work on it: its Mega form's sprites, cry and sounds, ahead of time)
@@ -354,7 +354,7 @@ function brStep(B, inp) {
     if (at && t.pcCd <= 0 && !(t.pcNo > B.t) && (t.party.some(function (p) { return p.hp < p.mhp || p.st; }) || (t.pen && t.pen.some(function (p) { return p.hp < p.mhp || p.st; })) || t.hp < t.mhp)) { t.pcT += 6; t.shieldT = Math.max(t.shieldT || 0, B.t + 7); // safe while the heal runs (only while you stay on the mat; since 1.98.0 it starts for a fainted or hurt Pokemon in the pen too, as it heals the pen)
       if (t.pcT >= BR_PC_T) { const rev = P.hp <= 0; for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; p.hp = p.mhp; p.st = null; p.conf = 0; p.faintT = 0; p.cast = p.act = null; p.z = 0; p.seed = p.grip = null; } if (t.pen) for (let k = 0; k < t.pen.length; k++) { const p = t.pen[k]; p.hp = p.mhp; p.st = null; p.conf = 0; } /* (the pen too) */ P.x = t.x + 18; P.y = t.y + 2; t.sendT = 0; t.hp = Math.min(t.mhp, t.hp + 25); t.pcCd = BR_PC_CD; t.pcT = 0; t.shieldT = B.t + 150; // and for a moment after: time to get away
         brTxt(B, t.x, t.y - 62, rev ? 'REVIVED!' : 'HEALED!', '#ff8ab0', true, t.y); if (brNear(B, t.x, t.y)) { emit('magic', t.x, t.y, 4, 30, { spd: 0.9, up: 1.8, life: 32, s: 4, jx: 40, jy: 16, ty: 17 }); efkPlay('heal', t.x, t.y); const P = t.poke; if (P && P.hp > 0) pfxPlay('holy/heal', P.x, P.y, { opt: { actor: pfxBrActor(B, P) }, f: function () { return { x: P.x, y: P.y - P.z }; } }); }
-        if (t.self) { sfx('heal'); B.feed.push({ msg: t.party.length + (t.pen ? t.pen.length : 0) > 1 ? 'Your Pokémon are fully healed!' : P.m.name + (rev ? ' is back on its feet!' : ' is fully healed!'), col: '#ff8ab0', life: 220, dex: t.dex }); } } }
+        if (t.self) { mlDid(B, '_pc'); sfx('heal'); B.feed.push({ msg: t.party.length + (t.pen ? t.pen.length : 0) > 1 ? 'Your Pokémon are fully healed!' : P.m.name + (rev ? ' is back on its feet!' : ' is fully healed!'), col: '#ff8ab0', life: 220, dex: t.dex }); } } }
     else t.pcT = Math.max(0, t.pcT - 6); // stepped off: the heal fades, so hopping on and off still finishes it (and starts the cooldown)
   }
   if (B.t % 4 === 0) for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (t.alive && !t.sky && !t.net) brPickup(B, t); }
