@@ -178,7 +178,7 @@ const GRD = (function () {
       } else { // ----- a bridge: planks across, rails along the water
         n = by % 4 === 0 ? 1 : H(bx, Math.floor(by / 4), 13) < 0.2 ? 2 : 3; if (by % 4 === 1) n = 4;
         if (CL[lf] === 0 || CL[rt] === 0 || CL[up] === 0 || CL[dn] === 0) n = (bx + by) & 2 ? 0 : 2; else if (t === 19 && o.mot(x, y) > 0.5 && by % 4 !== 0) { ramp = RQ[13]; n = 4; } }
-      if (o.brg && cl === 0 && !col) { const q = hsAt(o.brg, (bx + 0.5) / 4 - 0.9, (by + 0.5) / 4 + 0.5); if (q && q.e >= 0) n -= 1.5; const p = hsAt(o.brg, (bx + 0.5) / 4, (by + 0.5) / 4 - 0.75); if (p && p.e >= 0 && p.e < 4 && p.u % p.k.bay < 2.5) { ramp = RQB[p.k.r]; n = p.u % p.k.bay < 1 ? 2 : 0.5; } } // (its shadow on the water, away from the sun, and the posts it stands on)
+      if (o.brg && cl === 0 && !col) { const q = hsAt(o.brg, (bx + 0.5) / 4 - 0.9, (by + 0.5) / 4 + 0.5); if (q && q.e >= 0) n -= 1.5; const p = hsAt(o.brg, (bx + 0.5) / 4, (by + 0.5) / 4 - 0.75); if (p && p.x > 0.35 && p.e >= 0 && p.e < 4 && p.u % p.k.bay < 2.5) { ramp = RQB[p.k.r]; n = p.u % p.k.bay < 1 ? 2 : 0.5; } } // (its shadow on the water, away from the sun, and the posts it stands on)
       d[y * B + x] = col || ramp[n < 0 ? 0 : n > 5 ? 10 : Math.round(n * 2)];
     }
     // stamps on a jittered grid of 9-texel cells; a stamp is drawn where every texel under it (and a texel round it) is its terrain

@@ -8,7 +8,7 @@
 //   M.brg    [{ p: [x, y, x, y ...] in cells, h: half its width in cells, k: what it is made of (HS_K) }]
 const HS_K = { // by what a region says (bridge), or by how wide it is. a: a plank or a course of stones in texels, along the bridge; r: the ramp of GRD it is painted with; rail: how wide its edge is; bay: from one post to the next
   wood: { a: 4, r: 'wood', rail: 2, bay: 14 }, plank: { a: 3, r: 'wood', rail: 1, bay: 10 }, stone: { a: 6, r: 'stone', rail: 3, bay: 22 }, sand: { a: 6, r: 'sandst', rail: 3, bay: 22 }, brick: { a: 4, r: 'brick', rail: 3, bay: 20 }, steel: { a: 8, r: 'slate', rail: 2, bay: 18 } };
-const HS_CUT = 32, HS_Q = { u: 0, v: 0, h: 0, k: null, e: 0 }; // cells to a square of the index; the answer of hsAt, one object used over and over (it is asked for every texel)
+const HS_CUT = 32, HS_Q = { u: 0, v: 0, h: 0, k: null, e: 0, x: 0 }; // cells to a square of the index; the answer of hsAt, one object used over and over (it is asked for every texel)
 function hsLay(L, way, h, k) { // way: [x, y, wet] for every step of a road, in cells. Each wet stretch of it becomes a bridge, a little longer than the water at both ends
   for (let i = 0; i < way.length; i++) { if (!way[i][2]) continue; let j = i; while (j + 1 < way.length && (way[j + 1][2] || (j + 3 < way.length && (way[j + 2][2] || way[j + 3][2])))) j++; /* (a step or two on dry ground is still the same bridge) */
     const a = Math.max(0, i - 2), b = Math.min(way.length - 1, j + 2), p = []; for (let q = a; q <= b; q += q + 3 > b && q < b ? b - q : 3) { let x = 0, y = 0, n = 0; for (let d = -4; d <= 4; d++) { const w = way[Math.max(0, Math.min(way.length - 1, q + d))]; x += w[0]; y += w[1]; n++; } p.push(x / n + 0.5, y / n + 0.5); } /* (every third step, smoothed: a line, not a staircase) */
@@ -23,7 +23,7 @@ function hsNear(M, x0, y0, x1, y1) { // the pieces that can matter between two c
 function hsAt(L, x, y) { // the nearest bridge to a spot in cells: HS_Q with u (along it) and v (off its middle, below 0 on its left) in texels; null: none within reach
   let b = null, bd = 1e9, bu = 0, bv = 0; for (let i = 0; i < L.length; i++) { const s = L[i], px = x - s.x, py = y - s.y, t = px * s.dx + py * s.dy, v = py * s.dx - px * s.dy, c = t < 0 ? (s.a ? 0 : t) : t > s.l ? (s.z ? 0 : t - s.l) : 0; if (t < 0 && s.a || t > s.l && s.z) continue; /* (it ends squarely) */
     const d = Math.sqrt(v * v + c * c); if (d < bd) { bd = d; b = s; bu = s.u + Math.max(0, Math.min(s.l, t)); bv = c ? (v < 0 ? -d : d) : v; } }
-  if (!b || bd > b.h + 3) return null; HS_Q.u = bu * 4; HS_Q.v = bv * 4; HS_Q.h = b.h * 4; HS_Q.k = b.k; HS_Q.e = HS_Q.h - Math.abs(HS_Q.v); return HS_Q; } // (e: how far in from its edge, below 0 outside)
+  if (!b || bd > b.h + 3) return null; HS_Q.u = bu * 4; HS_Q.v = bv * 4; HS_Q.h = b.h * 4; HS_Q.k = b.k; HS_Q.x = Math.abs(b.dx); HS_Q.e = HS_Q.h - Math.abs(HS_Q.v); return HS_Q; } // (e: how far in from its edge, below 0 outside; x: how much it runs across the screen, 0 to 1)
 function hsTone(q, H, bx, by) { // the tone (0 to 5) of a texel of the deck
   const k = q.k, u = q.u, a = Math.floor(u / k.a), o = u - a * k.a, r = k.rail; if (q.e < r) { const p = u % k.bay; return p < 2.5 ? (p < 1 ? 5 : 1) : q.e < 1 ? 0.5 : q.v < 0 ? 4.5 : 3.5; } // the rail, lit from the west, a post in it at every bay
   if (q.e < r + 1) return 1; // (the rail's own shadow on the deck)
