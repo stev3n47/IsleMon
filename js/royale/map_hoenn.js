@@ -37,7 +37,7 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
   // the number says which of the two is about (since 2.42.0; tools/rocket/magma.py and aqua.py)
   team: [
     { n: 'Team Magma', pic: 'br_magma.png?v=1', pics: [[0], [1], [2], [3], [4]], col: { a: '#f06838', cloth: ['#1c0c10', '#4a1820', '#64202a', '#802c34'], band: '#2c1c20' }, mon: [261, 41, 322, 109, 218, 74, 343, 88, 66, 228], loot: [374, 371, 328, 359, 324, 303, 347, 280, 335, 246],
-      sign: ['##.........##', '###.......###', '####.....####', '##.##...##.##', '##..##.##..##', '##...###...##', '##....#....##', '##.........##', '##....#....##', '##...###...##', '#...#####...#', '...##...##...', '..##.....##..'],
+      sign: ['##.........##', '###.......###', '####.....####', '##.##...##.##', '##..##.##..##', '##...###...##', '##....#....##', '##.........##', '##.........##', '##....#....##', '##...###...##', '....#####....', '...#######...'],
       say: { out: 'You there! Smoke them out!', last: 'Then burn it all down. @, go!', ran: 'Running? How sensible.', heal: 'We came prepared. A Super Potion!' }, who: [
       { n: 'Magma Grunt', d: 0.85, tone: '#f07048', hi: ['This place is Team Magma’s now. Go home!', 'More land for everyone! None of it for you!', 'Nice hood? Thanks. Now scram!'], out: ['It’s hot under this hood anyway…', 'The leader will be furious!'] },
       { n: 'Magma Grunt', d: 0.85, tone: '#f07048', hi: ['You’re not from Aqua, are you? Out, either way!', 'We’re making history. And you’re in the way.', 'Don’t touch the drill!'], out: ['I only joined for the outfit!', 'Fine! See if I care!'] },
