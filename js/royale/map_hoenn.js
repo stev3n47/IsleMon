@@ -23,7 +23,7 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
     { n: 'Seafloor Cavern', k: 'ruins', x: 58, y: 88, cave: { look: 3, up: 2, hab: 'cerulean', star: [131, 148, 350], trove: { ultra: 4, full: 1, water: 1 } } },
     { n: 'New Mauville', k: 'hall', x: 51, y: 39, hall: ['POWER', '#c8a02a'] }, { n: 'Weather Institute', k: 'hall', x: 44, y: 12, hall: ['WEATHER', '#4a90b8'] }, { n: 'Petalburg Woods', k: 'camp', x: 15, y: 49 }, { n: 'Safari Zone', k: 'camp', x: 60, y: 24 },
     { n: 'Shoal Cave', k: 'dock', x: 90, y: 14 }, { n: 'Abandoned Ship', k: 'dock', x: 53, y: 70 }, { n: 'Fallarbor Farm', k: 'camp', x: 27, y: 11 }],
-  lands: [{ k: 2, n: 'Route 111 Desert', x: 40, y: 34, r: 7.5 }, { k: 3, n: 'Mt. Chimney', x: 27, y: 35, r: 9.5 }, { k: 4, want: 8, n: 'Route 119 Jungle', x: 48, y: 18, x2: 60, y2: 14, r: 9 }],
+  lands: [{ k: 2, n: 'Route 111 Desert', x: 40, y: 34, r: 7.5 }, { k: 3, n: 'Mt. Chimney', x: 27, y: 35, r: 9.5 }, { k: 4, want: 8, n: 'Route 119 Jungle', x: 48, y: 18, x2: 60, y2: 14, r: 9 }, { want: 9, n: 'Route 104 Flowers', x: 14, y: 46, r: 6.5 }],
   // its Leaders and their badges (since 2.41.0), in the order of the picture (tools/gym/hoenn.py)
   pic: 'br_hoenn.png?v=1', gyms: [
     { n: 'Roxanne', at: 'Rustboro City', ty: 'Rock', badge: 'Stone Badge', tm: 'Rock Tomb', tone: '#e0b090', team: [299, 74, 140, 138], d: 0.93, fl: ['#a09074', '#aa9a7e'], ar: '#bca678', wall: '#7a6850', hi: 'Lesson one: rocks. Please show me what you have learned!', out: 'Full marks! The Stone Badge is yours. Class dismissed.' },

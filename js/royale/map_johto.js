@@ -22,7 +22,7 @@ mpAdd({ id: 'johto', gen: 2, n: 'Johto', say: 'Old towns under tall trees, a red
     { n: 'Ice Path', k: 'ruins', x: 78, y: 30, cave: { look: 3, up: 1, hab: 'cerulean', star: [131, 148, 221], trove: { ultra: 3, ice: 1, candy: 2 } } },
     { n: 'Radio Tower', k: 'hall', x: 50, y: 60, hall: ['RADIO', '#c84a4a'] }, { n: 'Rocket Hideout', k: 'hall', x: 60, y: 17, hall: ['STORE', '#5a5a6a'] }, { n: 'Ilex Forest', k: 'camp', x: 42, y: 75 }, { n: 'National Park', k: 'camp', x: 33, y: 50 },
     { n: 'Moomoo Farm', k: 'camp', x: 29, y: 29 }, { n: 'Lake of Rage', k: 'dock', x: 75, y: 13 }, { n: 'Whirl Islands', k: 'dock', x: 17, y: 59 }, { n: 'Ruins of Alph', k: 'camp', x: 53, y: 51 }],
-  lands: [{ k: 1, n: 'Mt. Silver', x: 92, y: 47, r: 10 }, { k: 2, n: 'Ruins of Alph', x: 53, y: 51, r: 7.5 }, { k: 4, n: 'Lake of Rage', x: 67, y: 12, r: 10.5 }, { want: 7, n: 'Ecruteak Woods', x: 38, y: 28, r: 11 }],
+  lands: [{ k: 1, n: 'Mt. Silver', x: 92, y: 47, r: 10 }, { k: 2, n: 'Ruins of Alph', x: 53, y: 51, r: 7.5 }, { k: 4, n: 'Lake of Rage', x: 67, y: 12, r: 10.5 }, { want: 7, n: 'Ecruteak Woods', x: 38, y: 28, r: 11 }, { want: 10, n: 'Ilex Forest', x: 44, y: 74, r: 7 }],
   // its Leaders and their badges (since 2.41.0), in the order of the picture (tools/gym/johto.py)
   pic: 'br_johto.png?v=1', gyms: [
     { n: 'Falkner', at: 'Violet City', ty: 'Flying', badge: 'Zephyr Badge', tm: 'Fly', tone: '#8cc4f8', team: [16, 164, 84, 277], d: 1.35, fl: ['#a8c4dc', '#b4cfe5'], ar: '#8fbce4', wall: '#5c7c9c', hi: 'My father gave me these birds. Let me show you the sky!', out: 'Down to earth again… The Zephyr Badge is yours. Fly well!' },
