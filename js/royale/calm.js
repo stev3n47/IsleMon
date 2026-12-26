@@ -37,14 +37,15 @@ function syBans(B, S) { // B.banner holds one: what matters is not lost when ano
   if (!n) { S.q.length = 0; S.ban = null; return; } if (o && B.t - o.t < SY_BAN && !syPlace(o)) { if (syPlace(n)) { B.banner = o; if (n.ti >= 0) S.q.push(n); return; } if (B.t - o.t < 60) S.q.push(o); } S.ban = n; }
 function syTurn(B) { // whose turn it is: 'tip', 'banner', the name of a card, or '' for nobody's
   const S = syOf(B), s = B.self; if (S.t === B.t) return S.now; if (S.free > B.t + SY_GAP) S.free = B.t; S.t = B.t; S.hot = syHot(B); syBans(B, S);
-  const T0 = B.tips && B.tips[0], up = s.alive && !s.sky && !B.won, wet = syWet(B), ua = up && B.uaT > B.t - 100, ask = up && B.learn && B.learn.length > 0, busy = ua || ask || wet || !!(B.mgr && B.mgr.tab), room = syLane(B).w >= 240; let best = null, cur = null;
+  const T0 = B.tips && B.tips[0], up = s.alive && !s.sky && !B.won, wet = syWet(B), ua = up && B.uaT > B.t - 100, ask = up && B.learn && B.learn.length > 0, busy = ua || ask || wet || !!(B.mgr && B.mgr.tab), room = syLane(B).w >= 240; let best = null, cur = null, out = false; // (out: is what was on its way out still there?)
   const want = function (k, p, o, c, len, wait, ok, put, may) { // o: what it is about; c: the step it began at; ok: is it still news? may: is this the moment for it?
     const T = B.t - c; if (T < 0 || T > 1e8) return; let w = S.w[k]; if (!w || w.o !== o || w.c !== c) { w = S.w[k] = { o: o, c: c, t0: B.t, n: 0, held: 0 }; if (S.out === k) S.out = ''; }
     const set = function (v) { put(v); w.c = v; }, cut = function () { if (T < 90) w.n = 1; if (T < len - SY_OUT) set(B.t - len + SY_OUT); S.out = k; S.now = ''; }; // (n: it had hardly begun, so it comes again)
-    if (S.now === k || S.out === k) { if (T <= len) { if (S.out !== k) { if (may) cur = { p: p, cut: cut }; else cut(); } return; } if (S.out === k) S.out = ''; if (!w.n) return; w.n = 0; } else if (T > len && !w.held) return;
+    if (S.now === k || S.out === k) { if (T <= len) { if (S.out !== k) { if (may) cur = { p: p, cut: cut }; else cut(); } if (S.out === k) out = true; return; } if (S.out === k) S.out = ''; if (!w.n) return; w.n = 0; } else if (T > len && !w.held) return;
     w.held = 1; if (!ok || B.t - w.t0 > wait) { set(-1e9); w.held = 0; return; } set(B.t); if (may && (!best || p > best.p)) best = { k: k, p: p, w: w }; };
   for (let i = 0; i < SY_NEWS.length; i++) { const N = SY_NEWS[i], c = syAt(B, N); if (c) want(N.k, N.p, undefined, c, N.len, N.wait, s.alive && !B.won && (!N.on || N.on(B)), function (v) { syAt(B, N, v); }, up && !busy && !S.fo && room); }
   { const b = B.banner; if (b) { const pl = syPlace(b); want('banner', pl ? 30 : 50, b, b.t, SY_BAN, b.w || (b.ti >= 0 ? 1200 : pl ? 200 : 1200), !(b.ti >= 0) || B.town === b.ti, function (v) { b.t = v; }, !busy && !S.fo && !(s.alive && s.sky && B.touch)); } }
+  if (!out) S.out = ''; // (its owner took it away before it was quite gone: a medal, or the banner as you walk into a Gym)
   if (S.now === 'tip' && (T0 !== S.tip || !up)) S.now = '';
   if (T0 && up && !ua && !ask && !(B.mgr && B.mgr.tab) && !(glShow(B) && T0.now !== true && T0.now !== 2)) { const p = T0.now === 2 ? 75 : T0.now ? 45 : 20, may = (T0.now === 2 || !wet) && (!S.fo || (S.hot ? syHelps(T0) : !!T0.now)); if (S.now === 'tip') { if (may) cur = { p: p, cut: function () { S.now = ''; } }; else S.now = ''; } else if (may && (!best || p > best.p)) best = { k: 'tip', p: p }; }
   if (cur && best && best.p >= 75 && cur.p < 75) { cur.cut(); cur = null; } // (what cuts in takes the floor there and then)

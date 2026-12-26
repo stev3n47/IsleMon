@@ -57,18 +57,20 @@ function rmDoor(c) { // someone at the door: they say who they are, with the pas
     let m = null; try { m = JSON.parse(x); } catch (e) { } if (!m || m.k !== 'hi') return; clearTimeout(t); if (m.v === VERSION) s = rmSeat(c, m); const no = m.v !== VERSION ? 'version' : s ? '' : 'full'; if (no) { rmTx(c, { k: 'no', why: no }); rmShut(c, 500); } });
   const off = function () { clearTimeout(t); if (ROOM && s && s.conn === c) rmDropped(s); }; c.on('close', off); c.on('error', off); }
 function rmIn(s) { const p = s.ni && ROOM.on && !ROOM.q && RN && RN.host && BR ? RN.peers[s.ni] : null; return p && !p.off ? p : null; } // that guest's part in the match that is on
+function rmSays(s, m) { // who somebody says they are: name, trainer, trainer card. Whatever they send, it never throws (since 2.36.0: words that cannot be turned into a name filled the seats)
+  let v = ['', 0, null]; try { v = [rmName(m.n), brWhoRead(m.w), mlCardRead(m.c)]; } catch (e) { } s.name = v[0]; s.who = v[1]; s.card = v[2]; }
 function rmSeat(c, m) { // a seat for them: their own, by its pass, or a new one
   const R = ROOM; let s = typeof m.tk === 'string' && m.tk ? R.seats.find(function (q) { return q.tk === m.tk; }) : null, p = null;
   if (s) { if (s.conn && s.conn !== c) { rmTx(s.conn, { k: 'no', why: 'moved' }); rmShut(s.conn, 500); } } // (an old line still open is another tab with the same pass, or one that hung: this one takes its place)
   else { if (R.seats.length >= RM_MAX - 1) return null; s = { tk: netCode() + netCode(), name: '', conn: null, ni: 0, ok: false, rx: 0 }; R.seats.push(s); if (!BR || BR.won) sfx('swap'); }
-  s.conn = c; s.ok = false; s.rx = performance.now(); s.name = rmName(m.n); s.who = brWhoRead(m.w); s.card = mlCardRead(m.c); if (s.ni && (R.q || (p = rmIn(s)))) { rmTx(c, Object.assign({ me: s.ni, re: 1, wa: waIs(s.ni) ? 1 : 0 }, R.go)); if (p) { p.c = c; p.cut = false; rnRejoin(BR, s.ni, p.send); } } else s.ni = 0; // back into the match that is on
+  s.conn = c; s.ok = false; s.rx = performance.now(); rmSays(s, m); if (s.ni && (R.q || (p = rmIn(s)))) { rmTx(c, Object.assign({ me: s.ni, re: 1, wa: waIs(s.ni) ? 1 : 0 }, R.go)); if (p) { p.c = c; p.cut = false; rnRejoin(BR, s.ni, p.send); } } else s.ni = 0; // back into the match that is on
   rmTell(); return s; }
 function rmEyes(s) { // (since 2.26.0) they want to watch the match that is on
   const R = ROOM; if (!R.on || R.q || s.ni || !s.conn || !RN || !RN.host || !BR || BR.ph === 'pick' || BR.won) { rmTell(); return; } const n = waFree(); s.ni = n; s.ok = false; RN.peers[n] = waSeat(rmPeer(n, s.conn)); rmTx(s.conn, Object.assign({ me: n, wa: 1 }, R.go)); rnSay(BR, rmNick(s.name, R.seats.indexOf(s) + 1) + ' is watching', '#9fe0ff', 200); rmTell(); }
 function rmHeard(s, x) { // a guest says
   s.rx = performance.now(); if (x.charCodeAt(0) === 91) { const p = s.ok ? rmIn(s) : null; if (p) rnIn(p, x); return; } // (nothing of a match until they said they are in it: what was still under way is of the last one)
   let m = null; try { m = JSON.parse(x); } catch (e) { } if (!m) return; const p = rmIn(s);
-  if (m.k === 'on') s.ok = m.mid === ROOM.mid; else if (m.k === 'watch') rmEyes(s); else if (m.k === 'name') { s.name = rmName(m.n); s.who = brWhoRead(m.w); s.card = mlCardRead(m.c); rmTell(); } else if (m.k === 'gone') { const c = s.conn; rmDropped(s); rmShut(c, 0); } // (their page is closing, or loading again)
+  if (m.k === 'on') s.ok = m.mid === ROOM.mid; else if (m.k === 'watch') rmEyes(s); else if (m.k === 'name') { rmSays(s, m); rmTell(); } else if (m.k === 'gone') { const c = s.conn; rmDropped(s); rmShut(c, 0); } // (their page is closing, or loading again)
   else if (m.k === 'out' ? m.mid === ROOM.mid : m.k === 'bye') { if (p) rnBye(BR, p); s.ok = false; s.ni = 0; if (m.k === 'bye') { const c = s.conn, i = ROOM.seats.indexOf(s); s.conn = null; if (i >= 0) ROOM.seats.splice(i, 1); rmShut(c, 500); } rmTell(); } } // back to the room, or away for good
 function rmDropped(s) { // a guest's line has gone. In a match their seat waits for them
   const R = ROOM, p = rmIn(s); s.conn = null; s.ok = false; if (p) { p.c = null; p.cut = true; p.ev = []; if (!p.wt && BR.ph !== 'pick' && !p.away && !BR.won) rnTakeOver(BR, p, 1); } else if (!(s.ni && R.q)) { const i = R.seats.indexOf(s); if (i >= 0) R.seats.splice(i, 1); } rmTell(); }
