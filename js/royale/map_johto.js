@@ -49,4 +49,7 @@ mpAdd({ id: 'johto', gen: 2, n: 'Johto', say: 'Old towns under tall trees, a red
   start: [[152], [155], [158], [179, 231, 214, 177, 175, 215, 216, 209]],
   raids: [249, 250],
   roam: [243, 244, 245],
+  champ: { n: 'Lance', ti: 'Blackthorn City', d: 1.2, tone: '#f07050', fly: 149, big: 1.35, team: [130, 142, 230, 6, 149], gift: 'bell',
+    hi: ['I felt your strength from the air. Now show it to my dragons.', 'Dragons bow to nobody. Make them try!'], out: ['Even my dragons lower their heads. This is yours, Champion.'], off: 'Trouble elsewhere. My cape and I are needed.', last: 'Old friend, it is up to you. @, shake the sky!',
+    look: { c: '#e05038', l: '#ffe0b8', d: '#6c1c30', g: '255,120,80', bg: ['#241c3c', '#94303c'], ty: 15, fx: 'fire', e: ['a.........a', 'aa...a...aa', 'aaa.aaa.aaa', 'aaaaaaaaaaa', 'aaaaaaaaaaa', 'aa.aaaaa.aa', 'a..aa.aa..a', '...aaaaa...', '....aaa....', '....aaa....', '.....a.....'] } },
   roads: [['Olivine City', 'Whirl Islands'], ['Whirl Islands', 'Cianwood City'], ['Mahogany Town', 'Ice Path'], ['Ice Path', 'Blackthorn City'], ['Ecruteak City', 'Olivine City'], ['Goldenrod City', 'National Park'], ['National Park', 'Ecruteak City'], ['Azalea Town', 'Ilex Forest'], ['Ilex Forest', 'Goldenrod City'], ['Violet City', 'Union Cave'], ['Union Cave', 'Azalea Town']] });

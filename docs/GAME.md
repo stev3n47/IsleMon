@@ -684,7 +684,21 @@ Once a match, in the full and the fifteen-minute one, Raikou, Entei or Suicune, 
 
 Once a match, in the full and the fifteen-minute one, a Champion lands on the island (since 2.32.0, `champ.js`, drawn by `champkit.js`): 16 minutes in, 8¾ in the shorter match, when Team Rocket and the raid are over and only the storm was still to come. Not in quick matches, late starts or practice. Everybody hears of it, they fly right over your head on the way, and a crown marks the place on both maps.
 
-- **Who comes** follows from the match's number, and so do the place and three of the four Pokémon. The three Champions are this game's own: **Vela** of the Open Sky (dragons and fliers, last Salamence), **Orrin** of the Iron Peaks (steel and rock, last Tyranitar) and **Selka** of the Moon Tide (night and water, last Milotic).
+- **Who comes** follows from the match's number, and so do the place and three of the four Pokémon. On the First Island one of three comes, and they are this game's own: **Vela** of the Open Sky (dragons and fliers, last Salamence), **Orrin** of the Iron Peaks (steel and rock, last Tyranitar) and **Selka** of the Moon Tide (night and water, last Milotic).
+- **Each region has its own** (since 2.43.0), and there it is always that one; the number still decides the place and three of the four Pokémon. They are the Champions you know from the other games; Alola's is Professor Kukui, who set up its League. Drawings and words are ours.
+
+| Region | Champion | Comes on | Three of | The star | Held item |
+|---|---|---|---|---|---|
+| Kanto | **Blue** of Pallet Town | Pidgeot | Alakazam, Exeggutor, Arcanine, Rhydon | Blastoise | Leftovers |
+| Johto | **Lance** of Blackthorn City | Dragonite | Gyarados, Aerodactyl, Kingdra, Charizard | Dragonite | Shell Bell |
+| Hoenn | **Steven** of Mossdeep City | Skarmory | Claydol, Aggron, Cradily, Armaldo | Metagross | Focus Band |
+| Sinnoh | **Cynthia** of Celestic Town | Togekiss | Spiritomb, Roserade, Milotic, Lucario | Garchomp | Sitrus Berry |
+| Unova | **Alder** of the Long Road | Braviary | Accelgor, Escavalier, Vanilluxe, Conkeldurr | Volcarona | Quick Claw |
+| Kalos | **Diantha** of the Silver Screen | Talonflame | Hawlucha, Tyrantrum, Aurorus, Goodra | Gardevoir | Lum Berry |
+| Alola | **Kukui** of the Beach Lab | Braviary | Lycanroc, Snorlax, Magnezone, Braviary | Incineroar | Sitrus Berry |
+| Galar | **Leon** of Postwick | Charizard | Aegislash, Dragapult, Haxorus, Rhyperior | Charizard | Focus Band |
+| Paldea | **Geeta** of the League | Bombirdier | Veluza, Gogoat, Avalugg, Kingambit | Glimmora | Lucky Egg |
+
 - **The ring** is 392 px wide and lies in the open inside the fourth circle. Step into it on foot with a Pokémon that can fight, and it begins: four Pokémon, one after another. Theirs stay in the ring, can't be caught and never hurt a trainer. Out of the ring for three seconds and it is off: they heal and wait again. With nobody left to fight, one of yours gets back on its feet with a third of its health.
 - **Nobody comes between you.** While you are in the ring no rival goes for you or for the Champion's Pokémon, unless you hit them from there.
 - **Their Pokémon** are three levels above the middle trainer, the last one, the star of the team, five. The star has nearly half as much health again as a trainer's own, and one Full Restore. None of the four heals itself with a move.

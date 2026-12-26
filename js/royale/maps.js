@@ -36,6 +36,7 @@
 //            sign: their emblem, as rows of '#' and '.' (about 13 by 14), say: { out, last (@: who comes), ran, heal }: what a boss says, got: 'borrowed' where 'stolen' would be too hard a word }
 //            Its n stands in the news, on the card, in the goal, on the map and in your story, so it must read well in 'Throw Team Magma out' and 'Team Magma is beaten'.
 // A town's look can also name a way of building (th.k: a kit of HS_KIT in townkit.js): its houses, street lamps and small things follow it. Without one they are as on the first island.
+//   champ    its Champion (since 2.43.0): one line of CM_WHO (champ.js) with last and look besides. None: one of the First Island's three
 // A town's landmark (th.lm.sty) and a hall take any look stacked.js knows: a new one is made there.
 const MP = [{ id: '', gen: 0, n: 'First Island', say: 'Kanto’s towns, laid out anew every time. No two are alike.', c: '#9be36b' }], MP_BY = { '': MP[0] };
 function mpAdd(P) { // a region's file hands its map over

@@ -35,6 +35,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `assets/br_clerks.png` | The two clerks at the Poké Marts and the Department Store, and the coin | Drawn by us, texel by texel, in `tools/mart/clerks.py` | Our drawings after Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_rocket.png` | Team Rocket: two grunts, Jessie, James, Archer and Ariana, and their R | Drawn by us, texel by texel, in `tools/rocket/rocket.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_champ.png` | The three Champions, Vela, Orrin and Selka, from the front, the left and behind | Drawn by us, texel by texel, in `tools/champ/champ.py` | Our own: they are characters of this game and of no other |
+| `assets/br_champs.png` | The regions' nine Champions, Blue, Lance, Steven, Cynthia, Alder, Diantha, Kukui, Leon and Geeta, from the front, the left and behind | Drawn by us, texel by texel, in `tools/champ/regions.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_leaders.png` | The eleven Gym Leaders and their badges | Drawn by us, texel by texel, in `tools/gym/leaders.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_johto.png`, `assets/br_hoenn.png` | The eight Gym Leaders of Johto and of Hoenn, and their badges | Drawn by us, texel by texel, in `tools/gym/johto.py` and `tools/gym/hoenn.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_rocket_johto.png`, `assets/br_magma.png`, `assets/br_aqua.png` | Johto's Team Rocket: two grunts, Petrel, Proton, Archer and Ariana; Team Magma: two grunts, Maxie, Tabitha and Courtney; Team Aqua: two grunts, Archie, Shelly and Matt | Drawn by us, texel by texel, in `tools/rocket/johto.py`, `magma.py` and `aqua.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
@@ -90,6 +91,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `tools/mart/clerks.py` | `assets/br_clerks.png` |
 | `tools/rocket/rocket.py` | `assets/br_rocket.png` |
 | `tools/champ/champ.py` | `assets/br_champ.png` |
+| `tools/champ/regions.py` | `assets/br_champs.png` |
 | `tools/gym/johto.py`, `tools/gym/hoenn.py` (with `sheet.py`, which also shows any of these pictures large beside Brock and Misty) | `assets/br_johto.png`, `assets/br_hoenn.png` |
 | `tools/rocket/johto.py`, `magma.py`, `aqua.py` (with `tools/gym/sheet.py`) | `assets/br_rocket_johto.png`, `assets/br_magma.png`, `assets/br_aqua.png` |
 | `tools/gym/galar.py`, `tools/gym/paldea.py` (with `sheet.py`) | `assets/br_galar.png`, `assets/br_paldea.png` |
