@@ -8,7 +8,7 @@ function brRender(B) {
   const zt = B.zoom, shk = st.shake && (!paused || RN) && !B.mgr ? B.shake : 0, KC = paused && !RN ? { x: 0, y: 0 } : feelCam(), shkX = shakeX(shk) + KC.x, shkY = shakeY(shk) + KC.y; // SHAKE OFF holds the camera still here too
   const VR = B.vr = !B.self.alive && !B.specOn && !B.won && B.outT > 0 ? null : (!B.self.alive && B.spec ? B.spec : B.self).room || null; // the room on screen, if any (none while the camera pulls back over the island when you are out)
   const z = zt;
-  const SO = !!st.stk, SA = SO && !VR ? B.ca || 0 : 0, turned = SA !== 0; B.sa = SA; gsOff = turned; if (!SO) STK.frame(0, 0); if (SO) { STK.frame(B.ca || 0, B.caT || 0); if (B.ph !== 'play' || B.self.sky) STK.prebake(M, 8); if (B.ship && (B.ph === 'pick' || agWait(B))) STK.ship(B.ship.a); } // the stacked view, and how far its camera is turned (indoors: never)
+  const SO = !!st.stk, SA = SO && !VR ? B.ca || 0 : 0, turned = SA !== 0; B.sa = SA; gsOff = turned; if (!SO) STK.frame(0, 0); if (SO) { STK.frame(B.ca || 0, B.caT || 0); STK.prebake(M, B.ph !== 'play' || B.self.sky ? 8 : 2); /* (since 2.36.0 also in play, for a match taken up again: until then a model was built when it came into view) */ if (B.ship && (B.ph === 'pick' || agWait(B))) STK.ship(B.ship.a); } // the stacked view, and how far its camera is turned (indoors: never)
   const DG = Math.hypot(vw, vh) / 2, cx = B.camX + shkX, cy = B.camY + shkY, halfW = (turned ? DG : vw / 2) / z + 40, halfH = (turned ? DG : vh / 2) / z + 40, x0 = cx - halfW, x1 = cx + halfW, y0 = cy - halfH, y1 = cy + halfH; // (turned: the whole circle the screen sweeps)
   const ox = Math.round((vw / 2 - cx * z) * dpr), oy = Math.round((vh * 0.5 - cy * z) * dpr);
   const cs = Math.cos(SA), sn = Math.sin(SA), zd = z * dpr, gE = (vw / 2 - z * (cs * cx - sn * cy)) * dpr, gF = (vh * 0.5 - z * (sn * cx + cs * cy)) * dpr; // (unturned, all three below are the plain world transform)
@@ -20,7 +20,7 @@ function brRender(B) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#285ca8'; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.setTransform(z * dpr, 0, 0, z * dpr, ox, oy); ctx.imageSmoothingEnabled = false;
   const G = turned ? STK.groundBegin(cs, sn, zd, cx, cy) : ctx; // (turned, the ground goes through a buffer, so its pixels stay square)
-  islGround(G, M, x0, y0, x1, y1, turned ? Math.max(1, Math.round(zd)) / zd : 0); if (B.ph !== 'play' || B.self.sky) islPrebake(M);
+  islGround(G, M, x0, y0, x1, y1, turned ? Math.max(1, Math.round(zd)) / zd : 0); islPrebake(M, B.ph !== 'play' || !!B.self.sky);
   if (!VR) { rgfHeat(G, B, M, x0, y0, x1, y1); brScarTick(B); brScars(G, B, x0, y0, x1, y1); rgfGround(G, B, M, x0, y0, x1, y1); } // what the fights have done to it
   if (GS.length && !VR && !turned) gsFloor(ctx, function (g, a, b, c, d) { islGround(g, M, a, b, c, d); brScars(g, B, a, b, c, d); }); // big hits heave the ground
   islCrests(G, M, B.t, x0, y0, x1, y1); islWaves(G, M, B.t, x0, y0, x1, y1); // the sea's crests and the surf
@@ -47,12 +47,12 @@ function brRender(B) {
   if (me.alive && !me.sky && !me.ride && mp && mp.hp > 0 && useMouse && mouseAim && !B.won) { const a = brAimPt(B, me), dx = a.x - mp.x, dy = a.y - (mp.y - 12), d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, ex = mp.x + ux * 62, ey = mp.y + uy * 62;
     ctx.globalAlpha = 0.75; pxDots(ctx, mp.x, mp.y, ux, uy, 16, 60, RMQ.matches ? 0 : B.t * 0.25); pxArrow(ctx, ex + ux * 4, ey + uy * 4, Math.atan2(uy, ux) + (turned ? SA : 0), '#ffffff'); ctx.globalAlpha = 1; }
   // one y-sorted list of scenery, trainers and Pokemon, so you can walk behind a tree or a house. Eliminated trainers stay for elimT frames so the fade can play.
-  const ents = brEnts; ents.length = 0;
+  const ents = brEnts; ents.length = 0; const gather = function () { // (since 2.36.0 this function is cut into parts, each a function in here: as a whole it was past the size a browser is willing to compile, so every picture was drawn the slow way)
   if (!VR) for (let cj = Math.max(0, Math.floor(y0 / ISL_CH)); cj <= Math.min(ISL_NCH - 1, Math.floor((y1 + 180) / ISL_CH)); cj++)
     for (let ci = Math.max(0, Math.floor((x0 - 140) / ISL_CH)); ci <= Math.min(ISL_NCH - 1, Math.floor((x1 + 140) / ISL_CH)); ci++) {
       const bin = M.bins[cj * ISL_NCH + ci]; for (let k = 0; k < bin.length; k++) { const p = bin[k]; if (p.x > x0 - 140 && p.x < x1 + 140 && p.y > y0 && p.y < y1 + 180) ents.push(p); }
     }
-  for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brUnseen(B, o)) continue; // (since 1.122.0 nobody hidden from you in smoke: a cap had shown between two puffs)
+  for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if ((o.room || null) !== VR || brUnseen(B, o)) continue; // (since 1.122.0 nobody hidden from you in smoke: a cap had shown between two puffs)
     if (o.wild) { const P = o.poke; if ((o.room || null) === VR && (P.hp > 0 || P.faintT > 0 || o.cap) && Math.abs(P.x - cx) < halfW && Math.abs(P.y - cy) < halfH) ents.push({ e: 2, y: P.y, t: o }); continue; }
     if ((!o.alive && o.elimT <= 0) || (o.room || null) !== VR) continue; // (indoors you see who is in the room; outdoors, nobody who is in one)
     if (Math.abs(o.x - cx) < halfW && Math.abs(o.y - cy) < halfH) ents.push({ e: 1, y: o.ride && o.alive && o.ride.k === 'fly' ? o.y + 1e5 : o.y, t: o, self: !!o.self }); // (a flier is drawn over everything)
@@ -64,15 +64,17 @@ function brRender(B) {
   if (!VR) rgfEnts(ents, x0, y0, x1, y1); else if (VR.cave) cvEnts(ents, B, VR, x0, y0, x1, y1); else fuEnts(ents, B, VR); if (!VR || VR.cave) fiEnts(ents, B, VR, x0, y0, x1, y1); if (!VR) beEnts(ents, B, x0, y0, x1, y1); rkEnts(ents, B, VR, x0, y0, x1, y1); if (!VR) cmEnts(ents, B, x0, y0, x1, y1); if (B.pr) prEnts(ents, B, VR); if (B.fm) fmEnts(B, ents, VR); // (since 2.13.0) you have won: your team, round you
   if (B.gz.length) { if (turned) ground(); brDrawGz(B, VR, cx, cy, halfW, halfH, ents); } // the patches: their ground here, their flames and puffs in the list
   if (!VR && B.raid && B.raid.alive && (sgNow(B.raid) || B.raid.sgE) && Math.abs(B.raid.poke.x - cx) < halfW + 400 && Math.abs(B.raid.poke.y - cy) < halfH + 400) { if (turned) ground(); sgDraw(B, B.raid, ents); } // (since 2.9.0) a raid's own attack: its marks, and what comes of them
-  if (SO) { for (let i = 0; i < ents.length; i++) { const e = ents[i]; let x, y, k = 0; // stacked: sorted by how far down the turned screen each stands (a model from where it stands)
+  const K = pfKeys(ents.length); if (SO) { for (let i = 0; i < ents.length; i++) { const e = ents[i]; let x, y, k = 0; // stacked: sorted by how far down the turned screen each stands (a model from where it stands)
       if (!e.e) { if (STK.model(e)) { x = STK.footX(e); y = STK.footY(e); } else { x = e.x; y = e.y; } } else if (e.e === 2) { x = e.t.poke.x; y = e.t.poke.y; } else { x = e.t.x; y = e.t.y; if (e.y > y + 5e4) k = 1e9; else if (e.zb) k = e.zb; }
-      e._k = sn * (x - cx) + cs * (y - cy) + k; }
-    ents.sort(function (a, b) { return a._k - b._k; }); }
-  else ents.sort(function (a, b) { return a.y - b.y; });
+      K[i] = sn * (x - cx) + cs * (y - cy) + k; } }
+  else for (let i = 0; i < ents.length; i++) K[i] = ents[i].y;
+  pfSort(ents);
+  }; gather();
   if (VR ? !VR.cave : SO) feelShades(B, ents, cs, sn, up, VR); for (let i = 0; i < ents.length; i++) { const t = ents[i].t, P = ents[i].e === 2 ? t.poke : null; if (P && P.hp > 0 && (!brOwn(t, B.self) || brOwnTell(P)) && !t.cap && !t.mnt && (P.cast || (P.act && (P.act.k === 'rage' || P.act.k === 'roll')))) brTell(B, t); } pxTells(ctx); // every wind-up, marked on the ground under everybody (since 1.122.0 with the camera turned too: the marks had pointed the way they would with it straight)
   if (turned) body(); else ctx.setTransform(zd, 0, 0, zd, ox, oy);
   B.mntTag = null; let meHid = false, meDr = null; const swT = performance.now() / 1000, mdx = me.x - cx, mdy = me.y - cy, msx = cs * mdx - sn * mdy, msy = sn * mdx + cs * mdy;
   const hi = (me.ride && me.ride.k === 'fly') || (me.sky && me.z > 60); // up in the air nothing stands in front of you (since 1.121.0 on a sky taxi and on the way down too: houses had gone see-through under you)
+  const bodies = function () {
   const peek = []; // rivals and Pokemon near the middle of the screen: a tall tree or a house over one of them goes see-through too, so nothing fights you unseen (since 1.55.0; a sneaking trainer stays hidden)
   for (let i = 0; i < ents.length && peek.length < 12; i++) { const q = ents[i]; if (!q.e || (q.self && !B.fm)) continue; const t = q.t;
     const o = q.fm ? t : q.e === 1 ? (t.alive && !t.sneak && !(t.ride && t.ride.k === 'fly') ? t : null) : (t.poke && t.poke.hp > 0 ? t.poke : null); if (!o || Math.abs(o.x - cx) > 400 || Math.abs(o.y - cy) > 400) continue;
@@ -85,7 +87,7 @@ function brRender(B) {
         const pc = STK.pic(S, SA);
         const fade = me.alive && !hi && S.H > 12 && msy < ey - 2 && msy > ey - (S.H * STK.V + 8) && Math.abs(msx - ex) < pc.w * 0.42; if (fade) meHid = true;
         let fade2 = fade; if (!fade && S.H > 12) for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.sy < ey - 2 && q.sy > ey - (S.H * STK.V + 8) && Math.abs(q.sx - ex) < pc.w * 0.42) { fade2 = true; break; } }
-        const amp = islSwayAmp(e), zy = e.y * 1.41421356, top = amp ? amp * (Math.sin(swT * 1.25 + e.x * 0.031 + zy * 0.017) + 0.4 * Math.sin(swT * 2.7 + zy * 0.05)) : 0, tq = top + ltTop(e), hp = S.H * STK.V, hop = GS.length ? Math.round(gsLift(e.x, e.y)) : 0;
+        const amp = islSwayAmp(e), zy = e.y * 1.41421356, top = amp ? amp * pfCl * (Math.sin(swT * 1.25 + e.x * 0.031 + zy * 0.017) + 0.4 * Math.sin(swT * 2.7 + zy * 0.05)) : 0, tq = top + ltTop(e), hp = S.H * STK.V, hop = GS.length ? Math.round(gsLift(e.x, e.y)) : 0;
         ctx.globalAlpha = fade2 ? 0.42 : 1; ctx.setTransform(zd, 0, 0, zd, Math.round(sx * dpr), Math.round((sy - hop * z) * dpr)); STK.draw(ctx, pc, tq, hp, cs, sn);
         if (e.stg > 0) { const hx = (Math.abs(cs) * e.w + Math.abs(sn) * e.d) / 2, fy = (Math.abs(sn) * e.w + Math.abs(cs) * e.d) / 2; ctx.strokeStyle = 'rgba(28,20,14,' + (0.3 + e.stg * 0.14).toFixed(2) + ')'; ctx.lineWidth = 1.6; // worn: cracks down its face, more with each stage
           for (let k = 0; k < e.stg + 1; k++) { const cx0 = -hx * 0.8 + Math.abs((e.y * 7 + k * 41) % 53) / 53 * hx * 1.6, cy0 = fy - 30 - k * (hp * 0.16); ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.lineTo(cx0 + 10 - k * 5, cy0 + 14); ctx.lineTo(cx0 - 4 + k * 3, cy0 + 27); ctx.stroke(); } }
@@ -121,6 +123,7 @@ function brRender(B) {
     ctx.globalAlpha = 1;
     if (e.self) meDr = [set, moving ? 'Walk' : 'Idle', tr0, tyD, trSc, tx];
   }
+  }; bodies();
   if (turned) body();
   { const LK = me.alive && !me.sky ? brLockOk(B, me) : null; if (LK) { const p = brTgtPt(LK); if (turned) up(p.x, p.y, 12); pxLock(ctx, p.x, p.y, 18 + Math.round(throb(B.t * 0.2) * 1.5), '#ffd23f'); if (turned) body(); } } // locked on: four corners round it, breathing
   { const D = held.drag, P = me.poke; if (D && D.on && me.alive && !me.ride && Math.hypot(D.dx, D.dy) >= 22 && P && P.hp > 0 && P.mv[D.i] !== undefined) { const mv = BRM[P.mv[D.i]], q = mv.q, l = Math.hypot(D.dx, D.dy) || 1, ux = (cs * D.dx + sn * D.dy) / l, uy = (cs * D.dy - sn * D.dx) / l, f = clamp((l - 22) / 60, 0.2, 1), k = mv.k; /* (back on the button: cancelled, no arrow) */
@@ -131,9 +134,9 @@ function brRender(B) {
         if (k === 'leap' || k === 'air' || k === 'burrow') { ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x1, y1 + 12, q.r, q.r * 0.5, ringA(), 0, 6.2832); ctx.stroke(); } }
       if (k === 'zone' || mv.ring) { const G = mv.ring ? { x: P.x, y: P.y } : brGzAt(B, me, mv, x1, y1); if (turned) ground(); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(G.x, G.y, mv.ring || q.r, 0, 6.2832); ctx.globalAlpha = 0.18; ctx.fill(); ctx.globalAlpha = 0.75; ctx.stroke(); if (turned) body(); } // where the patch would lie (a rampage of petals: its ring)
       ctx.lineCap = 'butt'; ctx.globalAlpha = 1; } }
-  rsWatch(); feelWatch();
   if (meHid && meDr && me.alive) { if (turned) up(me.x, me.y); ctx.globalAlpha = 0.8; scDraw(ctx, meDr[0], meDr[1], B.t, meDr[2], meDr[5], meDr[3], meDr[4], 'rgba(255,236,150,.35)'); ctx.globalAlpha = 1; } // x-ray of you through the canopy
   if (VR) { (VR.cave ? cvLight : fuLight)(B, VR); ctx.setTransform(zd, 0, 0, zd, ox, oy); } if (!VR) { ltDraw(B, ents, up, x0, y0, x1, y1); if (turned) body(); else ctx.setTransform(zd, 0, 0, zd, ox, oy); } // smoke, wings, the light of the hour
+  const over = function () {
   // moves: shots, beams and the shared effect layers
   brDrawBalls(B, turned ? up : null); if (B.fish) fiLines(B, VR); if (turned) body();
   for (let i = 0; i < B.proj.length; i++) { const p = B.proj[i]; if (Math.abs(p.x - cx) < halfW && Math.abs(p.y - cy) < halfH) drawShot(p, B.t); }
@@ -166,9 +169,11 @@ function brRender(B) {
   if (B.self.sky === 2) { if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); brDrawSky(B, cx, cy, halfW, halfH, turned ? up : null, turned ? ground : null, 1); } // you, over the airship: it had hidden you for a second or two after the jump (since 1.65.0)
   if (B.birds.length || B.hum.some(function (t) { return t.sky === 3; })) { if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); brDrawAir(B, cx, cy, halfW, halfH, turned ? up : null, turned ? ground : null, turned ? SA : 0); } // sky taxis on the wing (since 1.121.0)
   if (cmUp(B)) { if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); cmAir(B, cx, cy, halfW, halfH, turned ? up : null, turned ? SA : 0); } // (since 2.32.0) a Champion on their way
+  }; over();
   // nameplates and health bars sit above the trees and the storm so they always read. With the camera in close they grow
   // less than the world does (lk): each one is drawn about its own anchor (ax, ay), so it stays where it belongs
   const lk = brLabK(B), lab = function (x, y, ax, ay) { if (turned) up(x, y); else ctx.setTransform(zd, 0, 0, zd, ox, oy); if (lk !== 1) { ctx.translate(ax, ay); ctx.scale(lk, lk); ctx.translate(-ax, -ay); } }, wHide = brWildHide(B, ents, lk, cs, sn); syBegin(B);
+  const plates = function () {
   for (let i = 0; i < ents.length; i++) {
     const e = ents[i]; if (!e.e || e.e === 3 || fmOn(B)) continue; const t = e.t; if (!t.alive || t.cap || brUnseen(B, t)) continue; // (no labels on one hidden in smoke)
     if (e.e === 2) { // the Pokemon's level and health
@@ -199,6 +204,7 @@ function brRender(B) {
     hpBar(ctx, t, t.x - BW / 2, barY, BW, 4, exposed ? (hpf > 0.35 ? '#ff7a5a' : '#f05040') : cbHp(hpf));
     if (e.self && t.pcT > 0) { lab(t.x, t.y, t.x, t.y); ctx.strokeStyle = '#ff8ab0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(t.x, t.y - 16, 22, -1.5708, -1.5708 + 6.2832 * t.pcT / BR_PC_T); ctx.stroke(); }
   }
+  }; plates();
   if (VR && VR.gy && VR.gy.st !== 'shut') gyWords(B, VR.gy, lab); rkWords(B, VR, lab); cmWords(B, lab); if (B.pr) prWords(B, VR, lab); if (VR && VR.mt) mtWords(B, VR.mt, lab); else B.mtTag = null; if (B.badge) { lab(me.x, me.y, me.x, me.y - 84); gyPop(B); } if (B.rvW) rvWords(B, lab);
   if (turned && B.self && B.self.alive && !B.self.room && !B.self.sky && B.map.rooms) { const s0 = B.self, RS = B.map.rooms; // the camera is turned, so a building can stand in front of its own door: mark each doorway near you, with an arrow the way in
     for (let i = 0; i < RS.length; i++) { const R = cvDoor(RS[i], s0.x, s0.y); if (R.dead || (R.dx - s0.x) * (R.dx - s0.x) + (R.dy - s0.y) * (R.dy - s0.y) > 150 * 150) continue;
@@ -215,6 +221,7 @@ function brRender(B) {
   // ===== HUD, screen space =====
   { const K = brHudK(); if (K !== brDomK) { brDomK = K; $('battle').style.setProperty('--hk', String(K)); } if (K !== 1) { brKs = [vw, vh, dpr, mouseAim]; brK = K; vw /= K; vh /= K; dpr *= K; if (mouseAim) mouseAim = { x: mouseAim.x / K, y: mouseAim.y / K }; } } // (since 1.51.0) the HUD size: the rest is drawn on a screen K times smaller, K times bigger
   try {
+  const hud = function () {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false; if (fmOn(B)) { fmFront(B); return; } if (agWait(B)) { agDraw(B); rnDrawNote(B); return; }
   if (me.alive && !me.sky && B.ph === 'play' && (!mp || mp.hp <= 0 || me.hp < me.mhp * 0.3)) { const a = (mp && mp.hp > 0 ? 0.34 : 0.5) + throb(B.t * 0.1) * 0.1, g = ctx.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.3, vw / 2, vh / 2, Math.hypot(vw, vh) * 0.52); g.addColorStop(0, 'rgba(210,24,24,0)'); g.addColorStop(1, 'rgba(210,24,24,' + a.toFixed(3) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, vw, vh); } // exposed or nearly out: the edges glow red
   let aliveN = 0; for (let i = 0; i < B.tr.length; i++) if (B.tr[i].alive) aliveN++;
@@ -226,6 +233,7 @@ function brRender(B) {
   { const al = me.tm ? brTeamsIn(B) + (brTeamsIn(B) === 1 ? ' TEAM' : ' TEAMS') : B.prac ? 'TRAINING' : aliveN + ' ALIVE', aW = pxWide(ctx, al, narrow ? 19 : 21); pxSay(ctx, al, '#ffd23f', 16 + (alW - aW) / 2, 44 + (B.t - (B.alT || -99) < 8 && !RMQ.matches ? -2 : 0), 0, narrow ? 19 : 21); if (B.alN !== aliveN) { if (B.alN !== undefined) B.alT = B.t; B.alN = aliveN; } } // (it hops as someone goes out)
   const nud = brHealNudge(B); if (!!(nud && touch) !== brNudgeCls) { brNudgeCls = !!(nud && touch); $('basic').classList.toggle('nudge', brNudgeCls); } // (since 1.49.0) low on HP with a heal in the bag
   // Player card: you, then your Pokemon with its level, health and experience, and your party under it
+  const card = function () {
   if (me.alive && B.ph !== 'pick') {
     const tr = TRAINER[me.dex] || {}, hpf = me.hp / me.mhp, X = 16, Y = cardY, hc = brHudC(B), W = Math.round(300 - (narrow && touch ? clamp(388 - (mmX - 4) / hs, 64, 104) : 64) * hc), H = Math.round(120 - 70 * hc); // (hc, since 2.8.0: on a touch screen the card is small while you are under way: see brHudC. On a phone under 380 wide a little smaller still, or the button beside it lies under the small map)
     hudRound(ctx, X, Y, W, H, 12); ctx.fillStyle = 'rgba(14,20,40,.84)'; ctx.fill();
@@ -266,6 +274,7 @@ function brRender(B) {
       hudRound(ctx, cx + 6, cy + 5, 18, 16, 4); ctx.fillStyle = '#6ae08a'; ctx.fill(); ctx.fillStyle = '#0e1428'; ctx.textAlign = 'center'; ctx.fillText(padOn ? 'B' : 'R', cx + 15, cy + 17); ctx.textAlign = 'left'; ctx.fillStyle = '#d8ffe4'; ctx.fillText(lb, cx + 30, cy + 17);
       brUi(B, cx * hs, cy * hs, cw * hs, 26 * hs, function () { held.brCmd = 'heal'; }); }
   }
+  }; card();
   brUi(B, 16 * hs, 18 * hs, alW * hs, 38 * hs, function () {}); brUiBg(B); brUi(B, stX * hs, stY * hs, stW * hs, 38 * hs, function () {}); brUiBg(B);
   const stZ = B.zone, stormMe = me.alive && !me.sky && B.ph === 'play' && !B.won && stZ.phase > 0 && Math.hypot(stZ.cx - (islX(me)), stZ.cy - (islY(me))) > stZ.r, stormTop = stormMe && touch && narrow && (cardY + 176 - 110 * (B.hc || 0) + brPtyH(B, hs)) * hs + 34 > vh * 0.5 - 78; // you are in the storm (since 1.69.0); stormTop: a short phone, where the storm warning would sit on your name, so the storm chip says it
   // Storm timer chip, beside the ALIVE chip (under it on narrow screens)
@@ -319,6 +328,7 @@ function brRender(B) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.fillText(msg, vw / 2, y + 26); ctx.textAlign = 'left'; if (B.rvB) rvCard(B, y - 12);
   }
   // Minimap: the island, the storm, towns (Pokemon Centers in pink), rivals and you
+  const mini = function () {
   { const Z = B.zone, mz = B.mmz || (B.mmz = { w: BR_MAP_W, x: BR_MAP_W / 2, y: BR_MAP_H / 2 }); let Wt = BR_MAP_W; // (since 1.63.0) from the third storm on, the map zooms in on the circle, so the last ones aren't a dot
     if (B.ph === 'play' && Z.phase >= 3) { const P0 = brMePos(B), dm = me.alive && !me.sky ? Math.hypot(P0.x - Z.cx, P0.y - Z.cy) : 0; Wt = Math.max(Z.r * 2.6, dm * 2.3 + 300, BR_MAP_W / 5); if (Wt > BR_MAP_W * 0.62) Wt = BR_MAP_W; }
     const zk = RMQ.matches ? 1 : 0.06, tx = Wt >= BR_MAP_W ? BR_MAP_W / 2 : clamp(Z.cx, Wt / 2, BR_MAP_W - Wt / 2), ty = Wt >= BR_MAP_W ? BR_MAP_H / 2 : clamp(Z.cy, Wt / 2, BR_MAP_H - Wt / 2); mz.w += (Wt - mz.w) * zk; mz.x += (tx - mz.x) * zk; mz.y += (ty - mz.y) * zk; if (Math.abs(mz.w - Wt) < 2) mz.w = Wt;
@@ -366,6 +376,7 @@ function brRender(B) {
       brUi(B, gx - r - 4, cY - r - 4, r * 2 + 8, r * 2 + 8, function () { B.caT = Math.round((B.caT || 0) / (Math.PI * 2)) * Math.PI * 2; }); // (tapping the compass turns back to north up)
       btn(cY + r * 2 + 10, -1, '['); btn(cY + r * 4 + 20, 1, ']'); }
   }
+  }; mini();
   if (me.alive && !me.sky && B.ph === 'play' && !B.won) { const Z = B.zone, dx = Z.cx - (islX(me)), dy = Z.cy - (islY(me)), d = Math.hypot(dx, dy) || 1; // in the storm: say so, and point the way to the circle
     if (Z.phase > 0 && d > Z.r) { const a = 0.75 + throb(B.t * 0.2) * 0.25, ca = Math.cos(B.sa || 0), sa = Math.sin(B.sa || 0), ux = (ca * dx - sa * dy) / d, uy = (sa * dx + ca * dy) / d, ax = vw / 2 + ux * Math.min(vw, vh) * 0.3, ay = vh / 2 + uy * Math.min(vw, vh) * 0.3, gone = Z.state === 'done' || (Z.state === 'over' && Z.r < 30); // gone: no circle left to reach, so no arrow (since 1.63.0)
       ctx.globalAlpha = a; if (!gone) { ctx.save(); ctx.translate(ax, ay); ctx.rotate(Math.atan2(uy, ux)); ctx.fillStyle = '#ec96ff'; ctx.strokeStyle = '#16203a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -13); ctx.lineTo(-4, 0); ctx.lineTo(-10, 13); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
@@ -417,5 +428,6 @@ function brRender(B) {
     if (aR > 0) { ctx.globalAlpha = aR; if (RN && RN.wa) waCard(B); else brDrawRes(B); ctx.globalAlpha = 1; } else if (!me.alive && B.specOn) brSpecChip(B); }
   if (RN && RN.over && me.alive && !B.won) rnDrawOver(B); if (B.pr) prCard(B);
   if (B.mgr) { brDrawMgr(B, touch, narrow); if (B.mgr && B.learn && B.learn.length) brLearnCard(B, touch, narrow, !!st.left); } // the Pokemon screen, with a move card (from a TM used there) over it
+  }; hud();
   } finally { if (brKs) { vw = brKs[0]; vh = brKs[1]; dpr = brKs[2]; mouseAim = brKs[3]; brKs = null; } brK = 1; } // the real screen again
 }

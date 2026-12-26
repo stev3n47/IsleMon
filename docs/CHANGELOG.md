@@ -2,6 +2,52 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.36.0: smoother, and cooler in your hand
+
+- **The game runs more smoothly on older phones.** It has about 15% less to do for each picture, and leaves about half as much behind for the browser to clean up, which is one of the things that made it stutter. New ground is painted before you get there, so it no longer holds you up when you ride.
+- **It fits itself to your phone.** If the pictures come too slowly, small looks step back one level at a time, and they come back as soon as there is room. The match itself stays exactly the same.
+- **You decide.** LOOKS in Settings and on the pause card: AUTO does it by itself, FULL always shows everything, LIGHT is easy on the battery.
+- **Easier on the battery.** Paused, or while you read your bag or the map, the game draws less often.
+- **Does it still stutter for you?** Turn on SPEED READ-OUT in Settings. A small box shows how many pictures a second you get, and COPY REPORT makes a short text you can send us. It says nothing about you, and nothing is sent by itself.
+
+## 2.34.0: medals and your trainer card
+
+- **40 medals to win.** Pull in a big fish, light every lamp in a cave, dodge a raid's whole attack, catch the legendary that runs, win with your first partner still at your side. Most have several steps, from bronze up to gold or platinum. Five are hidden and only give you a hint.
+- **You feel it when you earn one.** It drops in on its ribbon, spins and catches the light, but never in the middle of a fight. After the match the best of the new ones are held up large, and then all of them hang in a row to look at.
+- **A case on the start screen.** It shows your newest medals and tells you which one is close. All medals has every one of them, with how far you are. Move the pointer, or tilt your phone if it allows that, and the light moves over the metal.
+- **Your trainer card.** Your trainer, your rank, your favourite Pokémon and three medals you choose, with your record on the back. Tap it to turn it over. From Ultra Ball up it is foil, and it shines more the higher you get. Share it, or save it as a picture.
+- **In a room** everyone has a Card button next to their name, so you can look at your friends' cards.
+- **What you have done already counts.** Your wins, badges, Pokédex, ladder and Hall of Fame bring you their medals the first time you open the game. Medals change nothing in a match. Practice and matches with changed rules don't count for them.
+
+## 2.33.0: learn it by playing
+
+- **New here? Professor Oak shows you round.** The training island takes about five minutes and ten short lessons: walk, attack, catch, swap, roll, heal, rest, ride, the storm, and your first battle. You learn each one by doing it.
+- **Nobody hunts you there, and you can't lose.** The first ball you throw always holds. If you are stuck, the Professor says it again more plainly, and any lesson can be skipped.
+- **It shows your own buttons.** Keys and mouse, a controller or your thumbs: the card always says what to press, and on a phone a hand points at it.
+- **Stop when you like.** The start screen takes you back to the lesson you were at. At the end you are one press away from a real match.
+- It is right under the title for anyone who has never played. Everybody else finds it next to Royale your way, and in How to play. Nothing you do there touches your record or a match you left for later.
+- **How to play is shorter.** It opens with the match in one minute. Everything else is folded away below, one heading each.
+
+## 2.32.0: a Champion lands
+
+- **Something big for the last third of the match.** About 16 minutes in (just under nine in the shorter match) a Champion flies in, low over your head with the shadow of the wings on the ground, circles once and lands in a ring in the open. A crown marks the place on both maps.
+- **Three Champions, new to this world.** Vela of the Open Sky brings dragons and fliers, Orrin of the Iron Peaks steel and stone, Selka of the Moon Tide the night and the sea. Which one comes, with which Pokémon and where, belongs to the match's number.
+- **Step into the ring if you dare.** Four Pokémon come at you one after another, a few levels above the middle of the island, and the last one is the star of the team. A banner on the rim turns to gold for each one you beat. Leave the ring for three seconds, and they heal and wait for you.
+- **It is between the two of you.** While you are in the ring, no rival goes for you, unless you hit them first.
+- **Win, and the crown is yours** until the match ends, over your head for everyone to see. Your whole team is healed and goes a level up, your partner's too, and there is money and a prize: a Max Revive, two Full Restores and something good to hold.
+- **Rivals want it as well.** The first one sets out 50 seconds after the landing. When the storm gets there, the Champion flies off.
+- A new goal leads you there when your team is up to it. Online everyone sees the same fight, and beating a Champion has its place in the story of your match.
+
+## 2.31.0: a calmer screen
+
+- **One thing at a time.** News, banners and tips no longer pile up. What matters most comes first, the rest waits for its turn, and what is old news by then doesn't come at all. While you are in a fight, only what helps you in it shows. Warnings are still there at once: the storm on you, an attack from behind, a move to learn.
+- **Every word can be read.** Names, levels, catch chances, OUT OF BREATH, what people say: when the edge of the screen, a button or a card would cover them, they move to the nearest free spot, and a little yellow arrow shows whom they are about.
+- **The view makes room.** On a phone, when the Pokémon you fight stands behind your buttons or right at the edge, the camera moves over a little until you can see it. With less motion turned on it stays where it is.
+- **A shorter feed.** Lines that say the same become one: "New in your Pokédex: 3 kinds". They go sooner, above all in a fight, and "Team Rocket is beaten" no longer lies across them.
+- **A small map you can take in at a glance.** It shows you, your partner, the circle, where you are headed, and whatever big thing is going on. Hurt? The nearest Pokémon Center lights up. Money to spend on something you need? The nearest open Mart does. The big map still has everything, and SMALL MAP in Settings brings it all back to the small one.
+- On a phone held sideways your goal is no longer hidden behind the stick while you stand still, and on a phone held upright the news line keeps off your bag.
+- **PLAY fits a phone held sideways.** On screens narrower than about 800 points the match lengths and PLAY ran off both edges. They fit now.
+
 ## 2.30.0: a legend on the run
 
 - **Raikou, Entei or Suicune is somewhere on the island.** Four minutes in (just over two in the shorter match) one of them comes, and it never stays anywhere. You see it race across your screen, and from then on its tracks turn up on the map every 20 seconds: the newest place, and which way it went.
