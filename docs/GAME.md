@@ -540,7 +540,7 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 - **How hard each hits** was set so that a stand-in player with three Pokémon at the middle level and no items wins about six times in ten (`tools/humanbots/gyms.js`). A fight takes about a minute.
 - **They evolve** with their level, as the villains' do (since 2.40.0), but never into one that stands in the same team already: Milo's Gossifleur stays a Gossifleur beside his Eldegoss.
 - **The prize:** the Gym's item ball, the Leader's TM, two Rare Candies, a Revive, two Hyper Potions and two Ultra Balls. It is kept 15 seconds for whoever did the most damage. Each Pokémon beaten is worth half as much experience again as a wild one.
-- **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. The start screen shows them region by region, beginning with the map you are about to play on. A match with changed rules gives none.
+- **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. Whoever had no connection at that moment gets it when they are back, once (since 2.46.2). It stays in your browser, with how often you have beaten each Leader. The start screen shows them region by region, beginning with the map you are about to play on. A match with changed rules gives none.
 - **Rivals** of the better kinds take one on when they pass near with two healthy Pokémon at about its level. In four matches they won four Gyms in the first three minutes.
 
 ### Johto and Hoenn: who is there
@@ -691,6 +691,7 @@ Once a match, in the full and the fifteen-minute one, Raikou, Entei or Suicune, 
 - **Its breath** is the bar over it. It lasts five and a half seconds flat out, and three and a half when it is paralysed, which slows it as well. Then it stands for four seconds, whether you have caught up or not. If it has nowhere to go while you are close, it is cornered and stands at once. After that it breaks out, with two thirds of its breath back.
 - **While it stands** it fights whoever is nearest, and a ball holds it half as easily again. Balls, holds, sleep and traps work on it as on any wild Pokémon, except that you never take it by surprise.
 - **It keeps pace:** three levels above the middle trainer until someone hurts it, with 2.8 times the HP of its kind. Its wounds stay from one meeting to the next. It is never knocked out: the last HP stays.
+- **Its moves:** four that hurt (`RO_MV` for the regions' own), and whoever catches it gets it with the same four (`roMv`; until 2.46.2 the regions' own had others then).
 - **How hard it is** was set with a stand-in player on foot with three Pokémon at the middle level and ten Great Balls (`tools/humanbots/roam.js`): alone on the island it takes them two minutes, with nine to fourteen stands and four or five balls, and they get it about nine times in ten. The regions' own are as hard (since 2.40.0): caught 85 to 96 times in a hundred, after one and a half to four minutes.
 - **Rivals** keep off for a minute and a half. After that a good one goes for it if it comes within 300 px, two at a time at most. In four whole matches none of them caught it.
 

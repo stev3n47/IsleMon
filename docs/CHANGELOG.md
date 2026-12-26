@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.2: your badge finds you, and legends keep their moves
+
+- **No badge is lost any more.** If a Gym Leader fell just while your connection was down, everyone else who had fought got the badge and you did not. Now it is yours as soon as you are back: "Elesa is beaten! The Bolt Badge is yours." It works when the host changes in between, too.
+- **Never twice for one win.** A page that was loaded again knows which badges it has had from this match. The Marts now remember them as well: until today a page that was loaded again could offer less than you had earned.
+- **A legendary you catch has the moves it fought you with.** That was so for Raikou, Entei and Suicune, but not for the legends on the run in the regions: Articuno blew an Ice Shard at you, and once caught it had Reflect instead. All 21 keep theirs now. One you caught earlier in a match that is still on keeps what it has.
+
 ## 2.46.1: the message is out of the way
 
 - **"Kim left. Alex's page carries on with the match" covers nothing now.** On a phone it lay across your goal for a few seconds, held sideways across your own trainer and your team, and at the start across the partners to choose from. Now it stands in the free strip where news cards appear. While you choose a partner it is over the heading, and while you are knocked out in the dark band at the top.
