@@ -15,13 +15,14 @@ const args = process.argv.slice(2), part = args[0] === '--part' ? JSON.parse(arg
 
 // ----- one part: these raids, for so many seconds -----
 const SETUP = `globalThis.I0 = function (o) { return Object.assign({ mx: 0, my: 0, move: -1, roll: false, sneak: false, cmd: null }, o || {}); }; brSeedQ = 8; brRuleQ = {}; brStart(); brPickStarter(BR, 1);`;
+const HEARTS = process.env.HEARTS || '2, 1, 1'; // (since 2.44.0) how attached its three are: what a team has by then
 const FIELD = `(function () { const B = BR; for (const t of B.tr) if (t.sky) brLand(B, t); B.ph = 'play';
   { const o = B.tr.find(function (t) { return t !== B.self; }); B.tr = [B.self, o]; B.others = [o]; o.x = o.y = 300; o.holdT = 1e9; B.loot.length = 0; brPickup = function () {}; } brWildSpawn = function () { return null; }; brSeen = function () { return true; };
   const clear = function (x, y) { for (let i = -240; i <= 240; i += 16) for (let j = -120; j <= 120; j += 16) if (!islFree(B.map, x + i, y + j) || islTerAt(B.map, x + i, y + j) === TT.SHAL) return false; return true; };
   let sp = null; while (!sp) { const x = 900 + Math.random() * (ISL_W - 1800), y = 900 + Math.random() * (ISL_W - 1800); if (clear(x, y)) sp = { x: x, y: y }; }
   const pool = []; for (const h in BR_HAB) if (h !== 'water') BR_HAB[h].forEach(function (e) { pool.push(e[0]); });
   globalThis.RAID = function (d, L) { const s = B.self, Z = B.zone, o = B.others[0], D = d > MGA ? d - MGA : d; B.t0 = B.t; Z.state = 'calm'; Z.closing = false; Z.left = Z.len = 1e9; Z.r = Z.targetR = Z.sr = 6000; B.wilds.length = B.proj.length = 0; B.all = [s]; B.gz = []; B.txt = []; B.feed = []; B.learn = null; B.mnts = []; B.plan.raid = { d: d, x: sp.x, y: sp.y }; o.x = o.y = 300;
-    s.party = [0, 1, 2].map(function () { return brMon(brWildForm(pool[Math.floor(Math.random() * pool.length)], L), L, sp.x - 110, sp.y + 2); }); s.pen = []; s.act = 0; s.poke = s.party[0]; s.pref = brPref(s.poke); s.x = sp.x - 130; s.y = sp.y; s.hp = s.mhp; s.stagT = s.rollT = s.rollCd = s.shieldT = s.sky = s.z = 0; s.alive = true; s.room = s.ride = null; s.landT = -1e9; s.bag = { poke: 0 }; s.pcCd = 1e9;
+    s.party = [0, 1, 2].map(function () { return brMon(brWildForm(pool[Math.floor(Math.random() * pool.length)], L), L, sp.x - 110, sp.y + 2); }); s.pen = []; [${HEARTS}].forEach(function (h, i) { bdJoin(s.party[i], h); }); s.act = 0; s.poke = s.party[0]; s.pref = brPref(s.poke); s.x = sp.x - 130; s.y = sp.y; s.hp = s.mhp; s.stagT = s.rollT = s.rollCd = s.shieldT = s.sky = s.z = 0; s.alive = true; s.room = s.ride = null; s.landT = -1e9; s.bag = { poke: 0 }; s.pcCd = 1e9;
     const w = brWild(B, D, L + 5 - (BR_MGLV[D] || 0), sp.x + 110, sp.y, true); B.raid = w; w.calmT = B.t; w.poke.mv = brRaidMv(B, w.poke); if (d > MGA) { w.mgW = 1; w.pref = brPref(w.poke); } w.foe = s; globalThis.Q = { w: w, k: 0, h: 0 }; };
   globalThis.STEP = function () { const s = B.self, w = Q.w, A = s.poke, D = w.poke, I = {}; B.camX = s.x; B.camY = s.y;
     if (!A || A.hp <= 0) { const j = s.party.findIndex(function (p) { return p.hp > 0; }); if (j < 0) return -1; brSwap(B, s, j, true); }

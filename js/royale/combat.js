@@ -9,7 +9,7 @@ const BR_TIER_MIX = { easy: [0.55, 0.35, 0.10, 0], normal: [0.35, 0.40, 0.20, 0.
 function brTdf(t, i) { return (BR_TIER[t.tier] || BR_TIER[1])[i]; }
 let BR_DMIN = 3; // a kit has at least this many attacks: the level-up moves, topped up with basic ones (two left the first minutes nearly fightless)
 const BR_REST_T = 300, BR_REST_F = [0.01, 0.04], BR_ROUND_T = 2700; // a Pokemon in its ball heals 1% of its HP a second, 4% once its trainer has been out of a fight with another trainer this long; a fainted one comes round after BR_ROUND_T of that calm (45 s), at 15%
-function brRoundIn(t) { let b = 1e9; for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; if (p.hp <= 0 && !p.evo) b = Math.min(b, BR_ROUND_T - (p.ko || 0)); } return b < 1e9 ? Math.max(1, Math.ceil(b / 60)) : 0; } // seconds until the first fainted one in your party comes round (0: none will)
+function brRoundIn(t) { let b = 1e9; for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; if (p.hp <= 0 && !p.evo) b = Math.min(b, bdRound(p) - (p.ko || 0)); } return b < 1e9 ? Math.max(1, Math.ceil(b / 60)) : 0; } // seconds until the first fainted one in your party comes round (0: none will)
 const BR_WADE_SP = 0.72; // a trainer on foot in shallow water walks at 72% (deep water still needs a Pokemon to carry you)
 // Pokemon that fly or float stay above the water and are not slowed; Water types swim it at full speed; the rest wade at 75%
 const BR_HOVER = new Set([41, 42, 81, 82, 92, 93, 109, 110, 144, 145, 146, 150, 151, 200, 233, 329, 330, 355, 374, 375, 376, 429, 462, 474, 477, 608, 609, 635, 637, 679, 680, 681, 708, 738, 885, 886, 887,
@@ -163,7 +163,7 @@ function brPadSnap(B, t, pt) { // aim help for a thumb: the rival nearest the st
 function brDmg(A, mv, frac, D) { // the main-series damage formula; D null is a trainer with no Pokemon in front of them
   const sp = mv.sp === undefined ? (A.spa > A.atk ? 1 : 0) : mv.sp, at = (sp ? A.spa : A.atk) * (A.power > 0 ? 1.3 : 1) * (!sp && A.st && A.st.k === 4 ? 0.75 : 1);
   const df = D ? (abK(A) === 'load' ? Math.min(D.def, D.sdf) : sp ? D.sdf : D.def) : brSt(70, A.lv), e = D ? typeMul(mv.t, D.m) * abE(mv, D, A) : 1, stab = A.m.ty.indexOf(mv.t) >= 0 ? 1.3 : 1, L = D ? A.lv : Math.min(A.lv, 25); // a trainer's 100 HP does not grow, so blows on one stop growing at Lv 25
-  return { v: ((2 * L / 5 + 2) * Math.max(10, brPw(mv, A, D)) * at / df / 50 + 2) * stab * (A.held === 'hb' + mv.t ? 1.2 : 1) * e * wxMul(mv, A) * abMul(A, mv, D, sp, stab, e) * frac * (0.85 + Math.random() * 0.15) * (D ? 1 : BR_EXPOSE) * (D && D.cast && D.cast.mv.tuck ? 0.6 : 1) * BR_DMGX, e: e };
+  return { v: ((2 * L / 5 + 2) * Math.max(10, brPw(mv, A, D)) * at / df / 50 + 2) * stab * (A.held === 'hb' + mv.t ? 1.2 : 1) * e * wxMul(mv, A) * abMul(A, mv, D, sp, stab, e) * frac * (0.85 + Math.random() * 0.15) * (D ? 1 : BR_EXPOSE) * (D && D.cast && D.cast.mv.tuck ? 0.6 : 1) * (D ? bdMul(A, D) : 1) * BR_DMGX, e: e };
 }
 function brBack(x, y, fx, fy, ax, ay) { const dx = x - ax, dy = y - ay; return dx * fx + dy * fy > 0.45 * Math.hypot(dx, dy); } // struck from behind: the blow travels the way the target faces
 // One hit from src's Pokemon on tgt, landing on its Pokemon (mon) or on the trainer; (ax, ay) is where it came from.
@@ -210,7 +210,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     if (brSpare(tgt) && !src.wild && ((D.hp <= 0 && (hp0 > 1 || tgt.roam || tgt.pr === 2)) || D.holdT > B.t)) { // a wild Pokemon holds on at 1 HP instead of fainting (and for a moment after), so weakening it never costs the catch: hit it again to knock it out
       D.hp = Math.max(1, D.hp); if (!(D.holdT > B.t)) { D.holdT = B.t + BR_HOLD_T; brHoldSay(B, D, src.self); } }
     if (D.hp <= 0 && D.held === 'band' && hp0 > 1 && Math.random() < 0.1) { D.hp = 1; brTxt(B, D.x, D.y - 68, 'HUNG ON!', '#ffd23f', true, D.y); if (tgt.self) B.feed.push({ msg: D.m.name + ' hung on using its Focus Band!', col: '#ffe08a', life: 180, dex: tgt.dex }); } // Focus Band
-    if (D.hp <= 0) abHold(B, tgt, D, A, hp0); if (D.st && D.st.k === 2 && D.st.t < BR_STT[2] - 60) D.st = null; // a hit wakes a sleeper
+    if (D.hp <= 0) abHold(B, tgt, D, A, hp0); if (D.hp <= 0) bdHang(B, tgt, D, hp0); /* (since 2.44.0: three hearts) */ if (D.st && D.st.k === 2 && D.st.t < BR_STT[2] - 60) D.st = null; // a hit wakes a sleeper
     if (D.act && D.act.k === 'hold' && v >= D.mhp * BR_HOLD_OFF) brUnhold(B, D, 'LET GO', true); // (since 1.122.0) a hard enough one makes it let go of whoever it holds
     brHitFx(B, A, mv, tgt, true, v, r.e, back, ax, ay); if (RN) rnHitOut(B, src, A, mv, tgt, true, v, r.e, back, ax, ay);
     if (!H && !(RN && src.net)) brDrain(A, mv, hp0 - D.hp); // (online its own machine does that: rnClaim, rnHitSeen)
