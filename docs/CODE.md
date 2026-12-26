@@ -103,7 +103,7 @@ The second line of every file says what it is for. The game:
 | `martkit.js` | How money and the Marts look: the clerks, the mat, the coins, the marks on the maps and the shop's page |
 | `gyms.js` | The Gym Leaders: who is where, the challenge, the prize and the badges, and how their Gyms look |
 | `fame.js` | The scene after a win, the Hall of Fame, and the picture of a match to share |
-| `story.js` | How your match went: what is noted on the way, the map of it, the moments and the tip |
+| `story.js` | How your match went: what is noted on the way, the map of it, the moments and the tip. And what makes a win count only once (`brOnce`) |
 | `rival.js` | Your own rival: who they are, their partner, when they come, what they say and what is kept |
 | `medals.js` | Medals: every one there is (`ML`), what counts for it, and what is kept. A new medal is one row, here or added by another file with `mlAdd`, and an emblem in `medalart.js` |
 | `medalart.js` | The medals as pictures: emblems, metals, ribbons, and how the light falls on them |
@@ -182,7 +182,7 @@ node tests/run.js
 |---|---|---|
 | `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the training island (`learn`), the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket, the legendary that runs, the big attacks of the regions' raids (`legends`, in `tests/legends.js`), the medals and the Champion, and each region's own (`champs0` to `champs2`, three regions each); every region by three numbers, its Leaders and villains checked and beaten, and a whole match in each (`maps1` to `maps9`, written in `maps.js`; `who1` to `who9` only the Leaders and villains), and the rule that names one (`maps0`); and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages, knock-outs, money paid while a line is down, people who watch, and hosts who leave, crash or come back late | node |
-| `tests/room.js` | The room of an online match over a pretend matchmaking server, on pretend time: who holds the code when a host leaves, crashes, hangs or is cut off, that there are never two, that everyone gets back in, and that a badge won meanwhile is theirs, once | node |
+| `tests/room.js` | The room of an online match over a pretend matchmaking server, on pretend time: who holds the code when a host leaves, crashes, hangs or is cut off, that there are never two, that everyone gets back in, and that what was won meanwhile, a badge or a medal's step, is theirs, once | node |
 | `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection, the training island from the start screen to the last card (`learn`), a region's landmarks, halls and town kits (`town`), and that the line an online match shows while it waits lies on nothing at twelve sizes of screen (`note`). `--shots <folder>` keeps pictures. `gone` stops, cuts off and kills the pages that run a match; six minutes, so it only runs when named (Linux) | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |
 | `run.js code` | Every script can be read, the big effects that play are fetched, names used where they may not be, and the usual slips (the layer check) | ESLint 9 for the last two |
