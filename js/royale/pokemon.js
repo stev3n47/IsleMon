@@ -49,17 +49,17 @@ function brUseWhy(B, t, id, P) { // why item id would do nothing for P ('' if it
   if (K === 'rev') return P.hp <= 0 ? '' : nm + ' has not fainted';
   if (K === 'vit') return P.hp <= 0 ? nm + ' has fainted' : (P.vit ? P.vit[v] : 0) < 3 ? '' : nm + ' has had 3 already';
   if (K === 'candy') return P.hp <= 0 ? nm + ' has fainted' : P.lv < BR_LVMAX ? '' : nm + ' is at the top level';
-  if (K === 'evo') return brEvoItem(P, id) ? '' : nm + " doesn't react to it";
+  if (K === 'evo') return brEvoItem(P, id) ? '' : nm + " doesn’t react to it";
   if (K === 'x') return P !== t.poke || (t.ride && t.ride.W) ? 'Only for the Pokémon that is out' : P.hp <= 0 ? nm + ' has fainted' : (id === 'xatk' ? P.power : P.haste) > 0 ? nm + ' is still boosted' : '';
   if (K === 'held') return P.held === id ? nm + ' holds one already' : '';
-  if (K === 'tm') { const mv = BR_TMS[v][1]; return P.mv.indexOf(mv) >= 0 ? nm + ' knows ' + BRM[mv].n : brTmOk(P.dex, v) ? '' : nm + " can't learn " + BRM[mv].n; }
-  return "Can't be used here";
+  if (K === 'tm') { const mv = BR_TMS[v][1]; return P.mv.indexOf(mv) >= 0 ? nm + ' knows ' + BRM[mv].n : brTmOk(P.dex, v) ? '' : nm + " can’t learn " + BRM[mv].n; }
+  return "Can’t be used here";
 }
 function brItemOn(B, id, P) { // id from the bag on P (a Pokemon of yours, party or pen, or you yourself for a drink), from the Pokemon screen or the bag, with a line on what happened
   const s = B.self, M = B.mgr, K = BR_IT[id][2]; if (!P || !brHas(s, id)) return false;
   const why = P === s ? (K !== 'drink' ? 'That one is for your Pokémon' : !brThirsty(s) ? 'You have all your HP' : '') : brUseWhy(B, s, id, P); if (why) { brMgrMsg(B, why, '#ffb0a0'); sfx('deny'); return false; }
   M.last = null; const n0 = B.learn ? B.learn.length : 0, nm0 = P === s ? '' : P.m.name, ok = brUse(B, s, id, P); // (nm0: the name before a stone, which can evolve it at once)
-  if (!ok) { brMgrMsg(B, "It won't have any effect.", '#ffb0a0'); return false; }
+  if (!ok) { brMgrMsg(B, "It won’t have any effect.", '#ffb0a0'); return false; }
   const L = M.last, Q = L && L.P ? L.P : P, nm = Q === s ? 'you' : Q.m.name; M.rel = null;
   brMgrMsg(B, K === 'drink' ? 'You drank the ' + BR_IT[id][0] + (L && L.msg ? ': ' + L.msg : '') : K === 'held' ? nm + ' now holds ' + BR_IT[id][0] : K === 'tm' ? (B.learn && B.learn.length > n0 ? 'Choose a move for ' + nm + ' to forget' : nm + ' learned ' + BRM[BR_TMS[BR_IT[id][3]][1]].n + '!') : K === 'evo' ? (P.evo ? nm0 + ' is evolving!' : nm0 + ' evolved into ' + P.m.name + '!') : K === 'mega' ? nm + ' is reacting to your Key Stone!' : 'Used ' + BR_IT[id][0] + ' on ' + nm + (L && L.msg ? ': ' + L.msg : ''), '#b8f0c8');
   if (K !== 'held' && K !== 'tm') sfx('use'); return true; }

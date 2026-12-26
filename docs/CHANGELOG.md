@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.9: Badges from every region
+- **Every badge counts.** The medal "Badge case" only knew Kanto's badges and your island's own. If you beat Leaders in Hoenn or Galar, it stayed where it was. Now badges from every region count for it, also the ones you already have.
+- **Your trainer card shows them.** The back of the card shows the badges of the region where you have the most.
+- **A storm clock you can read.** On a phone the time until the storm was small and sat to the left in its box. Now it is bigger and in the middle.
+
 ## 2.46.8: Your screen stays on
 - **No more dark screen while you wait.** A phone turns its screen off after half a minute without a touch, and the game falls asleep with it. So whoever opened a room and put the phone down was gone when the friend came. Now the screen stays on in a room and during a match. It may go dark while the match is paused, or when nobody has touched it for a long time.
 

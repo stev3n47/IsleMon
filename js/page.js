@@ -242,7 +242,7 @@ function nwTxt(s) { return s.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*
 function nwRead(t) { // the notes as [{ v: '2.46.3', n: its title, L: [[true for a point under the one before, how it begins, the rest]] }], newest first
   const L = []; String(t).split('\n').forEach(function (r) { const o = L[L.length - 1]; let m = /^## (\d+\.\d+\.\d+): (.+)/.exec(r); if (m) { const n = nwTxt(m[2]); L.push({ v: m[1], n: n, L: [] }); return; }
     m = /^(\s*)- (?:\*\*(.+?)\*\*)?(.*)/.exec(r); if (m && o) o.L.push([!!m[1], nwTxt(m[2] || ''), nwTxt(m[3])]); }); return L; }
-function nwGet() { return nwL ? Promise.resolve(nwL) : fetch('docs/CHANGELOG.md?v=' + VERSION).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { const L = nwRead(t); if (!L.length) throw 0; return (nwL = L); }); }
+function nwGet() { return nwL ? Promise.resolve(nwL) : fetch('docs/CHANGELOG.md?v=' + VERSION).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { const L = nwRead(t.replace(/(\w)'(?=\w|\s)/g, '$1’')); /* (the notes are typed with straight ones) */ if (!L.length) throw 0; return (nwL = L); }); }
 function nwIs(o) { return nwNum(o.v) > nwNum(nwWas); } // new to you?
 function nwFill() { const b = $('newl'); b.textContent = ''; b.appendChild(el('p', '', 'One moment…')); nwGet().then(function (L) { b.textContent = '';
     L.slice(0, NW_MOST).forEach(function (o, i) { const d = el('details'), s = el('summary'), u = el('ul'); d.open = i === 0 || nwIs(o); s.appendChild(el('b', '', o.n.charAt(0).toUpperCase() + o.n.slice(1))); s.appendChild(el('small', '', 'Version ' + o.v)); if (nwIs(o)) s.appendChild(el('i', '', 'New')); d.appendChild(s);

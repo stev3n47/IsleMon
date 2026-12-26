@@ -232,7 +232,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     const dc = abD(D, A) === 'dust' ? 0 : abK(A) === 'grace' ? 2 : 1; if (mv.ail && dc && D.hp > 0 && Math.random() < mv.ch * dc / 100) brStatus(B, D, mv.ail === 5 && mv.n === 'Toxic' ? 6 : mv.ail, src);
     if (mv.cf && dc && D.hp > 0 && Math.random() * 100 < mv.cf * dc) brConfuse(B, D, src); if (dc !== 1 && (mv.ail || mv.cf)) abNow(B, dc ? src : tgt, dc ? A : D, 600); abStruck(B, src, A, mv, frac, tgt, D, r.e, back, hp0);
     if (tgt.self) { B.shake = Math.min(14, B.shake + 3); brBuzz(70, 0.15, 0.45); if (!src.wild || tgt.room || !brOnScr(B, A.x, A.y, 8)) brUnderAttack(B, A, src); } /* a wild one too when you can't see it (since 1.68.0): an arrow shows where it is */
-    if (tgt.self && !src.wild && !B.tipOut && A.lv >= D.lv + 3 && D.hp > 0) { B.tipOut = 1; brTip(B, brName(src) + "'s " + A.m.name + ' is Lv ' + A.lv + ', well above yours. Run! ' + brKey(B, 'Space', 'A', 'DODGE') + ' rolls you out of its shots', 2, '', 240); } // (since 1.69.0) running at once got away 23 of 24 times; standing to fight, 5
+    if (tgt.self && !src.wild && !B.tipOut && A.lv >= D.lv + 3 && D.hp > 0) { B.tipOut = 1; brTip(B, brName(src) + '’s ' + A.m.name + ' is Lv ' + A.lv + ', well above yours. Run! ' + brKey(B, 'Space', 'A', 'DODGE') + ' rolls you out of its shots', 2, '', 240); } // (since 1.69.0) running at once got away 23 of 24 times; standing to fight, 5
     if (D.hp <= 0) brFaint(B, tgt, src);
     const qb = tgt.room ? null : brBldAt(B.map, tgt.x, tgt.y, 26); if (qb) brBldHit(B, qb, Math.round(v * 0.5)); else if (tgt.room) fuHit(B, fuAt(tgt.room, tgt.x, tgt.y, 26), v * 0.5, tgt.x - ax, tgt.y - ay); // collateral: walls catch half of what lands beside them
     return true;
@@ -268,7 +268,7 @@ function brConfFx(P, T) { // three little stars circling its head
   const g = P.big || 1, y = P.y - P.z - 40 * g; ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(48,20,70,.75)'; for (let k = 0; k < 3; k++) { const a = T * 0.12 + k * 2.094; ctx.fillStyle = k ? '#ffe08a' : '#ffffff'; ctx.globalAlpha = 0.65 + 0.35 * Math.sin(a); const x = P.x + Math.cos(a) * 12 * g, yy = y + Math.sin(a) * 4 * g; ctx.beginPath(); for (let j = 0; j < 8; j++) { const r = (j % 2 ? 1.8 : 4.4) * Math.sqrt(g), b = j * 0.785 - 1.571; ctx.lineTo(x + Math.cos(b) * r, yy + Math.sin(b) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.globalAlpha = 1; // (over a big raid bird's head too, outlined to read on any ground)
 }
 function brFaintSay(B, t, src, next) { const D = t.poke;
-  if (t.self || (src && src.self) || brNear(B, D.x, D.y)) B.feed.push({ msg: t.self ? 'Your ' + D.m.name + (next ? ' fainted!' : ' fainted! You are exposed') : brName(t) + "'s " + D.m.name + ' fainted', col: t.self ? '#ff9a5a' : '#ffb060', life: 200, dex: t.dex }); // (a rival's faint far away is not news)
+  if (t.self || (src && src.self) || brNear(B, D.x, D.y)) B.feed.push({ msg: t.self ? 'Your ' + D.m.name + (next ? ' fainted!' : ' fainted! You are exposed') : brName(t) + '’s ' + D.m.name + ' fainted', col: t.self ? '#ff9a5a' : '#ffb060', life: 200, dex: t.dex }); // (a rival's faint far away is not news)
 }
 function brFaintFx(B, D) {
   feelOut(B, D, false);

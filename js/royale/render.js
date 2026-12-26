@@ -284,7 +284,8 @@ function brRender(B) {
     const label = stormTop && Math.floor(B.t / 80) % 2 === 0 ? (Z.state === 'done' || (Z.state === 'over' && Z.r < 30) ? 'NO SAFE ZONE!' : 'IN THE STORM!') : brStormLabel(B); // (a short phone: by turns with the time)
     hudRound(ctx, stX, stY, stW, 38, 10); ctx.fillStyle = stormTop ? 'rgba(140,28,104,.92)' : closing ? 'rgba(62,18,80,.88)' : 'rgba(14,20,40,.78)'; ctx.fill();
     hudRound(ctx, stX, stY, stW, 4, 10); ctx.fillStyle = closing ? '#ec96ff' : '#c98fff'; ctx.fill();
-    if (pxWide(ctx, label, 15) <= stW - 18) pxSay(ctx, label, closing ? '#f3d0ff' : '#f0f3ff', stX + 11, stY + 27, 0, 15); else { ctx.font = '800 14px "Trebuchet MS",system-ui,sans-serif'; if (ctx.measureText(label).width > stW - 20) ctx.font = '800 12px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    const lbA = ctx.getTransform(), lbN = pxN(lbA, 15), lbW = pxWide(ctx, label.replace(/\d/g, '0'), 15), lbU = touch && Math.max(lbW, pxWide(ctx, 'STORM 0 IN 0:00', 15)) * (lbN + 1) / lbN <= stW - 12 ? lbN + 1 : lbN; // (since 2.46.9 in the middle, and on a phone a step bigger where there is room: the letters come out small there. By the width of zeros, or it would twitch every second, and by the usual line, so that it stays one size through the match)
+    if (lbW <= stW - 18) pxSay(ctx, label, closing ? '#f3d0ff' : '#f0f3ff', stX + (stW - lbW * lbU / lbN) / 2, stY + 21 + 3.5 * lbU / lbA.a, 0, 15, lbU - lbN); else { ctx.font = '800 14px "Trebuchet MS",system-ui,sans-serif'; if (ctx.measureText(label).width > stW - 20) ctx.font = '800 12px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.6)';
     ctx.strokeText(label, stX + 12, stY + 24); ctx.fillStyle = closing ? '#f3d0ff' : '#f0f3ff'; ctx.fillText(label, stX + 12, stY + 24); }
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

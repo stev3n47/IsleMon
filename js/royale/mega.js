@@ -25,7 +25,7 @@ function brVo(P) { const d = P.m.dex; if (d === P.dex || cries[d]) return d; cry
 function brForm(P, on) { const h = P.hp, H = P.mhp, G = on ? MEGA[P.dex] : null; P.m = G || BYDEX[P.dex]; brLevel(P, P.lv); P.hp = h; P.mhp = H; P.an = ''; if (!G) P.mgT = 0; } // into its Mega form, or out of it (its HP stays as it is, a raid's three and a half times as much too)
 function brMgFetch(d, urgent) { scGet(MGA + d, urgent); cryLoad(MGA + d); megaSnd(); }
 function brMgWhy(t, P) { // why a Key Stone would do nothing for P ('' if it would work)
-  if (!P) return 'Send out a Pokémon first'; if (!BR_MEGA[P.dex]) return P.m.name + " can't Mega Evolve"; if (P !== t.poke || (t.ride && t.ride.W)) return 'Only for the Pokémon that is out';
+  if (!P) return 'Send out a Pokémon first'; if (!BR_MEGA[P.dex]) return P.m.name + " can’t Mega Evolve"; if (P !== t.poke || (t.ride && t.ride.W)) return 'Only for the Pokémon that is out';
   return P.hp <= 0 ? P.m.name + ' has fainted' : P.m.base ? P.m.name + ' has Mega Evolved already' : P.evo ? P.m.name + ' is evolving' : t.ride ? 'Not while it carries you' : ''; }
 function brKeyTip(B, t) { // for your first Key Stone
   const P = t.party.concat(t.pen || []).find(function (p) { return BR_MEGA[p.dex]; });

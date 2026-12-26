@@ -83,7 +83,7 @@ function brRelWhy(t, P) { // why P cannot be released just now ('' if it can). S
   if (P.evo) return 'Not while it is evolving!'; // and one that can fight while another (in the party or the pen) still can (before, a party of three fainted with a full pen could never change)
   if (brGripped(P)) return 'Not while it is held!';
   const all = t.party.concat(t.pen || []);
-  if (all.length < 2) return "It's your only Pokémon!";
+  if (all.length < 2) return "It’s your only Pokémon!";
   if (P.hp > 0 && !all.some(function (p) { return p !== P && p.hp > 0; })) return 'Keep a Pokémon that can fight!';
   return '';
 }
@@ -130,7 +130,7 @@ function brTrade(B, t, A, Q) { // since 1.42.0: party Pokemon A and pen Pokemon 
   if (i < 0 || (Q && k < 0)) return 'Not just now';
   if (A.evo) return A.m.name + ' is evolving!';
   if (!Q && pen.length >= BR_PEN) return 'Your pen is full';
-  if (!Q && t.party.length < 2) return "Your party can't be empty";
+  if (!Q && t.party.length < 2) return "Your party can’t be empty";
   const out = A === t.poke, live = out && A.hp > 0;
   if (live && brGripped(A)) return A.m.name + ' is held: roll to shake it off first';
   if (live && t.swapCd > 0) return A.m.name + ' came out a moment ago: wait a second'; // (since 1.98.0 a move it is in the middle of no longer stops this: the screen keeps the match waiting, so the move never ended there; the trade drops it, as a switch does)
@@ -174,7 +174,7 @@ function brUse(B, t, id, on) { // one item from the bag, on whichever Pokemon it
   else if (K === 'evo') { tgt = on ? (brEvoItem(on, id) ? on : null) : P && P.hp > 0 && brEvoItem(P, id) ? P : t.party.find(function (p) { return brEvoItem(p, id); }) || null; if (tgt) brEvolve(B, t, tgt, brEvoItem(tgt, id), tgt !== P || P.hp <= 0); }
   else if (K === 'x') { if (Q === P && P && P.hp > 0 && !(t.ride && t.ride.W) && !((id === 'xatk' ? P.power : P.haste) > 0)) { tgt = P; if (id === 'xatk') { P.power = 900; msg = 'ATTACK UP'; } else { P.haste = 900; msg = 'SPEED UP'; } } } // not while the boost is still running (and only for the Pokemon out: a boost ends in the ball)
   else if (K === 'mega') { const why = brMgWhy(t, Q); if (why) { if (t.self && !on) brTxt(B, t.x, t.y - 62, why, '#c5cde4', false, t.y); return false; } tgt = Q; brMegaGo(B, t, Q); }
-  if (!tgt) { if (t.self && !on) brTxt(B, t.x, t.y - 62, "It won't have any effect.", '#c5cde4', false, t.y); return false; }
+  if (!tgt) { if (t.self && !on) brTxt(B, t.x, t.y - 62, "It won’t have any effect.", '#c5cde4', false, t.y); return false; }
   t.bag[id]--; t.itemCd = BR_ITEM_CD;
   const out = tgt === P && P.hp > 0, x = out ? P.x : t.x, y = out ? P.y : t.y;
   if (msg) brTxt(B, x, y - 46, msg, K === 'x' ? '#ff9a5a' : K === 'vit' ? '#ffd23f' : K === 'drink' ? '#9fe0ff' : '#6ae08a', true, y);
