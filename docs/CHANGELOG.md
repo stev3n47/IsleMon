@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.1: the message is out of the way
+
+- **"Kim left. Alex's page carries on with the match" covers nothing now.** On a phone it lay across your goal for a few seconds, held sideways across your own trainer and your team, and at the start across the partners to choose from. Now it stands in the free strip where news cards appear. While you choose a partner it is over the heading, and while you are knocked out in the dark band at the top.
+- **The same goes for "Waiting for the host"** and "Getting you back into the match".
+- **News cards, town names and the storm warning wait** until the message is gone. The match stands still anyway.
+- **On a small phone** your cards make room for it by themselves.
+
 ## 2.46.0: the match goes on without the host
 
 - **The host can leave now.** Until today an online match lived in the host's browser and was over for everyone when they closed it. Now another player's page carries on: "Kim left. Alex's page carries on with the match." It takes about three seconds, and everyone stands where they stood, with their team and their bag. A fight at a Gym, with Team Rocket or with the Champion goes on as well, on the First Island and in every region.

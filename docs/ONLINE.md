@@ -90,7 +90,7 @@ On their own machine the match runs as a guest's does, with one difference: `B.s
 - **In a team** that rival stays with their partner. When someone is out and their partner plays on, the host tells both their place once it is settled (`brTeamOut`).
 - **Knocked out just as the line went:** nobody else has heard, so your machine says it again when it is back, and your place and the other's KO count.
 - **A dropped line or a reloaded page** comes back by itself. Each seat has a secret pass, kept in the tab (`sessionStorage`, good for 90 seconds). The same pass opened in a second tab moves the match there.
-- **The host's page stops** (a locked phone, another app): everyone waits, with a countdown after 8 seconds, for up to a minute. A host who is back by then keeps the match. After that another page carries on. A host who only switches to another tab keeps the match going; their own trainer stands still.
+- **The host's page stops** (a locked phone, another app): everyone waits, with a countdown after 8 seconds, for up to a minute. The line that says so stands where news cards do, which wait until it is gone (`rnDrawNote`). A host who is back by then keeps the match. After that another page carries on. A host who only switches to another tab keeps the match going; their own trainer stands still.
 - **The host leaves or closes the page:** another page carries on at once. If there is nobody who could, the match is over for everyone, and the game asks before it lets them.
 - **A guest leaves:** their trainer is out, in the place they had reached.
 - A match never waits for one person's pause card, bag or map.
