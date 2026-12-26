@@ -48,7 +48,7 @@ The second line of every file says what it is for. The game:
 | `maps.js` | The maps: what one consists of, how a region's coast, wild country and roads are made from it, and who lives there |
 | `map_kanto.js` … `map_paldea.js` | One region each: its coast, towns, landmarks, caves, wild country and roads |
 | `where.js` | Which map a match is played on: the rule, surprises, today's, the small pictures and the cards to choose from |
-| `regions.js` | The four kinds of wild country, and room for four more: where they lie, their ground, colours, scenery and landmarks |
+| `regions.js` | The eight kinds of wild country (four on the First Island): where they lie, their ground, colours, scenery and landmarks |
 | `ground.js` | The ground, painted texel by texel from our own colour ramps, and the marks fights leave on it |
 | `pixel.js` | Drawing on the island's own pixel grid (2 px of the world to a pixel): layers, ellipses, rings, the pixel letters, health bars, attack warnings |
 | `meadow.js` | Long grass and flowers, drawn blade by blade: wind, whoever walks through, burnt, cut and frozen patches |
@@ -85,6 +85,7 @@ The second line of every file says what it is for. The game:
 | `shapes.js` | Colour-blind help: the shapes, stripes and signs that stand beside a colour |
 | `rain.js` | The falling rain and its splashes, and the rainbow after it |
 | `regionfx.js` | The regions in motion: snow, heat, tumbleweeds, embers, lava, fog, tracks |
+| `landfx.js` | The newer countries in motion: leaves that lie, fly up and fall, petals, bees and dragonflies, sunbeams, spores and what glows, the windmill's sails |
 | `cavefx.js` | The caves' light, eyes in the dark, bats, drips and dust, the storm in there, and their small map |
 | `roomfx.js` | The light in a room, its windows, and furniture that shakes, spills and falls apart |
 | `score.js` | Which music plays when, and the island's own sounds: wind, waves, birds |
@@ -120,6 +121,7 @@ The second line of every file says what it is for. The game:
 | `pokemon.js`, `bag.js`, `map.js` | The three tabs of the screen behind Tab: your Pokémon, the bag, the map with its waypoints |
 | `stacked.js` | Sprite stacking: trees, houses and the airship built from layers, so the view can turn |
 | `regionkit.js` | The regions' own models: pines, palms, cactus, crystals, mushrooms, and the four landmarks |
+| `landkit.js` | The models of autumn woods, jungle, flower fields and glowing wood, and their great things: the old maple, the temple, the windmill, the ring of mushrooms |
 | `cavekit.js` | The caves' rock, floors and pools, painted piece by piece, what stands in them, and their mouths outside |
 | `roomkit.js` | Floors, walls and windows of every kind of room, and the furniture's models: whole, battered and in pieces |
 | `render.js` | One picture of the match (`brRender`) |
@@ -147,7 +149,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `pf` running smoothly (`PF_` its numbers), `lt` light and small life, `sg` a raid's big attack (`lg` followed by a capital or `LG_`: those of the regions' raids), `wx` the weather, `gl` goals, `pr` followed by a capital or `PR_` the training island, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `ml` followed by a capital or `ML` medals and the trainer card, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `mp` the maps (`MP` all of them), `rg` the wild country in them (`RG` the kinds, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cm` followed by a capital or `CM` the Champion, `cb` colour-blind help, `sy` a calm screen, `kp` a match that is kept, `ag` a second chance, `wa` watching, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `pf` running smoothly (`PF_` its numbers), `lt` light and small life, `sg` a raid's big attack (`lg` followed by a capital or `LG_`: those of the regions' raids), `wx` the weather, `gl` goals, `pr` followed by a capital or `PR_` the training island, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `ml` followed by a capital or `ML` medals and the trainer card, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `mp` the maps (`MP` all of them), `rg` the wild country in them (`RG` the kinds, `rgf` what moves in them, `wl` what moves in the four newer ones, `RGL` their models), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cm` followed by a capital or `CM` the Champion, `cb` colour-blind help, `sy` a calm screen, `kp` a match that is kept, `ag` a second chance, `wa` watching, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
