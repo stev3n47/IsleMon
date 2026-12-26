@@ -1,7 +1,7 @@
 // The game in a real browser, as people use it: with a mouse and keys, with a finger, with a friend, and without a connection.
 //
 //   node tests/browser.js                      all of them but gone (six minutes of waiting), two at a time
-//   node tests/browser.js phone                only this one: desk, phone, learn, day, where, who, fame, medals, ladder, story, sky, land, country, cave, house, ability, bond, fish, berry, rocket, roam, champ, champs, calm, shop, smooth, keep, room, watch, hand, note, news, home, sets, taps, back, gone, offline
+//   node tests/browser.js phone                only this one: desk, phone, learn, day, where, who, fame, medals, ladder, story, sky, land, country, cave, house, ability, bond, fish, berry, rocket, roam, champ, champs, calm, shop, smooth, keep, room, watch, hand, note, news, home, sets, taps, back, awake, gone, offline
 //   node tests/browser.js phone --shots out    and a picture of every step in the folder out
 //
 // It needs Playwright, and says SKIP without it:  npm install --no-save playwright && npx playwright install chromium
@@ -640,6 +640,21 @@ const PARTS = {
     await B.context().close(); await A.evaluate(function () { brQuit(); if (BR) brQuit(); }); await T.until(A, 'out of the match', function () { return !BR; }); await A.evaluate(function () { if (ROOM) rmLeave(); }); await sleep(700); await T.again(A); await sleep(800); T.ok(await A.evaluate(function () { return !ROOM; }), 'a room that was closed comes back'); await A.context().close();
     const C = await T.open('phone', '', { nick: 'Cy' }); await C.context().addInitScript(function () { Object.defineProperty(navigator, 'standalone', { value: true }); }); await T.again(C); await C.tap('#rmb'); await C.tap('#rmhostb'); await T.until(C, 'a room on the Home Screen', IN); const c2 = await C.evaluate(function () { return ROOM.code; }); await sleep(1300); const D = await C.context().newPage(); D.setDefaultTimeout(12000); await C.close({ runBeforeUnload: false }); await sleep(500);
     await D.goto(url); await T.ready(D); await T.until(D, 'the same room in a new session', IN); T.ok(await D.evaluate(function (c) { return ROOM.host && ROOM.code === c; }, c2), 'it is another room on the Home Screen');
+  },
+
+  // the screen stays on while you wait in a room and while a match is on, not on the start screen, not while it is paused, and not for ever; and nothing goes wrong where the browser says no (since 2.46.8)
+  awake: async function (T) {
+    const A = await T.open('phone', '', { nick: 'Ann' }), B = await T.open('phone', '', { nick: 'Ben' }), IN = function () { return ROOM && ROOM.in; };
+    for (const p of [A, B]) await p.evaluate(function () { globalThis.LOCKS = { on: 0, asked: 0, no: false, all: [] }; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: function (k) { LOCKS.asked++; if (LOCKS.no || k !== 'screen') return Promise.reject(new Error('no')); const F = [], l = { gone: false, addEventListener: function (k, f) { F.push(f); }, release: function () { if (!l.gone) { l.gone = true; LOCKS.on--; F.forEach(function (f) { f(); }); } return Promise.resolve(); } }; LOCKS.on++; LOCKS.all.push(l); return Promise.resolve(l); } } }); });
+    const on = function (p, what, n) { return T.until(p, what, function (n) { return LOCKS.on === n; }, n, 12); };
+    await A.tap('#gear'); await sleep(300); await A.evaluate(function () { closeSheet('settings'); awStep(); }); await sleep(300); T.ok(await A.evaluate(function () { return LOCKS.asked === 0; }), 'the start screen keeps the screen on');
+    await A.tap('#rmb'); await A.tap('#rmhostb'); await T.until(A, 'a room', IN); await on(A, 'the screen stays on in a room', 1); await A.evaluate(function () { awT = performance.now() - 14 * 60000; awStep(); }); T.ok(await A.evaluate(function () { return LOCKS.on === 1; }), 'not even for as long as the place is kept'); await A.evaluate(function () { awT = performance.now() - 16 * 60000; }); await on(A, 'after a quarter of an hour it may go dark', 0);
+    const code = await A.evaluate(function () { return ROOM.code; }); await B.evaluate(function () { LOCKS.no = true; }); await B.tap('#rmb'); await B.fill('#rmcode', code); await B.tap('#rmjoinb'); await T.until(B, 'the guest is in', IN); await on(A, 'somebody came: on again', 1);
+    await sleep(4500); const n0 = await B.evaluate(function () { return LOCKS.asked; }); await sleep(4500); T.ok(n0 >= 1 && await B.evaluate(function () { return LOCKS.asked; }) === n0, 'a browser that says no is asked again and again'); await B.evaluate(function () { LOCKS.no = false; }); await B.touchscreen.tap(195, 60); await on(B, 'and after a touch it says yes', 1);
+    await B.evaluate(function () { rmLeave(); }); await on(B, 'out of the room it may go dark', 0); await A.evaluate(function () { rmLeave(); }); await on(A, 'the host too', 0);
+    await A.evaluate(function () { closeSheet('rmset'); brRuleQ = { at: 'land' }; brSeedQ = 7; brStart(); }); await T.until(A, 'the match', function () { return BR && BR.ph === 'pick'; }); await A.evaluate(function () { brPickStarter(BR, 0); }); await on(A, 'on in a match', 1);
+    await A.evaluate(function () { LOCKS.all[LOCKS.all.length - 1].release(); }); T.ok(await A.evaluate(function () { return LOCKS.on === 0 && !awL; }), 'it does not notice that the browser took it back'); await A.evaluate(function () { document.dispatchEvent(new Event('visibilitychange')); }); await on(A, 'back in the game: on again', 1);
+    await A.evaluate(function () { if (!paused) togglePause(); awStep(); }); await on(A, 'not while it is paused', 0); await A.tap('#resume'); await on(A, 'on it goes', 1); await A.evaluate(function () { awT = performance.now() - 6 * 60000; }); await on(A, 'nobody has touched it for a while', 0); T.ok(await A.evaluate(function () { return LOCKS.all.filter(function (l) { return !l.gone; }).length === 0; }), 'a lock is left over');
   },
 
   // a third friend comes to the room while the other two are in a match: they watch it, go back, watch again, see who wins, and play in the next one. And the host is knocked out early: the airship comes back (since 2.26.0)

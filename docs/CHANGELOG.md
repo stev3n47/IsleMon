@@ -2,6 +2,9 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.8: Your screen stays on
+- **No more dark screen while you wait.** A phone turns its screen off after half a minute without a touch, and the game falls asleep with it. So whoever opened a room and put the phone down was gone when the friend came. Now the screen stays on in a room and during a match. It may go dark while the match is paused, or when nobody has touched it for a long time.
+
 ## 2.46.7: Nothing under your thumb
 - **Every item in sight.** On a small phone the last item of your bag lay under the first move, so you could not read how many you had. On a tablet with a large display the bag itself was hidden under DODGE. Now they always stand clear of the buttons.
 - **Left-handed, properly.** The pause button now stands over the moves for left hands too. It had stayed on the right, where it covered an item once your bag was full.
