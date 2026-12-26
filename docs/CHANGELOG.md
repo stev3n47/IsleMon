@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.4: small things
+- **BLOCKED also for moves that do no damage.** A Toxic or a Will-O-Wisp on a Pokémon behind its Protect did nothing and said nothing. Now you see and hear that it was blocked, online too.
+- **The card gives up on an item ball you can't get to.** It already did so for everything else after eight seconds without getting nearer, but not for a plain item ball nobody had opened.
+
 ## 2.46.3: every big win counts, and a map you can read
 
 - **What is true of badges now holds for all your big wins.** Beat a raid, Team Rocket or another region's villains, the Champion, or catch the legend that runs, and lose your connection at that very moment: it used to be missing from your medals and from the story of your match. Now it counts as soon as you are back, and only once.
