@@ -28,7 +28,7 @@ const GAMES = {
   next: { people: 3, secs: 60, do: [[20, 0, 'quit'], [32, 1, 'win'], [40, 1, 'start']], hosts: [[24, 1]], want: { host: 1, room: [0, 1, 2], plays: [0, 1, 2] }, again: true },
   newer: { people: 3, secs: 60, join: 1, do: [[20, 0, 'quit'], [30, 3, 'join'], [36, 3, 'watch'], [48, 1, 'quit']], hosts: [[24, 1], [53, 2]], want: { host: 2, room: [0, 1, 2, 3], plays: [2] } },
   pick: { people: 3, secs: 40, slow: true, do: [[9, 0, 'close']], hosts: [[14, 1]], want: { host: 1, room: [1, 2], plays: [1, 2] } },
-  both: { people: 3, secs: 90, do: [[20, 0, 'close'], [20.1, 1, 'close']], hosts: [[60, -1]], want: { host: -1, room: [], plays: [], over: [2] } },
+  both: { people: 3, secs: 110, do: [[20, 0, 'close'], [20.1, 1, 'close']], hosts: [[60, -1]], want: { host: -1, room: [], plays: [], over: [2] } },
   split: { people: 3, secs: 120, dep: true, two: 18, do: [[20, 1, 'part'], [83, 1, 'meet']], hosts: [[60, 0], [95, 0]], want: { host: 0, room: [0, 1, 2], plays: [0, 1, 2] } },
   first: { people: 3, secs: 50, dep: true, do: [[20, 1, 'close'], [20.2, 0, 'close']], hosts: [[25, 2]], want: { host: 2, room: [2], plays: [2] }, quick: 6 },
   forge: { people: 3, secs: 40, do: [[20, 3, 'forge'], [26, 1, 'claim']], hosts: [[24, 0], [32, 0]], want: { host: 0, room: [0, 1, 2], plays: [0, 1, 2] }, calm: [0, 1, 2] },
@@ -41,6 +41,7 @@ const GAMES = {
   // foes, near, wins: the raid, the villains, the Champion and the legend that runs have come; the Champion is down to the last; and all four are won by the first guest, the villains with the other's help. wins: [page, what its medals must count: raids, villains, freed, Champions, legends]
   wins: { people: 3, secs: 78, dep: true, real: true, land: true, do: [[14, 1, 'off'], [15, 0, 'foes'], [17.2, 0, 'near'], [17.7, 0, 'wins'], [40, 1, 'on'], [47, 1, 'load'], [47.5, 2, 'load'], [56, 0, 'close'], [68, 2, 'load']], hosts: [[66, 1]], want: { host: 1, room: [1, 2], plays: [1, 2] }, wins: [[1, '1 1 1 1 1'], [2, '0 1 0 0 0']] },
   winsay: { people: 3, secs: 100, dep: true, real: true, land: true, do: [[15, 0, 'foes'], [17.2, 0, 'near'], [17.5, 1, 'deaf'], [17.7, 0, 'wins'], [18.2, 0, 'dead']], hosts: [[90, 1]], want: { host: 1, room: [1, 2], plays: [1, 2] }, wins: [[1, '1 1 1 1 1'], [2, '0 1 0 0 0']] },
+  unheard: { people: 3, secs: 100, dep: true, do: [[18, 1, 'deaf'], [18.6, 0, 'close']], hosts: [[90, 1]], want: { host: 1, room: [1, 2], plays: [1, 2] } }, // (the one who carries on has not heard the goodbye)
   bothdead: { people: 3, secs: 135, do: [[20, 0, 'dead'], [20.1, 1, 'dead']], hosts: [[60, -1]], want: { host: -1, room: [], plays: [], over: [2] } }
 };
 

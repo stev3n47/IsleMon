@@ -10,6 +10,7 @@
 // Then hoTake makes that page the host, in its own running match. It waits up to HO_HOLD for everyone who was there; until then nothing moves, so nobody has lost anything: they come with word of their
 // own trainer as it is ('hoh') and keep it ('hok'). Whoever comes later is someone whose line had dropped: a rival has played on for them. The old host comes back like that too, with the pass it gave itself (R.htk).
 // R.tn counts the hosts a room has had. A host who finds the code in other hands asks there ('hoq'), and both show half of the asking one's pass, so that nobody else can end a match; the one nobody is with gives way, then the one with the lower count (hoYield).
+const HO_DEAF = 20000; // ms: how much longer than a minute you wait once the host has said goodbye. Whoever carries on may not have heard it, as their own line was down: then they wait the whole minute themselves (since 2.46.3. The others had given up a second or so before)
 const HO_HOLD = 8000, HO_SAID = 60000, HO_MORE = 45000, HO_LAG = 5000, HO_T = 600, HO_W = 240; // ms: how long the new host waits for everyone; how long a silent host is waited for (as ever); how much longer when somebody can carry on; how lately the one who would must have been heard of. In ticks: how often a trainer is told of when nothing but HP and experience has changed, and a wild one out of their sight
 // ----- the host: who would carry on, and what they are told -----
 function hoFit(B, p) { return !!p && !p.off && !p.away && !p.cut && !p.hold && !p.wt && performance.now() - p.last < HO_LAG && (B.ph !== 'pick' || !!p.rdy); } // here, playing or looking on, and its island is built
@@ -178,7 +179,7 @@ function hoOpen(R, p, C) { // the code is ours: this page is the host
   rmTell(); rmKeep(); if (!on) { if (!BR) rmWord(); toast(R.hoS.n + (C.left < 0 ? ' is gone' : ' left') + ': the room is yours now'); hoClear(); } }
 function hoTick(R, now) { // (a guest, once a second) nothing heard for as long as anybody waits: the one who can carry on tries to
   if (R.hd && !R.cl && R.t0 && now - R.rx > HO_SAID && !(RN && (RN.over || RN.yd))) hoClaim(R, -1, 0); return now < (R.hoN || 0); } // True: too soon to look for the host again
-function hoLong(R) { return R.ho ? 0 : R.dn || R.hd || (RN && RN.dep >= 0) ? HO_MORE : 0; } // how much longer than a minute the room is looked for
+function hoLong(R) { return R.ho ? HO_DEAF : R.dn || R.hd || (RN && RN.dep >= 0) ? HO_MORE : 0; } // how much longer than a minute the room is looked for
 function hoSoon(R, ms) { return R.ho || (R.t0 && hoLong(R) && performance.now() - R.rx > HO_SAID) ? Math.min(ms, ms > 9000 ? 6000 : 700) : ms; } // while it changes hands you look for it more often
 // ----- never two hosts -----
 function hoErr(R, e) { if (ROOM === R && R.host && e && e.type === 'unavailable-id') hoAsk(R); } // our line to the matchmaking server was made again, and somebody else has the code
