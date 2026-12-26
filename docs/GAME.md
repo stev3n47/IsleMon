@@ -324,7 +324,7 @@ F or a tap shakes the tree you stand beside; so does a roll into it, and any sho
 **The bond.** The longer a Pokémon grows at your side, the more it does for you. Each level it gains with you counts: the first heart comes after 3, the second after 8 and the third after 14 (`BD_AT` in `js/royale/bond.js`). It doesn't matter how it gained them, so a Rare Candy counts too.
 
 - **Each heart** makes it hit 5% harder and take 5% less. It learns 7% faster, and comes round 8 seconds sooner after a faint, with a little more HP.
-- **With all three** it hangs on with 1 HP where it would have fainted, once a minute, and for a moment nothing can knock it out.
+- **With all three** it hangs on with 1 HP where it would have fainted, once a minute, and for a moment nothing can knock it out. That holds against burns, poison, seeds, the storm and its own confusion too (since 2.46.3).
 - **A new catch has none**, whatever its level. So one you have raised to Lv 30 beats a wild one of Lv 30, and is a match for one a few levels above it.
 - **Your first partner** sets out with one heart. In a match that starts late it has two or three, and the others in your party one fewer.
 - **You see them** on every card, under a Pokémon on the island (rivals' too), and on the Pokémon screen, where a tap on the big picture says when the next one comes. A heart that isn't full yet fills from the bottom.
@@ -389,7 +389,7 @@ Since 2.27.0 (`marts.js`, drawn by `martkit.js`). Everyone starts with ₽500, a
 
 **Under attack.** When a rival hits you, a banner flashes over the move bar and a red arrow beside you points to where it came from.
 
-**Conditions.** Burn and poison drain, paralysis slows, sleep and freeze stop a Pokémon for a moment. Toxic grows every two seconds and doesn't wear off by itself. Confusion lasts four seconds: the aim wanders and a third of the moves hurt the user. After it, four seconds of immunity.
+**Conditions.** Burn and poison drain, paralysis slows, sleep and freeze stop a Pokémon for a moment. Toxic grows every two seconds and doesn't wear off by itself. On a raid it stops growing at the second bite. What a condition takes off a raid counts like any hit: it brings the raid down to where you can catch it, and it is part of your share (since 2.46.3). Confusion lasts four seconds: the aim wanders and a third of the moves hurt the user. After it, four seconds of immunity.
 
 **Abilities** (since 2.22.0, `ability.js`). Every kind has one of 98, and some of those do the same under another name (Vital Spirit does what Inner Focus does). It hangs on the kind, so it changes when a Pokémon evolves, and a Mega form keeps the one it had. A raid has none until it is caught.
 
@@ -402,7 +402,7 @@ Since 2.27.0 (`marts.js`, drawn by `martkit.js`). Everyone starts with ₽500, a
 | Hits harder | Overgrow, Blaze, Torrent and Swarm ×1.3 for that type below a third of its HP; Guts ×1.25 with a condition; Huge Power ×1.35 physical; Mega Launcher ×1.2 for pulses and Aura Sphere; Zero to Hero ×1.25 once it has been called back; Technician ×1.2 up to 60 power; Protean ×1.25 for moves not of its type; Adaptability, Tough Claws (also Reckless, Sheer Force, Sharpness, Strong Jaw), Iron Fist, Drizzle, Drought and Snow Warning ×1.15; Supreme Overlord 10% for each of yours that has fainted; Sniper and Super Luck double from behind (others half again); Moxie after a knock-out |
 | When a fight starts | Intimidate: the foe's physical moves ×0.75 for 10 seconds, once until there have been 10 seconds of peace. Download picks the weaker defence |
 | Where and when | Swift Swim, Chlorophyll, Sand Rush, Slush Rush: moves recharge 20 to 25% sooner, and the two of you are a little faster. Speed Boost: 5% sooner every two seconds, up to 30%. Rain Dish and Ice Body heal little by little. Sand Stream wears down foes close by. Air Lock: no weather in its fights |
-| Conditions | Inner Focus (Vital Spirit, Own Tempo, Oblivious, Clear Body): no sleep, no confusion, no push. Magic Guard: only moves hurt it. Magic Bounce sends status moves back. Synchronize shares. Shed Skin: over three times as fast. Shield Dust, Serene Grace, Corrosion as in the games |
+| Conditions | Inner Focus (Vital Spirit, Own Tempo, Oblivious, Clear Body): no sleep, no confusion, no push. Magic Guard: only moves hurt it. Magic Bounce sends status moves back, Leech Seed too. Synchronize shares. Shed Skin: over three times as fast. Shield Dust, Serene Grace, Corrosion as in the games |
 | In its ball, and besides | Regenerator heals ×3, Natural Cure ×2 and cures, Healer ×2 for the others. Gluttony: potions do half as much again. Pickup finds something now and then, Ball Fetch brings back a ball that missed. Keen Eye: the map shows trainers from 1,600 px instead of 900. Illuminate lights caves |
 
 Mold Breaker gets past whatever would shield the foe. `node tests/duel.js` plays each one against fifty others, with and without: together they are worth about 3 points in a hundred duels, none more than about ten. When one works, a plate with its name slides in over the Pokémon (`abShow`).

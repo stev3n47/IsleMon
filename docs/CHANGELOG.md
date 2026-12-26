@@ -6,6 +6,10 @@ What changed in each version, newest first. How the game works today is in [GAME
 
 - **What is true of badges now holds for all your big wins.** Beat a raid, Team Rocket or another region's villains, the Champion, or catch the legend that runs, and lose your connection at that very moment: it used to be missing from your medals and from the story of your match. Now it counts as soon as you are back, and only once.
 - **Fewer matches lost as the host leaves.** If the player who carries on had no connection just then, they need up to a minute to notice, and everyone else gave up about a second before. Now they wait a little longer.
+- **The screen stays whole.** Wreck a town's house, then walk behind its rubble, and your health, your moves and the map were gone for as long as it was in view. Rubble is drawn as it should be now, and if one thing on the island ever can't be drawn again, only that thing is missing.
+- **Burns and poison count on a raid.** They wore it down, but no ball would hold it, and the damage was nobody's. Now a raid that poison brings below the gold mark can be caught, and whoever poisoned it has their share. One Toxic had also beaten a raid on its own in 20 seconds: on a raid it no longer grows past the second bite.
+- **Three hearts hold on against everything.** A Pokémon that hung on for you could faint a moment later from poison, a burn, a seed or the storm.
+- **Abilities do what they say.** Natural Cure cures a Pokémon at full health too. Zero to Hero, Illusion and the rest notice when a Pokémon goes into your pen. Magic Guard is safe from Rough Skin and Aftermath. Magic Bounce sends Toxic back at full strength, and Leech Seed as well.
 - **A big map you can read.** Every name keeps clear of the pins: a Poké Mart or a Pokémon Center used to stand on the first letter of its own town. Names stay closer to their places, a few more landmarks have room for theirs, and the help line at the bottom is no longer cut off on a computer.
 
 ## 2.46.2: your badge finds you, and legends keep their moves

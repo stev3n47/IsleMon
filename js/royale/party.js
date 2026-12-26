@@ -136,7 +136,7 @@ function brTrade(B, t, A, Q) { // since 1.42.0: party Pokemon A and pen Pokemon 
   if (live && t.swapCd > 0) return A.m.name + ' came out a moment ago: wait a second'; // (since 1.98.0 a move it is in the middle of no longer stops this: the screen keeps the match waiting, so the move never ended there; the trade drops it, as a switch does)
   const hw = !!(t.ride && t.ride.W); if (out && t.ride && !hw && !brDismount(B, t, 0)) return 'Get down somewhere first';
   A.cast = A.act = null; A.z = 0; A.guard = A.haste = A.power = 0; A.conf = 0; A.faintT = 0; A.seed = A.grip = null;
-  if (live && !hw && brNear(B, A.x, A.y)) { pfxPlay('spawn/poof', A.x, A.y + 2); sfx('recall'); }
+  if (out && !hw) { abIn(A); if (A.st && A.st.k === 6) A.st.n = 0; } /* (since 2.46.3 this is going back into its ball, as a switch is: abilities that wait for that had not noticed) */ if (live && !hw && brNear(B, A.x, A.y)) { pfxPlay('spawn/poof', A.x, A.y + 2); sfx('recall'); }
   if (Q) { t.party[i] = Q; pen[k] = A; Q.cast = Q.act = null; Q.z = 0; Q.faintT = 0; Q.evo = null; if (t.self) { msndWantMv(Q.mv); brMfxWant(Q.mv); } } else { t.party.splice(i, 1); pen.push(A); }
   if (out) { t.poke = null; t.act = 0; const j = Q && Q.hp > 0 ? i : t.party.findIndex(function (p) { return p.hp > 0; }); if (j >= 0) brSwap(B, t, j, true); else { t.poke = t.party[0]; t.act = 0; t.poke.x = t.x + 18; t.poke.y = t.y + 4; } }
   else if (Q && Q.hp > 0 && t.poke && t.poke.hp <= 0) brSwap(B, t, i, true);
