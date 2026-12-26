@@ -26,6 +26,7 @@ const GAMES = {
   newer: { people: 3, secs: 60, join: 1, do: [[20, 0, 'quit'], [30, 3, 'join'], [36, 3, 'watch'], [48, 1, 'quit']], hosts: [[24, 1], [53, 2]], want: { host: 2, room: [0, 1, 2, 3], plays: [2] } },
   pick: { people: 3, secs: 40, slow: true, do: [[9, 0, 'close']], hosts: [[14, 1]], want: { host: 1, room: [1, 2], plays: [1, 2] } },
   both: { people: 3, secs: 90, do: [[20, 0, 'close'], [20.1, 1, 'close']], hosts: [[60, -1]], want: { host: -1, room: [], plays: [], over: [2] } },
+  first: { people: 3, secs: 50, dep: true, do: [[20, 1, 'close'], [20.2, 0, 'close']], hosts: [[25, 2]], want: { host: 2, room: [2], plays: [2] }, quick: 6 },
   bothdead: { people: 3, secs: 135, do: [[20, 0, 'dead'], [20.1, 1, 'dead']], hosts: [[60, -1]], want: { host: -1, room: [], plays: [], over: [2] } }
 };
 
@@ -75,7 +76,7 @@ function play(name, log) {
   for (let f = 1; f <= O.secs * 30 && errs.length < 10; f++) {
     now += STEP; const s = f / 30, at = function (x) { return Math.round(x * 30) === f; };
     if (at(1.5)) code = P[0].g.run('ROOM.code'); for (let k = 1; k < O.people; k++) if (at(1.5 + k * 0.4)) P[k].g.run('rmJoin(' + JSON.stringify(code) + ')'); if (at(4)) P[0].g.run('ROOM.seats.forEach(function (s) { s.zz = { of: s.name, a: [1, "x"] }; s.zf = function () { }; s.zo = { s: s }; }); rmTell();'); /* (what another file might keep on a seat, and says so with rmTell as for a new name: it goes along, but for what is no plain data) */ if (!O.start && at(5)) P[0].g.run('rmStart()');
-    if (at(O.do[0][0]) && O.do[0][1] === 0 && P[0].g.run('ROOM.dep ? ROOM.seats.indexOf(ROOM.dep) + 1 : 0') === 2) { // (the one who carries on is the first who was there as the match began. Here that is Cy, so Ben and Cy change parts)
+    if (at(O.do[0][0]) && (O.do[0][1] === 0 || O.dep) && P[0].g.run('ROOM.dep ? ROOM.seats.indexOf(ROOM.dep) + 1 : 0') === 2) { // (the one who carries on is the first who was there as the match began. Here that is Cy, so Ben and Cy change parts)
       const sw = function (k) { return k === 1 || k === 2 ? 3 - k : k; }, L = function (l) { return l && l.map(sw).sort(); }; O.do = O.do.map(function (u) { return [u[0], sw(u[1]), u[2]]; }); O.hosts = (O.hosts || []).map(function (u) { return [u[0], sw(u[1])]; }); O.want = { host: sw(O.want.host), room: L(O.want.room), plays: L(O.want.plays), over: L(O.want.over) }; }
     O.do.forEach(function (u) { if (!at(u[0])) return; if (log) console.log(s + ' s: ' + NAMES[u[1]] + ' ' + u[2]); const pg = P[u[1]]; if (pg) pg.g.setNow(now); ACT[u[2]](pg, u[1]); });
     ids.forEach(function (p, id) { const g = p.pg; if (g.on && g.net) return; if (now - g.off0 > 75000) ids.delete(id); });

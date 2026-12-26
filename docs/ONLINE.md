@@ -107,7 +107,7 @@ Since 2.35.0 (`js/royale/hand.js`). Every guest's page runs the whole match alre
 - **Rivals think anew.** Where they were going is not passed on. A second is all it takes them.
 - **An old host who was only away for long** finds the code in other hands and asks there (`hoq`). The one with fewer guests gives way, then the one who came earlier (`tn` counts a room's hosts). It lets go of the match and comes back as a guest (`hoYield`). A page without a connection had played on alone until then; that part is gone, as the match everybody else was in went on without it.
 - **In the room**, before or after a match, the same happens: the first guest looks after it, with its rules, list and number. Plain data that another file keeps on a seat goes along by itself (`hoExtra`; call `rmTell` after changing it, as for a name), and so does a trainer card in the list.
-- **The host and the deputy go in the same moment:** nobody else has the copy. The others wait for up to a minute (up to 105 seconds if neither page said goodbye), read that the connection to the host was lost, and the match is over.
+- **The host and the deputy go in the same moment:** nobody else has the copy. The others wait for up to a minute (up to 105 seconds if neither page said goodbye), read that the connection to the host was lost, and the match is over. If the deputy's goodbye reached the host first, the host names somebody else as it goes (`hoNow`), who gets the whole copy with the goodbye.
 - **Nobody left to take over** (two players, and one leaves): the other's page carries on alone, against the rivals. The room stays open.
 
 ## The room
