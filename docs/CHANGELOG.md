@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.12: Back in the match in seconds
+- **The host's phone closed the game?** Phones do that when you look at another app. Until now everybody stood still for over a minute, and if someone else had been away for a moment too, the match was over for all. Now, once the host is back, the match goes on for everyone within about ten seconds, the host included.
+- **Waiting with a reason.** If the friend whose page carries on isn't there yet, the others read who they are waiting for, and the match waits for them too.
+- **No partner twice.** A host who left right after landing came back with two of the same partner.
+- **A match counts once.** In rare cases a match you had already been knocked out of was added to your record again when you came back.
+- **Arrows round you.** On a phone with a notch, the arrows to your partner, your marked place and out of the storm were a little off centre.
+
 ## 2.46.11: Save codes that always load
 - **Save codes from a mail.** Mail programs break long lines, and a reply puts a mark before each one. A save code that came that way was turned down as "not a whole save code", most of all for those who had won and caught a lot. Now it is put together again and loads.
 - **With a controller.** Going down the start page, the gold ring jumped to the bar at the bottom at every other press. Now it goes down row by row, and B takes you back to PLAY.
