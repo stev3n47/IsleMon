@@ -823,7 +823,7 @@ A link to a match has its number in `seed=`. The rest are optional: `map=` and a
 
 **Computer.** WASD, mouse, left and right click or 1 to 4 for moves (hold to repeat), Space rolls, C sneaks, Q and E switch, G throws, R heals, X uses the best item, M rides, Shift locks on, V twice releases, T teaches or takes a move on offer. Tab or I, B and N open the three tabs, Esc pauses, [ and ] turn the camera, the wheel or − and = move it closer and further out.
 
-**Controller.** Any button switches the hints to its own. Left stick moves, right stick aims, RT, LT, X and Y are the moves, A rolls and jumps, B heals, LB and RB switch. D-pad: up throws, down uses an item, left rides, right opens the map. View opens your Pokémon, the right stick locks on, the left stick held sneaks, Menu pauses. In the menus the D-pad moves a gold ring from button to button. It rumbles when you land, are hit, lose a Pokémon or go out.
+**Controller.** Any button switches the hints to its own. Left stick moves, right stick aims, RT, LT, X and Y are the moves, A rolls and jumps, B heals, LB and RB switch. D-pad: up throws, down uses an item, left rides, right opens the map. View opens your Pokémon, the right stick locks on, the left stick held sneaks, Menu pauses. In the menus the D-pad moves a gold ring from button to button. On the start page it goes down row by row, and B takes it back to PLAY (since 2.46.11). It rumbles when you land, are hit, lose a Pokémon or go out.
 
 **Your Pokémon (Tab).** Party and pen, each with its HP, condition, held item, moves and what it learns next. Use any item on any of them, send one out, swap between party and pen, or release one: it goes back to the wild and others can catch it. The match waits while a screen is open (not online).
 

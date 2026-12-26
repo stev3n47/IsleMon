@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.11: Save codes that always load
+- **Save codes from a mail.** Mail programs break long lines, and a reply puts a mark before each one. A save code that came that way was turned down as "not a whole save code", most of all for those who had won and caught a lot. Now it is put together again and loads.
+- **With a controller.** Going down the start page, the gold ring jumped to the bar at the bottom at every other press. Now it goes down row by row, and B takes you back to PLAY.
+- **One gold ring.** On the pause card RESUME kept a gold edge after you had moved on, so two buttons looked chosen.
+
 ## 2.46.10: Clear of the notch
 - **Nothing under the notch.** Held sideways, an iPhone's notch covered part of your goal, your team and your items, and the round corners cut into the map. Now everything the game shows stands beside it, in line with the stick and the buttons. The island still fills the whole screen. The same goes for the camera hole of other phones, and for the bar at the foot of the screen.
 - **The start screen too.** Held sideways, the notch hid the first letter of IsleMon and the start of many lines below it.

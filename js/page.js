@@ -268,6 +268,15 @@ function hmHello() { // once, on a phone, to whoever has come to like it
 function hmBind() { bindSheet('homeset'); SHEET.homeset = { open: hmFill }; $('homeb').onclick = function () { closeSheet('settings'); openSheet('homeset'); sheetRet.homeset = 'settings'; }; $('homex').onclick = function () { closeSheet('homeset'); }; $('homego').onclick = hmGo; $('homesc').onclick = hmCopy; hmMark(); setTimeout(hmHello, 2500);
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); hmE = e; hmMark(); }); addEventListener('appinstalled', function () { hmE = null; hid('homeb', true); }); }
 
+// A pasted save code, put together again (since 2.46.11): a mail breaks it into lines, a reply puts a > before each, and the shared code reads 200 pieces at most, which is too few for whoever has won and caught a lot
+function scTidy(t) { const at = t.indexOf(SC_P); if (at < 0) return t; const L = t.slice(at).replace(/^[ \t]*(?:>[ \t]*)+/gm, '').split(/\s+/); let c = L[0], i = 1; for (; i < L.length && !/=$/.test(c) && /^[A-Za-z0-9+/]{30,}={0,2}$/.test(L[i]); i++) c += L[i]; return i > 1 ? [c].concat(L.slice(i)).join(' ') : t; }
+$('scin').addEventListener('input', function () { const t = scTidy(this.value); if (t !== this.value) this.value = t; });
+
+// ===== WITH A CONTROLLER (since 2.46.11): the ring goes down the page from row to row, and to the bar at its foot only from the last one. The bar is always the nearest thing below, so it had gone there and back at every other press. B takes it to PLAY =====
+const pdWas = padMenu; window.padMenu = function (p) {
+  const c = document.querySelector('.padf'), m = !document.querySelector('.sheet.open') && c && $('menu').contains(c), L = m && (p.up || p.dn || p.lf || p.rt) ? Array.from($('bar').querySelectorAll('button')).filter(function (b) { return !b.disabled; }) : [], go = $(PAGE.first); L.forEach(function (b) { b.disabled = true; }); try { pdWas(p); } finally { L.forEach(function (b) { b.disabled = false; }); }
+  if (m && ((p.tap(1) && !document.querySelector('.padf')) || (p.dn && padRep.d === 1 && document.querySelector('.padf') === c))) { c.classList.remove('padf'); go.classList.add('padf'); go.focus({ preventScroll: true }); } };
+
 // ===== SETTINGS, IN ORDER (since 2.46.5): the buttons are the shared code's and the game's; here each gets a row with a sign, a name and a word about it, and shows a switch or what it is set to =====
 const SR_ART = { // the signs, nine squares by nine
   snd: '...#.....|..##...#.|####.#..#|####..#.#|####..#.#|####..#.#|####.#..#|..##...#.|...#.....', mus: '...######|...######|...#....#|...#....#|...#....#|.###..###|####.####|####.####|.##...##.', buzz: '...###...|#..#.#..#|.#.#.#.#.|...#.#...|...#.#...|.#.###.#.|#..#.#..#|...###...|.........',
