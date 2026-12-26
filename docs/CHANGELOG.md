@@ -2,10 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
-## 2.46.3: every big win counts
+## 2.46.3: every big win counts, and a map you can read
 
 - **What is true of badges now holds for all your big wins.** Beat a raid, Team Rocket or another region's villains, the Champion, or catch the legend that runs, and lose your connection at that very moment: it used to be missing from your medals and from the story of your match. Now it counts as soon as you are back, and only once.
 - **Fewer matches lost as the host leaves.** If the player who carries on had no connection just then, they need up to a minute to notice, and everyone else gave up about a second before. Now they wait a little longer.
+- **A big map you can read.** Every name keeps clear of the pins: a Poké Mart or a Pokémon Center used to stand on the first letter of its own town. Names stay closer to their places, a few more landmarks have room for theirs, and the help line at the bottom is no longer cut off on a computer.
 
 ## 2.46.2: your badge finds you, and legends keep their moves
 
