@@ -59,7 +59,7 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
   start: [[252], [255], [258], [304, 280, 371, 374, 296, 333]],
   raids: [382, 383, MGA + 384],
   roam: [380, 381],
-  champ: { n: 'Steven', ti: 'Mossdeep City', d: 0.95, tone: '#a8c4e4', fly: 227, big: 1.6, team: [344, 306, 346, 348, 376], gift: 'band',
+  champ: { n: 'Steven', ti: 'Mossdeep City', d: 0.79, tone: '#a8c4e4', fly: 227, big: 1.6, team: [344, 306, 346, 348, 376], gift: 'band',
     hi: ['I was looking for rare stones. You may be a better find.', 'Steel shows what it is made of when it is struck. So do we.'], out: ['Flawless. I have never seen a gem shine like this. It is yours.'], off: 'There is a cave I have not seen yet. Another time.', last: 'The hardest of all. @, stand firm!',
     look: { c: '#8cacd4', l: '#f0f8ff', d: '#3c4870', g: '170,205,255', bg: ['#20243c', '#5c6c9c'], ty: 8, fx: 'magic', e: ['...aaaaa...', '..a.a.a.a..', '.a..a.a..a.', 'aaaaaaaaaaa', 'a..a...a..a', '.a.a...a.a.', '.a..a.a..a.', '..a.a.a.a..', '...aa.aa...', '....aaa....', '.....a.....'] } },
   roads: [['Petalburg City', 'Dewford Town', 'bar'], ['Abandoned Ship', 'Seafloor Cavern', 'bar'], ['Lilycove City', 'Mossdeep City', 'bar'], ['Mossdeep City', 'Sootopolis City', 'bar'], ['Lilycove City', 'Sootopolis City'], ['Mossdeep City', 'Victory Road', 'bar'], ['Mossdeep City', 'Shoal Cave', 'bar'], ['Slateport City', 'Abandoned Ship']] });
