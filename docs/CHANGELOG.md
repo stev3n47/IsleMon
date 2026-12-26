@@ -2,6 +2,84 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.43.0: every region has its own Champion
+
+- **Nine Champions you know.** Late in the match, the region's own Champion flies in: Blue in Kanto, Lance in Johto, Steven in Hoenn, Cynthia in Sinnoh, Alder in Unova, Diantha in Kalos, Professor Kukui in Alola, Leon in Galar and Geeta in Paldea.
+- **They bring their own Pokémon.** Four of them, and the star comes last: Cynthia's Garchomp, Lance's Dragonite, Steven's Metagross, Leon's Charizard, Alder's Volcarona.
+- **Each lands in their own way.** Lance comes down on Dragonite, Leon on Charizard, Cynthia on Togekiss, Steven on Skarmory. Every ring has its own colours, banners and sign.
+- **The First Island is as it was.** Vela, Orrin and Selka still land there.
+
+## 2.42.0: villains of every region
+
+- **It is not always Team Rocket** that takes over a hall or a cave now. Each region has its own, with their own sign, colours, words and bosses, and they have locked up a Pokémon that belongs there. Free it and it comes with you.
+- **Team Magma or Team Aqua in Hoenn,** red hoods or blue scarves, with Maxie, Tabitha or Courtney, or with Archie, Shelly or Matt. **Team Rocket in Johto** under Petrel, Proton, Archer or Ariana.
+- **Team Galactic in Sinnoh.** Silver suits, teal hair, no feelings, or so they say. Cyrus leads them, or Mars, Jupiter or Saturn.
+- **Team Plasma in Unova.** Knights with a P and a Z on their shield, who set Pokémon free by locking them up. N, Ghetsis or Colress leads them, and only one of the three means it.
+- **Team Flare in Kalos.** Red suits, dark glasses and a very high opinion of themselves, with Lysandre, Xerosic, or Celosia and Bryony together.
+- **Team Skull in Alola.** They are loud, they have bandanas, and they forgot to print tickets. Guzma, Plumeria or Gladion is in charge.
+- **Team Yell in Galar.** Marnie's fans, with painted faces, horns and towels. They have only borrowed that Pokémon, honest. Her brother Piers leads them.
+- **Team Star in Paldea.** Star helmets, star glasses, and one of four squad bosses at the back: Mela, Giacomo, Atticus or Ortega. Mind the Varoom!
+
+## 2.41.0: Gym Leaders of every region
+
+- **Sixty-four new Leaders, eight in each region from Johto to Paldea.** Each is at home in their own town, with a team of their type and something to say. Tate and Liza share one Gym, one team and nearly every sentence.
+- **Johto and Hoenn:** Falkner, Bugsy, Whitney, Morty, Chuck, Jasmine, Pryce and Clair; Roxanne, Brawly, Wattson, Flannery, Norman, Winona, Tate and Liza, and Wallace.
+- **Sinnoh and Unova:** Roark, Gardenia, Maylene, Crasher Wake, Fantina, Byron, Candice and Volkner; Cilan, Lenora, Burgh, Elesa, Clay, Skyla, Brycen and Iris.
+- **Kalos and Alola:** Viola, Grant, Korrina, Ramos, Clemont, Valerie, Olympia and Wulfric; in Alola the Captains and Kahunas Hala, Ilima, Kiawe, Lana, Olivia, Sophocles, Acerola and Mina.
+- **Galar and Paldea:** Milo, Nessa, Kabu, Bea, Opal, Gordie, Marnie and Raihan; Katy, Brassius, Iono, Kofu, Larry, Ryme, Tulip and Grusha.
+- **A badge from each of them, and in Alola a Z-Crystal.** They stay with you: pick a region on the start screen and see what you have there. The medal for Gym battles counts them too.
+- **Every Gym looks like its Leader.** Falkner's floor is a sky full of clouds, Bugsy's a honeycomb, Pryce's cracked ice, and Clair's the scales of a dragon.
+
+## 2.40.0: every region has its own Pokémon
+
+- **You can tell where you are by who lives there.** In each of the nine regions seven to eight of every ten wild Pokémon are now its own: Sentret and Hoothoot in Johto's long grass, Zigzagoon in Hoenn, Wingull off its shores, Skwovet in Galar, Lechonk in Paldea. Rare ones are still rare.
+- **382 more kinds to find.** The Pokédex now counts 908, up from 526. About 340 are new to the game, with their evolutions, abilities and rides. The page of each says where it is at home: "Only in Johto: the Ruins of Alph". A Pokémon you can only free from a villain's cage counts as well.
+- **Partners from the region.** On a region's map you choose from its own Grass, Fire and Water partner and three more of its Pokémon.
+- **Seventeen new raids, each with a big attack of its own.** The hands of a clock turn round Dialga. Reshiram's blue fire follows you and bursts. Zamazenta comes at you behind its shield: run round it and strike from behind. Light bursts everywhere round Xerneas but where the flowers open. You will find each only in its own region.
+- **Other legends on the run.** Latias and Latios in Hoenn, Mesprit and Cresselia in Sinnoh, the four Tapu in Alola, Ogerpon in Paldea and more. Each has its own colours, light and trail, and leaves tracks for you to follow.
+- **The First Island is as it was.** The same numbers give the same island and the same match.
+- Fixed: online, a Pokémon from after the first 151 that a guest let go of now stays on the island for the others too.
+
+## 2.39.0: towns with a face of their own, and the places you know
+
+- **Every region builds in its own way.** Tiled roofs and paper lamps, log cabins under snow, rows of brick, houses on posts under palm leaves, towers of glass. You can tell where you are without looking at the map.
+- **Small things stand about in the streets.** Barrels, flower pots, market stalls, stacked wood, fishing nets and sleds, depending on the town.
+- **The buildings are alive.** Wheels turn, bells swing, steam rises, and at dusk the lights come on. Walk up to a landmark and it wakes up a little more. A heavy blow beside it makes it shake, and the birds fly up.
+- **A great hall for every Pokémon League.** Each region has one, in its own colours, and you can walk in.
+- **Real bridges.** They run straight across the water, slanting ones too, with planks or stones laid the way you walk, rails, posts and a shadow on the water. Unova builds them of steel, Galar of brick, Paldea of sandstone.
+- **The famous places look the part.** Thirty-two of them, and each does something, more so at dusk or when you walk up:
+  - **Kanto:** the violet Pokémon Tower in Lavender Town with its graves, Silph Co. in Saffron City, and the S.S. Anne in Vermilion City.
+  - **Johto:** the Bell Tower among its maples in Ecruteak City, and the Sprout Tower in Violet City, which really sways. The Radio Tower has moved to Goldenrod City, where it belongs. Where it used to stand you now find the Pokéathlon Dome.
+  - **Hoenn:** the Space Center in Mossdeep City, where the rocket goes up once a minute. Fortree City's houses in the trees, with a rope bridge. The Weather Institute, and somebody small who brings the weather along.
+  - **Sinnoh:** the three windmills of the Valley Windworks, Team Galactic's building in Eterna City, a big screen on Jubilife TV, and the Vista Lighthouse in Sunyshore City.
+  - **Kalos:** Prism Tower opens its crown when it gets dark. The Tower of Mastery stands in the sea. Anistar's crystal sundial shows the time. The great ball on the Poké Ball Factory rocks when a blow lands.
+  - **Unova:** Nimbasa's Ferris wheel turns. Driftveil's red drawbridge goes up and down. Two lights circle Dragonspiral Tower.
+  - **Alola:** A hole opens in the sky over Aether Paradise at dusk. It always rains on the Shady House of Po Town. A houseboat like a Wailmer spouts water at Seafolk Village. The Hokulani Observatory looks at the stars.
+  - **Galar:** A red storm turns over Hammerlocke Castle at dusk. Motostoke has turning gears and a steam lift. Petals fall from the Rose Tower. The crowd in Turffield's stadium makes a wave.
+  - **Paldea:** The great Poké Ball on Mesagoza's academy shines at dusk. Water runs down the steps of Cascarrafa. Artazon has a giant Sunflora.
+- **Inside it fits as well:** graves in the Pokémon Tower, a studio in the radio and television stations, a classroom in the academy, a galley in the houseboat, a laboratory at the Aether Foundation.
+- You walk everywhere just as before, and the First Island's towns stay as they were. Only its bridges are prettier.
+- With less motion turned on, everything stands still but keeps its lights.
+
+## 2.38.0: four new kinds of country
+
+- **Autumn woods.** Red, orange and gold trees, leaves all over the ground, and dragonflies over the bracken. Run through the leaves and they fly up. The bare trail behind you stays for half a minute, so somebody can follow it, and you can follow theirs. Hit a tree hard and it drops its leaves. You find these woods at Ecruteak in Johto, at the Abundant Shrine in Unova, on the Brun Way in Kalos and in Paldea's Tagtree Thicket.
+- **Jungle.** Trees like roofs, tall palms, bright blossoms, sunbeams through the leaves, and a temple with a tree growing on top. Berry trees stand much closer together here. Look for it on Route 119 in Hoenn, in Alola's Lush Jungle and in the Forest of Focus in Galar.
+- **Flower fields.** Tulips and lavender in rows, cherry trees, bee boxes and a windmill that turns. The rows hide you like tall grass. If butterflies circle over a spot, an item ball lies there. Floaroma Meadow in Sinnoh is one, and there are more in Kanto, Hoenn, Kalos, Alola, Galar and Paldea.
+- **Glowing wood.** Tall pale trees, pools with the moon in them, and mushrooms as big as houses. Every step lights up for a few seconds, and mushrooms flare as somebody passes, so keep an eye on the lights. Visit the Glimwood Tangle in Galar, Ilex Forest in Johto and Area Zero in Paldea.
+- Each has its own light, sounds and wild Pokémon, and each shows on the small map and the big one in its own colours. The First Island stays as it was.
+- With less motion turned on, nothing flies or flickers, but trails and lights are still there to read.
+
+## 2.37.0: nine regions, and the island as well
+
+- **Kanto to Paldea, each with a map of its own.** Nine regions join the island you know. The coast, the towns, the caves and the wild country lie where you know them from: Cinnabar out in the south sea, Mt. Coronet across the middle of Sinnoh, four islands in Alola, the great crater in the heart of Paldea.
+- **Every match on them is still a new one.** Woods, rocks, item balls, rivals and everything else are laid out anew each time. The First Island stays as it was, different every match.
+- **Where to?** Choose on the start screen, on a small moving picture of each region. Surprise me takes you somewhere you have not been lately.
+- **At home.** A region's own Pokémon always live on its map, and you meet them more often there. The Pokédex tells you where each one is at home, with the names of the map you have chosen.
+- **Today's match travels.** It goes round all ten maps, one a day, the same for everyone.
+- **With friends too.** The host picks the region in the rules, and links and results say where it was: "#1 of 24 in Hoenn".
+- Old links and numbers still give the same island and the same match.
+
 ## 2.36.0: smoother, and cooler in your hand
 
 - **The game runs more smoothly on older phones.** It has about 15% less to do for each picture, and leaves about half as much behind for the browser to clean up, which is one of the things that made it stutter. New ground is painted before you get there, so it no longer holds you up when you ride.
