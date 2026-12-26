@@ -117,9 +117,9 @@ The second line of every file says what it is for. The game:
 | `pokemon.js`, `bag.js`, `map.js` | The three tabs of the screen behind Tab: your Pokémon, the bag, the map with its waypoints |
 | `stacked.js` | Sprite stacking: trees, houses and the airship built from layers, so the view can turn |
 | `regionkit.js` | The regions' own models: pines, palms, cactus, crystals, mushrooms, and the four landmarks |
-| `fame_b.js` | The landmarks a fan knows, from Unova to Paldea: Prism Tower, the Ferris wheel of Nimbasa, Aether Paradise, Hammerlocke Castle, the academy of Mesagoza and more. Each is built from voxels once, and `move` paints what lives on it; their footprints are `MP_LMB` in `maps.js` |
 | `cavekit.js` | The caves' rock, floors and pools, painted piece by piece, what stands in them, and their mouths outside |
 | `roomkit.js` | Floors, walls and windows of every kind of room, and the furniture's models: whole, battered and in pieces |
+| `fame_b.js` | The landmarks a fan knows, from Unova to Paldea: Prism Tower, the Ferris wheel of Nimbasa, Aether Paradise, Hammerlocke Castle, the academy of Mesagoza and more. Each is built from voxels once, and `move` paints what lives on it; their footprints are `MP_LMB` in `maps.js` |
 | `render.js` | One picture of the match (`brRender`) |
 | `room.js` | What the game keeps in the save, and the room: who plays online, and when |
 | `lobby.js` | Royale your way: where a match starts, by what rules, or one from a number |

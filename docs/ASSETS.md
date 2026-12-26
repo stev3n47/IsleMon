@@ -65,9 +65,9 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 
 - **The island:** ground, paths, shore, towns, landmarks and the minimap are generated at the start of each match and baked into chunks. Every house, Center, Mart, Gym and hall is drawn by code (`islBld`), and so is each room. The ground is painted texel by texel by `GRD` (`js/royale/ground.js`) from our own colour ramps and hand-drawn stamps. The grass and flowers on it (`meadow.js`), the storm's wall, the sparrows and butterflies (`light.js`) and the pixel letters (`pixel.js`) are code too.
 - **The towns:** each town's layout, colours, paving and landmark come from a theme per Kanto namesake (`ISL_THEME`). The layouts are generated, not copied from any game's map.
-- **The landmarks from Unova to Paldea** (`js/royale/fame_b.js`), Prism Tower and the academy of Mesagoza among them, are our own models, built voxel by voxel by code. They are drawn after what a fan remembers of the places; no picture, model or tile of the games was used.
 - **The stacked view:** every model is built and lit by code (`js/royale/stacked.js`). The airship's comes from a drawing made with sprite-gen's pixel-draw, kept in `tools/airship/`; the sea's crests and the surf from two more, in `tools/sea/` and `tools/surf/`. The tool was run; none of its code is in the game.
 - **The storm, item balls, HUD, screens and the result card** are drawn on the canvas.
+- **The landmarks from Unova to Paldea** (`js/royale/fame_b.js`), Prism Tower and the academy of Mesagoza among them, are our own models, built voxel by voxel by code. They are drawn after what a fan remembers of the places; no picture, model or tile of the games was used.
 - **Sound effects** for the dashes, swings, shots, beams and blasts of moves without a sound of their own are synthesized with the Web Audio API.
 - **Fonts:** none are downloaded; the page uses the system's.
 
