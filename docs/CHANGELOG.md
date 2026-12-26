@@ -5,7 +5,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 ## 2.46.5: Settings in order
 - **Settings you can find your way in.** It was one long wall of dark buttons in capitals. Now everything stands in groups (Sound, In a match, On the screen, Effects), each with a small pixel sign, its name, a word about what it does, and a real switch or what it is set to. A tap anywhere on the row changes it.
 - **The pause card fits.** With large text on a small phone RESUME was off the screen, with no way to get to it, and on a phone held sideways the ends of the card were cut off. Now what does not fit scrolls and RESUME always stays in sight. Its settings have the same signs and names as in Settings.
-- **A tap on pause only pauses.** On a touch screen the same tap could also press the button of the card that came up under your finger.
+- **One tap, one press.** On a touch screen a tap on pause could also press the button of the card that came up under your finger, and MENU at the end of a match could go on to press PLAY on the start screen. Now a tap counts only on the screen it began on.
 - **ROYALE WINNER! has room.** On the winner's card the big words were squeezed between NEW BEST! and SHARE.
 - **A tidier Close.** In How to play, Credits and Save code the text no longer slides past above and below the Close button.
 
