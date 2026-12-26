@@ -16,7 +16,7 @@ function bdMul(A, D) { return (1 + BD_X * bdOf(A)) * (1 - BD_X * bdOf(D)); } // 
 function bdWorth(P) { return P.lv + 2 * bdOf(P) + (P.fp ? 2 : 0) + (P.vit ? 2 * P.vit.reduce(function (a, v) { return a + v; }, 0) : 0); } // what it is worth to its trainer, in levels (a vitamin counts as two)
 function bdHang(B, t, D, hp0) { // it would faint: with three hearts it hangs on, once a minute, and for a moment nothing can knock it out
   if (D.bsT > B.t) { D.hp = 1; return; } if (bdOf(D) < 3 || hp0 < 2 || D.bhT > B.t) return; D.hp = 1; D.bhT = B.t + BD_HANG; D.bsT = B.t + BD_SAFE;
-  if (brNear(B, D.x, D.y)) { brTxt(B, D.x, D.y - 98, t.self ? 'HUNG ON FOR YOU!' : 'HUNG ON!', '#ff9abc', true, D.y); sfx('ult'); cry(brVo(D), 1.15, 0.35); }
+  if (brNear(B, D.x, D.y)) { brTxt(B, D.x, D.y - 126, t.self ? 'HUNG ON FOR YOU!' : 'HUNG ON!', '#ff9abc', true, D.y); sfx('ult'); cry(brVo(D), 1.15, 0.35); }
   if (t.self) { feelHold(110, 300); brBuzz(160, 0.7, 0.5); B.feed.push({ msg: D.m.name + ' hung on so you wouldn\u2019t be sad!', col: '#ffb0c8', life: 260, dex: t.dex }); }
 }
 function bdRound(P) { return BR_ROUND_T - 500 * bdOf(P); } // how long it stays down after a faint: 45 s, and 8 less for each heart
@@ -37,7 +37,7 @@ function bdRow(P, x, y, k) { // its three hearts on a card, 25 k wide: the next 
 function bdTag(P, x, y) { const n = bdOf(P); if (!n) return; const c = bdPic(BD_ARTS, 1), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; for (let i = 0; i < n; i++) pxBlit(ctx, c, x + 3.5 + i * 6, y + 3, 7, 6); ctx.imageSmoothingEnabled = sm; } // under its health on the island, whoever's it is
 function bdSay(P) { const n = bdOf(P), p = Math.round(n * BD_X * 100); return (n ? 'Bond: ' + n + ' of 3 hearts. It hits ' + p + '% harder and takes ' + p + '% less' + (n > 2 ? ', and can hang on with 1 HP' : '') : 'Bond: no hearts yet') + (n > 2 || P.bl === undefined ? '' : '. ' + (n ? 'The next' : 'The first') + ' comes at Lv ' + (P.bl + BD_AT[n])); } // (on the Pokémon screen)
 function bdTick(B) { // three times a second: has one gained a heart? (however it grew; yours waits until LEVEL UP! has gone; `_`: a match picked up again starts looking afresh)
-  for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (!t.alive || t.sky) continue; for (let k = 0; k < t.party.length; k++) { const P = t.party[k], n = bdOf(P), was = P._bh; if (n > was && t.self && B.t - (B.lvUp === undefined ? -1e9 : B.lvUp) < 90) continue; P._bh = n; if (was !== undefined && n > was) bdUp(B, t, P, n); } } }
+  for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (!t.alive || t.sky) continue; for (let k = 0; k < t.party.length; k++) { const P = t.party[k], n = bdOf(P), was = P._bh; if (n > was && t.self && B.t - (B.lvUp === undefined ? -1e9 : B.lvUp) < 150) continue; P._bh = n; if (was !== undefined && n > was) bdUp(B, t, P, n); } } }
 function bdUp(B, t, P, n) { // it has
   if (P === t.poke || t.self) P._bdT = B.t; if (!t.self) return; if (P === t.poke && P.hp > 0) { sfx('heal'); cry(brVo(P), 1.12, 0.25); brTxt(B, P.x, P.y - 78, n > 2 ? 'BEST FRIENDS!' : 'BOND UP!', '#ff9abc', true, P.y); }
   B.feed.push({ msg: n > 2 ? P.m.name + ' would do anything for you: it can hang on with 1 HP' : 'Your bond with ' + P.m.name + ' grew: it hits harder and takes less', col: '#ffb0c8', life: 260, dex: t.dex });
@@ -47,6 +47,6 @@ function bdDraw(B, t, P, x, y) { // over its head: hearts that burst from it as 
   if (t.wild) return; const T = B.t - (P._bdT === undefined ? -999 : P._bdT), n = bdOf(P), sm = ctx.imageSmoothingEnabled, g = ctx.globalAlpha, S = bdPic(BD_ARTS, 1), still = RMQ.matches; ctx.imageSmoothingEnabled = false;
   if (T >= 0 && T < 90) { const p = still ? 1 : T < 8 ? T / 8 * 1.3 : T < 14 ? 1.3 - (T - 8) / 6 * 0.3 : 1 + 0.06 * Math.sin(T * 0.35); bdHeart(x, y - 16 - Math.min(T, 26) * 0.5, 3 * p, g * clamp((90 - T) / 16, 0, 1));
     if (!still) for (let i = 0; i < 9; i++) { const u = T - i * 1.5; if (u < 0 || u > 54) continue; const a = -1.571 + (i - 4) * 0.33, v = 3.1 + (i * 7 % 5) * 0.35; bdHeart(x + Math.cos(a) * v * u * 0.72 + Math.sin(u * 0.2 + i) * 3, y + 4 + Math.sin(a) * v * u * 0.8 + 0.034 * u * u, i % 3 ? 2 : 3, g * clamp((54 - u) / 14, 0, 1), S); } }
-  else if (P.bsT > B.t || (P.bhT && P.bhT - B.t > BD_HANG - 100)) { const u = BD_HANG - (P.bhT - B.t), b = still ? 1 : 1 + 0.35 * Math.pow(Math.max(0, Math.sin(u * 0.32)), 6); bdHeart(x, y - 18, 4 * b, g * clamp((100 - u) / 20, 0, 1)); }
+  else if (P.bhT - B.t > BD_HANG - 150 && P.bhT - B.t < BD_HANG - 22) { const u = BD_HANG - (P.bhT - B.t), b = still ? 1 : 1 + 0.35 * Math.pow(Math.max(0, Math.sin(u * 0.32)), 6); bdHeart(x, y - 20, (still ? 4 : Math.min(4, (u - 22) * 0.6)) * b, g * clamp((150 - u) / 24, 0, 1)); } // (once the numbers of the blow have risen)
   else if (n > 1 && P.hp > 0 && !still && !P.moving && B.t - (t.fightT || -1e9) > 480) { const u = (B.t + (P.dex * 137 + (t.ni || 0) * 311) % 1300) % (n > 2 ? 760 : 1300); if (u < 60) bdHeart(x + Math.sin(u * 0.13) * 4, y - 6 - u * 0.4, 2, g * clamp(Math.min(u / 8, (60 - u) / 16), 0, 1), S); }
   ctx.globalAlpha = g; ctx.imageSmoothingEnabled = sm; }
