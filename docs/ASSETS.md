@@ -72,6 +72,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 - **The stacked view:** every model is built and lit by code (`js/royale/stacked.js`). The airship's comes from a drawing made with sprite-gen's pixel-draw, kept in `tools/airship/`; the sea's crests and the surf from two more, in `tools/sea/` and `tools/surf/`. The tool was run; none of its code is in the game.
 - **The landmarks from Kanto to Sinnoh** (`js/royale/fame_a.js`), the Pokémon Tower and the Bell Tower among them, are our own models, built voxel by voxel by code after what a fan remembers of the places. The few Pokémon that show up at them, some ten dots wide each, are spelled out by hand in the same file: our drawings after Nintendo / Creatures / GAME FREAK characters. No picture, model or tile of the games was used.
 - **The storm, item balls, HUD, screens and the result card** are drawn on the canvas.
+- **The landmarks from Unova to Paldea** (`js/royale/fame_b.js`), Prism Tower and the academy of Mesagoza among them, are our own models, built voxel by voxel by code. They are drawn after what a fan remembers of the places; no picture, model or tile of the games was used.
 - **Sound effects** for the dashes, swings, shots, beams and blasts of moves without a sound of their own are synthesized with the Web Audio API.
 - **Fonts:** none are downloaded; the page uses the system's.
 

@@ -153,6 +153,18 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 - **The 27 first partners** (Bulbasaur to Quaxly) live in the wild in their own region only.
 - **The three others** on offer are drawn from the list, and no two of the six share a type. They were measured against the First Island's partners, some 50 to 280 fights each. Those chosen win 36 to 75 of 100. Of the first partners themselves three are weaker: Cyndaquil (30), Snivy (33) and Treecko (35). They are on offer all the same, because Johto, Unova and Hoenn would not be the same without them.
 
+**Places you know.** From Unova to Paldea the towns have the landmark they are known for, and each of them does something. They come alive when you walk up, and answer a blow that lands beside them:
+
+| | |
+|---|---|
+| **Unova** | Nimbasa's Ferris wheel turns, Driftveil's red drawbridge goes up for the ships, and two lights circle Dragonspiral Tower at Icirrus |
+| **Kalos** | Prism Tower opens its crown at dusk and light runs up it, the sea lies round the Tower of Mastery, Anistar's crystal sundial shows the hour, and the great ball on the Poké Ball Factory rocks |
+| **Alola** | A hole opens in the sky over Aether Paradise at dusk, it always rains on the Shady House of Po Town, a houseboat like a Wailmer spouts at Seafolk Village, and the Hokulani Observatory looks for its stars |
+| **Galar** | A red storm turns over Hammerlocke Castle at dusk, Motostoke's wheels turn and its lift goes up on steam, petals fall from the Rose Tower of Wyndon, and the crowd in Turffield's stadium makes a wave |
+| **Paldea** | The great Poké Ball on the academy of Mesagoza shines at dusk, water falls down the steps of Cascarrafa, and Artazon's giant Sunflora beams at you |
+
+Inside it fits as well: a classroom in the academy, a quiet hall with candles in the two old towers, a galley in the houseboat, a laboratory at the Aether Foundation. They change nothing in a fight: each is a house like any other, with a door in the south, a room and an item ball.
+
 **Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. The regions have [Leaders and villains of their own](#johto-and-hoenn-who-is-there). On a map without, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
 
 **Towns and landmarks of the regions** (since 2.39.0). A region's towns are built in the way that fits the place: tiled roofs with paper lamps, log cabins under snow, brick rows, houses on posts under palm leaves, towers of glass. There are ten such ways, and the town's own colours go into them. Several towns have a landmark nobody else has. Something turns, swings, steams or lights up on each, more so when you come near, and a heavy blow beside it shakes it and sends the birds up. Every region has a great hall for its Pokémon League, which can be entered like any Gym. None of this changes where one can walk or what a wall stops, and the First Island looks as it did.
