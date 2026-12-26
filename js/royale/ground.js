@@ -42,6 +42,7 @@ const GRD = (function () {
   // (since 2.19.0) what lies under a texel is a number: the terrain, and ten times the region it is in (regions.js): 13 is a snowfield, 56 lava. BT gives the terrain back, SNW the ones that are snow
   const BT = [], SNW = []; for (let c = 0; c < RG_CODES; c++) { const t = c % 10; BT.push(t); if (c > 9) { CL.push(RG_CL[c] || CL[t]); RP.push(RG_RAMP[c] ? rp(RG_RAMP[c]) : RP[t]); } SNW.push(c === 13 || c === 14 || c === 15 ? 1 : 0); }
   const RQ = RP.map(function (r) { return Uint32Array.from(r.map(pk)); });
+  const RQB = {}; ['wood', 'stone', 'sandst', 'brick', 'slate'].forEach(function (k) { RQB[k] = Uint32Array.from(R[k].map(pk)); }); // (what bridges are made of: HS_K)
   const TWQ = [R.stone, R.sandst, R.slate, R.bluec, R.brick, R.tile, R.lava].map(function (r) { return Uint32Array.from(r.map(pk)); }); // (a town's paving, by style)
   const course = function (H, bx, by, sw, sh, off, sd) { // a course of stones sw x sh texels, each course off along: lit top and left, shaded bottom and right, a dark joint
     const ry = Math.floor(by / sh), oy = by - ry * sh, sx = bx + (ry & 1) * off, rx = Math.floor(sx / sw), ox = sx - rx * sw, hs = H(rx, ry, sd);
@@ -171,7 +172,9 @@ const GRD = (function () {
   function paint(o) {
     const B = o.B, P = o.P, W = B + 2 * P, tq = o.tq, d = new Uint32Array(o.d.buffer), H = o.H, bx0 = o.X0 >> 1, by0 = o.Y0 >> 1;
     for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) {
-      const k = (y + P) * W + x + P, t = tq[k], bt = BT[t], cl = CL[t], bx = bx0 + x, by = by0 + y, wx = bx * 2, wy = by * 2;
+      const k = (y + P) * W + x + P, bx = bx0 + x, by = by0 + y, wx = bx * 2, wy = by * 2; let t = tq[k], cl = CL[t], calm = false;
+      if (o.brg && (cl === 0 || cl === 3 || BT[t] === PA)) { const q = hsAt(o.brg, (bx + 0.5) / 4, (by + 0.5) / 4); if (q && q.e >= 0) { const r = q.k.r, n = hsTone(q, H, bx, by); d[y * B + x] = RQB[r][Math.round(Math.max(0, Math.min(5, n)) * 2)]; continue; } if (q && o.brw(bx, by)) { calm = true; if (cl) { t = o.hv(wx, wy) > 56 ? S : D; cl = 0; } } } // (since 2.39.0 a bridge is cut along its own line: bridges.js)
+      const bt = BT[t];
       const up = tq[k - W], dn = tq[k + W], lf = tq[k - 1], rt = tq[k + 1], up2 = tq[k - 2 * W];
       let ramp = RQ[t], n = 3, col = 0;
       if (cl === 2) { // ----- grass, tall grass, forest floor
@@ -219,12 +222,13 @@ const GRD = (function () {
         const dz = ([0, 0.5, 0.75, 0.25][(bx & 1) | ((by & 1) << 1)] - 0.375) * 6; n = t === S ? 3 : hv + dz < 35 ? 0 : hv + dz < 75 ? 1 : 2; // (a checker where one depth meets the next)
         if (t === S && (up === D || dn === D || lf === D || rt === D)) n = 4; // (a pale rim along the drop-off)
         if (m > 0.52 && fs(wy * 0.17 + fs(wx * 0.027) * 4) > 0.95) n = Math.min(5, n + 1); // (a slow swell; the crests and their sparkles are drawn over it: islCrests)
-        const land = function (q) { return CL[q] === 1 || CL[q] === 2; }, br = up === BR || dn === BR || lf === BR || rt === BR;
+        const land = function (q) { return CL[q] === 1 || CL[q] === 2; }, br = calm || up === BR || dn === BR || lf === BR || rt === BR; /* (calm: beside a bridge, whose hidden cells are no shore) */
         if (!br && (land(up) || land(dn) || land(lf) || land(rt))) col = KQ.f; // (foam on the shore)
         else if (!br && (land(up2) || land(tq[k + 2 * W]) || land(tq[k - 2]) || land(tq[k + 2]))) n = 5; }
       } else { // ----- a bridge: planks across, rails along the water
         n = by % 4 === 0 ? 1 : H(bx, Math.floor(by / 4), 13) < 0.2 ? 2 : 3; if (by % 4 === 1) n = 4;
         if (CL[lf] === 0 || CL[rt] === 0 || CL[up] === 0 || CL[dn] === 0) n = (bx + by) & 2 ? 0 : 2; else if (t === 19 && o.mot(x, y) > 0.5 && by % 4 !== 0) { ramp = RQ[13]; n = 4; } }
+      if (o.brg && cl === 0 && !col) { const q = hsAt(o.brg, (bx + 0.5) / 4 - 0.9, (by + 0.5) / 4 + 0.5); if (q && q.e >= 0) n -= 1.5; const p = hsAt(o.brg, (bx + 0.5) / 4, (by + 0.5) / 4 - 0.75); if (p && p.x > 0.35 && p.e >= 0 && p.e < 4 && p.u % p.k.bay < 2.5) { ramp = RQB[p.k.r]; n = p.u % p.k.bay < 1 ? 2 : 0.5; } } // (its shadow on the water, away from the sun, and the posts it stands on)
       d[y * B + x] = col || ramp[n < 0 ? 0 : n > 5 ? 10 : Math.round(n * 2)];
     }
     // stamps on a jittered grid of 9-texel cells; a stamp is drawn where every texel under it (and a texel round it) is its terrain
@@ -232,6 +236,7 @@ const GRD = (function () {
     for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
       const ax = cx * C + Math.floor(H(cx, cy, 32) * (C - 2)), ay = cy * C + Math.floor(H(cx, cy, 33) * (C - 2)), t = o.ter(ax, ay), pk = PICK[t];
       if (!pk || t === G || t === 23 || (t > 69 && BT[t] === G) || H(cx, cy, 31) > STP[t] || o.sol(ax, ay)) continue; // (the lawn's grow: see grows)
+      if (o.brg && BT[t] === PA) { const q = hsAt(o.brg, (ax + 1.5) / 4, (ay + 1.5) / 4); if (q && (q.e > -4 || o.brw(ax, ay))) continue; } // (no pebbles on a bridge)
       const rows = pk.a[pickOf(pk, H(cx, cy, 34))][1], sh = rows.length, sw = rows[0].length, ramp = RQ[t]; if (!clear(o.ter, t, ax, ay, sw, sh)) continue;
       for (let j = 0; j < sh; j++) { const yy = ay + j - by0; if (yy < 0 || yy >= B) continue; const row = rows[j];
         for (let i = 0; i < sw; i++) { const xx = ax + i - bx0, ch = row.charCodeAt(i); if (xx < 0 || xx >= B || ch === 46) continue;

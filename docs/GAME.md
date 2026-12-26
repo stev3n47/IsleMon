@@ -155,6 +155,10 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 
 **Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. The regions have [Leaders and villains of their own](#johto-and-hoenn-who-is-there). On a map without, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
 
+**Towns and landmarks of the regions** (since 2.39.0). A region's towns are built in the way that fits the place: tiled roofs with paper lamps, log cabins under snow, brick rows, houses on posts under palm leaves, towers of glass. There are ten such ways, and the town's own colours go into them. Several towns have a landmark nobody else has. Something turns, swings, steams or lights up on each, more so when you come near, and a heavy blow beside it shakes it and sends the birds up. Every region has a great hall for its Pokémon League, which can be entered like any Gym. None of this changes where one can walk or what a wall stops, and the First Island looks as it did.
+
+**Bridges** (since 2.39.0) follow their own line across the water, slanting ones too, with rails, posts and a shadow on the water. What they are made of depends on the region: wood, stone, brick, sandstone or steel. One walks on them as before.
+
 ## The island
 
 What follows is the First Island; the buildings, caves, light and water are the same on every map. 8192 pixels square, made new for each match, with up to ten towns and fourteen landmarks between them.

@@ -250,10 +250,10 @@ const STK = (function () {
     if (p.gone) return null; // (a fallen building: rubble, drawn the 2D way)
     if (p._s !== undefined) return p._s; let S = null; const sn = p.sn ? 's' : ''; SNW = !!p.sn;
     if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') S = rgModel(p); // (since 2.19.0 a region's own: regionkit.js)
-    else if (p.k === 'bld') { const key = 'b' + sn + ':' + p.kind + p.w + 'x' + p.d + p.roof + (p.sty || '') + (p.fl || 1) + (p.wall || '') + (p.sign || ''); S = MODELS[key] || (MODELS[key] = mkBld(p)); }
+    else if (p.k === 'bld') { const key = 'b' + sn + ':' + p.kind + p.w + 'x' + p.d + p.roof + (p.sty || '') + (p.fl || 1) + (p.wall || '') + (p.sign || '') + (p.hk ? p.hk + p.hv + (p.flc || '') : ''); S = MODELS[key] || (MODELS[key] = HS_LM[p.sty] ? hsModel(p) : hsHouse(p) ? HS_TOWN.house(p) : mkBld(p)); } // (since 2.39.0: landmarks.js, townkit.js)
     else if (p.k === 'hg_tree' || /tree/.test(p.k)) { const big = (p.s || 1) >= 2, v = ((p.x * 7 + p.y * 13) >>> 3) & 3, key = 't' + big + v; S = MODELS[key] || (MODELS[key] = mkTree(101 + v * 17 + (big ? 5 : 0), big)); }
     else if (/rock/.test(p.k)) { const v = ((p.x * 5 + p.y * 3) >>> 3) % 3, key = 'r' + v; S = MODELS[key] || (MODELS[key] = mkRock(31 + v * 7, 1 + v * 0.12)); }
-    else if (p.k.charAt(2) === '_' && p.k.charAt(0) === 't' && p.k.charAt(1) === 'w') { const key = 'p' + sn + ':' + p.k; if (MODELS[key] === undefined) MODELS[key] = mkTown(p.k); S = MODELS[key]; }
+    else if (p.k.charAt(2) === '_' && p.k.charAt(0) === 't' && p.k.charAt(1) === 'w') { const key = 'p' + sn + ':' + p.k + (p.hk || ''); if (MODELS[key] === undefined) MODELS[key] = HS_TOWN.bit(p.k, p.hk) || mkTown(p.k); S = MODELS[key]; }
     else if (/tuft/.test(p.k)) { const v = ((p.x + p.y) >>> 3) % 3, key = 'u' + v; S = MODELS[key] || (MODELS[key] = mkTuft(77 + v)); }
     else { const k = p.k, key = 'p' + sn + ':' + k; if (MODELS[key] === undefined) MODELS[key] = k === 'cp_lantern' ? mkLantern() : k === 'cp_barrel' ? mkBarrel() : k === 'cp_crate' ? mkCrate(16) : k === 'cp_crate2' ? mkCrate(13) : /chest/.test(k) ? mkChest() : k === 'cp_pillar' ? mkPillar(34) : k === 'cp_pillar2' ? mkPillar(25) : k === 'cp_statue' ? mkStatue() : null; S = MODELS[key]; }
     SNW = false; return (p._s = S);
@@ -349,5 +349,5 @@ const STK = (function () {
   function rowFor(row, ang) { const a = (90 - 45 * row) * Math.PI / 180, b = a + ang; return ((Math.round((Math.PI / 2 - b) / (Math.PI / 4)) % 8) + 8) % 8; }
   // the island's models, built a few at a time while there is time (the starter card, the airship)
   function prebake(M, ms) { if (M.stkDone) return; const t0 = performance.now(), P = M.stkQ || (M.stkQ = M.props.filter(function (p) { return p.k === 'bld' || /^rg_(cr|pe|ca|ru|ol)/.test(p.k); }).concat(M.props)); let i = M.stkI || 0; while (i < P.length && performance.now() - t0 < ms) model(P[i++]); M.stkI = i; if (i >= P.length) { M.stkDone = true; M.stkQ = null; } } // (since 2.36.0 the big ones first, while the starter card is up: one of those takes a weak phone half a second)
-  return { kit: { Vox: Vox, bake: bake, hash: hash, cap: cap, tree: mkTree, rock: mkRock, tuft: mkTuft }, draw: draw, model: model, footX: footX, footY: footY, pic: pic, frame: frame, shadows: shadows, forget: forget, groundBegin: groundBegin, groundEnd: groundEnd, rowFor: rowFor, prebake: prebake, V: V, SH: SH, ship: ship, shipPic: shipPic };
+  return { kit: { R: R, ramp: ramp, Vox: Vox, bake: bake, hash: hash, cap: cap, tree: mkTree, rock: mkRock, tuft: mkTuft }, draw: draw, model: model, footX: footX, footY: footY, pic: pic, frame: frame, shadows: shadows, forget: forget, groundBegin: groundBegin, groundEnd: groundEnd, rowFor: rowFor, prebake: prebake, V: V, SH: SH, ship: ship, shipPic: shipPic };
 })();

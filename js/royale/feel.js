@@ -17,7 +17,7 @@ function feelTick(B) { if (FEEL.B !== B) feelReset(B); brWith(FEEL.R, function (
   if (B.vr && B.vr.cave) for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (o.room !== B.vr || !o.alive) continue; if (!o.wild) LT.nb.push([o.x, o.y, 1]); if (o.poke) LT.nb.push([o.poke.x, o.poke.y, 1]); }
   if (out) { for (let i = 0; i < B.proj.length; i++) { const p = B.proj[i]; if (brNear(B, p.x, p.y)) mdPush(p.x, p.y + 12, p.small ? 12 : 17, p.vx * 0.3, p.vy * 0.3, 0.25); } // a shot skims over the grass
     for (let i = 0; i < B.fx.length; i++) { const f = B.fx[i]; if (f.k !== 'slash' || FEEL.cut.has(f)) continue; FEEL.cut.add(f); const ux = Math.cos(f.a), uy = Math.sin(f.a); if (FEEL_CUT.test(f.n || '')) mdMow(B, f.x - ux * 8, f.y + 12, f.a, f.r * 1.05); mdPush(f.x + ux * f.r * 0.5, f.y + 12 + uy * f.r * 0.5, f.r * 0.8, ux * 2.4 - uy, uy * 1.8 + ux, 0.2); } }
-  mdTick(B); ltTick(B); wxTick(B); lfTick(B); rgfTick(B); roFx(B); cmFx(B); cvFxTick(B); fuTick(B); abFx(B); bgmTick(B); });
+  mdTick(B); ltTick(B); wxTick(B); lfTick(B); rgfTick(B); hsTick(); roFx(B); cmFx(B); cvFxTick(B); fuTick(B); abFx(B); bgmTick(B); });
 }
 function feelNew(B, s, o, z) { s.x = o.x; s.y = o.y; s.z = z; s.sq = s.sv = s.jx = s.jy = s.jvx = s.jvy = s.jt = s.pp = s.ht = 0; s.hp = s.hl = o.hp; s.mv = false; s.hit = 9; } // first seen, or seen again: at rest
 function feelSpring(s, to) { s.sv = (s.sv + (to - s.sq) * 0.24) * 0.74; s.sq += s.sv; if (s.sq > 0.42) s.sq = 0.42; else if (s.sq < -0.34) s.sq = -0.34; if (!to && Math.abs(s.sq) < 0.012 && Math.abs(s.sv) < 0.01) s.sq = s.sv = 0;
@@ -71,7 +71,7 @@ function feelPace(dt) { // the time a frame gives the match (offline only): none
 function feelOut(B, D, big) { // a knock-out: yours, or by you, is given a moment
   if (!brNear(B, D.x, D.y)) return; const s = feelOf(D); s.sv += 0.16; mdRing(D.x, D.y, big ? 150 : 90, big ? 2 : 1.3); if (FEEL.me === B.t || D === B.self.poke || D === B.self) feelHold(big ? 120 : 80, big ? 380 : 200); }
 function feelLand(B, t) { const s = feelOf(t); s.t = B.t; s.x = t.x; s.y = t.y; s.P = t.poke; s.hp = s.hl = t.hp; s.sq = -0.2; s.sv = 0.34; mdRing(t.x, t.y, 130, 1.8); ltShake(B, t.x, t.y, 90, 0, 0, 1.4, false); if (t.self) feelKick(0, 1, 7); } // out of the sky: down hard, on bent knees
-function feelBlow(B, e) { const y = (e.y || 0) + 14; if (!brNear(B, e.x, y)) return; if (B.vr) { fuBlow(B, e, y); return; } mdRing(e.x, y, e.big ? 84 : 44, e.big ? 1 : 0.45); ltShake(B, e.x, y, e.big ? 58 : 34, e.vx || 0, e.vy || 0, e.big ? 1.7 : 1.1, false); } // a shot or a blow ends here
+function feelBlow(B, e) { const y = (e.y || 0) + 14; if (!brNear(B, e.x, y)) return; if (B.vr) { fuBlow(B, e, y); return; } mdRing(e.x, y, e.big ? 84 : 44, e.big ? 1 : 0.45); hsBlow(e.x, y, e.big); ltShake(B, e.x, y, e.big ? 58 : 34, e.vx || 0, e.vy || 0, e.big ? 1.7 : 1.1, false); } // a shot or a blow ends here
 // ----- drawing a body -----
 function feelDraw(g, o, set, an, tm, row, x, y, sc, wash) { // scDraw, its feet at (x, y), with whatever its spring is doing to it
   const s = feelOf(o); s.set = set; s.an = an; s.tm = tm; s.row = row; s.sc = sc; s.dr = FEEL.B ? FEEL.B.t : 0; const k = RMQ.matches ? 0 : s.sq, m = s.pp > 0 && !RMQ.matches ? 1 - 0.7 * (s.pp / 10) * (s.pp / 10) : 1; let jx = 0, jy = 0; if (!RMQ.matches) { jx = s.jx; jy = s.jy; if (s.jt > 0 && st.shake) jx += (Math.floor(performance.now() / 34) & 1 ? 0.5 : -0.5) * Math.min(3, s.jt * 0.5); }

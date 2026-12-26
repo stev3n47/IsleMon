@@ -103,11 +103,15 @@ function islMake(seed, id) { // id: the map (maps.js; since 2.37.0). None: the f
   if (!own && nTown > 3) { const a = Math.floor(rnd() * nTown), b = (a + 2 + Math.floor(rnd() * (nTown - 3))) % nTown; edges.push([a, b]); } // one loop so the map isn't a pure tree
   const paint = function (cx, cy, rr, fn) { const r2 = rr * rr; for (let oy = -Math.ceil(rr); oy <= rr; oy++) for (let ox = -Math.ceil(rr); ox <= rr; ox++) { if (ox * ox + oy * oy > r2) continue; const x = cx + ox, y = cy + oy; if (x >= 0 && y >= 0 && x < N && y < N) fn(y * N + x); } };
   const gate = function (A, B) { if (A.small) return [A.cx, A.cy]; const dx = B.cx - A.cx, dy = B.cy - A.cy; return Math.abs(dx) * A.ry > Math.abs(dy) * A.rx ? [A.cx + Math.sign(dx) * (A.rx + 5), A.cy] : [A.cx, A.cy + (dy > 0 ? A.ry + 5 + SX : -A.ry - 5)]; }; // (the road end facing the other place)
-  edges.forEach(function (e, ei) {
+  const brg = [], hsKind = function (rr) { return P && P.bridge || (rr < 2 ? 'plank' : 'wood'); }; // (since 2.39.0 the line every bridge follows, for the painter: bridges.js. It draws no number)
+  const sea0 = ter.slice(), brw = new Set(); // (the ground before any road. A road's next step makes a path of the bridge its last one laid, so nearly all of a bridge is TT.PATH; the match has always been played on that and stays so. brw: the cells of roads that were water)
+  edges.forEach(function (e, ei) { const way = [];
     const A = towns[e[0]], B = towns[e[1]], a = gate(A, B), b = gate(B, A), len = Math.max(1, islHyp(b[0] - a[0], b[1] - a[1])), nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len, steps = Math.ceil(len), rr = A.small || B.small ? 1.6 : 2.3; // (a footpath out to a landmark)
     for (let s = 0; s <= steps; s++) { const k = s / steps, bend = (nP(k * 3 + ei * 7.7, ei * 3.1, 2) - 0.5) * (own ? Math.min(70, len * 0.35) : 70) * islSin(Math.PI * k), px = Math.round(a[0] + (b[0] - a[0]) * k + nx * bend), py = Math.round(a[1] + (b[1] - a[1]) * k + ny * bend);
+      { const i = Math.max(0, Math.min(N - 1, py)) * N + Math.max(0, Math.min(N - 1, px)); way.push([a[0] + (b[0] - a[0]) * k + nx * bend, a[1] + (b[1] - a[1]) * k + ny * bend, !e[2] && sea0[i] <= TT.SHAL ? 1 : 0]); }
       if (e[2]) { paint(px, py, 3.4, function (i) { if (ter[i] <= TT.SHAL) ter[i] = TT.SAND; }); paint(px, py, 9 + 3 * nP(k * 9, ei, 2), function (i) { if (ter[i] === TT.DEEP) ter[i] = TT.SHAL; }); } // (a sandbank: sand, and shallows either side to wade in)
-      paint(px, py, rr, function (i) { const t = ter[i]; ter[i] = t <= TT.SHAL ? TT.BRIDGE : t === TT.TOWN || (e[2] && t === TT.SAND) ? t : TT.PATH; }); }
+      paint(px, py, rr, function (i) { const t = ter[i]; ter[i] = t <= TT.SHAL ? TT.BRIDGE : t === TT.TOWN || (e[2] && t === TT.SAND) ? t : TT.PATH; if (!e[2] && sea0[i] <= TT.SHAL) brw.add(i); }); }
+    hsLay(brg, way, rr + 0.5, hsKind(rr));
   });
   const tsty = new Uint8Array(N * N), deco = []; // (each town cell's paving style + 1; the flower beds, in cells)
   const inTown = function (T, ox, oy) { const ax = Math.max(0, Math.abs(ox) - (T.rx - 2)), ay = Math.max(0, Math.abs(oy) - (T.ry - 2) - (oy > 0 ? SX : 0)); return ax * ax + ay * ay <= 25; }; // (a rounded box: half size rx + 3 by ry + 3, SX more to the south, corners rounded off)
@@ -141,7 +145,7 @@ function islMake(seed, id) { // id: the map (maps.js; since 2.37.0). None: the f
           x0 = bx - (wc >> 1); y0 = by - dc + 1; x1 = x0 + wc - 1; y1 = by; ok = free(x0 - 1, y0 - 3, x1 + 1, y1 + 2, true); }
         if (!ok) continue;
         block(x0, y0, x1, y1, 2); for (let y = y1 + 1; y <= y1 + 3; y++) for (let x = bx - 1; x <= bx + 1; x++) if (ter[y * N + x] !== TT.TOWN) ter[y * N + x] = TT.PATH; // (a doorstep path to the yard)
-        props.push({ x: bx * C + (wc % 2 ? C / 2 : 0), y: (y1 + 1) * C, k: 'bld', kind: kind, w: wc * C, d: dc * C, roof: HL ? HL[1] : kind === 'gym' ? '#7c8296' : ISL_ROOFS[Math.floor(rnd() * ISL_ROOFS.length)], town: ti, sol: true, sign: HL ? HL[0] : null, name: T.name });
+        props.push({ x: bx * C + (wc % 2 ? C / 2 : 0), y: (y1 + 1) * C, k: 'bld', kind: kind, w: wc * C, d: dc * C, roof: HL ? HL[1] : kind === 'gym' ? '#7c8296' : ISL_ROOFS[Math.floor(rnd() * ISL_ROOFS.length)], town: ti, sol: true, sign: HL ? HL[0] : null, name: T.name }); if (HL && HL[2]) props[props.length - 1].sty = HL[2]; // (since 2.39.0 a hall can have a model of its own: landmarks.js)
         loot.push({ x: bx * C, y: (y1 + 2) * C + 6, tier: kind === 'gym' ? 2 : 1, town: ti, kind: kind, bi: props.length - 1 }); }
       const ring = T.lm === 'ruins' ? 6 : 4, b0 = rnd() * 6.2832;
       if (T.lm === 'ruins') { block(T.cx - 2, T.cy - 1, T.cx + 1, T.cy, 2); props.push({ x: T.x, y: T.y + C, k: 'cp_statue', s: 1, sol: true }); }
@@ -213,6 +217,7 @@ function islMake(seed, id) { // id: the map (maps.js; since 2.37.0). None: the f
       if (!inTown(T, ox, oy) || !free(x - 3, y - 3, x + 3, y + 2, false)) continue; got++;
       if (rnd() < 0.45) { block(x - 1, y - 1, x, y, 2); props.push({ x: x * C, y: (y + 1) * C, k: 'hg_tree', s: 1.25, sol: true, tall: true }); }
       else deco.push({ x0: x - 1 - (rnd() < 0.5 ? 1 : 0), y0: y - 1, x1: x + 1, y1: y, c: th.fl }); }
+    if (own && th.k) hsFurnish({ props: props, C: C }, T, ti, th, thing); // (since 2.39.0 how a region's houses are built, and the small things about them: townkit.js. It draws no number)
   });
   rgTidy(X, ter); rgBig(X, ter, sol, towns, props, loot, N, seed); const caves = cvPlace(seed, N, ter, sol, X, towns, props, loot, P);
   // ---- nature: trees, rocks, bushes on a jittered 3-cell lattice ----
@@ -239,8 +244,8 @@ function islMake(seed, id) { // id: the map (maps.js; since 2.37.0). None: the f
   // shoreline wave spots for the animated surf
   const waves = [];
   for (let cy = 1; cy < N - 1; cy++) for (let cx = 1; cx < N - 1; cx++) { const t = ter[cy * N + cx]; if (t !== TT.SHAL || X.reg[cy * N + cx]) continue; let sand = false; for (let o = 0; o < 4 && !sand; o++) { const u = at(cx + [1, -1, 0, 0][o], cy + [0, 0, 1, -1][o]); if (u === TT.SAND || u === TT.GRASS) sand = true; } if (sand && !islInTown(towns, cx, cy) && islHash(cx, cy, seed + 5) < 0.3) waves.push({ x: cx * C + C / 2, y: cy * C + C / 2, ph: islHash(cy, cx, seed) * 6.28 }); }
-  rgTidy(X, ter); rgKinds(X, props, towns, N);
-  return { mp: P.id, seed: seed, N: N, C: C, ter: ter, sol: sol, hg: hg, towns: towns, props: props, loot: loot, waves: waves, tsty: tsty, deco: deco, reg: X.reg, rgd: X.dep, rgc: X.C, rgb: X.big, caves: caves };
+  rgTidy(X, ter); rgKinds(X, props, towns, N); hsTidy(brg, brw, ter, N);
+  return { mp: P.id, seed: seed, N: N, C: C, ter: ter, sol: sol, hg: hg, towns: towns, props: props, loot: loot, waves: waves, tsty: tsty, deco: deco, reg: X.reg, rgd: X.dep, rgc: X.C, rgb: X.big, caves: caves, brg: brg, brw: brw };
 }
 // ---- island runtime: collision, baked ground chunks, buildings, props, minimap ----
 const ISL_CH = 512, ISL_CB = 256, ISL_NCH = ISL_W / ISL_CH; // ground is baked in 512 px chunks at half resolution, drawn at 2x like the arenas

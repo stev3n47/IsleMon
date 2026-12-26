@@ -14,13 +14,14 @@
 //   rough    how ragged the coast is, in cells (40 if not given)
 //   peaks    where the mountains are, woods where the forests: rounds and strips; there the rock, the trees gather
 //   towns    ten to twelve of { n, x, y, gym: 1 for one with a Gym, th: its look, as ISL_THEME has it }. The first should lie well inland
-//   spots    the places between them: { n, k: 'ruins', 'dock', 'camp' or 'hall', x, y, hall: [sign, roof], cave: { look, up, hab, star, trove } }. cave (with ruins): two mouths and a cave between them (CV in caves.js says what the
+//   spots    the places between them: { n, k: 'ruins', 'dock', 'camp' or 'hall', x, y, hall: [sign, roof, and if it has a model of its own its name in HS_LM: 'great0' to 'great8'], cave: { look, up, hab, star, trove } }. cave (with ruins): two mouths and a cave between them (CV in caves.js says what the
 //            words mean; look also decides how it runs). At least two halls, or caves: Team Rocket wants one
 //   lands    its countries, 2 to 5: { k: the kind (RG), n: its name, x, y, r, x2, y2: a round or a strip, want: the kind it is to be once that one is painted (RG_ON), big: a great thing of its own: { k, w, d, h } as in RG_BIG }.
 //            Each kind once at most. No k: no country, until the one it wants is there. at: [x, y], where its great thing stands, if not in the middle;
 //            also: [{ n, x, y, r }], further pieces of it with a name of their own (no great thing there)
 //   roads    pairs of names that must be joined, or [a, b, 'bar']: over water by a sandbank, not a bridge. The rest finds itself: the cheapest way round, water counting three times. loops: how many short cuts are added (4)
 //   bars     1: every road over water is a sandbank
+//   bridge   what its bridges are made of (HS_K in bridges.js: wood, plank, stone, sand, brick, steel); if not given, planks for a lane and boards for a road
 // And, all optional, what makes a region more itself. What is not there is as on the first island:
 //   gyms     its Leaders, as in GY_LEAD (at: the town's n, or a hall's sign; without k and t, which gyWho adds), pic: their picture in assets/ with its ?v=, laid out like br_leaders.png: 'br_johto.png?v=1'. Badges are kept
 //            in the save by the map (st.br.bm). None: the Leaders of Kanto on tour (gyWho)
@@ -34,6 +35,7 @@
 //            mon: [what grunts bring], loot: [what they steal], col: { a: their colour ('#e83848'; the rest is made from it, or say pale, ring, won, spray, on, off, cloth: [four, dark to light], band) },
 //            sign: their emblem, as rows of '#' and '.' (about 13 by 14), say: { out, last (@: who comes), ran, heal }: what a boss says, got: 'borrowed' where 'stolen' would be too hard a word }
 //            Its n stands in the news, on the card, in the goal, on the map and in your story, so it must read well in 'Throw Team Magma out' and 'Team Magma is beaten'.
+// A town's look can also name a way of building (th.k: a kit of HS_KIT in townkit.js): its houses, street lamps and small things follow it. Without one they are as on the first island.
 // A town's landmark (th.lm.sty) and a hall take any look stacked.js knows: a new one is made there.
 const MP = [{ id: '', gen: 0, n: 'First Island', say: 'Kanto’s towns, laid out anew every time. No two are alike.', c: '#9be36b' }], MP_BY = { '': MP[0] };
 function mpAdd(P) { // a region's file hands its map over
@@ -42,7 +44,7 @@ function mpAdd(P) { // a region's file hands its map over
 function mpLandK(L) { return L.want && RG_ON[L.want] ? L.want : L.k || 0; } // which kind a country is: the one it wants, as soon as that one is painted
 function mpOf(id) { return MP_BY[id || ''] || MP[0]; }
 function mpTh(sz, pave, sq, fence, roofs, wall, fl, more) { return Object.assign({ sz: sz, road: sz ? 'town' : 'path', pave: pave, sq: sq, fence: fence, roofs: roofs, wall: wall, fl: fl, two: [0.1, 0.25, 0.4][sz], mail: sz < 2 ? 1 : 0, lamp: sz > 1 ? 1 : 0, gym: roofs[0] }, more); } // (a town's look in one line)
-function mpLm(sty, sign, name, roof, wall, fl) { const S = { lab: [16, 8], school: [16, 8], museum: [18, 9], shop: [13, 7], dock: [18, 8], tower: [10, 8], dept: [18, 9], station: [18, 9], gate: [16, 8], mansion: [18, 9] }[sty]; return { sty: sty, sign: sign, name: name, roof: roof, wall: wall, w: S[0], d: S[1], fl: fl || { tower: 4, dept: 4, station: 2, mansion: 2 }[sty] || 1 }; }
+function mpLm(sty, sign, name, roof, wall, fl) { const S = { lab: [16, 8], school: [16, 8], museum: [18, 9], shop: [13, 7], dock: [18, 8], tower: [10, 8], dept: [18, 9], station: [18, 9], gate: [16, 8], mansion: [18, 9], beacon: [10, 8], mill: [12, 8], stars: [15, 9], wheel: [16, 8], kettle: [16, 9], garden: [16, 9], lodge: [13, 8], baths: [16, 9], frost: [15, 8], court: [12, 9], crane: [16, 8], clock: [12, 9], chime: [13, 8], spires: [15, 9], carousel: [15, 9], shell: [14, 8], torch: [13, 8], caps: [13, 8], lights: [16, 9] }[sty]; return { sty: sty, sign: sign, name: name, roof: roof, wall: wall, w: S[0], d: S[1], fl: fl || { tower: 4, dept: 4, station: 2, mansion: 2, beacon: 4, mill: 3, stars: 3, wheel: 4, kettle: 3, garden: 3, lodge: 4, baths: 2, frost: 3, court: 3, crane: 3, clock: 4, chime: 3, spires: 4, carousel: 3, shell: 3, torch: 3, caps: 3, lights: 3 }[sty] || 1 }; }
 const MP_GEN = [null, [1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]]; // whose Pokémon are whose
 // ----- the coast -----
 const MP_F = 256, MP_U = ISL_N / 100, MP_TSZ = [[33, 16, 5], [37, 17, 6], [46, 17, 7]]; // the coast is worked out on so fine a grid and drawn out from there; cells to a hundredth; a village, a town, a city: half width and height, the square's half size
