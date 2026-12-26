@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.7: Nothing under your thumb
+- **Every item in sight.** On a small phone the last item of your bag lay under the first move, so you could not read how many you had. On a tablet with a large display the bag itself was hidden under DODGE. Now they always stand clear of the buttons.
+- **Left-handed, properly.** The pause button now stands over the moves for left hands too. It had stayed on the right, where it covered an item once your bag was full.
+- **Folding phones.** On the narrow outer screen the top of your card ran under the map. Now it fits.
+- **PLAY tells you how far it is.** On a slow connection you see how much of the game has arrived, instead of a light that only runs back and forth.
+- **Watching someone indoors.** On a tablet held sideways, the news no longer runs into the list of what happened.
+
 ## 2.46.6: Rooms that wait for you
 - **Your room is still there when you come back.** You open a room, go to another app to send the code, and the phone throws the game's page away meanwhile. The room was gone then, and your friend waited for nothing. Now it opens again with the same code and the same rules, for up to 15 minutes, on the Home Screen too.
 - **Your friend's phone waits with patience.** It keeps trying for up to 4 minutes instead of 25 seconds to a minute, and says what is going on.

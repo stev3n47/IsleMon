@@ -8,19 +8,21 @@
 // The number and its date are in index.html (VERSION, VDATE). Add the release's notes at the top of docs/CHANGELOG.md yourself.
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.dirname(__dirname), PAGE = path.join(ROOT, 'index.html');
-const VER = /const VERSION = '([^']*)', VDATE = '([^']*)';/, FILE = /((?:src|href)="(?:js|css)\/[^"?]+)\?v=([^"]*)"/g;
+const VER = /const VERSION = '([^']*)', VDATE = '([^']*)';/, FILE = /((?:src|href)="(?:js|css)\/[^"?]+)\?v=([^"]*)"/g, PARTS = /id="brgo" type="button" data-n="(\d+)"/; // (PARTS: how many files there are, for the bar on PLAY while they load)
 let html = fs.readFileSync(PAGE, 'utf8'); const arg = process.argv.slice(2), was = html.match(VER);
 if (!was) { console.error('no VERSION line in index.html'); process.exit(1); }
 if (arg[0] && arg[0] !== '--check') {
   if (!/^\d+\.\d+\.\d+$/.test(arg[0])) { console.error('a version looks like 1.129.0'); process.exit(1); }
   const d = new Date(), date = arg[1] || d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'long' }) + ' ' + d.getFullYear();
   html = html.replace(VER, function () { return "const VERSION = '" + arg[0] + "', VDATE = '" + date + "';"; }).replace(FILE, function (m, f) { return f + '?v=' + arg[0] + '"'; });
+  html = html.replace(PARTS, 'id="brgo" type="button" data-n="' + html.match(FILE).length + '"');
   fs.writeFileSync(PAGE, html); console.log(was[1] + ' (' + was[2] + ') -> ' + arg[0] + ' (' + date + ')');
 }
 // what must fit together
 const bad = [], v = html.match(VER)[1], seen = {}; let m;
 while ((m = FILE.exec(html))) { const f = m[1].replace(/^\w+="/, ''); if (m[2] !== v) bad.push(f + ' is asked for as ' + m[2] + ', the game is ' + v); if (seen[f]) bad.push(f + ' is loaded twice'); seen[f] = true; if (!fs.existsSync(path.join(ROOT, f))) bad.push(f + ' does not exist'); }
 (html.match(/(?:src|href)="(?:js|css)\/[^"?]+"/g) || []).forEach(function (s) { bad.push(s + ' has no ?v='); });
+if (+(html.match(PARTS) || [])[1] !== html.match(FILE).length) bad.push('PLAY counts ' + (html.match(PARTS) || [])[1] + ' files while it loads, and there are ' + html.match(FILE).length);
 const all = function (d) { return fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(function (e) { return e.isDirectory() ? all(d + '/' + e.name) : [d + '/' + e.name]; }); };
 all('js').concat(all('css')).forEach(function (f) { if (!seen[f] && f !== 'js/core/worker.js') bad.push(f + ' is not loaded by index.html'); }); // (worker.js is the service worker's: sw.js loads it)
 Object.keys(seen).filter(function (f) { return /\.css$/.test(f) && fs.existsSync(path.join(ROOT, f)); }).forEach(function (f) { // the pictures the styles name: their addresses count from the style file, not from the page
