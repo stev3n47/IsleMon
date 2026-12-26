@@ -146,7 +146,7 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 | **Galar** | A red storm turns over Hammerlocke Castle at dusk, Motostoke's wheels turn and its lift goes up on steam, petals fall from the Rose Tower of Wyndon, and the crowd in Turffield's stadium makes a wave |
 | **Paldea** | The great Poké Ball on the academy of Mesagoza shines at dusk, water falls down the steps of Cascarrafa, and Artazon's giant Sunflora beams at you |
 
-They change nothing in a fight: each is a house like any other, with a door in the south, rooms and an item ball.
+Inside it fits as well: a classroom in the academy, a quiet hall with candles in the two old towers, a galley in the houseboat, a laboratory at the Aether Foundation. They change nothing in a fight: each is a house like any other, with a door in the south, a room and an item ball.
 
 **Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. The regions have [Leaders and villains of their own](#johto-and-hoenn-who-is-there). On a map without, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
 
