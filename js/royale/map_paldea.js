@@ -17,13 +17,18 @@ mpAdd({ id: 'paldea', gen: 9, n: 'Paldea', say: 'Round as a coin, with the Great
     { n: 'Porto Marinada', x: 11, y: 57, th: mpTh(0, 1, 'none', 'fw', ['#4a90b8', '#e08a5a', '#5aa8b8'], '#f8f0dc', 'bw', { water: 'harbor', lm: mpLm('shop', 'AUCTION', 'Auction House', '#4a7ab0') }) },
     { n: 'Zapapico', x: 81, y: 37, th: mpTh(0, 4, 'statue', 'fs', ['#8a6a5a', '#a07a5a', '#7a6a6a'], '#e6d6c0', 'n', { rocks: 1 }) }],
   spots: [
-    { n: 'Dalizapa Passage', k: 'ruins', x: 41, y: 31, cave: { look: 0, up: 0, hab: 'moon', star: [36, 998, 142], trove: { moon: 1, candy: 2, ultra: 2 } } },
-    { n: 'Alfornada Cavern', k: 'ruins', x: 24, y: 66, cave: { look: 1, up: 0, hab: 'tunnel', star: [208, 305, 95], trove: { maxrev: 1, great: 4, candy: 1 } } },
-    { n: 'Zero Gate', k: 'ruins', x: 50, y: 61, cave: { look: 3, up: 2, hab: 'cerulean', star: [148, 131, 113], trove: { ultra: 4, full: 1, candy: 2 } } },
-    { n: 'Glaseado Trail', k: 'ruins', x: 60, y: 24, cave: { look: 2, up: 2, hab: 'victory', star: [998, 247, 444, 611], trove: { candy: 3, maxrev: 1, key: 1 } } },
+    { n: 'Dalizapa Passage', k: 'ruins', x: 41, y: 31, cave: { look: 0, up: 0, hab: 'moon', star: [998, 959, 934], trove: { moon: 1, candy: 2, ultra: 2 } } },
+    { n: 'Alfornada Cavern', k: 'ruins', x: 24, y: 66, cave: { look: 1, up: 0, hab: 'tunnel', star: [968, 970, 934], trove: { maxrev: 1, great: 4, candy: 1 } } },
+    { n: 'Zero Gate', k: 'ruins', x: 50, y: 61, cave: { look: 3, up: 2, hab: 'cerulean', star: [970, 984, 987, 992, 1006], trove: { ultra: 4, full: 1, candy: 2 } } },
+    { n: 'Glaseado Trail', k: 'ruins', x: 60, y: 24, cave: { look: 2, up: 2, hab: 'victory', star: [998, 975, 983], trove: { candy: 3, maxrev: 1, key: 1 } } },
     { n: 'Pokémon League', k: 'hall', x: 41, y: 81, hall: ['LEAGUE', '#4a6ac0'] }, { n: 'Star Barrage', k: 'hall', x: 69, y: 38, hall: ['STAR', '#e0a03a'] }, { n: 'Glaseado Gym', k: 'hall', x: 42, y: 17, hall: ['GYM', '#5a9ac0'] }, { n: 'Tagtree Thicket', k: 'camp', x: 73, y: 25 }, { n: 'Los Platos', k: 'camp', x: 60, y: 82 },
     { n: 'Casseroya Lake', k: 'dock', x: 15, y: 30 }, { n: 'Dragonspine', k: 'camp', x: 34, y: 25 }, { n: 'East Beach', k: 'dock', x: 88, y: 50 }],
   lands: [{ k: 1, n: 'Glaseado Mountain', x: 47, y: 20, r: 11.5, at: [46, 24] }, { k: 2, n: 'Asado Desert', x: 20, y: 44, r: 9.5 }, { k: 3, want: 10, n: 'Area Zero', x: 50, y: 50, r: 11.5, at: [50, 51] }, { want: 7, n: 'Tagtree Thicket', x: 75, y: 27, r: 9 }, { want: 9, n: 'South Province', x: 62, y: 84, r: 9 }],
+  wild: { own: 0.75, add: {
+    tall: [[915, 8], [917, 4.5], [919, 4.5], [928, 3.5], [926, 3], [924, 2], [940, 1.5], [955, 1.5], [965, 1.5], [951, 1], [938, 1], [957, 1], [935, 0.8], [967, 0.8], [1000, 0.15]], forest: [[917, 6], [919, 5], [915, 4], [928, 4], [840, 1.5], [924, 1.5], [953, 1.5], [1012, 0.8]], grass: [[915, 8], [921, 4], [926, 4], [924, 3], [928, 3], [919, 3], [965, 3], [940, 2], [967, 1]], rock: [[932, 6], [965, 2], [969, 1.5], [962, 1], [955, 1], [968, 1], [951, 0.8]], shore: [[960, 8], [940, 7], [938, 2], [962, 1.5], [978, 1.5], [980, 1.2]],
+    water: [[963, 6], [976, 4], [960, 3], [978, 2], [977, 0.6]], snow: [[932, 3], [957, 2], [968, 1], [924, 1], [962, 0.6]], desert: [[953, 5], [951, 4], [955, 4], [968, 2], [932, 2], [965, 1]], volcano: [[951, 3], [935, 2], [965, 2]], glow: [[969, 6], [955, 1], [984, 0.5], [985, 0.5], [987, 0.5], [988, 0.5], [989, 0.5], [991, 0.5], [992, 0.5], [994, 0.5], [995, 0.5], [1006, 0.25]], autumn: [[971, 4], [917, 4], [919, 4], [915, 3], [928, 3], [924, 2], [965, 2], [957, 1.5], [1012, 0.8]], flowers: [[915, 4], [928, 4], [926, 3], [917, 2], [951, 1.5], [940, 1]],
+    swamp: [[980, 4], [938, 3]], moon: [[932, 4], [957, 3], [965, 2], [996, 1.5], [969, 1]], tunnel: [[932, 4], [968, 2], [969, 2], [965, 2], [935, 2]], victory: [[974, 4], [957, 3], [932, 2], [968, 2], [967, 1]], cerulean: [[969, 5], [984, 0.7], [985, 0.7], [987, 0.7], [988, 0.7], [989, 0.7], [991, 0.7], [992, 0.7], [994, 0.7], [995, 0.7], [1006, 0.4]], rodsea: [[960, 2]], rodlake: [[980, 3], [938, 3], [960, 3], [976, 2], [963, 1], [912, 0.5]], rodice: [[976, 3], [960, 1], [977, 0.5], [978, 1]], rodcave: [[938, 3], [960, 2], [976, 2], [978, 1]],
+    rodswamp: [[980, 4], [938, 3], [912, 0.5]], tree: [[917, 4], [919, 3], [924, 3], [840, 3], [921, 2], [928, 2]] } },
   // its Leaders and their badges (since 2.41.0), in the order of the picture (tools/gym/paldea.py). Seven towns have a Gym; Grusha's stands alone, up on the mountain
   pic: 'br_paldea.png?v=1', gyms: [
     { n: 'Katy', at: 'Cortondo', ty: 'Bug', badge: 'Bug Badge', tm: 'Aerial Ace', tone: '#f0bc48', team: [918, 919, 953, 214], d: 1.15, fl: ['#b0b870', '#bcc47c'], ar: '#c8b464', wall: '#7a6c3c', hi: 'The cake’s in the oven, so there’s time. Shall we?', out: 'How sweet! The Bug Badge is yours, and a bun for the road.' },
@@ -44,4 +49,7 @@ mpAdd({ id: 'paldea', gen: 9, n: 'Paldea', say: 'Round as a coin, with the Great
       { n: 'Giacomo', d: 0.95, tone: '#b088f0', team: [624, 198, 965], hi: ['You’re not on the guest list. I’ll play you out!'], out: ['Lights on, music off. Party’s over, everyone…'] },
       { n: 'Atticus', d: 1.12, tone: '#e070b0', team: [88, 434, 965], hi: ['Hold, stranger! Thou hast found the ninja’s den.'], out: ['Alas, I am undone! Squad, into the mist!'] },
       { n: 'Ortega', d: 0.75, tone: '#f4a8dc', team: [926, 183, 965], hi: ['Do you know who my father is? No? Then look at ME!'], out: ['That’s not fair! I had everything just the way I like it!'] }] },
+  start: [[906], [909], [912], [938, 932, 967, 915, 940, 957]],
+  raids: [1007, 1005, 1024],
+  roam: [1017, 1009],
   roads: [['Mesagoza', 'Zero Gate'], ['Mesagoza', 'Artazon'], ['Mesagoza', 'Cortondo'], ['Medali', 'Dalizapa Passage'], ['Dalizapa Passage', 'Glaseado Trail'], ['Glaseado Trail', 'Montenevera'], ['Medali', 'Cascarrafa'], ['Star Barrage', 'Zapapico'], ['Cortondo', 'Alfornada']] });

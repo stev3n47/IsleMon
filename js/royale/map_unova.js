@@ -17,13 +17,18 @@ mpAdd({ id: 'unova', gen: 5, n: 'Unova', say: 'A city on its bridges, a desert b
     { n: 'Undella Town', x: 91, y: 35, th: mpTh(0, 1, 'none', 'fw', ['#5ac0c8', '#8ad0d0', '#f0c878'], '#fbf6ea', 'byw', {}) },
     { n: 'Black City', x: 74, y: 43, th: mpTh(1, 6, 'statue', 'fs', ['#2f3140', '#3a3a52', '#4a4a5a'], '#8a8c9a', 'v', { two: 0.7, lamp: 1, lm: mpLm('tower', 'MARKET', 'Black Market', '#2a2c3a', '#7a7c90', 4) }) }],
   spots: [
-    { n: 'Wellspring Cave', k: 'ruins', x: 78, y: 73, cave: { look: 0, up: 0, hab: 'moon', star: [529, 142, 36], trove: { moon: 1, candy: 2, ultra: 2 } } },
-    { n: 'Twist Mountain', k: 'ruins', x: 21, y: 24, cave: { look: 1, up: 1, hab: 'tunnel', star: [208, 305, 95], trove: { maxrev: 1, great: 4, candy: 1 } } },
-    { n: 'Victory Road', k: 'ruins', x: 48, y: 10, cave: { look: 2, up: 2, hab: 'victory', star: [611, 634, 247, 444], trove: { candy: 3, maxrev: 1, key: 1 } } },
-    { n: 'Chargestone Cave', k: 'ruins', x: 13, y: 47, cave: { look: 3, up: 1, hab: 'cerulean', star: [604, 137, 148], trove: { ultra: 4, full: 1, thunder: 1 } } },
+    { n: 'Wellspring Cave', k: 'ruins', x: 78, y: 73, cave: { look: 0, up: 0, hab: 'moon', star: [526, 530, 528], trove: { moon: 1, candy: 2, ultra: 2 } } },
+    { n: 'Twist Mountain', k: 'ruins', x: 21, y: 24, cave: { look: 1, up: 1, hab: 'tunnel', star: [615, 534, 530], trove: { maxrev: 1, great: 4, candy: 1 } } },
+    { n: 'Victory Road', k: 'ruins', x: 48, y: 10, cave: { look: 2, up: 2, hab: 'victory', star: [612, 635, 621], trove: { candy: 3, maxrev: 1, key: 1 } } },
+    { n: 'Chargestone Cave', k: 'ruins', x: 13, y: 47, cave: { look: 3, up: 1, hab: 'cerulean', star: [604, 601, 598], trove: { ultra: 4, full: 1, thunder: 1 } } },
     { n: 'Pokémon League', k: 'hall', x: 56, y: 9, hall: ['LEAGUE', '#4a6ac0'] }, { n: 'Cold Storage', k: 'hall', x: 28, y: 67, hall: ['STORAGE', '#5a8ab0'] }, { n: 'Pinwheel Forest', k: 'camp', x: 69, y: 78 }, { n: 'White Forest', k: 'camp', x: 83, y: 41 },
     { n: 'Village Bridge', k: 'dock', x: 77, y: 27 }, { n: 'Liberty Pier', k: 'dock', x: 55, y: 76 }, { n: 'Relic Castle', k: 'camp', x: 45, y: 67 }],
   lands: [{ k: 1, n: 'Twist Mountain', x: 19, y: 20, r: 10.5 }, { k: 2, n: 'Desert Resort', x: 47, y: 66, r: 10 }, { k: 3, n: 'Reversal Mountain', x: 87, y: 17, r: 8 }, { k: 4, n: 'Moor of Icirrus', x: 42, y: 20, r: 8 }, { want: 7, n: 'Abundant Shrine', x: 81, y: 39, r: 8 }],
+  wild: { own: 0.75, add: {
+    tall: [[504, 7], [506, 7], [519, 7], [509, 5], [546, 3], [548, 3], [585, 3], [572, 2.5], [588, 2], [540, 1.5], [543, 1.5], [531, 1.5], [559, 1.5], [568, 1.5], [574, 1.5], [577, 1.5], [587, 1.5], [590, 1.5], [517, 1], [532, 1], [605, 1], [627, 1], [629, 1], [617, 0.3]], forest: [[540, 6], [543, 6], [546, 4], [548, 4], [590, 4], [585, 3], [588, 3], [587, 2.5], [517, 2], [511, 1], [513, 0.6], [515, 0.6]], grass: [[506, 7], [519, 7], [504, 5], [509, 4], [572, 3], [568, 3], [574, 2], [577, 2], [531, 1.5], [587, 1.5]],
+    rock: [[524, 7], [527, 4.5], [532, 4], [557, 3.5], [559, 3], [619, 1.5], [627, 1.5], [629, 1.5], [632, 1.5], [539, 1.2], [599, 1], [621, 0.8], [566, 0.5]], shore: [[580, 6], [557, 4], [535, 4], [515, 1], [568, 1]], water: [[580, 6], [550, 5], [594, 4], [535, 3], [515, 0.8]], snow: [[524, 3], [585, 2], [532, 1], [627, 1.5], [615, 1.5]], desert: [[557, 5], [559, 4], [562, 4], [543, 1], [566, 0.4]], volcano: [[524, 3], [527, 3], [632, 2], [532, 1]], swamp: [[588, 4], [590, 4], [580, 3], [543, 1.5], [617, 0.5]],
+    autumn: [[585, 6], [590, 5], [546, 3], [548, 3], [540, 2], [517, 2], [607, 1.5], [511, 1]], flowers: [[546, 5], [548, 5], [585, 3], [572, 2]], jungle: [[543, 4], [511, 3], [540, 4]], moon: [[527, 6], [524, 5], [529, 3], [532, 2]], tunnel: [[524, 5], [527, 4], [532, 2.5], [597, 2], [615, 1]], victory: [[619, 3], [532, 3], [632, 3], [621, 2], [559, 2], [539, 1.5]], cerulean: [[599, 5], [595, 5], [597, 4], [602, 2], [524, 2]], rodsea: [[550, 4], [535, 3], [515, 0.5]], rodlake: [[535, 4], [580, 3], [602, 1], [515, 0.6]], rodice: [[550, 4], [594, 2], [580, 2]],
+    rodcave: [[535, 2], [594, 1]], tree: [[540, 5], [587, 4], [519, 4], [595, 3], [511, 2], [513, 1], [515, 1]] } },
   pic: 'br_unova.png?v=1', gyms: [
     { n: 'Cilan', at: 'Striaton City', ty: 'Grass', badge: 'Trio Badge', tm: 'Giga Drain', tone: '#80cc68', team: [511, 585, 556, 590], d: 1.45, fl: ['#b89468', '#c4a074'], ar: '#a8c07c', wall: '#5a6c48', hi: 'Welcome! Your table is ready. Let’s see if our tastes agree!', out: 'A rare flavour! The Trio Badge is yours, with my compliments.' },
     { n: 'Lenora', at: 'Nacrene City', ty: 'Normal', badge: 'Basic Badge', tm: 'Secret Power', tone: '#f0b088', team: [505, 507, 531, 572], d: 1.25, fl: ['#a08468', '#ac9074'], ar: '#b89c78', wall: '#5c4434', hi: 'You’re my next find, dear! Let’s see what you’re made of.', out: 'One for the museum! The Basic Badge is yours.' },
@@ -42,4 +47,7 @@ mpAdd({ id: 'unova', gen: 5, n: 'Unova', say: 'A city on its bridges, a desert b
       { n: 'N', d: 1.25, tone: '#a4e0a0', team: [519, 532, 570], hi: ['I can hear your Pokémon. What do they wish for? Let’s ask.'], out: ['They fight because they like you. I must think about that…'] },
       { n: 'Ghetsis', d: 1, tone: '#d8bc68', team: [562, 624, 633], hi: ['Kneel! Soon nobody but me will have any Pokémon!'], out: ['Beaten by a child? There was no hole in my plan!'] },
       { n: 'Colress', d: 1.25, tone: '#80c4f8', team: [81, 605, 599], hi: ['What makes a Pokémon strong? You’re my next test!'], out: ['Splendid data! It’s trust, then. I must write that down.'] }] },
+  start: [[495], [498], [501], [506, 529, 559, 610, 624, 532, 577, 570]],
+  raids: [643, 644, 646],
+  roam: [641, 642, 645],
   roads: [['Nacrene City', 'Pinwheel Forest'], ['Pinwheel Forest', 'Castelia City'], ['Castelia City', 'Relic Castle'], ['Relic Castle', 'Nimbasa City'], ['Nimbasa City', 'Driftveil City'], ['Driftveil City', 'Chargestone Cave'], ['Icirrus City', 'Opelucid City'], ['Nimbasa City', 'Black City'], ['Village Bridge', 'Undella Town'], ['Nacrene City', 'Black City'], ['Opelucid City', 'Village Bridge'], ['Nimbasa City', 'Opelucid City']] });

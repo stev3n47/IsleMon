@@ -16,13 +16,17 @@ mpAdd({ id: 'johto', gen: 2, n: 'Johto', say: 'Old towns under tall trees, a red
     { n: 'Mahogany Town', x: 67, y: 28, gym: 1, th: mpTh(0, 2, 'tree', 'fs', ['#7a4a34', '#8a5a40', '#6a4a3a'], '#e8dcc8', 'rw', { lm: mpLm('shop', 'SOUVENIRS', 'Souvenir Shop', '#7a4a34') }) },
     { n: 'Blackthorn City', x: 88, y: 28, gym: 1, th: mpTh(1, 2, 'statue', 'fs', ['#4a4a62', '#5a5a7a', '#6a5a6a'], '#dedae0', 'vb', { rocks: 1, water: 'pond' }) }],
   spots: [
-    { n: 'Union Cave', k: 'ruins', x: 60, y: 69, cave: { look: 0, up: 0, hab: 'moon', star: [131, 95, 246], trove: { water: 1, candy: 2, ultra: 2 } } },
-    { n: 'Mt. Mortar', k: 'ruins', x: 54, y: 24, cave: { look: 1, up: 0, hab: 'tunnel', star: [208, 95, 305], trove: { maxrev: 1, great: 4, candy: 1 } } },
-    { n: 'Dragon’s Den', k: 'ruins', x: 87, y: 12, cave: { look: 2, up: 2, hab: 'victory', star: [148, 247, 444, 611], trove: { candy: 3, maxrev: 1, key: 1 } } },
-    { n: 'Ice Path', k: 'ruins', x: 78, y: 30, cave: { look: 3, up: 1, hab: 'cerulean', star: [131, 148, 221], trove: { ultra: 3, ice: 1, candy: 2 } } },
+    { n: 'Union Cave', k: 'ruins', x: 60, y: 69, cave: { look: 0, up: 0, hab: 'moon', star: [131, 213, 208], trove: { water: 1, candy: 2, ultra: 2 } } },
+    { n: 'Mt. Mortar', k: 'ruins', x: 54, y: 24, cave: { look: 1, up: 0, hab: 'tunnel', star: [237, 232, 217], trove: { maxrev: 1, great: 4, candy: 1 } } },
+    { n: 'Dragon’s Den', k: 'ruins', x: 87, y: 12, cave: { look: 2, up: 2, hab: 'victory', star: [149, 230, 248, 227], trove: { candy: 3, maxrev: 1, key: 1 } } },
+    { n: 'Ice Path', k: 'ruins', x: 78, y: 30, cave: { look: 3, up: 1, hab: 'cerulean', star: [221, 461, 131], trove: { ultra: 3, ice: 1, candy: 2 } } },
     { n: 'Radio Tower', k: 'hall', x: 50, y: 60, hall: ['RADIO', '#c84a4a'] }, { n: 'Rocket Hideout', k: 'hall', x: 60, y: 17, hall: ['STORE', '#5a5a6a'] }, { n: 'Ilex Forest', k: 'camp', x: 42, y: 75 }, { n: 'National Park', k: 'camp', x: 33, y: 50 },
     { n: 'Moomoo Farm', k: 'camp', x: 29, y: 29 }, { n: 'Lake of Rage', k: 'dock', x: 75, y: 13 }, { n: 'Whirl Islands', k: 'dock', x: 17, y: 59 }, { n: 'Ruins of Alph', k: 'camp', x: 53, y: 51 }],
   lands: [{ k: 1, n: 'Mt. Silver', x: 92, y: 47, r: 10 }, { k: 2, n: 'Ruins of Alph', x: 53, y: 51, r: 7.5 }, { k: 4, n: 'Lake of Rage', x: 67, y: 12, r: 10.5 }, { want: 7, n: 'Ecruteak Woods', x: 38, y: 28, r: 11 }],
+  wild: { own: 0.75, add: {
+    tall: [[161, 7], [163, 7], [165, 5], [187, 5], [191, 3], [190, 2.5], [209, 2.5], [216, 2.5], [234, 2.2], [203, 1.6], [241, 1.6], [206, 1], [172, 1], [236, 0.8], [239, 0.6]], forest: [[163, 6], [165, 6], [167, 6], [204, 5], [190, 3.5], [187, 3], [177, 2.5], [234, 1.5], [216, 1.5], [206, 0.8], [172, 0.8]], grass: [[161, 7], [187, 5], [179, 5], [191, 4], [163, 3], [165, 3], [209, 2.5], [241, 2], [173, 1], [174, 1], [206, 0.6], [239, 0.5]], rock: [[207, 3], [185, 2.5], [216, 2], [236, 1.2], [213, 1], [177, 1]], shore: [[170, 3], [223, 3], [222, 3], [211, 2]],
+    water: [[170, 4], [223, 4], [222, 3], [211, 3], [226, 1.5]], snow: [[231, 3], [216, 2.5], [234, 2], [207, 2], [246, 1]], desert: [[201, 2.5], [177, 6], [231, 4], [206, 2], [185, 2], [163, 2], [213, 0.8]], swamp: [[129, 6], [163, 3], [187, 3], [183, 3], [203, 2], [209, 1]], autumn: [[163, 5], [234, 4], [204, 4], [190, 3], [216, 3], [191, 2], [187, 2], [203, 1.5]], flowers: [[187, 5], [191, 4], [165, 3]], glow: [[163, 5], [167, 5], [165, 4], [204, 3], [198, 3], [177, 2.5], [190, 2], [173, 1], [174, 0.8], [172, 0.6]], moon: [[206, 2.5], [194, 3], [213, 2], [173, 2], [207, 2]], tunnel: [[231, 4], [183, 3], [236, 2.5], [216, 2], [206, 1], [246, 1]],
+    victory: [[147, 2.5], [215, 3], [207, 3], [227, 2], [213, 1.5]], cerulean: [[220, 6], [215, 5], [225, 4], [238, 2], [200, 2]], rodsea: [[226, 2]], rodlake: [[170, 2], [194, 3]], rodice: [[223, 3], [226, 1], [225, 0.8]], rodcave: [[170, 3], [194, 3], [183, 2], [223, 2]], rodswamp: [[183, 3], [223, 2], [129, 5]], tree: [[190, 6], [204, 6], [163, 5], [165, 4], [198, 2], [177, 1.5]] } },
   // its Leaders and their badges (since 2.41.0), in the order of the picture (tools/gym/johto.py)
   pic: 'br_johto.png?v=1', gyms: [
     { n: 'Falkner', at: 'Violet City', ty: 'Flying', badge: 'Zephyr Badge', tm: 'Fly', tone: '#8cc4f8', team: [16, 164, 84, 277], d: 1.35, fl: ['#a8c4dc', '#b4cfe5'], ar: '#8fbce4', wall: '#5c7c9c', hi: 'My father gave me these birds. Let me show you the sky!', out: 'Down to earth again… The Zephyr Badge is yours. Fly well!' },
@@ -41,4 +45,7 @@ mpAdd({ id: 'johto', gen: 2, n: 'Johto', say: 'Old towns under tall trees, a red
     { n: 'Proton', d: 1.05, tone: '#68c8b4', team: [19, 41, 109], hi: ['They say nobody here is scarier than me. They are right.'], out: ['Enjoy it while it lasts. I never forget a face.'] },
     { n: 'Archer', d: 1.05, tone: '#78c8d8', team: [41, 109, 228], hi: ['Giovanni will come back to us. You won’t be in his way.'], out: ['All that work… undone by one trainer. Team Rocket, fall back!'] },
     { n: 'Ariana', d: 1.12, tone: '#e05050', team: [23, 43, 198], hi: ['What a brave little face. It will look better in tears.'], out: ['Keep the poor thing, then. We take what we want anyway!'] }] },
+  start: [[152], [155], [158], [179, 231, 214, 177, 175, 215, 216, 209]],
+  raids: [249, 250],
+  roam: [243, 244, 245],
   roads: [['Olivine City', 'Whirl Islands'], ['Whirl Islands', 'Cianwood City'], ['Mahogany Town', 'Ice Path'], ['Ice Path', 'Blackthorn City'], ['Ecruteak City', 'Olivine City'], ['Goldenrod City', 'National Park'], ['National Park', 'Ecruteak City'], ['Azalea Town', 'Ilex Forest'], ['Ilex Forest', 'Goldenrod City'], ['Violet City', 'Union Cave'], ['Union Cave', 'Azalea Town']] });

@@ -1,6 +1,6 @@
 'use strict';
 // Royale: a match from start to end: brStart, one tick of it (brStep), the storm, supply drops, winning, leaving; and the camera.
-function brBase(dex) { for (let k = 0; k < 3; k++) { let pre = 0; for (const f in BR_EVO) if (BR_EVO[f].some(function (e) { return e[0] === dex; })) { pre = +f; break; } if (!pre || !BYDEX[pre]) break; dex = pre; } return dex; } // the first stage of an evolution line
+let lgPre = null; function brBase(dex) { if (!lgPre) { lgPre = {}; for (const f in BR_EVO) BR_EVO[f].forEach(function (e) { if (!lgPre[e[0]] && !LG_OLDER.has(e[0])) lgPre[e[0]] = +f; }); } for (let k = 0; k < 3; k++) { const pre = lgPre[dex]; if (!pre || !BYDEX[pre]) break; dex = pre; } return dex; } // the first stage of an evolution line (since 2.40.0 from a table made once: there are twice as many lines to go through)
 function brTrainer(dex, x, y) { // a trainer on the island and the Pokemon fighting beside them
   const t = { dex: dex, x: x, y: y, vx: 0, vy: 0, dir: 0, step: 0, fx: 0, fy: 1, hp: BR_TRAINER_HP, mhp: BR_TRAINER_HP, alive: true, hit: 0, elimT: 0, stagT: 0, rollT: 0, rollCd: 0, rx: 0, ry: 0, pcT: 0, pcCd: 0, kills: 0,
     destX: x, destY: y, holdT: 60 + Math.floor(Math.random() * 180), blk: 0, detT: 0, detA: 0, think: 20, strT: 0, strD: 1, agg: 0.3 + Math.random() * 0.7 };

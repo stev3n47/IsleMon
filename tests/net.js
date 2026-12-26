@@ -34,6 +34,7 @@ const GAMES = {
   end: { seed: 55, people: 2, rule: { at: 'final' }, secs: 300, hunt: 2, cut: [[1, 40, 55]], watch: [[30]] },
   pairs: { seed: 61, people: 4, rule: { at: 'quick', team: '2' }, secs: 110, hunt: 1, cut: [[1, 20, 32]], reload: [[2, 50, 53]], leave: [[3, 90]] },
   raids: { seed: 67, people: 3, rule: { at: 'half' }, secs: 100, raid: [[382, 12], [40448, 34], [487, 56], [445, 78]], cut: [[1, 62, 66]] },
+  legends: { seed: 157, people: 3, rule: { at: 'half', map: 'sinnoh' }, secs: 124, raid: [[483, 10], [643, 30], [888, 50], [889, 68], [716, 86], [791, 104]], cut: [[1, 57, 60]] }, // the regions' raids: a turning arm, a ball that follows, a rush that cuts twice, one that walks behind its shield, light with safe places, a dive with a ring (since 2.40.0)
   gyms: { seed: 71, people: 3, rule: { at: 'half' }, secs: 85, gym: 8, cut: [[1, 40, 43]], reload: [[2, 60, 63]] },
   leaders: { seed: 157, people: 3, rule: { at: 'half', map: 'johto' }, secs: 85, gym: 8, cut: [[1, 40, 43]], reload: [[2, 60, 63]] }, // a region's own Leaders and badges (since 2.41.0)
   caves: { seed: 73, people: 3, rule: { at: 'half' }, secs: 80, cave: 8, cut: [[1, 34, 38]], reload: [[2, 50, 53]] },

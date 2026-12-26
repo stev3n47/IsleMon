@@ -14,6 +14,7 @@ const g = require('../tests/load.js').load(), J = function (s) { return JSON.par
 const pw = J('MOVES.map(function (m) { return m ? m.p : 0; })'), names = J('MOVES.map(function (m) { return m && m.n; })'), ix = {}; names.forEach(function (n, i) { if (n) ix[norm(n)] = i; });
 const EVO = J('BR_EVO'), pre = {}; Object.keys(EVO).forEach(function (f) { EVO[f].forEach(function (e) { pre[e[0]] = [+f, typeof e[1] === 'number' ? e[1] : e[2] || 36]; }); });
 const MORE = { // [kind]: what later or earlier games teach it, where it would wait too long or have nothing strong of its own type
+  287: [[14, 'Headbutt']], 299: [[18, 'Rock Blast']], 599: [[1, 'Thunder Shock'], [12, 'Charge Beam'], [24, 'Discharge']], 621: [[10, 'Dragon Tail'], [15, 'Metal Claw']], 739: [[13, 'Pursuit']], 173: [[16, 'Magical Leaf']]
 };
 let src = fs.readFileSync(OUT, 'utf8'); const grab = function (n) { const m = src.match(new RegExp('const ' + n + ' = (.*?);( //.*)?\\n')); return [JSON.parse(m[1]), m]; };
 (async function () {

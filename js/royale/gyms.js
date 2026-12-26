@@ -64,7 +64,7 @@ function gyRow(G) { return [G.i, GY_ST.indexOf(G.st), G.n, G.lv, G.by ? G.by.ni 
 function gyRowIn(B, r) { const G = B.gyms[r[0]]; if (!G || !GY_ST[r[1]]) return; G.st = GY_ST[r[1]]; G.t = B.t - 60; G.n = r[2] | 0; G.lv = r[3] | 0; G.by = B.nt[r[4]] || null; if (G.w && RN && !RN.W.has(G.w.wid)) G.w = null; }
 function gySay(B, G, s, T, w) { G.say = s; G.sayT = B.t + (w || 0); G.sayL = T; } // (w: in so many ticks)
 function gySee(B, G) { return brNear(B, G.x, G.y); }
-function gyForm(G) { const i = Math.min(G.n, GY_N - 1); return brWildForm(G.dex[i], G.lv + 6); } // who comes next: a Leader's evolve a little early
+function gyForm(G) { const i = Math.min(G.n, GY_N - 1); return lgForm(G.dex[i], G.lv + 6, G.dex); } // who comes next: a Leader's evolve a little early
 function gyOut(B, G) { // the ball opens: here is the next one
   const last = G.n === GY_N - 1, L = G.lv + (last ? 2 : 0), dex = gyForm(G), w = brWild(B, dex, L, Math.round(G.x), Math.round(G.ay0 + 26), false, false, true), P = w.poke; B.wilds.splice(B.wilds.indexOf(w), 1); if (RN) { w.wid = ++RN.wn; RN.W.set(w.wid, w); }
   w.gym = G; w.room = G.R; w.tier = last ? 3 : 2; w.shy = w.agg = false; w.think = 24; w.pref = clamp(w.pref, 90, 170); w.sT = 0; w.sD = 1; P.nap = 0; { const h = 1.15 * clamp(470 / P.m.bst, 0.8, 1.6); P.hpx *= h; P.mhp = P.hp = Math.round(P.mhp * h); } /* (trained: a small one takes about as much as a big one) */ G.w = w; gyOutFx(B, G, w); return w; }

@@ -17,13 +17,17 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
     { n: 'Mossdeep City', x: 88, y: 35, gym: 1, th: mpTh(1, 3, 'statue', 'fw', ['#6a8ab0', '#8a94b8', '#5aa6a0'], '#eef0f2', 'bw', { lm: mpLm('station', 'SPACE CENTER', 'Space Center', '#7c8296', '#f0f2f4', 2) }) },
     { n: 'Sootopolis City', x: 71, y: 53, gym: 1, th: mpTh(1, 5, 'fountain', 'fs', ['#e8ecf0', '#c8d8e4', '#a8c4d8'], '#ffffff', 'wb', { water: 'canal' }) }],
   spots: [
-    { n: 'Meteor Falls', k: 'ruins', x: 13, y: 20, cave: { look: 0, up: 0, hab: 'moon', star: [371, 246, 142], trove: { moon: 1, candy: 2, ultra: 2 } } },
-    { n: 'Granite Cave', k: 'ruins', x: 27, y: 58, cave: { look: 1, up: 0, hab: 'tunnel', star: [305, 208, 95], trove: { maxrev: 1, great: 4, candy: 1 } } },
-    { n: 'Victory Road', k: 'ruins', x: 90, y: 68, cave: { look: 2, up: 2, hab: 'victory', star: [372, 247, 444, 375], trove: { candy: 3, maxrev: 1, key: 1 } } },
-    { n: 'Seafloor Cavern', k: 'ruins', x: 58, y: 88, cave: { look: 3, up: 2, hab: 'cerulean', star: [131, 148, 350], trove: { ultra: 4, full: 1, water: 1 } } },
+    { n: 'Meteor Falls', k: 'ruins', x: 13, y: 20, cave: { look: 0, up: 0, hab: 'moon', star: [373, 337, 338], trove: { moon: 1, candy: 2, ultra: 2 } } },
+    { n: 'Granite Cave', k: 'ruins', x: 27, y: 58, cave: { look: 1, up: 0, hab: 'tunnel', star: [306, 302, 303], trove: { maxrev: 1, great: 4, candy: 1 } } },
+    { n: 'Victory Road', k: 'ruins', x: 90, y: 68, cave: { look: 2, up: 2, hab: 'victory', star: [376, 373, 308, 297], trove: { candy: 3, maxrev: 1, key: 1 } } },
+    { n: 'Seafloor Cavern', k: 'ruins', x: 58, y: 88, cave: { look: 3, up: 2, hab: 'cerulean', star: [350, 321, 369], trove: { ultra: 4, full: 1, water: 1 } } },
     { n: 'New Mauville', k: 'hall', x: 51, y: 39, hall: ['POWER', '#c8a02a'] }, { n: 'Weather Institute', k: 'hall', x: 44, y: 12, hall: ['WEATHER', '#4a90b8'] }, { n: 'Petalburg Woods', k: 'camp', x: 15, y: 49 }, { n: 'Safari Zone', k: 'camp', x: 60, y: 24 },
     { n: 'Shoal Cave', k: 'dock', x: 90, y: 14 }, { n: 'Abandoned Ship', k: 'dock', x: 53, y: 70 }, { n: 'Fallarbor Farm', k: 'camp', x: 27, y: 11 }],
   lands: [{ k: 2, n: 'Route 111 Desert', x: 40, y: 34, r: 7.5 }, { k: 3, n: 'Mt. Chimney', x: 27, y: 35, r: 9.5 }, { k: 4, want: 8, n: 'Route 119 Jungle', x: 48, y: 18, x2: 60, y2: 14, r: 9 }],
+  wild: { own: 0.75, add: {
+    tall: [[261, 7], [263, 7], [276, 6], [265, 4.5], [273, 3.5], [293, 2.5], [290, 2], [300, 2], [315, 2], [313, 1.8], [314, 1.8], [327, 1.6], [311, 1.5], [312, 1.5], [335, 1.5], [336, 1.5], [287, 1], [352, 0.7], [351, 0.5], [280, 1.2]], forest: [[265, 7], [273, 5], [290, 3.5], [276, 3], [287, 2.5], [315, 2.5], [357, 1], [352, 0.8], [353, 2]], grass: [[263, 7], [276, 6], [261, 4], [300, 3], [311, 2], [312, 2], [327, 2], [283, 1.5], [313, 1.5], [314, 1.5], [315, 1.5], [298, 0.8], [280, 1.2]],
+    rock: [[296, 4], [307, 4], [293, 3.5], [299, 3], [325, 3], [302, 1.5], [303, 1.5], [337, 1.2], [338, 1.2], [345, 0.5], [347, 0.5]], shore: [[283, 5], [298, 2], [341, 2], [320, 1]], water: [[320, 4], [370, 3], [366, 2], [283, 2], [369, 0.6]], desert: [[335, 1.5], [345, 1.2], [347, 1.2], [327, 1], [299, 1]], volcano: [[325, 5], [327, 4], [296, 2], [338, 1], [299, 1]], swamp: [[283, 4], [357, 1], [315, 2]], jungle: [[283, 4], [357, 3], [315, 3], [273, 3], [265, 3], [352, 2], [313, 2], [314, 2], [287, 1.5]], autumn: [[273, 5], [265, 4], [353, 3]],
+    flowers: [[315, 4], [265, 3.5], [300, 3], [280, 2.5], [276, 2.5], [313, 2], [314, 2]], moon: [[337, 4], [338, 4], [358, 1.5], [293, 2]], tunnel: [[296, 5], [302, 3], [303, 3], [299, 3]], victory: [[307, 3], [296, 3], [293, 3], [303, 2], [302, 2]], cerulean: [[363, 4], [320, 3], [366, 3], [318, 3], [369, 2]], rodlake: [[339, 4], [318, 2], [283, 2], [298, 1]], rodcave: [[318, 2], [366, 1.5]], tree: [[273, 5], [276, 5], [265, 4], [287, 2], [313, 2], [314, 2], [357, 1], [290, 1]] }, not: [280] },
   // its Leaders and their badges (since 2.41.0), in the order of the picture (tools/gym/hoenn.py)
   pic: 'br_hoenn.png?v=1', gyms: [
     { n: 'Roxanne', at: 'Rustboro City', ty: 'Rock', badge: 'Stone Badge', tm: 'Rock Tomb', tone: '#e0b090', team: [299, 74, 140, 138], d: 0.93, fl: ['#a09074', '#aa9a7e'], ar: '#bca678', wall: '#7a6850', hi: 'Lesson one: rocks. Please show me what you have learned!', out: 'Full marks! The Stone Badge is yours. Class dismissed.' },
@@ -52,4 +56,7 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
       { n: 'Archie', d: 0.98, tone: '#58b0f8', team: [261, 41, 319], hi: ['Ahoy, scamp! The sea wants its own back, and I’m its hand!'], out: ['Har har! You’ve got guts! Weigh anchor, we’re off!'] },
       { n: 'Shelly', d: 1.12, tone: '#70c8f0', team: [261, 88, 318], hi: ['Look at that. A minnow swims right into my net.'], out: ['Tch! Slippery little thing. Keep it, then.'] },
       { n: 'Matt', d: 1.05, tone: '#e0a070', team: [41, 72, 318], hi: ['Feel that, bro? That’s my heart! Come on, let’s go!'], out: ['Whoa! You hit like the tide, bro! I’m all fired up!'] }] }],
+  start: [[252], [255], [258], [304, 280, 371, 374, 296, 333]],
+  raids: [382, 383, MGA + 384],
+  roam: [380, 381],
   roads: [['Petalburg City', 'Dewford Town', 'bar'], ['Abandoned Ship', 'Seafloor Cavern', 'bar'], ['Lilycove City', 'Mossdeep City', 'bar'], ['Mossdeep City', 'Sootopolis City', 'bar'], ['Lilycove City', 'Sootopolis City'], ['Mossdeep City', 'Victory Road', 'bar'], ['Mossdeep City', 'Shoal Cave', 'bar'], ['Slateport City', 'Abandoned Ship']] });
