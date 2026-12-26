@@ -11,6 +11,7 @@
 const load = require('./load.js').load, player = require('./player.js');
 const LAT = 60, STEP = 1000 / 30, NAMES = ['Ann', 'Ben', 'Cy', 'Dee'];
 // what happens: [second, page, what]. quit: leaves the match (pressed twice); close: the page closes; dead: it stops for good without a word; stop, go: it hangs, and goes on; off, on: no connection, and again; load: the page is loaded (again), and comes back by itself;
+// part, meet: no word gets from this page to the first one or back, nor from the first one to the server, while everybody else goes on with it; and again;
 // start: START or NEXT MATCH; join: a new page with the code; watch: WATCH THE MATCH; win: everyone but this player is beaten. hosts: at that second this page takes itself for the host (-1: no other page than the first one that something happens to). quick: nobody waits longer than that many seconds. want: how it must stand at the end: who is the host, who is in the room, and who plays its own trainer (host -1: there is nobody left who could. over: whose match has ended, with a word about it)
 const GAMES = {
   polite: { people: 3, secs: 60, do: [[20, 0, 'quit'], [40, 1, 'quit']], hosts: [[24, 1], [44, 2]], want: { host: 2, room: [0, 1, 2], plays: [2] }, quick: 6 },
@@ -26,6 +27,7 @@ const GAMES = {
   newer: { people: 3, secs: 60, join: 1, do: [[20, 0, 'quit'], [30, 3, 'join'], [36, 3, 'watch'], [48, 1, 'quit']], hosts: [[24, 1], [53, 2]], want: { host: 2, room: [0, 1, 2, 3], plays: [2] } },
   pick: { people: 3, secs: 40, slow: true, do: [[9, 0, 'close']], hosts: [[14, 1]], want: { host: 1, room: [1, 2], plays: [1, 2] } },
   both: { people: 3, secs: 90, do: [[20, 0, 'close'], [20.1, 1, 'close']], hosts: [[60, -1]], want: { host: -1, room: [], plays: [], over: [2] } },
+  split: { people: 3, secs: 120, dep: true, do: [[20, 1, 'part'], [83, 1, 'meet']], hosts: [[60, 0], [95, 0]], want: { host: 0, room: [0, 1, 2], plays: [0, 1, 2] } },
   first: { people: 3, secs: 50, dep: true, do: [[20, 1, 'close'], [20.2, 0, 'close']], hosts: [[25, 2]], want: { host: 2, room: [2], plays: [2] }, quick: 6 },
   bothdead: { people: 3, secs: 135, do: [[20, 0, 'dead'], [20.1, 1, 'dead']], hosts: [[60, -1]], want: { host: -1, room: [], plays: [], over: [2] } }
 };
@@ -39,13 +41,14 @@ function play(name, log) {
   // ----- the pretend PeerJS -----
   const emitter = function (o) { const h = {}; o.on = function (k, f) { (h[k] = h[k] || []).push(f); }; o.emit = function (k, x) { (h[k] || []).slice().forEach(function (f) { f(x); }); }; return o; };
   const link = function (pg, to) { const c = emitter({ pg: pg, peer: to, open: false, q: [], other: null, due: 0, dataChannel: { readyState: 'connecting', bufferedAmount: 0 } });
-    c.send = function (x) { const o = c.other; if (!c.open || !o) return; o.due = Math.max(o.due, now + wob()); o.q.push([o.due, x]); };
+    c.send = function (x) { const o = c.other; if (!c.open || !o || c.mute) return; o.due = Math.max(o.due, now + wob()); o.q.push([o.due, x]); };
     c.shut = function () { if (c.over) return; c.over = true; c.open = false; c.dataChannel.readyState = 'closed'; pg.later(0, function () { c.emit('close'); }); };
-    c.close = function () { const o = c.other; c.shut(); if (o) setIn(o.pg, wob() + 40, function () { o.shut(); }); }; conns.push(c); return c; };
+    c.fin = function () { if (c.q.length && c.open) c.end = true; else c.shut(); }; // (closed from the other end: what was sent before that is read first, however long ago it was. A page that wakes up finds a minute's worth, and it takes a moment until it sees that the line is closed)
+    c.close = function () { const o = c.other; c.shut(); if (o) setIn(o.pg, wob() + 40, function () { o.fin(); }); }; conns.push(c); return c; };
   const setIn = function (pg, ms, f) { pg.t.push({ at: now + ms, f: f }); };
   const peers = function (pg) { return function Peer(id) {
     const p = emitter(this); if (typeof id !== 'string') id = 'x' + (++rid); p.id = id; p.pg = pg; p.destroyed = p.disconnected = p.open = false; p.links = []; pg.peers.push(p);
-    const reg = function () { pg.later(wob() * 2, function () { if (p.destroyed || p.disconnected) return; if (!pg.net) { pg.later(5000, function () { if (!p.destroyed && !p.open) { p.emit('error', { type: 'network' }); if (p.was) p.disconnected = true; else p.destroy(); } }); return; }
+    const reg = function () { pg.later(wob() * 2, function () { if (p.destroyed || p.disconnected) return; if (!pg.net || pg.nosrv) { pg.later(5000, function () { if (!p.destroyed && !p.open) { p.emit('error', { type: 'network' }); if (p.was) p.disconnected = true; else p.destroy(); } }); return; }
       const q = ids.get(id); if (q && q !== p) { p.emit('error', { type: 'unavailable-id' }); if (p.was) p.disconnected = true; else p.destroy(); return; } ids.set(id, p); p.lost = 0; p.open = p.was = true; p.emit('open', id); }); };
     p.disconnect = function () { if (p.disconnected) return; p.disconnected = true; p.open = false; if (ids.get(id) === p && pg.net) ids.delete(id); }; p.reconnect = function () { if (!p.disconnected || p.destroyed) throw new Error('not disconnected'); p.disconnected = false; reg(); };
     p.destroy = function () { if (p.destroyed) return; p.disconnect(); p.destroyed = true; p.links.forEach(function (c) { c.close(); }); };
@@ -62,11 +65,12 @@ function play(name, log) {
     g.run('setTimeout = globalThis.LATER; setInterval = globalThis.EVERY; clearTimeout = clearInterval = globalThis.NOT; requestAnimationFrame = function (f) { return f === brFrame ? 0 : setTimeout(function () { f(performance.now()); }, 16); }; sessionStorage = globalThis.STORE; globalThis.crypto = globalThis.CRY; globalThis.Peer = globalThis.PEER; netLoad = function () { return { then: function (f) { f(); return { catch: function () { } }; } }; };');
     g.run(player(31 + k * 17, false, 200) + 'brInput = function () { return PLAY(BR); }; st.nick = ' + JSON.stringify(NAMES[k]) + '; st.rmr = "at=half"; globalThis.MAXROW = 0;'); if (code) pg.code = code; return pg; };
   const drop = function (pg) { // the page is gone: its lines go silent, and close a while later
-    pg.on = false; pg.dead = true; pg.peers.forEach(function (p) { if (ids.get(p.id) === p) ids.delete(p.id); p.links.forEach(function (c) { const o = c.other; if (o) setIn(o.pg, pg.said ? 300 : 20000, function () { o.shut(); }); }); }); };
+    pg.on = false; pg.dead = true; pg.peers.forEach(function (p) { if (ids.get(p.id) === p) ids.delete(p.id); p.links.forEach(function (c) { const o = c.other; if (o) setIn(o.pg, pg.said ? 300 : 20000, function () { o.fin(); }); }); }); };
   const ACT = {
     quit: function (pg) { pg.g.run('brQuit(); if (BR) brQuit();'); }, close: function (pg) { pg.said = true; pg.g.fire('pagehide'); drop(pg); }, dead: drop,
-    stop: function (pg) { pg.on = false; pg.off0 = now; }, go: function (pg) { pg.on = true; pg.t.forEach(function (t) { if (t.every && t.at < now) t.at = now; }); pg.peers.forEach(function (p) { if (p.open && ids.get(p.id) !== p) { p.open = false; p.disconnected = true; } }); },
+    stop: function (pg) { pg.on = false; pg.off0 = now; }, go: function (pg) { pg.on = true; conns.forEach(function (c) { if (c.pg === pg) c.q.forEach(function (q) { q[0] = Math.max(q[0], now + 50); }); }); /* (its clocks run first, then it reads what lay there) */ pg.t.forEach(function (t) { if (t.every && t.at < now) t.at = now; }); pg.peers.forEach(function (p) { if (p.open && ids.get(p.id) !== p) { p.open = false; p.disconnected = true; } }); },
     off: function (pg) { pg.net = false; pg.off0 = now; }, on: function (pg) { pg.net = true; pg.off0 = 0; }, load: function (pg, k) { page(k).g.run('rmResume()'); if (!P[k].g.run('!!ROOM')) say('page ' + k + ' did not look for its room again'); },
+    part: function (pg) { const A = P[0]; conns.forEach(function (c) { const o = c.other && c.other.pg; if ((c.pg === pg && o === A) || (c.pg === A && o === pg)) c.mute = true; }); A.nosrv = true; A.peers.forEach(function (p) { if (ids.get(p.id) === p) { ids.delete(p.id); p.open = false; p.disconnected = true; } }); }, meet: function () { P[0].nosrv = false; },
     start: function (pg) { pg.g.run('rmStart()'); }, join: function (pg, k) { page(k).g.run('rmJoin(' + JSON.stringify(code) + ')'); }, watch: function (pg) { pg.g.run('rmWatch()'); },
     win: function (pg) { P.forEach(function (q) { if (!q.on) return; q.g.run('{ const B = BR; if (B && B.self.alive && RN && RN.me !== ' + pg.g.run('RN.me') + ') { B.self.hp = 0; B.self.agN = 1; brElim(B, B.self, null); } }'); }); pg.g.run('BR.nt.slice(RN.H).forEach(function (t) { if (t.alive) brElim(BR, t, BR.self); })'); } };
   const KNOW = '(function () { const R = ROOM, B = BR; return JSON.stringify({ room: R ? { more: R.seats.map(function (s) { return [s.name, s.zz]; }), host: R.host && R.in, in: R.in, code: R.code, tn: R.tn, n: R.names.map(function (q) { return q[0] + q[1]; }), cards: R.names.map(function (q) { return q[3] ? q[3].n : "nobody"; }), play: R.play, nx: !!R.nx, cl: !!R.cl, hd: !!R.hd, dep: !!R.dep } : null, m: RN && B ? { host: RN.host, me: RN.me, sd: B.seed, mid: R ? R.got : 0, lost: !!RN.lost, over: RN.over, yd: !!RN.yd, hold: !!(RN.ho && RN.ho.T), quiet: Math.round(RN.quiet), pick: B.ph === "pick", dep: RN.dep, t: B.t - RN.sk, up: B.nt.map(function (t) { return t.alive ? 1 : 0; }), net: B.nt.map(function (t) { return t.net ? 1 : 0; }), hum: B.nt.map(function (t) { return t.hum ? 1 : 0; }), won: !!B.won, w: B.winner ? B.winner.ni : -1, place: B.place, self: B.self.alive ? 1 : 0, wa: RN.wa, note: RN.over ? "" : hoNote(), errs: RN.errs || 0, bg: B.self.party.map(function (P) { return P.dex; }).join() } : null, stat: $("rmstat").textContent }); })()';
@@ -84,7 +88,7 @@ function play(name, log) {
     P.forEach(function (pg) { if (!pg.net && now - pg.off0 > 30000) pg.peers.forEach(function (p) { if (p.open) { p.open = false; p.disconnected = true; } }); });
     P.forEach(function (pg) { if (!pg.on) return; const g = pg.g; g.setNow(now); try {
       const T = pg.t.filter(function (t) { return t.at <= now && !t.dead; }).sort(function (a, b) { return a.at - b.at; }); T.forEach(function (t) { if (t.dead) return; if (t.every) t.at = Math.max(t.at + t.every, now); else t.dead = true; t.f(); }); if (f % 30 === 0) pg.t = pg.t.filter(function (t) { return !t.dead; });
-      conns.forEach(function (c) { if (c.pg !== pg || c.over || !c.open) return; while (c.q.length && c.q[0][0] <= now && pg.net && c.other && c.other.pg.net) c.emit('data', c.q.shift()[1]); });
+      conns.forEach(function (c) { if (c.pg !== pg || c.over || !c.open) return; while (c.q.length && c.q[0][0] <= now && pg.net && c.other && c.other.pg.net) c.emit('data', c.q.shift()[1]); if (c.end && !c.q.length) { c.end = false; pg.later(1500, c.shut); } });
       if (g.run('!!(BR && RN)')) { if (g.run('BR.ph === "pick" && RN.pick < 0') && !O.slow) g.run('rnPick(BR, ' + pg.k + ')'); if (O.slow && s > 20) g.run('BR.ph === "pick" && rnPick(BR, ' + pg.k + ')'); g.run('rnFrame(' + STEP + ')'); }
     } catch (e) { errs.push(NAMES[pg.k] + ' at ' + s.toFixed(1) + ' s: ' + String(e.stack).split('\n').slice(0, 6).join(' | ')); } });
     if (f % 1000 === 0) for (let i = conns.length - 1; i >= 0; i--) if (conns[i].over) conns.splice(i, 1);
