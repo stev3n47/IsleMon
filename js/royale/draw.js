@@ -98,7 +98,7 @@ function brDrawMon(B, t) {
   if (P.z < 4 && islTerAt(B.map, P.x, P.y) === TT.TALL) mdFront(ctx, P.x, P.y, 26 * Math.max(1, (P.big || 1) * 0.9));
   pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'front'); if (P.shiny && P.hp > 0) brShineFx(B, P, dX, dY - set.h * sc * 0.5); if (P.m.base && P.hp > 0) brMgGlow(B, P, dX, dY, set.h * sc); const pfx = pfxOn();
   if (P.guard > 0 && !SA && !xGuard('xg' + pk, P.dex, P.x, P.y - P.z)) { const a = 0.35 + Math.sin(B.t * 0.4) * 0.12; ctx.globalAlpha = a * 0.5; ctx.fillStyle = '#bfe6fa'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 14 - P.z, 22, 24, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = a + 0.3; ctx.strokeStyle = '#e8f8ff'; ctx.lineWidth = 2; ctx.stroke(); }
-  if (t.roam && P.hp > 0) roFront(B, t); ctx.globalAlpha = 1; if (t.lh && near) lfDraw(B, t, P.x, dY - set.h * sc * 0.75);
+  if (t.roam && P.hp > 0) roFront(B, t); ctx.globalAlpha = 1; if (t.lh && near) lfDraw(B, t, P.x, dY - set.h * sc * 0.75); if (near) bdDraw(B, t, P, dX, dY - set.h * sc * 0.75);
   if (near && P.hp > 0 && P.st && tkN(9) && !pfx) { const k = P.st.k; if (k === 4) emit('fire', P.x, P.y, 14, 1, { spd: 0.4, up: 1, life: 18, s: 4, jx: 14, ty: 9 }); else if (k === 5) emit('magic', P.x, P.y, 12, 1, { spd: 0.4, up: 0.8, life: 22, s: 4, jx: 14, ty: 3 }); else if (k === 1) emit('elec', P.x, P.y, 14, 1, { spd: 0.5, life: 7, jx: 18, jz: 14, s: 3 }); }
   if (near && P.haste > 0 && P.moving && tkN(3) && !pfx) emit('wind', P.x, P.y, 10, 1, { spd: 1, life: 10, jx: 10 });
 }

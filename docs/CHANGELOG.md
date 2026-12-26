@@ -2,6 +2,33 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.0: the match goes on without the host
+
+- **The host can leave now.** Until today an online match lived in the host's browser and was over for everyone when they closed it. Now another player's page carries on: "Kim left. Alex's page carries on with the match." It takes about three seconds, and everyone stands where they stood, with their team and their bag. A fight at a Gym, with Team Rocket or with the Champion goes on as well, on the First Island and in every region.
+- **A crash or a dead line, too.** If nobody hears from the host, you wait about a minute, in case they are back in a moment. Then someone else's page takes over.
+- **The old host can come back.** If their page crashed or closed by mistake, a rival plays on for them until they are there again. If they left the match, they are out, sit in the room, and can watch.
+- **The room stays as well,** with the same code, the same link and the same rules. Whoever carries on is the host from then on and starts the next match. And if they leave, the next one takes over.
+- **Two of you, and one leaves?** The other simply plays on against the rivals.
+
+## 2.45.0: big beams hit big
+
+- **Solar Beam and Hyper Beam are worth it.** A Solar Beam took less than two ordinary attacks do in the same time, and one that only brushed somebody did very little. Now each takes more than twice what a Flamethrower does, and most of that lands the moment it touches someone.
+- **One big number.** A beam hits five times in under half a second, and showed five small numbers on top of each other, each with its own words. Now it is one number that counts up, and a big beam lands with a thud.
+- **Giga Impact and Rock Wrecker** hit harder too, and like a Hyper Beam need a rest afterwards, as in the games. **Skull Bash** hits a little harder.
+- **Fair for whoever is hit:** all of a beam counts as one hit, so it never takes more than three quarters of a fresh Pokémon's HP or 45 of a trainer's 100.
+
+## 2.44.0: the bond
+
+- **Your own Pokémon are worth raising.** Late in a match everybody had been swapping theirs for whatever stronger wild one came along, because a fresh catch was as good as one you had raised from the start. Now the levels a Pokémon gains at your side fill up to three hearts. With each it hits 5% harder, takes 5% less, learns faster and is back on its feet sooner.
+- **With three hearts it hangs on for you.** Where it would have fainted it stays standing with 1 HP, once a minute.
+- **A new catch starts with none.** Your first partner sets out with one.
+- **You see them everywhere:** on the cards, on the Pokémon screen (tap the big picture to read when the next one comes), and under every Pokémon on the island, rivals' too. A new heart is worth a small celebration.
+- **Rivals stand by theirs.** They keep the ones they raised, send out their best and call it back once it has rested. In tests two in five still had their first partner after ten minutes; now it is nine in ten.
+- **Wild Pokémon no longer outgrow you.** The ones near you are at most as strong as your best, and late in the match the others are at most a level above the middle trainer.
+- **A new goal** says when one of yours is close to its next heart.
+- **Leaders, villains and Champions raised theirs too,** so they are as hard as before for a team that has grown together.
+- **Fixed:** a rival whose whole team was down could catch one Pokémon after another and let each go again at once.
+
 ## 2.43.0: every region has its own Champion
 
 - **Nine Champions you know.** Late in the match, the region's own Champion flies in: Blue in Kanto, Lance in Johto, Steven in Hoenn, Cynthia in Sinnoh, Alder in Unova, Diantha in Kalos, Professor Kukui in Alola, Leon in Galar and Geeta in Paldea.

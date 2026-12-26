@@ -1,5 +1,5 @@
 'use strict';
-// Royale: handing an online match over (since 2.44.0): it goes on when its host leaves, crashes or loses their connection for good.
+// Royale: handing an online match over (since 2.46.0): it goes on when its host leaves, crashes or loses their connection for good.
 // ===== WHO CARRIES ON =====
 // Until then the match was the host's page, and over with it. Now the host names one of the others: their page would carry on (RN.dep, its number; everyone hears of it: 'hod'). A guest's page
 // runs the whole match anyway and knows nearly all of it. What it lacks (the others' parties, bags and money, the wild Pokémon out of its sight and where they live, who has done how much

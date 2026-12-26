@@ -95,10 +95,9 @@ function brCapTick(B, w) {
   if (brNear(B, P.x, P.y)) { sfx('breakout'); if (!pfxPlay('spawn/poof', P.x, P.y + 2)) emit('magic', P.x, P.y, 12, 10, { spd: 1.6, life: 14, s: 3, ty: 0 }); }
   brTxt(B, P.x, P.y - 48, ['Oh no! It broke free!', 'Aww! It appeared to be caught!', 'Aargh! Almost had it!', 'Gah! It was so close, too!'][C.sh], '#ffb060', true, P.y);
 }
-function brReplaced(t, lv) { // with a full party, the benched Pokemon a new catch of level lv would replace: the lowest level (a fainted one first on a tie), never one above the catch
-  const sc = function (p) { return p.lv + (p.vit ? 2 * (p.vit[0] + p.vit[1] + p.vit[2] + p.vit[3] + p.vit[4] + p.vit[5]) : 0); }; // a vitamin dose counts as two levels
-  let R = null; for (let i = 0; i < t.party.length; i++) { const p = t.party[i]; if (p === t.poke) continue; if (!R || sc(p) < sc(R) || (sc(p) === sc(R) && p.hp <= 0 && R.hp > 0)) R = p; }
-  return R && sc(R) <= lv ? R : null;
+function brReplaced(t, lv) { // with a full party, the benched Pokemon a new catch of level lv would replace: the one worth least (bond.js; a fainted one first on a tie), never one worth more than the catch
+  let R = null; for (let i = 0; i < t.party.length; i++) { const p = t.party[i]; if (p === t.poke) continue; if (!R || bdWorth(p) < bdWorth(R) || (bdWorth(p) === bdWorth(R) && p.hp <= 0 && R.hp > 0)) R = p; }
+  return R && (bdWorth(R) <= lv || !t.party.some(function (p) { return p.hp > 0; })) ? R : null; // (since 2.44.0 with nobody left standing any catch is kept: a rival had caught one after another and let each go again, until it was out)
 }
 function brCaught(B, w, t) {
   const P = w.poke, f = P.mhp ? clamp(P.hp / P.mhp, 0.05, 1) : 1;
@@ -108,7 +107,7 @@ function brCaught(B, w, t) {
   if (w.roam) roGot(B, w, t); if (t.net) { rnCaught(B, w, t); return; } w.gone = -3;
   if (t.self) { padRumble(160, 0.4, 0.4); buzz([24, 60, 45]); } // (it is yours: since 2.8.0 you feel it too)
   w.cap = null; w.alive = false; P.faintT = 0; P.hp = 0;
-  const N = brMon(P.dex, P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid || w.roam) N.mv = brRaidMv(B, P); if (P.shiny) N.shiny = 1; // (since 1.123.0: let go again, it still has its star; since 1.127.0 a raid keeps the moves it fought with)
+  const N = brMon(P.dex, P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid || w.roam) N.mv = brRaidMv(B, P); if (P.shiny) N.shiny = 1; bdJoin(N, 0); // (since 1.123.0: let go again, it still has its star; since 1.127.0 a raid keeps the moves it fought with)
   t.caught = (t.caught || 0) + 1; const fresh = t.self && brDexGot(B, N.dex); if (t.self) hwGot(B, N, w.roam ? 2 : w.raid); // (even one there is no room for: you did catch it)
   let pen = false;
   if (t.party.length < BR_PARTY) t.party.push(N);

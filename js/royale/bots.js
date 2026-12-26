@@ -56,7 +56,7 @@ function brBotItems(B, t) { // a bot evolves what it can, eats its candy, and pa
   { const dr = brDrinkFor(t); if (dr && t.hp < t.mhp * 0.75 && (t.hp < t.mhp * 0.5 || !brFoeNear(B, t, 420)) && brUse(B, t, dr)) return; } // a drink once a rival has worn it down (at half HP in a fight, three quarters out of one)
   if (P && P.hp > 0 && (P.hp < P.mhp * 0.4 || (P.st && brHas(t, 'fullheal'))) && brHealSmart(B, t)) return;
   if (P && P.hp > 0 && P.hp < P.mhp * 0.3 && t.swapCd <= 0 && !brBoomPlan(B, t)) { let j = -1, bf = 0.5; for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; if (p !== P && p.hp > bf * p.mhp && !p.evo) { bf = p.hp / p.mhp; j = k; } } if (j >= 0 && brSwap(B, t, j)) return; } // nothing to heal with: a fresh Pokemon from the bench
-  const fight = P && P.hp > 0 && brFoeNear(B, t, 420);
+  const fight = P && P.hp > 0 && brFoeNear(B, t, 420); if (!fight && bdBack(B, t)) return;
   if (fight && brHas(t, 'key') && !brMgWhy(t, P) && P.hp > P.mhp * 0.4 && brFoeNear(B, t, 420, true)) { brUse(B, t, 'key'); return; } // (since 1.127.0)
   if (fight && brHas(t, 'xatk') && !(P.power > 0)) { brUse(B, t, 'xatk'); return; }
   if (fight && brHas(t, 'xspd') && !(P.haste > 0)) { brUse(B, t, 'xspd'); return; }

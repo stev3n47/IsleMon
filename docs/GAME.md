@@ -69,6 +69,7 @@ A card under your party shows one goal: the thing that would help you most just 
 | **Find some Poké Balls**, **pick up 3 item balls** | you have nothing to catch with, an almost empty bag early on, or hardly any medicine later |
 | **Heal**, **revive**, **send out another**, **rest at the Pokémon Center** | what is out is badly hurt, by what you carry and what is near |
 | **Catch up: reach Lv 14** | the middle level of the others is above yours, more urgent the further you are behind. Otherwise it says *Stay ahead*, which is the goal when nothing else is |
+| **Grow closer to Charizard** (since 2.44.0) | one of yours is within two levels of its [next heart](#your-pokémon), and the others aren't ahead of you |
 | **Evolve**, **use your Rare Candy**, **Mega Evolve**, **bring one from the pen** | it is possible now, or within two levels |
 | **Take on the raid**, **take its prize**, **get the supply drop** | you are not behind the others, within four levels of the raid and healthy; the drop is within reach |
 | **Fish up a Pokémon** (since 2.23.0) | early on, with room in your team and a ball to throw, when a shadow swims off a shore near you |
@@ -256,7 +257,7 @@ About 190 roam the island once it has filled up, in the long grass, woods, rocks
 
 **The mix.** On the First Island 526 kinds from nine generations live: the first 151 (but Ditto and Mew) and 377 newer ones, chosen line by line because they grow into something worth having. Each match there has its own mix, drawn from its number (`brMixOf`): about half the lines, and at least a third of what usually lives in each habitat. The nine regions draw on the same mix and have [Pokémon of their own](#the-maps) on top, 382 kinds more, so there are 908 in all. So the grass of one match is full of Shinx and Mareep, and of the next one of Fletchling and Rockruff. Where a line parts, as Poliwhirl's or Kirlia's does, a wild one may have gone any of the ways. A wild Eevee from about Lv 24 has evolved into one of its eight.
 
-**Levels** keep pace with the trainers. About half of the new ones come out within 900 pixels of you, from 2 levels below your best Pokémon to 1 above it. While fewer than four fair fights are that close, all of them do, so there is always something to train on. The others are at most 3 levels above the median level of the trainers still standing (4 after about five minutes). Those left far below are cleared away out of sight, a fresh one coming in their place.
+**Levels** keep pace with the trainers. About half of the new ones come out within 900 pixels of you, from 3 levels below your best Pokémon to as high as it is, so the strongest one around is usually your own. While fewer than four fair fights are that close, all of them do, so there is always something to train on. The others are at most 3 levels above the median level of the trainers still standing, and after about four minutes 1. Those left far below are cleared away out of sight, a fresh one coming in their place.
 
 **Tempers.** The colour of the level says how one behaves.
 
@@ -320,6 +321,17 @@ F or a tap shakes the tree you stand beside; so does a roll into it, and any sho
 
 **Levels.** Experience follows Gen 5's scaled formula, plus 35%, with half to the bench. Pokémon evolve at 70% of the games' levels: Charmeleon at 11 and Charizard at 25, Dragonair at 21 and Dragonite at 35. A few that the games make you wait past Lv 50 for, such as Hydreigon and Dragapult, come sooner, by about Lv 38. One that needs a stone or a Link Cable in the games also evolves by level (24 for a stone, 27 for a cable), and the item still evolves it at once. Where a stone and another way lead to different Pokémon, the level takes the first and the stone the other: a Gloom becomes Vileplume by itself and Bellossom with a Sun Stone. Eevee needs a stone, to choose which of eight. In tests the middle trainer is at about Lv 11 after four minutes, Lv 17 to 21 after eight, Lv 20 to 25 after ten and in the low 30s after twelve.
 
+**The bond.** The longer a Pokémon grows at your side, the more it does for you. Each level it gains with you counts: the first heart comes after 3, the second after 8 and the third after 14 (`BD_AT` in `js/royale/bond.js`). It doesn't matter how it gained them, so a Rare Candy counts too.
+
+- **Each heart** makes it hit 5% harder and take 5% less. It learns 7% faster, and comes round 8 seconds sooner after a faint, with a little more HP.
+- **With all three** it hangs on with 1 HP where it would have fainted, once a minute, and for a moment nothing can knock it out.
+- **A new catch has none**, whatever its level. So one you have raised to Lv 30 beats a wild one of Lv 30, and is a match for one a few levels above it.
+- **Your first partner** sets out with one heart. In a match that starts late it has two or three, and the others in your party one fewer.
+- **You see them** on every card, under a Pokémon on the island (rivals' too), and on the Pokémon screen, where a tap on the big picture says when the next one comes. A heart that isn't full yet fills from the bottom.
+- **Whoever waits for you has raised theirs too.** The Pokémon of a Gym Leader and of a villain team have one heart, and so has a raid. A Champion's have all three.
+
+In tests before this, two trainers in five still had their first partner after ten minutes, and in the last three nobody fought with it. Now nine in ten have it with them after twenty minutes.
+
 **Catching up.** While your best Pokémon is below the middle trainer still standing, you get 10% more experience for each level between, up to double. A Lucky Egg adds half again.
 
 **Moves.** Every Pokémon starts with the latest four moves of its FireRed/LeafGreen learnset at its level. The learnsets are spaced for a match: each move comes at 70% of its level in the games, and an evolved Pokémon learns each at the earliest level any stage of its line does. 75 Pokémon that went a long time without anything new, or had no strong attack of their own type, also learn moves from later games. So Charizard gets Flamethrower at 22, Venusaur Solar Beam at 32, Golem Earthquake at 25 and Alakazam Psychic at 25. One with fewer than three attacks is topped up to three: a basic move of its own type, then Tackle or Quick Attack.
@@ -330,7 +342,7 @@ F or a tap shakes the tree you stand beside; so does a roll into it, and any sho
 
 **Held items.** Leftovers, Shell Bell, Quick Claw, Focus Band, Lucky Egg, Sitrus and Lum Berries, and the 18 type boosters. A Pokémon holds one at a time, and releasing it gives the item back.
 
-**Resting.** A Pokémon in its ball, in the party or the pen, heals all the time: 1% of its HP a second while you fight another trainer, 4% once no trainer has fought you for five seconds. A fainted one comes round at 15% after 45 seconds with no trainer fighting you, or with a Revive or at a Center. Wild fights don't count.
+**Resting.** A Pokémon in its ball, in the party or the pen, heals all the time: 1% of its HP a second while you fight another trainer, 4% once no trainer has fought you for five seconds. A fainted one comes round at 15% after 45 seconds with no trainer fighting you (sooner and with more for each heart of its bond), or with a Revive or at a Center. Wild fights don't count.
 
 **Pokémon Centers.** Two seconds on the heal mat heal your party and your pen completely, fainted ones and conditions too, and give you 25 HP. You can't be hurt while it runs, nor for two and a half seconds after. Attacking ends that. After it, no heal mat works for you for 40 seconds.
 
@@ -371,7 +383,7 @@ Since 2.27.0 (`marts.js`, drawn by `martkit.js`). Everyone starts with ₽500, a
 
 **Aiming.** The mouse, the right stick, or a drag from the move's button. A tap on the button aims by itself. Shift (or a tap on a trainer or wild Pokémon) locks moves and balls onto that target until it falls, goes off screen or you press again.
 
-**What one hit can do.** At most three quarters of the HP of a trainer's Pokémon that is at 90% or more, so none goes down to a single hit from full. At most 45 of a trainer's 100 HP.
+**What one hit can do.** At most three quarters of the HP of a trainer's Pokémon that is at 90% or more, so none goes down to a single hit from full. At most 45 of a trainer's 100 HP. A whole beam counts as one hit (since 2.45.0).
 
 **Rolls and cuts.** A roll carries you through attacks. Strike at a shot with a close blow (a STRIKE or a combo) and your Pokémon knocks it out of the air. Beams and blasts go through. Hits knock Pokémon back a step.
 
@@ -406,7 +418,9 @@ Mold Breaker gets past whatever would shield the foe. `node tests/duel.js` plays
 
 **Moves that charge, build up and blow up.**
 
-- Solar Beam, Skull Bash and Sky Attack charge for up to a second while you turn them, then hit much harder. A rival's is marked in red on the ground. After a Hyper Beam your Pokémon has to rest.
+- Solar Beam (220 power), Skull Bash (160) and Sky Attack (140) charge for up to a second while you turn them, then hit much harder. A rival's is marked in red on the ground.
+- Hyper Beam (240), Giga Impact (230) and Rock Wrecker (230) strike at once, and then your Pokémon has to rest for almost two seconds.
+- A Solar Beam or a Hyper Beam does 60% of its damage the moment it touches someone, and the rest while it stays on them (since 2.45.0). Other beams do theirs evenly, in five hits over 0.4 seconds. Either way it is one number that counts up.
 - Rollout: up to five rolls, each harder than the last (30 to 99 power), and you turn it between rolls. The first that hits nobody ends it.
 - Future Sight marks a spot and strikes it 2 seconds later, while you fight on.
 - Magnitude: a quake of size 4 to 10, with the games' odds (10 to 150 power).
@@ -701,13 +715,15 @@ Once a match, in the full and the fifteen-minute one, a Champion lands on the is
 
 - **The ring** is 392 px wide and lies in the open inside the fourth circle. Step into it on foot with a Pokémon that can fight, and it begins: four Pokémon, one after another. Theirs stay in the ring, can't be caught and never hurt a trainer. Out of the ring for three seconds and it is off: they heal and wait again. With nobody left to fight, one of yours gets back on its feet with a third of its health.
 - **Nobody comes between you.** While you are in the ring no rival goes for you or for the Champion's Pokémon, unless you hit them from there.
-- **Their Pokémon** are three levels above the middle trainer, the last one, the star of the team, five. The star has nearly half as much health again as a trainer's own, and one Full Restore. None of the four heals itself with a move.
-- **How hard they hit** was set with a stand-in player who has three Pokémon at the middle level and one Hyper Potion (`tools/humanbots/champ.js`): they win 55 of 100 challenges against Vela, 51 against Orrin and 56 against Selka (518 played, at levels 22 to 37), in 73 to 88 seconds each. When they lose, two or three of the four are down. It is harder at the low levels, where the four's fully grown kinds count for more. The regions' own are as hard (since 2.43.0): won 51 to 59 times in 100.
+- **Their Pokémon** are three levels above the middle trainer, the last one, the star of the team, five. The three have a fifth more health than a trainer's own and the star half as much again, and it has one Full Restore. None of the four heals itself with a move.
+- **How hard they hit** was set with a stand-in player who has three Pokémon at the middle level and one Hyper Potion (`tools/humanbots/champ.js`): with the hearts a team has by then (three, two and two), they win 52 of 100 challenges against Vela and Orrin and 67 against Selka (311 played, at levels 22 to 37), in 83 to 110 seconds each. When they lose, two or three of the four are down. It is harder at the low levels, where the four's fully grown kinds count for more. The regions' own are as hard: Leon lost 54 times in 100 and Blue 62. (Since 2.44.0 their Pokémon have all three hearts too, more health and a tenth more power; a team of fresh catches has a harder time of it.)
 - **What it brings.** A crown over your head until the match ends, for all to see. Your whole team, those in the pen too, is healed and goes a level up, and so is your partner's. ₽160 a level, and a prize kept 20 seconds for you: a Max Revive, two Full Restores and a held item (Quick Claw from Vela, Focus Band from Orrin, Leftovers from Selka).
 - **Rivals** want it too, one at a time: a good one with two healthy Pokémon who is near enough. It sets out 50 seconds after the landing, and not while somebody stands at the ring. One that only walks across does not begin a challenge, and neither does your partner.
 - **They leave** when the fourth circle has closed or when the storm reaches the ring. A challenge that is on may be finished first, as long as the ring is dry. In a match without a storm they stay until somebody has beaten them.
 
 ## Rivals
+
+**They stand by their own** (since 2.44.0). A rival keeps the ones it has raised: it lets one go only for a catch that is worth more, and each heart of the [bond](#your-pokémon) counts as two levels, and so does being its first partner. It sends out the one worth most, and calls that one back once it has rested. If its whole team is down it waits when one comes round within 15 seconds, and any catch it makes then stays.
 
 23 computer trainers, in four ranks: Rookie, Ace, Veteran and Leader. Each rank has its own aim, dodging and reaction time. Your step on the ladder, or the difficulty you chose, sets the mix:
 

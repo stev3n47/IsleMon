@@ -51,7 +51,7 @@ mpAdd({ id: 'unova', gen: 5, n: 'Unova', say: 'A city on its bridges, a desert b
   start: [[495], [498], [501], [506, 529, 559, 610, 624, 532, 577, 570]],
   raids: [643, 644, 646],
   roam: [641, 642, 645],
-  champ: { n: 'Alder', ti: 'the Long Road', d: 1.07, tone: '#f89048', fly: 628, big: 1.5, team: [617, 589, 584, 534, 637], gift: 'claw',
+  champ: { n: 'Alder', ti: 'the Long Road', d: 1.18, tone: '#f89048', fly: 628, big: 1.5, team: [617, 589, 584, 534, 637], gift: 'claw',
     hi: ['Ha ha! I was taking a nap, and along comes a storm like you!', 'Tell me, why do you want to be strong? Show me, rather!'], out: ['Ha ha ha! What a fight! You and your Pokémon shine, Champion.'], off: 'The road is long and the day is lovely. Off I wander!', last: 'Burn like the summer sun, @!',
     look: { c: '#f07830', l: '#fff0b8', d: '#8c3018', g: '255,160,70', bg: ['#4c1c1c', '#c0602c'], ty: 9, fx: 'fire', e: ['.....a.....', '.a...a...a.', '..a.....a..', '....aaa....', '...aaaaa...', 'aa.aaaaa.aa', '...aaaaa...', '....aaa....', '..a.....a..', '.a...a...a.', '.....a.....'] } },
   roads: [['Nacrene City', 'Pinwheel Forest'], ['Pinwheel Forest', 'Castelia City'], ['Castelia City', 'Relic Castle'], ['Relic Castle', 'Nimbasa City'], ['Nimbasa City', 'Driftveil City'], ['Driftveil City', 'Chargestone Cave'], ['Icirrus City', 'Opelucid City'], ['Nimbasa City', 'Black City'], ['Village Bridge', 'Undella Town'], ['Nacrene City', 'Black City'], ['Opelucid City', 'Village Bridge'], ['Nimbasa City', 'Opelucid City']] });

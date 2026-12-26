@@ -11,7 +11,7 @@ Up to eight people play one match together, and rivals fill the other seats. Eve
 5. **A second chance** (since 2.26.0): whoever is knocked out before the third circle is marked comes back once. The host can turn it off under Rules.
 6. Whoever comes while a match is on can **watch** it (since 2.26.0), and plays in the next one.
 7. After the match the host starts the next one from the result card or from the room. The room stays open until the host closes it.
-8. **If the host leaves** the match, closes the page or loses their connection for good, another player's page carries on (since 2.44.0). The code and the link stay the same, and that player is the host of the room from then on.
+8. **If the host leaves** the match, closes the page or loses their connection for good, another player's page carries on (since 2.46.0). The code and the link stay the same, and that player is the host of the room from then on.
 
 ## The connection
 
@@ -61,7 +61,7 @@ Guests talk only to the host, which passes on what the others should see. A mess
 - **Furniture** (since 2.21.0) stands the same on every machine, as the island does. The host alone counts what each piece takes and says when one is battered or in pieces (`fu`: room, piece, how it is, which way it went); someone who comes in later gets the whole list (`F` in the setup). How a piece shakes, what falls out of it, the marks on the floor and broken windows are looks, and every machine makes its own.
 - **Abilities** (since 2.22.0) hang on the kind, so nobody has to say who has which. What one changes in a blow is worked out with the blow, by whoever decides about the one that is hit. What comes back at the one who struck is sent to the machine that decides about them (`at`: who, by whom, what, how much), through the host. `ab` says that one has worked, for the plate over it.
 - **Fishing** (since 2.23.0). The shadows come from the match number and swim by the clock, so nobody has to say where they are. Each machine decides about its own player's line: `fi` says it is out, that something nibbles, bites, runs or tires, and how it ended (`fiSet` lists the words). The host puts what somebody landed on the shore and says how it flies there (`fa`). If two cast at the same shadow at the same moment, it goes to the one the host heard first, and the host tells everybody. Someone who comes in later gets the list of shadows that are gone (`I` in the setup).
-- **The copy** (since 2.44.0) is for one guest only, the one who would carry on if the host were gone: see [When the host leaves](#when-the-host-leaves).
+- **The copy** (since 2.46.0) is for one guest only, the one who would carry on if the host were gone: see [When the host leaves](#when-the-host-leaves).
 - **The start.** All build the island from the match number. The host then sends its list of items, rides, landing spots and the airship's path (13 to 14 KB, `rnSetup`), so a last digit that differs between two browsers' maths can't matter. The island's own sums use `islHyp`, `islSin` and `islCos`, which give the same digits everywhere.
 - **The clock.** The host's tick comes with every message; a guest runs up to 10% faster or slower until it agrees, and jumps ahead when it is far behind. One that is far ahead (the host's machine is slow) is never set back, since things that began a moment ago would then lie in the future: it notes how far ahead it is (`RN.sk`, `rnClock`). Times are sent as what is left.
 
@@ -97,7 +97,7 @@ On their own machine the match runs as a guest's does, with one difference: `B.s
 
 ## When the host leaves
 
-Since 2.44.0 (`js/royale/hand.js`). Every guest's page runs the whole match already. What it lacks is what only the host knows, so the host tells one of them, the *deputy*, and that page can become the host in its own running match.
+Since 2.46.0 (`js/royale/hand.js`). Every guest's page runs the whole match already. What it lacks is what only the host knows, so the host tells one of them, the *deputy*, and that page can become the host in its own running match.
 
 - **Who it is.** The first in the room's order who is here and still in the match; if all of them are out, the first who looks on. It stays the same one for as long as it can (`hoPick`). Everyone is told (`hod`). Someone who came only to watch can't be the one.
 - **What it is told**, a little at a time with what it gets anyway: each trainer's party, pen, bag and money (`hot`), wild Pokémon out of its sight, with where they live and whom they follow (`how`), and the rest (`hos`): who has hurt a raid, a Leader or the Champion how much, a Leader's Super Potion, when the legend's next tracks turn up, when the Champion takes the next challenge. Only what has changed is sent, and all that is still open goes out with the goodbye. Something new that only the host knows needs a line in `HO_TAB`; if it can be over, `hoWord` and `hoNews` have to know it too. Where the match is played, whose Gyms these are, who has taken over the hall and which Champion comes follow from the map's id in the rules and the number: every page has them, and nothing needs telling. This is no copy to go back to: what a page sees for itself (who is out, HP, the storm, what lies on the ground) is newer, so it stays as it is.
@@ -124,7 +124,7 @@ A room is separate from its matches (`ROOM`, functions `rm…` in `js/royale/roo
 | host | `room` | who is there, their cards and what they are doing, the rules (with them where to, since 2.37.0), whether a match is on and can be watched |
 | host | `go` | a match begins (or you are let back in, or in to watch: `wa`): its number, rules, names, trainers. A surprise has been decided by then: `map` in the rules names the region, and every page builds it from that and the number |
 | host | `bye`, `ping` | the room is closed; still here |
-| host | `hd` | to the deputy only: all it takes to keep this room, the passes of every seat too (since 2.44.0) |
+| host | `hd` | to the deputy only: all it takes to keep this room, the passes of every seat too (since 2.46.0) |
 | host | `ho` | goodbye, and which seat carries on |
 | host, guest | `hol` / `hom` | are you still with me? / yes (before a host asks who has the code) |
 | anyone | `hoq` / `hoa` | I took myself for the host, with so many guests / you still are, or you are not |
@@ -152,7 +152,7 @@ In node, with 60 to 90 ms each way, and a simple stand-in player each:
 | Traffic with 8 people | about 50 KB/s in all: 4 to 7 KB/s to each guest, 0.2 to 1.2 KB/s from each |
 | Biggest message | 18 KB (coming back into a match; the start is 13 to 14 KB) |
 | Work for one tick (1/60 s) | host 1.3 ms, guest 0.4 ms |
-| What the one who would carry on is told (since 2.44.0) | 1.5 to 2.2 KB/s, to that one guest only, half a KB a message at most (about 4 KB as the host says goodbye); 0.03 ms a tick on the host, 10 ms at most once |
+| What the one who would carry on is told (since 2.46.0) | 1.5 to 2.2 KB/s, to that one guest only, half a KB a message at most (about 4 KB as the host says goodbye); 0.03 ms a tick on the host, 10 ms at most once |
 | The host leaves | the others stand still for a good second in node, about 3 seconds from the click on Leave between three real browser pages |
 | The host's page crashes, or hangs or loses its line for good | 64 seconds until the match goes on; up to about 80, as the matchmaking server keeps the code for a while |
 | A host whose machine manages 60% speed | all agree; the guests play on at 90% speed |

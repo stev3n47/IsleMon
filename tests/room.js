@@ -6,13 +6,13 @@
 //
 // net.js plays the match itself over a line of its own; here it is the code, the lines and the clocks (timers run on pretend time, so a minute's wait takes no minute). A page can be closed, drop dead without a word, stop for a while or lose its connection.
 // The server gives a code to one page only. It lets go of it at once when that page closes, and after 75 s when the page has stopped or has no connection.
-// Never may two pages take themselves for the host for longer than it takes to find out, nobody who was out may be in again, and in the end everyone's page must tell the same story (since 2.44.0)
+// Never may two pages take themselves for the host for longer than it takes to find out, nobody who was out may be in again, and in the end everyone's page must tell the same story (since 2.46.0)
 'use strict';
 const load = require('./load.js').load, player = require('./player.js');
 const LAT = 60, STEP = 1000 / 30, NAMES = ['Ann', 'Ben', 'Cy', 'Dee'];
 // what happens: [second, page, what]. quit: leaves the match (pressed twice); close: the page closes; dead: it stops for good without a word; stop, go: it hangs, and goes on; off, on: no connection, and again; load: the page is loaded (again), and comes back by itself;
 // part, meet: no word gets from this page to the first one or back, nor from the first one to the server, while everybody else goes on with it; and again;
-// start: START or NEXT MATCH; join: a new page with the code; watch: WATCH THE MATCH; win: everyone but this player is beaten. hosts: at that second this page takes itself for the host (-1: no other page than the first one that something happens to). quick: nobody waits longer than that many seconds. want: how it must stand at the end: who is the host, who is in the room, and who plays its own trainer (host -1: there is nobody left who could. over: whose match has ended, with a word about it)
+// start: START or NEXT MATCH; join: a new page with the code; watch: WATCH THE MATCH; win: everyone but this player is beaten. hosts: at that second this page takes itself for the host (-1: no other page than the first one that something happens to). quick: nobody waits longer than that many seconds. two: for how many seconds there may be two hosts (6; a host asks the server every 3 to 15 s, so when a split line heals it can take that long to find out). want: how it must stand at the end: who is the host, who is in the room, and who plays its own trainer (host -1: there is nobody left who could. over: whose match has ended, with a word about it)
 const GAMES = {
   polite: { people: 3, secs: 60, do: [[20, 0, 'quit'], [40, 1, 'quit']], hosts: [[24, 1], [44, 2]], want: { host: 2, room: [0, 1, 2], plays: [2] }, quick: 6 },
   shut: { people: 3, secs: 45, do: [[20, 0, 'close'], [23, 0, 'load']], hosts: [[25, 1]], want: { host: 1, room: [0, 1, 2], plays: [0, 1, 2] }, quick: 6 },
@@ -27,7 +27,7 @@ const GAMES = {
   newer: { people: 3, secs: 60, join: 1, do: [[20, 0, 'quit'], [30, 3, 'join'], [36, 3, 'watch'], [48, 1, 'quit']], hosts: [[24, 1], [53, 2]], want: { host: 2, room: [0, 1, 2, 3], plays: [2] } },
   pick: { people: 3, secs: 40, slow: true, do: [[9, 0, 'close']], hosts: [[14, 1]], want: { host: 1, room: [1, 2], plays: [1, 2] } },
   both: { people: 3, secs: 90, do: [[20, 0, 'close'], [20.1, 1, 'close']], hosts: [[60, -1]], want: { host: -1, room: [], plays: [], over: [2] } },
-  split: { people: 3, secs: 120, dep: true, do: [[20, 1, 'part'], [83, 1, 'meet']], hosts: [[60, 0], [95, 0]], want: { host: 0, room: [0, 1, 2], plays: [0, 1, 2] } },
+  split: { people: 3, secs: 120, dep: true, two: 18, do: [[20, 1, 'part'], [83, 1, 'meet']], hosts: [[60, 0], [95, 0]], want: { host: 0, room: [0, 1, 2], plays: [0, 1, 2] } },
   first: { people: 3, secs: 50, dep: true, do: [[20, 1, 'close'], [20.2, 0, 'close']], hosts: [[25, 2]], want: { host: 2, room: [2], plays: [2] }, quick: 6 },
   bothdead: { people: 3, secs: 135, do: [[20, 0, 'dead'], [20.1, 1, 'dead']], hosts: [[60, -1]], want: { host: -1, room: [], plays: [], over: [2] } }
 };
@@ -94,7 +94,7 @@ function play(name, log) {
     if (f % 1000 === 0) for (let i = conns.length - 1; i >= 0; i--) if (conns[i].over) conns.splice(i, 1);
     if (f % 6) continue;
     const D = last = P.map(function (pg) { return pg.on ? JSON.parse(pg.g.run(KNOW)) : null; }), H = D.map(function (d, k) { return d && d.room && d.room.host ? k : -1; }).filter(function (k) { return k >= 0; }), live = H.filter(function (k) { return P[k].net; });
-    if (live.length > 1) { two += 0.2; if (two > 6) say('two hosts, ' + live.map(function (k) { return NAMES[k]; }).join(' and ') + ', at ' + s.toFixed(1) + ' s'); } else two = 0;
+    if (live.length > 1) { two += 0.2; if (two > (O.two || 6)) say('two hosts, ' + live.map(function (k) { return NAMES[k]; }).join(' and ') + ', at ' + s.toFixed(1) + ' s'); } else two = 0;
     (O.hosts || []).forEach(function (u) { if (at(u[0]) && (u[1] < 0 ? H.some(function (k) { return k !== O.do[0][1]; }) : H.indexOf(u[1]) < 0)) say('at ' + u[0] + ' s the host is ' + (H.map(function (k) { return NAMES[k]; }).join(' and ') || 'nobody') + ', not ' + (NAMES[u[1]] || 'nobody')); });
     const hk = live.length === 1 ? live[0] : -1, h = hk >= 0 && D[hk].m; if (h && !mps.some(function (q) { return q[0] === h.sd; })) mps.push([h.sd, h.mp]); if (h && !h.pick && !h.hold && D[hk].mpl.indexOf(h.mp) < 0) say(NAMES[hk] + ' is the host and does not know that they were in ' + h.mp + ', only in ' + (D[hk].mpl.join() || 'none')); /* (the next surprise is to be another one) */ if (h && !h.pick && !h.hold) { if (outs.sd !== h.sd) { for (const i in outs) delete outs[i]; outs.sd = h.sd; } h.up.forEach(function (v, i) { if (v && outs[i]) say('trainer ' + i + ' was out and is in again, at ' + s.toFixed(1) + ' s'); if (!v) outs[i] = 1; }); }
     D.forEach(function (d, k) { const m = d && d.m, still = !!m && !m.pick && !m.over && !m.won && (m.t === (P[k].tick || -1)); if (still) gap[k] = (gap[k] || 0) + 0.2; else if (m) { if (gap[k] > 1) trail[k] += ' stood still ' + gap[k].toFixed(1) + ' s until ' + s.toFixed(1); P[k].most = Math.max(P[k].most || 0, gap[k] || 0); gap[k] = 0; } P[k].tick = m ? m.t : -1; if (O.quick && gap[k] > O.quick) say(NAMES[k] + ' stands still for more than ' + O.quick + ' s, at ' + s.toFixed(1) + ' s'); });
