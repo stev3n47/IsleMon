@@ -2,7 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
-## 2.46.4: small things
+## 2.46.4: what's new, to read in the game
+- **What's new.** These notes are in the game now: Settings, then What's new. After an update one line on the start screen says what it brought, once, with a button to read on.
+- **On your Home Screen.** In Settings a phone now shows how to put IsleMon on its Home Screen, or does it at a tap where it can. There the game has the whole screen, starts without a connection, and keeps what you have won.
+- **Your progress is safer.** A phone or browser that runs short of room may throw away what a page has saved. The game now asks it to keep your Pokédex, medals and wins.
 - **BLOCKED also for moves that do no damage.** A Toxic or a Will-O-Wisp on a Pokémon behind its Protect did nothing and said nothing. Now you see and hear that it was blocked, online too.
 - **Magic Bounce always bounces.** A Toxic already in the air took hold of Espeon after all if whoever threw it had gone back into its ball by then.
 - **The card gives up on an item ball you can't get to.** It already did so for everything else after eight seconds without getting nearer, but not for a plain item ball nobody had opened.

@@ -766,6 +766,12 @@ When you are out, the camera pulls back over the island and a card shows your pl
 
 Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in the browser. QUIT during a match asks first and counts as out; before you land it counts nothing. LEAVE FOR NOW keeps the match instead (below). A save code (Settings → Save code) carries all of it to another device.
 
+**Your progress stays** (since 2.46.4). Once you have played, the page asks the browser not to throw your save away when it runs short of room. Chrome and Safari decide that by themselves; Firefox would ask you each time, so there it is left alone.
+
+**On your Home Screen** (since 2.46.4). Settings has a button for it on a phone, until the game is there: Chrome and its like then ask by themselves, and for an iPhone it lists the steps. There the game starts from nothing on an iPhone, so its steps begin with copying your save code. Whoever has played three matches in a phone's browser is told of it once.
+
+**What's new** (since 2.46.4, in Settings) shows the last fourteen versions of the [release notes](CHANGELOG.md). After an update, whoever has played before gets one line at the foot of the start screen, once: what the biggest of the new versions brought, with a button to the notes. There the versions that are new to you are open and marked.
+
 ## Medals and your trainer card
 
 Since 2.34.0 there are 40 medals in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 111 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
