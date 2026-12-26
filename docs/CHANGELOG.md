@@ -2,6 +2,14 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.6: Rooms that wait for you
+- **Your room is still there when you come back.** You open a room, go to another app to send the code, and the phone throws the game's page away meanwhile. The room was gone then, and your friend waited for nothing. Now it opens again with the same code and the same rules, for up to 15 minutes, on the Home Screen too.
+- **Your friend's phone waits with patience.** It keeps trying for up to 4 minutes instead of 25 seconds to a minute, and says what is going on.
+- **Back after a phone call.** You can return to a match you were in for 15 minutes, not just for a minute and a half. A rival plays on for you until then.
+- **Not in another tab.** When the host's phone woke up at just the wrong moment, a friend could be thrown out of the match with "You are in this room in another tab". That no longer happens.
+- **The airship stays over land.** Over Kanto and Alola it could fly over open sea for up to 15 of its 35 seconds, with nowhere to jump. Now it takes a way with land below.
+- **What lies below.** On the airship a line says what you are flying over and which town is in reach, with an arrow to it.
+
 ## 2.46.5: Settings in order
 - **Settings you can find your way in.** It was one long wall of dark buttons in capitals. Now everything stands in groups (Sound, In a match, On the screen, Effects), each with a small pixel sign, its name, a word about what it does, and a real switch or what it is set to. A tap anywhere on the row changes it.
 - **The pause card fits.** With large text on a small phone RESUME was off the screen, with no way to get to it, and on a phone held sideways the ends of the card were cut off. Now what does not fit scrolls and RESUME always stays in sight. Its settings have the same signs and names as in Settings.
