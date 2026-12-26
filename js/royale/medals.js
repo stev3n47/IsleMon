@@ -18,7 +18,8 @@ const ML_BG = 11, ML_REG = 4, ML_SKYS = [1, 2], ML_RIDE = ['land', 'surf', 'fly'
 function mlSum(R, k) { return R[k] + R.q[k] + R.t[k]; } // over all three records: whole matches, quick ones, teams of two
 function mlBgs(R, a, n) { return R.bg.slice(a, a + n).filter(Boolean).length; } // how many different badges you have of the n Leaders from place a on in GY_LEAD (more of them may come after these)
 const ML = [], ML_ID = {}, ML_C = ['top', 'streak', 'best', 'day', 'rstreak', 'rbest', 'most']; // every medal, by number and by id; and every counter that is kept
-const ML_L = { free: function (v) { return !!BYDEX[v]; }, reg: function (v) { return v > 0 && v <= ML_REG; }, wreg: function (v) { return v > 0 && v <= ML_REG; }, town: function (v) { return v < ISL_TOWNS.length; }, sky: function (v) { return ML_SKYS.indexOf(v) >= 0; }, ride: function (v) { return v < ML_RIDE.length; }, type: function (v) { return v < TY.length; } }; // every list, and what may stand in it
+let mlTw = null; function mlTowns() { if (!mlTw) { mlTw = ISL_TOWNS.slice(); MP.forEach(function (P) { (P.towns || []).forEach(function (T) { if (mlTw.indexOf(T.n) < 0) mlTw.push(T.n); }); }); } return mlTw; } // every town there is, Kanto's first (since 2.46.3: for eight regions none had counted). A save keeps their places in this list, so a new one may only come at its end
+const ML_L = { free: function (v) { return !!BYDEX[v]; }, reg: function (v) { return v > 0 && v <= ML_REG; }, wreg: function (v) { return v > 0 && v <= ML_REG; }, town: function (v) { return v < mlTowns().length; }, sky: function (v) { return ML_SKYS.indexOf(v) >= 0; }, ride: function (v) { return v < ML_RIDE.length; }, type: function (v) { return v < TY.length; } }; // every list, and what may stand in it
 function mlAdd(L) { L.forEach(function (M) { M.i = ML.length; ML.push(M); ML_ID[M.id] = M; if (M.k && ML_C.indexOf(M.k) < 0) ML_C.push(M.k); if (M.l && M.ok) ML_L[M.l] = M.ok; }); } // rows for the table. Another file may add its own, as long as it stands before room.js, which reads the save
 mlAdd([
   { id: 'land', g: 0, a: 'land', c2: '#ff7a5a', n: 'First landing', v: [1, 25, 100], t: ['Play a match to its end', 'Play # matches to the end'], f: function (R) { return mlSum(R, 'n'); } },
@@ -106,7 +107,7 @@ function mlSg(B, w, P, A) { // a raid's big attack goes on: are you in the middl
 function mlLamp(B, R, L) { const s = B.self; if (s.alive && s.room === R && Math.hypot(s.x - L.x, s.y - L.y) < 260 && R.lamps.every(function (q) { return q.on; })) mlDid(B, 'lamps'); } // the last lamp of a cave wakes, and you are there
 function mlTick(B) { // once a tick
   if (B.ph === 'pick' || !mlOk(B)) return; const s = B.self, L = mlOf(B); if (!L.p && s.party.length) L.p = s.party[0]; mlShow(B); if (B.t % 15 !== 7 || !s.alive || B.won) return;
-  if (s.sky) return; if (s.hp < (s.mhp || 100)) L.c._hurt = 1; if (s.ride) mlKind(B, 'ride', ML_RIDE.indexOf(s.ride.k)); if (!s.room) { const r = rgAt(B.map, s.x, s.y), T = B.map.towns[B.town]; if (r) mlKind(B, 'reg', r); if (T) mlKind(B, 'town', ISL_TOWNS.indexOf(T.name)); }
+  if (s.sky) return; if (s.hp < (s.mhp || 100)) L.c._hurt = 1; if (s.ride) mlKind(B, 'ride', ML_RIDE.indexOf(s.ride.k)); if (!s.room) { const r = rgAt(B.map, s.x, s.y), T = B.map.towns[B.town]; if (r) mlKind(B, 'reg', r); if (T) mlKind(B, 'town', mlTowns().indexOf(T.name)); }
   if (B.t % 60 === 7) mlSee(B); } // (KOs, catches, the Pokedex: whatever your record holds)
 function mlDone(B) { // the match has gone into your record (brRecord; and once more if the crown comes to you after all)
   if (!mlOk(B)) return; const s = B.self, L = mlOf(B), X = st.br.ml, C = X.c, win = B.place === 1, all = s.party.concat(s.pen || []).filter(function (P) { return P && P.m; });

@@ -10,6 +10,10 @@ What changed in each version, newest first. How the game works today is in [GAME
 - **Burns and poison count on a raid.** They wore it down, but no ball would hold it, and the damage was nobody's. Now a raid that poison brings below the gold mark can be caught, and whoever poisoned it has their share. One Toxic had also beaten a raid on its own in 20 seconds: on a raid it no longer grows past the second bite.
 - **Three hearts hold on against everything.** A Pokémon that hung on for you could faint a moment later from poison, a burn, a seed or the storm.
 - **Abilities do what they say.** Natural Cure cures a Pokémon at full health too. Zero to Hero, Illusion and the rest notice when a Pokémon goes into your pen. Magic Guard is safe from Rough Skin and Aftermath. Magic Bounce sends Toxic back at full strength, and Leech Seed as well.
+- **The goal card asks for things you can do.** It kept pointing at a supply drop or a cave treasure when your bag was full of what was left in it, at a stone the Mart had already sold you, and at a Pokémon Center's mat that couldn't heal you yet.
+- **Team Rocket always comes.** In one Kanto match of five they never took over anything.
+- **Around the towns counts every town.** For that medal, only Kanto's towns had counted. Now all ten or eleven of each region do.
+- **Rivals don't freeze beside a ride** when somebody is too close for them to get on.
 - **A big map you can read.** Every name keeps clear of the pins: a Poké Mart or a Pokémon Center used to stand on the first letter of its own town. Names stay closer to their places, a few more landmarks have room for theirs, and the help line at the bottom is no longer cut off on a computer.
 
 ## 2.46.2: your badge finds you, and legends keep their moves

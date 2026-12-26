@@ -60,6 +60,7 @@ function brMntNear(B, t, r, land) { // the nearest ride nobody is on, within r (
   let b = null, bd = r * r; for (let i = 0; i < B.mnts.length; i++) { const W = B.mnts[i]; if (W.who || W.away || (land && W.taxi)) continue; const d = (W.x - t.x) * (W.x - t.x) + (W.y - t.y) * (W.y - t.y); if (d < bd) { bd = d; b = W; } } return b;
 }
 function brMntSeek(B, t, i, far, calm) { // a rival far outside the circle it is making for: a ride close by, worth walking to first
+  if (t.mntW && !t.ride && Math.hypot(t.mntW.x - t.x, t.mntW.y - t.y) < 4) { t.mntNo = B.t + 1200; t.mntW = null; } // (since 2.46.3: it stands right there and still can't get on, as somebody is close by. It had waited beside it for over a minute)
   let W = t.mntW || null; if (W && (t.ride || far < 200 || W.who || B.mnts.indexOf(W) < 0 || t.rideCd > 0 || t.rideNo > B.t || t.mntT < B.t)) { if (t.mntT < B.t) t.mntNo = B.t + 1200; W = t.mntW = null; } // (taken, gone, or no way to it in 8 s)
   if (!W && !t.ride && calm && far > 400 && t.canRide !== false && (B.t + i) % 30 === 0 && !(t.rideCd > 0) && !(t.rideNo > B.t) && !(t.mntNo > B.t)) { W = brMntNear(B, t, 520, true); if (W && far > Math.hypot(W.x - t.x, W.y - t.y) * 1.6 + 200) { t.mntW = W; t.mntT = B.t + 480; } else W = null; }
   return W;
