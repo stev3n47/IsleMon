@@ -111,10 +111,12 @@ function mlTick(B) { // once a tick
   if (B.t % 60 === 7) mlSee(B); } // (KOs, catches, the Pokedex: whatever your record holds)
 function mlDone(B) { // the match has gone into your record (brRecord; and once more if the crown comes to you after all)
   if (!mlOk(B)) return; const s = B.self, L = mlOf(B), X = st.br.ml, C = X.c, win = B.place === 1, all = s.party.concat(s.pen || []).filter(function (P) { return P && P.m; });
+  const R = B.rec; if (!L.end && R && R.w0 !== undefined) { L.end = 1; L.w0 = R.w0; L.top = R.top; } // (since 2.46.3: your page was loaded again after it had been counted)
   if (!L.end) { L.end = 1; L.w0 = C.streak; if (!win) C.streak = 0; C.most = Math.max(C.most, s.kills || 0); if (B.dayN === 1) C.day++; if (B.rvR) { C.rstreak = B.rvR > 0 ? C.rstreak + 1 : 0; C.rbest = Math.max(C.rbest, C.rstreak); }
     all.forEach(function (P) { X.us[P.dex] = (X.us[P.dex] || 0) + 1; }); const U = Object.keys(X.us); if (U.length > ML_USED) U.sort(function (a, b) { return X.us[b] - X.us[a]; }).slice(ML_USED).forEach(function (d) { delete X.us[d]; }); }
   if (B.place > 0 && B.place < 4 && !L.top) { L.top = 1; C.top++; }
   if (win && !L.win) { L.win = 1; C.streak = L.w0 + 1; C.best = Math.max(C.best, C.streak); if (s.alive) mlWin(B, s, L, all); const m = brMate(B, s); if (RN && m && m.hum) mlDid(B, 'duo'); }
+  if (R) { R.w0 = L.w0; R.top = L.top; }
   mlHere(L)[2].forEach(function (k) { if (!L.got.some(function (g) { return g.i === k; })) L.got.push({ i: k, s: mlStep(ML_ID[k]), t: B.t, d: 1 }); }); mlSee(B); mlRoom(); } // (your friends in the room see your card as it is now)
 function mlWin(B, s, L, all) { // you are the last one standing: how?
   const whole = L.t0 < 3600 && !(RN && ROOM && ROOM.re), W = s.room ? { x: s.room.outX, y: s.room.outY } : s, sky = wxNow(B), r = rgAt(B.map, W.x, W.y); /* (whole: seen from its start on. Not a match kept by an older version, nor one of a room whose page was loaded again) */ if (sky) mlKind(B, 'sky', sky); if (r) mlKind(B, 'wreg', r);
