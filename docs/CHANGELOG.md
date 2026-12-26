@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.45.0: big beams hit big
+
+- **Solar Beam and Hyper Beam are worth it.** A Solar Beam took less than two ordinary attacks do in the same time, and one that only brushed somebody did very little. Now each takes more than twice what a Flamethrower does, and most of that lands the moment it touches someone.
+- **One big number.** A beam hits five times in under half a second, and showed five small numbers on top of each other, each with its own words. Now it is one number that counts up, and a big beam lands with a thud.
+- **Giga Impact and Rock Wrecker** hit harder too, and like a Hyper Beam need a rest afterwards, as in the games. **Skull Bash** hits a little harder.
+- **Fair for whoever is hit:** all of a beam counts as one hit, so it never takes more than three quarters of a fresh Pokémon's HP or 45 of a trainer's 100.
+
 ## 2.44.0: the bond
 
 - **Your own Pokémon are worth raising.** Late in a match everybody had been swapping theirs for whatever stronger wild one came along, because a fresh catch was as good as one you had raised from the start. Now the levels a Pokémon gains at your side fill up to three hearts. With each it hits 5% harder, takes 5% less, learns faster and is back on its feet sooner.

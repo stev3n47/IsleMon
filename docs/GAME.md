@@ -383,7 +383,7 @@ Since 2.27.0 (`marts.js`, drawn by `martkit.js`). Everyone starts with ₽500, a
 
 **Aiming.** The mouse, the right stick, or a drag from the move's button. A tap on the button aims by itself. Shift (or a tap on a trainer or wild Pokémon) locks moves and balls onto that target until it falls, goes off screen or you press again.
 
-**What one hit can do.** At most three quarters of the HP of a trainer's Pokémon that is at 90% or more, so none goes down to a single hit from full. At most 45 of a trainer's 100 HP.
+**What one hit can do.** At most three quarters of the HP of a trainer's Pokémon that is at 90% or more, so none goes down to a single hit from full. At most 45 of a trainer's 100 HP. A whole beam counts as one hit (since 2.45.0).
 
 **Rolls and cuts.** A roll carries you through attacks. Strike at a shot with a close blow (a STRIKE or a combo) and your Pokémon knocks it out of the air. Beams and blasts go through. Hits knock Pokémon back a step.
 
@@ -418,7 +418,9 @@ Mold Breaker gets past whatever would shield the foe. `node tests/duel.js` plays
 
 **Moves that charge, build up and blow up.**
 
-- Solar Beam, Skull Bash and Sky Attack charge for up to a second while you turn them, then hit much harder. A rival's is marked in red on the ground. After a Hyper Beam your Pokémon has to rest.
+- Solar Beam (220 power), Skull Bash (160) and Sky Attack (140) charge for up to a second while you turn them, then hit much harder. A rival's is marked in red on the ground.
+- Hyper Beam (240), Giga Impact (230) and Rock Wrecker (230) strike at once, and then your Pokémon has to rest for almost two seconds.
+- A Solar Beam or a Hyper Beam does 60% of its damage the moment it touches someone, and the rest while it stays on them (since 2.45.0). Other beams do theirs evenly, in five hits over 0.4 seconds. Either way it is one number that counts up.
 - Rollout: up to five rolls, each harder than the last (30 to 99 power), and you turn it between rolls. The first that hits nobody ends it.
 - Future Sight marks a spot and strikes it 2 seconds later, while you fight on.
 - Magnitude: a quake of size 4 to 10, with the games' odds (10 to 150 power).

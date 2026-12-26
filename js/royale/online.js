@@ -41,10 +41,10 @@ function rnClaim(B, src, mv, frac, tgt, mon, ax, ay, A) { // your move has hit a
     if (D.guard > 0 && !(tgt.raid && lgBehind(tgt, src))) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); e = 0; }
     else { const r = brDmg(A, mv, frac, D); e = r.e; abMet(B, D, tgt, A, src); abMet(B, A, src, D, tgt); if (!e) { if (abE(mv, D, A)) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); }
       else if (abVeil(D, A)) { D.abD = D.abD || B.t; D.hit = 6; v = 1; }
-      else { back = brBack(D.x, D.y, D.fx, D.fy, ax, ay); v = Math.max(1, Math.round(r.v * (back ? abBack(A, D) : 1) * sgHurt(tgt))); if (!tgt.wild && D.hp >= D.mhp * 0.9) v = Math.min(v, Math.max(1, Math.round(D.mhp * BR_ONE_HIT)));
+      else { back = brBack(D.x, D.y, D.fx, D.fy, ax, ay); v = Math.max(1, Math.round(r.v * (back ? abBack(A, D) : 1) * sgHurt(tgt))); if (!tgt.wild) v = brCapV(B, D, A, mv, v);
         const h = Math.min(v, D.hp); D.hp = Math.max(1, D.hp - v); D.hit = 8; D.hurtT = 14; brHitFx(B, A, mv, tgt, true, v, e, back, ax, ay); brDrain(A, mv, h); } } }
   else if (out || tgt.sendT > 0) { tgt.stagT = 22; tgt.hit = 8; if (B.t % 5 === 0) brTxt(B, tgt.x, tgt.y - 48, 'STAGGER', '#ffe08a', false, tgt.y); brHitSnd(B, tgt, null, 'weak', 12); }
-  else { const r = brDmg(A, mv, frac, null); back = brBack(tgt.x, tgt.y, tgt.fx, tgt.fy, ax, ay); v = Math.min(BR_TR_ONE, Math.max(1, Math.round(r.v * (back ? abBack(A, null) : 1)))); tgt.hp = Math.max(1, tgt.hp - v); tgt.hit = 10; tgt.stagT = 14; brHitFx(B, A, mv, tgt, false, v, 1, back, ax, ay); }
+  else { const r = brDmg(A, mv, frac, null); back = brBack(tgt.x, tgt.y, tgt.fx, tgt.fy, ax, ay); v = Math.min(brCapT(mv, frac), Math.max(1, Math.round(r.v * (back ? abBack(A, null) : 1)))); tgt.hp = Math.max(1, tgt.hp - v); tgt.hit = 10; tgt.stagT = 14; brHitFx(B, A, mv, tgt, false, v, 1, back, ax, ay); }
   if (tgt.wild) tgt.myT = B.t; const n = ++RN.cn; if (v) RN.pc.push({ n: n, o: tgt, P: mon ? D : null, v: v });
   rnEmit(['hc', n, rnId(tgt), mon ? 1 : 0, D ? D.no || 0 : 0, RN_MI.get(mv), v, e, back ? 1 : 0, Math.round(frac * 100), Math.round(ax), Math.round(ay)]); return true; }
 function rnClaimed(B, p, a) { // the host: a guest's move has hit, with the numbers its machine worked out (v 0: a stagger, or a blow on a ride; e 0: no effect, or blocked)
@@ -52,7 +52,7 @@ function rnClaimed(B, p, a) { // the host: a guest's move has hit, with the numb
   o.nUp = B.t; const D = o.poke; if (mon && (!D || (!o.wild && (D.no || 0) !== a[4]))) return; // (it has been called back since)
   let v = Math.round(rnN(a[6], 0, 3000)), e = rnN(a[7], 0, 4); const back = !!a[8], fr = rnN(a[9], 1, 400) / 100, ax = rnN(a[10], 0, 1e5) || s.x, ay = rnN(a[11], 0, 1e5) || s.y;
   if (!e) { s.fightT = B.t; if (mon && !(D.guard > 0) && D.hp > 0) abSoak(B, o, D, mv, fr, s.poke); if (o.wild) { D.nap = 0; brWildRile(B, o, s, 600); if (o.raid && D.guard > 0) sgBack(B, o, s); } return; }
-  if (!v) { const r = brDmg(s.poke, mv, fr, mon ? D : null); e = r.e; v = Math.max(1, Math.round(r.v)); if (!mon) v = Math.min(v, BR_TR_ONE); }
+  if (!v) { const r = brDmg(s.poke, mv, fr, mon ? D : null); e = r.e; v = Math.max(1, Math.round(r.v)); if (!mon) v = Math.min(v, brCapT(mv, fr)); }
   RN.from = p.ni; try { brHit(B, s, mv, fr, o, mon, ax, ay, s.poke, { v: v, e: e, back: back }); } finally { RN.from = -1; } }
 function rnHitOut(B, src, A, mv, tgt, mon, v, e, back) { tgt.nUp = B.t; rnEmit(['h', rnId(src), rnId(tgt), mon ? 1 : 0, v, e, back ? 1 : 0, RN_MI.get(mv)], tgt.x, tgt.y, RN.from); } // a hit that counted here, for those who see it (nUp, since 2.2.1: its row goes with it, so the bar drops as the number comes up; it had waited its turn, up to a tenth of a second)
 function rnHitSeen(B, p, a) { // a hit another machine decided about: the number, the thud and who did it (its HP comes with the next word of it)

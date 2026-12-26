@@ -48,6 +48,9 @@ const BR_GZ = { // the patches: r its reach, T how long it lies, sp how fast you
   fire: { r: 62, T: 314 }, sand: { r: 62, T: 314, sp: 0.5, pull: 0.35 }, whirl: { r: 62, T: 314, sp: 0.8, pull: 0.6 }, gas: { r: 66, T: 374 }, smoke: { r: 80, T: 434 }, fate: { r: 84, T: 136 } };
 const BR_GZ_T0 = 18, BR_GZ_DT = 30, BR_GZ_F = 0.4, BR_GZ_PSN = 54, BR_GZ_MAX = 24, BR_GZ_END = 14; // it first bites 0.3 s after someone is in it, then every half second, for 0.4 of a hit each (gas poisons after 0.9 s instead); its last 14 ticks it dies down and does nothing
 const BR_SM_SEE = 70, BR_SM_SHOW = 60, BR_HOLD_FAR = 170, BR_HOLD_OFF = 0.12, BR_RAGE_GO = 48, BR_RAGE_F = 0.5, BR_RAGE_FR = 0.42, BR_SEED_T = 720, BR_SEED_C = '#8fe07a'; // smoke: seen from this near, and for this long after an attack; a hold: how far its trainer may be, and how hard a hit makes it let go; a rampage's lunge and each blow's share of its power (a ring's); how long a seed saps
+// (since 2.45.0) A Solar Beam or a Hyper Beam lands this much of its damage the moment it touches someone and the rest while it stays on them. Split evenly
+// over five small hits, as other beams are, one that brushed you did next to nothing, and one that held did less than two ordinary attacks in the same time.
+const BR_BIG_F = 0.6;
 const BRM = MOVES.slice();
 (function () { const put = function (n, o) { const m = MBYN[n]; if (!m) return; const c = Object.assign({}, m, o); c.q = Object.assign(mp(c), c.qx); if (c.z) c.q.r = BR_GZ[c.z].r; if (c.z === 'smoke') { c.q.reach = 0; c.q.cd = 900; } BRM[MOVES.indexOf(m)] = c; };
   put('Fire Spin', { z: 'fire', nt: 'fire on the ground for 5 s' }); put('Sand Tomb', { z: 'sand', nt: 'sand that slows and drags, for 5 s' }); put('Whirlpool', { k: 'zone', z: 'whirl', nt: 'a whirlpool that drags, for 5 s' });
@@ -55,8 +58,9 @@ const BRM = MOVES.slice();
   put('Wrap', { nt: 'grips for 2.5 s; a roll breaks it' }); put('Bind', { nt: 'grips for 2.5 s; a roll breaks it' }); put('Clamp', { k: 'hold', nt: 'grips for 2.5 s; a roll breaks it' });
   put('Thrash', { k: 'rage', nt: '4 blows, then it is confused' }); put('Outrage', { k: 'rage', nt: '4 blows, then it is confused' }); put('Petal Dance', { k: 'rage', ring: 84, nt: '4 blows all round, then it is confused' });
   put('Leech Seed', { seed: 1, nt: 'saps its HP to yours for 12 s' }); put('Low Kick', { kg: 1, pl: '40–120', nt: 'the heavier the target, the harder' }); put('Heavy Slam', { kg: 2, pl: '40–120', nt: 'the more it outweighs the target, the harder' });
-  put('Solar Beam', { p: 160, chg: 60, wo: 110, qx: { len: 460, w: 22 }, nt: 'charges for a second, then a long beam' }); put('Skull Bash', { p: 150, chg: 45, rp: 21, tuck: 1, wo: 105, qx: { t: 20, spd: 11 }, nt: 'tucks its head in and is hurt less, then a long charge' });
-  put('Sky Attack', { chg: 45, rp: 18, wo: 115, nt: 'charges for a moment, then strikes hard' }); put('Hyper Beam', { p: 185, rest: 80, wo: 120, qx: { len: 440, w: 20 }, nt: 'a huge beam, then it must rest' });
+  put('Solar Beam', { p: 220, fr: BR_BIG_F, chg: 60, wo: 145, qx: { len: 460, w: 22 }, nt: 'charges for a second, then a huge beam' }); put('Skull Bash', { p: 160, chg: 45, rp: 21, tuck: 1, wo: 105, qx: { t: 20, spd: 11 }, nt: 'tucks its head in and is hurt less, then a long charge' });
+  put('Sky Attack', { chg: 45, rp: 18, wo: 115, nt: 'charges for a moment, then strikes hard' }); put('Hyper Beam', { p: 240, fr: BR_BIG_F, rest: 80, wo: 155, qx: { len: 440, w: 20 }, nt: 'a huge beam, then it must rest' });
+  put('Giga Impact', { p: 230, rest: 80, wo: 150, nt: 'a huge charge, then it must rest' }); put('Rock Wrecker', { p: 230, rest: 80, wo: 150, nt: 'a huge rock, then it must rest' }); // (since 2.45.0 as in the games: they too must rest)
   put('Rollout', { k: 'roll', pl: '30–99', wo: 75, nt: 'up to 5 rolls, each harder; a miss ends it' }); put('Future Sight', { k: 'zone', z: 'fate', lab: 'foretold', wo: 80, qx: { reach: 320 }, nt: 'strikes that spot 2 seconds later' });
   put('Magnitude', { mag: 1, pl: '10–150', wo: 71, nt: 'a quake of random strength' }); put('Fury Cutter', { fc: 1, pl: '40–80', wo: 60, nt: 'harder with each hit in a row' });
   put('Self-Destruct', { chg: 60, boom: 2.4, wo: 40, qx: { r: 150 }, nt: 'blows up after a second, and faints. Use it again to stop' }); put('Explosion', { chg: 60, boom: 2.4, wo: 45, qx: { r: 185 }, nt: 'blows up after a second, and faints. Use it again to stop' }); })();
@@ -172,11 +176,18 @@ function brUnderAttack(B, A, src) { const o = A && A.hp > 0 ? A : src; if (!(B.u
 function brMvSnd(n, mv) { if (!msndPlay(mv.n, n)) sfx(n, mv.t); } // a move's Mystery Dungeon sound, or the synthesised one
 function brHitSnd(B, q, mv, n, gap) { if (q.sndT > B.t || !brNear(B, q.x, q.y)) return; q.sndT = B.t + gap; const m = mv && msndPlay(mv.n, 'hit'); sfx(n, m || !mv ? -1 : mv.t); } // (gap: frames before the next, so a beam's every tick doesn't thud)
 let RN = null; // the online Royale's room and connection, null offline
+// (since 2.45.0) A beam hits several times in under half a second. Its hits are one number that counts up and jumps with each, not five small ones that looked like five weak attacks.
+function brBeamOn(B, o, A, mv) { const N = o._bn; return !!N && N.A === A && N.mv === mv && B.t - N.t < 13; } // has this beam been hurting them until now?
+function brDmgTxt(B, o, A, mv, up, v, e, c, big) {
+  const cb = function (n) { return up === 40 ? String(n) : cbHurt(n, e); }; if (mv.k !== 'beam') { brTxt(B, o.x, o.y - up, cb(v), c, big, o.y); return; }
+  if (!brBeamOn(B, o, A, mv)) o._bn = { A: A, mv: mv, v: 0, f: null, dx: 0 }; const N = o._bn; N.v += v; N.t = B.t; big = big || !!mv.fr;
+  if (N.f && N.f.life > 0) { const f = N.f; f.s = cb(N.v); f.c = c; f.big = f.big || big; f.life = f.max; f.x = o.x + N.dx; f.y = o.y - up; return; }
+  const n = B.txt.length; brTxt(B, o.x, o.y - up, cb(N.v), c, big, o.y); if (B.txt.length > n) { N.f = B.txt[n]; N.dx = N.f.x - o.x; } }
 function brHitFx(B, A, mv, tgt, mon, v, e, back, ax, ay) { // what a hit looks and sounds like: the number, the thud, the move's own impact and the words over it (mon: on the Pokemon, else on the trainer)
-  const o = mon ? tgt.poke : tgt, beam = mv.k === 'beam'; feelHit(B, A, mv, tgt, mon, v, e, back, ax, ay); hwHit(B, mv, tgt, mon, v, e);
-  if (mon) { brTxt(B, o.x, o.y - 36, cbHurt(v, e), e > 1 ? '#ffd23f' : e < 1 ? '#aeb8d4' : '#ffffff', e > 1 || back, o.y); brHitSnd(B, o, mv, e > 1 ? 'super' : e < 1 ? 'weak' : 'hit', beam ? 24 : 6); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 14 - o.z, Math.atan2(o.y - ay, o.x - ax), e > 1, o, beam ? 10 : 0);
-    if (back) brTxt(B, o.x, o.y - 54, 'BACK HIT!', '#ff9a5a', false, o.y); else if (e > 1) brTxt(B, o.x, o.y - 54, "IT'S SUPER EFFECTIVE!", '#ffd23f', false, o.y); return; }
-  brTxt(B, o.x, o.y - 40, String(v), '#ff7070', back, o.y); brHitSnd(B, o, mv, 'hit', 8); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 18, Math.atan2(o.y - ay, o.x - ax), false, o, beam ? 10 : 0); if (back) brTxt(B, o.x, o.y - 58, 'BACK HIT!', '#ff9a5a', false, o.y);
+  const o = mon ? tgt.poke : tgt, beam = mv.k === 'beam', on = beam && brBeamOn(B, o, A, mv), hard = !!mv.fr && !on; feelHit(B, A, mv, tgt, mon, v, e, back, ax, ay, hard); hwHit(B, mv, tgt, mon, v, e); if (hard && (tgt.self || A === B.self.poke)) B.shake = Math.min(14, B.shake + 6);
+  if (mon) { brDmgTxt(B, o, A, mv, 36, v, e, e > 1 ? '#ffd23f' : e < 1 ? '#aeb8d4' : '#ffffff', e > 1 || back); brHitSnd(B, o, mv, e > 1 ? 'super' : e < 1 ? 'weak' : 'hit', beam ? 24 : 6); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 14 - o.z, Math.atan2(o.y - ay, o.x - ax), e > 1, o, beam ? 10 : 0);
+    if (on) return; if (back) brTxt(B, o.x, o.y - 54, 'BACK HIT!', '#ff9a5a', false, o.y); else if (e > 1) brTxt(B, o.x, o.y - 54, "IT'S SUPER EFFECTIVE!", '#ffd23f', false, o.y); return; }
+  brDmgTxt(B, o, A, mv, 40, v, 1, '#ff7070', back); brHitSnd(B, o, mv, 'hit', 8); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 18, Math.atan2(o.y - ay, o.x - ax), false, o, beam ? 10 : 0); if (back && !on) brTxt(B, o.x, o.y - 58, 'BACK HIT!', '#ff9a5a', false, o.y);
 }
 function brKnock(tgt, D, A, mv, frac, ax, ay) { // (since 1.113.0) a hit knocks it back, harder for a stronger move; it runs back to its trainer's side. Not a raid boss, nor one in the middle of a move that carries it (since 1.122.0 a light one flies further than a heavy one)
   if (tgt.raid || D.act || (D.cast && (D.cast.lx || D.cast.ly)) || abD(D, A) === 'focus') return; const kx = D.x - ax, ky = D.y - ay, kl = Math.hypot(kx, ky), kb = Math.min(18, 5 + brPw(mv, A, D) * 0.1) * Math.min(frac, 1.6) * (mv.k === 'flurry' ? 0.7 : mv.k === 'hold' ? 0 : 1) * clamp(Math.pow(60 / brKg(D), 0.25), 0.6, 1.4); if (kl > 1) { D.kx = (D.kx || 0) + kx / kl * kb; D.ky = (D.ky || 0) + ky / kl * kb; D.kT = 10; }
@@ -185,6 +196,10 @@ function brDrain(A, mv, n) { // what a hit that took n HP gives back to the one 
   if (mv.drain && A.hp > 0) A.hp = Math.min(A.mhp, A.hp + Math.round(n * 0.5)); // half of what it really took
   if (A.held === 'bell' && A.hp > 0 && n > 0) { A.bellF = (A.bellF || 0) + n / 8; const hb = Math.floor(A.bellF); A.bellF -= hb; A.hp = Math.min(A.mhp, A.hp + hb); } // Shell Bell (since 1.111.0 an eighth of the damage, what is left over carried to the next hit: rounded up on every hit, a beam's five small hits gave back a third)
 }
+function brCapV(B, D, A, mv, v) { // the most a hit may take from a trainer's Pokémon at (nearly) full HP. Since 2.45.0 a beam's hits count as the one they are: together they leave it as much
+  const full = D.hp >= D.mhp * 0.9, F = D._bf; if (mv.k === 'beam' && F && F.A === A && F.mv === mv && F.t > B.t) return Math.min(v, Math.max(1, D.hp - F.hp));
+  if (!full) return v; const one = Math.max(1, Math.round(D.mhp * BR_ONE_HIT)); if (mv.k === 'beam') D._bf = { A: A, mv: mv, t: B.t + 45, hp: D.hp - one }; return Math.min(v, one); }
+function brCapT(mv, frac) { return mv.k === 'beam' ? Math.max(1, Math.floor(BR_TR_ONE * frac + 0.01)) : BR_TR_ONE; } // and the most it may take from a trainer
 function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon that threw it (a shot keeps its thrower through a swap); H: (online) the numbers another player's machine worked out for a hit of theirs, { v, e, back }
   const A = A0 || src.poke; if (!A || !src.alive || !tgt.alive || brOwn(tgt, src) || tgt.cap || (tgt.wild && (!mon || src.wild)) || (src.wild && !mon)) return false; // wild Pokemon fight Pokemon, never trainers
   if ((src.room || null) !== (tgt.room || null)) return false; // walls between them
@@ -203,7 +218,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     const r = H || brDmg(A, mv, frac, D); if (r.e === 0) { if (!abSoak(B, tgt, D, mv, frac, A)) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return true; }
     if (abVeil(D, A)) { abVeilHit(B, tgt, D); abMet(B, D, tgt, A, src); return true; } // (since 2.22.0)
     const back = H ? H.back : !sgNow(src) && brBack(D.x, D.y, D.fx, D.fy, ax, ay); let v = H ? H.v : Math.max(1, Math.round(r.v * (back ? abBack(A, D) : 1) * (src.wild && !tgt.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1) * (B.prac && tgt.self ? PR_SOFT : 1) * sgHurt(tgt))); // a wild Pokemon hits a trainer's a little softer (a raid boss too, since 1.42.0); a raid that is open is hurt more (since 2.9.0)
-    if (!tgt.wild && D.hp >= D.mhp * 0.9) v = Math.min(v, Math.max(1, Math.round(D.mhp * BR_ONE_HIT))); // since 1.42.0 nothing knocks a trainer's Pokemon out in one hit from (nearly) full HP: a 4x Water Gun or a raid boss's best did
+    if (!tgt.wild) v = brCapV(B, D, A, mv, v); // since 1.42.0 nothing knocks a trainer's Pokemon out in one hit from (nearly) full HP: a 4x Water Gun or a raid boss's best did
     const hp0 = D.hp; D.hp = Math.max(0, D.hp - v); D.hit = 8; D.hurtT = 14; brKnock(tgt, D, A, mv, frac, ax, ay);
     if (!src.wild) { const si = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); if (tgt.wild) { tgt.dmg = tgt.dmg || {}; tgt.dmg[si] = (tgt.dmg[si] || 0) + v; tgt.dmgAll = (tgt.dmgAll || 0) + v; } else { tgt.hurtBy = tgt.hurtBy || {}; tgt.hurtBy[si] = B.t; } } // who has been hitting whom: raid catch-share and kill assists both read this
     brRaidDown(B, tgt);
@@ -224,7 +239,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
   }
   if (tgt.self) brUnderAttack(B, A, src);
   if (out || tgt.sendT > 0) { tgt.stagT = 22; tgt.hit = 8; if (tgt.self || B.t % 5 === 0) brTxt(B, tgt.x, tgt.y - 48, 'STAGGER', '#ffe08a', false, tgt.y); brHitSnd(B, tgt, null, 'weak', 12); return true; } // (since 1.69.0 also while the next Pokemon is on its way: the 0.8 s gap cost a player about half the trainer's HP a match)
-  const r = H || brDmg(A, mv, frac, null), back = H ? H.back : brBack(tgt.x, tgt.y, tgt.fx, tgt.fy, ax, ay), v = H ? H.v : Math.min(BR_TR_ONE, Math.max(1, Math.round(r.v * (back ? abBack(A, null) : 1))));
+  const r = H || brDmg(A, mv, frac, null), back = H ? H.back : brBack(tgt.x, tgt.y, tgt.fx, tgt.fy, ax, ay), v = H ? H.v : Math.min(brCapT(mv, frac), Math.max(1, Math.round(r.v * (back ? abBack(A, null) : 1))));
   tgt.hp = Math.max(0, tgt.hp - v); tgt.hit = 10; tgt.stagT = 14; brHitFx(B, A, mv, tgt, false, v, 1, back, ax, ay); if (RN) rnHitOut(B, src, A, mv, tgt, false, v, 1, back, ax, ay);
   if (!src.wild) { const si = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); tgt.hurtBy = tgt.hurtBy || {}; tgt.hurtBy[si] = B.t; }
   if (tgt.self) { B.shake = Math.min(16, B.shake + 7); brBuzz(130, 0.55, 0.5); }
@@ -348,7 +363,7 @@ function brFire(B, t, C) {
     const n = k === 'multi' ? q.count : 1; let hm = null;
     if (mv.hm) { let bd = 160 * 160; for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || (o.wild && t.wild) || brHid(B, o, P.x, P.y)) continue; const p = brTgtPt(o), e2 = (p.x - C.ax) * (p.x - C.ax) + (p.y - C.ay) * (p.y - C.ay); if (e2 < bd) { bd = e2; hm = o; } } } // never-miss moves curve onto whoever you pointed at
     const sv = q.spd * (abK(P) === 'reach' ? 1.2 : 1); for (let i = 0; i < n; i++) { const b = a + (i - (n - 1) / 2) * 0.16; B.proj.push({ t0: B.t, x: P.x + Math.cos(b) * 16, y: P.y - 12 + Math.sin(b) * 16, vx: Math.cos(b) * sv, vy: Math.sin(b) * sv, r: q.r, life: q.life, mv: mv, own: t, frac: k === 'multi' ? 0.45 : 1, hex: k === 'hex', c: k === 'hex' && STAT[mv.ail] ? STAT[mv.ail].c : k === 'hex' && mv.cf ? STAT_CNF.c : TCOL[mv.t], small: k === 'multi', hm: hm, d: P.dex, P: P }); }
-    if (near) brMvSnd(k === 'multi' ? 'pew' : 'shot', mv);
+    if (near) brMvSnd(k === 'multi' ? 'pew' : 'shot', mv); if (mv.rest) brRestSay(B, t, P);
   } else if (k === 'melee') { const n = brStrike(B, t, mv, C.f || 1); if (mv.fc && !t.net) { if (n) { P.fcN = Math.min(2, (P.fcT > B.t ? P.fcN : 0) + 1); P.fcT = B.t + 240; } else P.fcN = P.fcT = 0; } }
   else if (k === 'flurry') P.act = { k: 'flurry', mv: mv, n: q.hits, gap: q.gap, t: 0 };
   else if (k === 'dash') { P.act = { k: 'dash', mv: mv, t: q.t, ux: ux, uy: uy, sp: q.spd, hit: [], hitT: [], x0: P.x, y0: P.y }; if (near) brMvSnd('dash', mv); }
@@ -367,6 +382,7 @@ function brFire(B, t, C) {
   else if (k === 'haste') { P.haste = Math.max(P.haste || 0, q.t); brTxt(B, P.x, P.y - 46, 'SPEED UP', '#8fd0ff', false, P.y); if (near && !mc) emit('wind', P.x, P.y, 10, 14, { spd: 3, life: 12 }); }
   else { P.power = Math.max(P.power || 0, q.t); brTxt(B, P.x, P.y - 46, 'POWER UP', '#ff9a5a', false, P.y); if (near && !xBuff('power', P.dex, mv.t, P.x, P.y, brFol(P), pfxBrActor(B, P)) && !mc) emit('fire', P.x, P.y, 6, 16, { spd: 1.2, up: 1.4, life: 22, s: 4, ty: 9 }); }
 }
+function brRestSay(B, t, P) { if (brNear(B, P.x, P.y)) brTxt(B, P.x, P.y - 52, 'MUST RECHARGE', '#aeb8d4', !!t.self, P.y); }
 function brAct(B, t) { // a move that plays out over several ticks
   const P = t.poke, A = P.act, M = B.map, near = brNear(B, P.x, P.y);
   if (A.k === 'sg') { sgAct(B, t, P, A); return; } if (A.k === 'hold') brHoldAct(B, t, P, A); else if (A.k === 'rage') brRageAct(B, t, P, A); else if (A.k === 'roll') brRlAct(B, t, P, A);
@@ -377,7 +393,7 @@ function brAct(B, t) { // a move that plays out over several ticks
       if (D && D.hp > 0 && A.hit.indexOf(o) < 0 && (D.x - P.x) * (D.x - P.x) + (D.y - ly - P.y) * (D.y - ly - P.y) < 26 * 26 && brHit(B, t, A.mv, 1, o, true, bx, by)) { A.hit.push(o); stop = true; if (brNear(B, D.x, D.y)) brImp({ ty: A.mv.t, x: D.x, y: D.y - 14 - ly, vx: A.ux, vy: A.uy, big: true, pw: A.mv.p, d: P.dex, mn: A.mv.n, br: 1 }); if (t.self || o.self) B.shake = Math.min(14, B.shake + 5); }
       else if (A.hitT.indexOf(o) < 0 && (o.x - P.x) * (o.x - P.x) + (o.y - ly - P.y) * (o.y - ly - P.y) < 22 * 22 && brHit(B, t, A.mv, 1, o, false, bx, by)) A.hitT.push(o); }
     if (near && B.t % 2 === 0) emit('dust', P.x, P.y, 2, 1, { spd: 0.6, life: 16, s: 4 });
-    if (stop || --A.t <= 0) { P.act = null; if (near && Math.hypot(P.x - A.x0, P.y - A.y0) > 50) brScar(B, 'trail', A.x0, A.y0, 8, { x2: P.x, y2: P.y, ty: A.mv.t }); }
+    if (stop || --A.t <= 0) { P.act = null; if (A.mv.rest) brRestSay(B, t, P); if (near && Math.hypot(P.x - A.x0, P.y - A.y0) > 50) brScar(B, 'trail', A.x0, A.y0, 8, { x2: P.x, y2: P.y, ty: A.mv.t }); }
   } else if (A.k === 'beam') {
     const sx = P.x + A.ux * 12, sy = P.y - 12 + A.uy * 12; let ex = sx, ey = sy, hitO = null, hitMon = false;
     for (let d = 8; d <= A.len && !hitO; d += 8) { ex = sx + A.ux * d; ey = sy + A.uy * d; if (islSol(M, ex, ey + 12) === 2) { if (ex > ISL_W && (A.dur - A.t) % A.every === 0) fuHit(B, fuAt(t.room || B.map.rooms[0], ex, ey + 12, 10), A.mv.p * A.every / A.dur, A.ux, A.uy); break; } if (B.gz.length && d % 40 === 0) brGzDouse(B, t, A.mv.t, ex, ey + 12, A.w);
@@ -385,8 +401,11 @@ function brAct(B, t) { // a move that plays out over several ticks
         if (D && D.hp > 0 && D.z < 6 && !(D.act && D.act.k === 'burrow') && (D.x - ex) * (D.x - ex) + (D.y - 12 - ly - ey) * (D.y - 12 - ly - ey) < rm * rm) { hitO = o; hitMon = true; break; }
         if (!o.wild && !t.wild && o.rollT <= 0 && (o.x - ex) * (o.x - ex) + (o.y - 14 - ly - ey) * (o.y - 14 - ly - ey) < rt * rt) { hitO = o; break; } } }
     A.ex = ex; A.ey = ey;
-    if (hitO && (A.dur - A.t) % A.every === 0) brHit(B, t, A.mv, A.every / A.dur, hitO, hitMon, P.x, P.y);
-    if (--A.t <= 0) { P.act = null; if (near) brScar(B, scarKind(A.mv.t), ex, ey + 12, 24); if (near && A.mv.rest) brTxt(B, P.x, P.y - 52, 'MUST RECHARGE', '#aeb8d4', !!t.self, P.y); }
+    if (hitO && A.mv.fr) { const o = hitMon ? hitO.poke : hitO, G = A.got || (A.got = []), n = A.dur / A.every; // (a big one: the moment it touches someone, then what is left while it stays on them)
+      if (G.indexOf(o) < 0) { if (brHit(B, t, A.mv, A.mv.fr, hitO, hitMon, P.x, P.y)) { G.push(o); A.gt = A.t; if (near) brImp({ ty: A.mv.t, x: ex, y: ey, vx: A.ux, vy: A.uy, big: true, pw: A.mv.p, d: P.dex, mn: A.mv.n, br: 1 }); } }
+      else if ((A.dur - A.t) % A.every === 0) brHit(B, t, A.mv, (1 - A.mv.fr) / (n - 1), hitO, hitMon, P.x, P.y); }
+    else if (hitO && (A.dur - A.t) % A.every === 0) brHit(B, t, A.mv, A.every / A.dur, hitO, hitMon, P.x, P.y);
+    if (--A.t <= 0) { P.act = null; if (near) brScar(B, scarKind(A.mv.t), ex, ey + 12, 24); if (A.mv.rest) brRestSay(B, t, P); }
   } else { // air, leap, burrow
     A.t++; const k = Math.min(1, A.t / A.T), e = k * k * (3 - 2 * k);
     P.x = A.x0 + (A.x1 - A.x0) * e; P.y = A.y0 + (A.y1 - A.y0) * e; P.z = A.k === 'burrow' ? 0 : Math.sin(k * Math.PI) * (A.k === 'air' ? 90 : 38);
