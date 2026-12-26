@@ -10,7 +10,7 @@
 'use strict';
 const load = require('./load.js').load, player = require('./player.js'), pupil = require('./pupil.js');
 const MATCHES = { 3: {}, 41: { storm: 'mid' }, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
-const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'asks', 'learn', 'gyms', 'rival', 'bond', 'beams', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'bites', 'fishing', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'legends', 'medals', 'maps0', 'maps1', 'maps2', 'maps3', 'maps4', 'maps5', 'maps6', 'maps7', 'maps8', 'maps9', 'champ', 'champs0', 'champs1', 'champs2', 'keep0', 'keep1', 'keep2', 'keep3']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
+const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'asks', 'comes', 'learn', 'gyms', 'rival', 'bond', 'beams', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'bites', 'fishing', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'legends', 'medals', 'maps0', 'maps1', 'maps2', 'maps3', 'maps4', 'maps5', 'maps6', 'maps7', 'maps8', 'maps9', 'champ', 'champs0', 'champs1', 'champs2', 'keep0', 'keep1', 'keep2', 'keep3']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
 const HUNTS = [5, 8, 21, 77], LONG = 27 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
@@ -129,7 +129,7 @@ function goals() {
   console.log((bad.length ? 'FAIL ' : 'PASS ') + 'goals: ' + R.length + ' situations, ' + R.filter(function (r) { return r.done; }).length + ' seen through to the end (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.forEach(function (w) { console.log('     ' + w); }); return !bad.length;
 }
 
-// what the card asks for can be done: not a ball that holds nothing you have room for, no stone the Mart has sold you already, no mat that can't heal yet. And what a match should have it has: the villains, whatever the number; towns the medal counts, on every map; no rival that waits for good beside a ride
+// what the card asks for can be done: not a ball that holds nothing you have room for, no stone the Mart has sold you already, no mat that can't heal yet; and what can't wait comes before the steps of a first match
 function asks() {
   const t0 = Date.now(), bad = [], ok = function (c, w) { if (!c) bad.push(w); }, NO = '{ mx: 0, my: 0, move: -1, roll: false, sneak: false, cmd: null, at: null }'; let g = null, now = 1e5; const step = function (n, inp) { for (let i = 0; i < n; i++) { now += 1000 / 60; g.setNow(now); g.run('BR.zoom = brZoom(BR.zk); brStep(BR, ' + (inp || NO) + ');'); } };
   const sit = function (set) { g = start(7, { at: 'land', storm: 'off' }, 4242); g.run('brPickStarter(BR, 0);'); step(60); g.run(`{ const B = BR, s = B.self, mon = function (d, l) { return brMon(d, l, s.x, s.y); }; st.goal = true; st.gd = 5; B.gl = null; B.wilds.length = 0; B.loot.length = 0; B.fish = []; B.raid = B.rkt = B.chp = B.roam = null; B.centers.length = 0; B.gyms.forEach(function (q) { q.glNo = 1e9; }); s.badges = 1;
@@ -140,10 +140,19 @@ function asks() {
   sit(`s.cash = 9000; const PR = { fire: [37, 58], water: [90, 120], leaf: [44, 70], moon: [35, 39], thunder: [25, 82] }; let S = null, id = null; B.marts.forEach(function (q) { if (!q.dept && !S) q.sp.forEach(function (i) { if (!S && PR[i]) { S = q; id = i; } }); }); B.marts = B.marts.filter(function (q) { return q === S || q.sp.indexOf(id) < 0; }); globalThis.TS = S; globalThis.TI = id; s.party = [mon(PR[id][0], 14), mon(PR[id][1], 14), mon(143, 20)]; s.poke = s.party[2]; s.act = 2; s.x = S.R.outX; s.y = S.R.outY + 30;`);
   step(40); g.run('mtBuy(BR, TS, BR.self, TI, 1); brUse(BR, BR.self, TI, BR.self.party[0]);'); step(200); { const n = asked(60, 'BR.gl.g.k === "shop" && BR.gl.g.o === TS && BR.gl.g.tx.indexOf(BR_IT[TI][0]) >= 0'); ok(g.run('mtBuy(BR, TS, BR.self, TI, 1)') === 0, 'a Mart has a second stone'); ok(n === 0, 'the card asks for a second stone at a Mart that has none for ' + n + ' of 60 s'); }
   sit(`s.bag = { poke: 5 }; const R = B.ccIn[0].room || brWith(brRng(1, 1), function () { return B.ccIn[0]; }).room; B.centers.push({ x: R.outX, y: R.outY + 40, R: R }); s.x = R.outX; s.y = R.outY + 40; s.poke.x = s.x + 16; s.poke.y = s.y; s.pcCd = 30 * 60; s.party.forEach(function (p) { p.hp = Math.round(p.mhp * 0.3); });`); { const n = asked(25, 'BR.gl.g.k === "rest" && BR.self.pcCd > 0'); ok(n === 0, 'the card sends you to a mat that does nothing yet for ' + n + ' of 25 s'); const m = asked(12, 'BR.gl.g.k === "rest"'); ok(m > 0 || g.run('BR.self.party[0].hp > BR.self.party[0].mhp * 0.8'), 'and not once it works again'); }
+  // the first match: what can't wait comes before the steps, and then they go on
+  { const first = 's.bag = { poke: 5 }; st.gd = 3; B.gl = null; s.landT = B.t; brDrop(B, { x: s.x + 300, y: s.y, tier: 0, kind: "wild", items: { potion: 1 }, ph: 0 });', k = function () { return g.run('BR.gl && BR.gl.g ? String(BR.gl.g.k) : ""'); };
+    sit(first); step(40); ok(k() === '3', 'the first steps are not shown: ' + k()); g.run('{ const B = BR, s = B.self, R = brWith(brRng(1, 1), function () { return B.ccIn[0]; }).room; B.centers.push({ x: R.outX, y: R.outY + 40, R: R }); s.x = R.outX + 300; s.y = R.outY + 40; s.party.forEach(function (P) { P.hp = 0; }); s.bag = {}; }'); step(40); ok(k() === 'rest', 'with nobody left to fight, the card of a first match says ' + k()); g.run('BR.self.party.forEach(function (P) { P.hp = P.mhp; }); BR.self.hp = 100;'); step(200); ok(k() === '3', 'and then the steps do not go on: ' + k());
+    sit(first); step(40); g.run('BR.self.bag.potion = 1; BR.self.poke.hp = Math.round(BR.self.poke.mhp * 0.2);'); step(40); ok(k() === 'heal', 'a hurt Pokémon and a potion in the bag, and the card of a first match says ' + k()); }
+  console.log((bad.length ? 'FAIL ' : 'PASS ') + 'asks: what the card asks for can be done (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.forEach(function (w) { console.log('     ' + w); }); return !bad.length;
+}
+// what a match should have it has: the villains, whatever the number; towns the medal counts, on every map; no rival that waits for good beside a ride
+function comes() {
+  const t0 = Date.now(), bad = [], ok = function (c, w) { if (!c) bad.push(w); }; let g = null;
   [5, 9, 12, 14].forEach(function (n) { g = start(n, { map: 'kanto' }, 77); ok(g.run('!!BR.rkt && BR.rkt.L.length > 0'), 'no villains in Kanto’s match ' + n); });
   ['', 'kanto', 'johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola', 'galar', 'paldea'].forEach(function (m) { g = start(5, m ? { map: m } : {}, 77); const q = JSON.parse(g.run(`(function () { const B = BR, s = B.self; st.br.ml = mlNew(); B.ml = null; s.sky = null; B.ph = 'play'; s.room = null; let n = 0; B.map.towns.forEach(function (T, i) { if (!T.small) n++; B.town = i; for (let k = 0; k < 15; k++) { B.t++; mlTick(B); } }); return JSON.stringify([n, st.br.ml.l.town.length]); })()`)); ok(q[0] >= 8 && q[1] === q[0], (m || 'the First Island') + ' has ' + q[0] + ' towns, and the medal counts ' + q[1]); });
   g = start(5, { map: 'paldea' }, 77); g.run('brPickStarter(BR, 0);'); { const q = g.run(`(function () { const B = BR, t = B.others[0], W = B.mnts.find(function (w) { return !w.taxi && !w.who; }); t.sky = 0; t.canRide = true; t.x = W.x + 2; t.y = W.y; t.mntW = W; t.mntT = B.t + 480; return !brMntSeek(B, t, 1, 3000, false) && !t.mntW && t.mntNo > B.t; })()`); ok(q, 'a rival that stands beside a ride it cannot get on waits there'); }
-  console.log((bad.length ? 'FAIL ' : 'PASS ') + 'asks: what the card asks for can be done, and what should come comes (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.forEach(function (w) { console.log('     ' + w); }); return !bad.length;
+  console.log((bad.length ? 'FAIL ' : 'PASS ') + 'comes: villains in every match, towns for the medal on ten maps, and no rival stuck beside a ride (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.forEach(function (w) { console.log('     ' + w); }); return !bad.length;
 }
 
 // the training island (since 2.33.0): whoever reads the card and does what it says gets through all ten lessons, whoever they chose and however slowly they read. Whoever does nothing is told more
@@ -745,6 +754,7 @@ else if (args.indexOf('rooms') >= 0) process.exit(rooms() ? 0 : 1);
 else if (args.indexOf('abilities') >= 0) process.exit(abilities() ? 0 : 1);
 else if (args.indexOf('bites') >= 0) process.exit(bites() ? 0 : 1);
 else if (args.indexOf('asks') >= 0) process.exit(asks() ? 0 : 1);
+else if (args.indexOf('comes') >= 0) process.exit(comes() ? 0 : 1);
 else if (args.indexOf('fishing') >= 0) process.exit(fishing() ? 0 : 1);
 else if (args.indexOf('berries') >= 0) process.exit(berries() ? 0 : 1);
 else if (args.indexOf('pickers') >= 0) process.exit(pickers() ? 0 : 1);

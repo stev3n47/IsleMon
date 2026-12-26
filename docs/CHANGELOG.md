@@ -14,6 +14,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 - **Three hearts hold on against everything.** A Pokémon that hung on for you could faint a moment later from poison, a burn, a seed or the storm.
 - **Abilities do what they say.** Natural Cure cures a Pokémon at full health too. Zero to Hero, Illusion and the rest notice when a Pokémon goes into your pen. Magic Guard is safe from Rough Skin and Aftermath. Magic Bounce sends Toxic back at full strength, and Leech Seed as well.
 - **The goal card asks for things you can do.** It kept pointing at a supply drop or a cave treasure when your bag was full of what was left in it, at a stone the Mart had already sold you, and at a Pokémon Center's mat that couldn't heal you yet.
+- **Your first match sees when you are in trouble.** With nobody left to fight and a rival upon you, the card still said "Walk over an item ball". Now healing, a fresh Pokémon, the nearest Pokémon Center or keeping away comes first, and then the steps go on.
 - **Team Rocket always comes.** In one Kanto match of five they never took over anything.
 - **Around the towns counts every town.** For that medal, only Kanto's towns had counted. Now all ten or eleven of each region do.
 - **Rivals don't freeze beside a ride** when somebody is too close for them to get on.
