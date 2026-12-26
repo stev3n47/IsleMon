@@ -833,6 +833,8 @@ A link to a match has its number in `seed=`. The rest are optional: `map=` and a
 
 **The HUD** draws at 100% on a phone at least 375 pixels wide, smaller on a smaller one down to 80%, and bigger on a large screen up to 150%. HUD SIZE in Settings makes it smaller or larger. A green chip by your card says when R would help, and whom.
 
+**Beside the notch** (since 2.46.10). The island fills the screen, under a notch and round corners too, but the whole display, the pause card and the start page keep inside the part that is free, on every side.
+
 **The small cards.** On a touch screen the cards at the top left draw in once you have walked for 0.4 seconds or a fight has begun, and open again after 3 seconds at rest with no fight. On an upright phone they then reach down to 15% of the screen, not 27%. The two buttons move beside them; on a phone held sideways they always stand there, so that your goal stays clear of the stick.
 
 **One thing at a time.** News cards, banners and tips take turns in the middle of the screen. The order when several come at once: a tip that cannot wait, a news card (the legendary, then Team Rocket), a banner (a win, a prize), a tip about what is on screen, the name of a place, any other tip. The rest wait and start afresh when it is their turn; what is no longer true is dropped, and so is what has waited too long (a news card a minute, a win 20 seconds, a region's name three seconds). While you are locked on to somebody or somebody fights you, no news comes, and in the thick of it only a tip that helps in it. The storm on you, UNDER ATTACK and a move on offer never wait: whatever is up makes room within a third of a second.

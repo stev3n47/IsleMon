@@ -101,10 +101,10 @@ function brMgrCard(B, P, x, y, w, h, i, compact, T) { // one Pokemon in the list
 }
 function brDrawMgr(B, touch, narrow) {
   const s = B.self, M = B.mgr, P = brMgrSel(B), T = Math.floor(performance.now() / 16.67), now = performance.now(); if (!P && M.tab === 'mon') { brMgrClose(B); return; }
-  ctx.fillStyle = 'rgba(6,10,22,.72)'; ctx.fillRect(0, 0, vw, vh);
-  const tall = narrow || vw < 620, W = tall ? 380 : 720, H = tall ? 640 : 436, sc = Math.min(1.15, (vw - 12) / W, (vh - 12) / H); ctx.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0); ctx.lineJoin = 'round'; // (round: outlined labels get no miter spikes off their corners)
+  ctx.fillStyle = 'rgba(6,10,22,.72)'; hudAll();
+  const tall = narrow || vw < 620, W = tall ? 380 : 720, H = tall ? 640 : 436, sc = Math.min(1.15, (vw - 12) / W, (vh - 12) / H); hudT(sc); ctx.lineJoin = 'round'; // (round: outlined labels get no miter spikes off their corners)
   const X = (vw / sc - W) / 2, Y = (vh / sc - H) / 2, U = function (x, y, w, h, f) { brUi(B, x * sc, y * sc, w * sc, h * sc, f); };
-  U(-X, -Y, vw / sc, vh / sc, function () { const S0 = BR; if (S0) brMgrClose(S0); }); brUiBg(B); // a click or tap outside the card closes it
+  brUiAll(B, function () { const S0 = BR; if (S0) brMgrClose(S0); }); // a click or tap outside the card closes it
   hudRound(ctx, X, Y, W, H, 18); ctx.fillStyle = '#0e1428'; ctx.fill(); hudRound(ctx, X, Y, W, 6, 18); ctx.fillStyle = '#ffd23f'; ctx.fill(); U(X, Y, W, H, function () {}); brUiBg(B);
   const pen = s.pen || [];
   { const TB = M.fly ? [['map', 'FLY WITH ' + M.fly.poke.m.name.toUpperCase(), '']] : s.sky || !s.alive || B.won ? [['map', 'MAP', 'N']] : [['mon', 'POKÉMON', 'TAB'], ['bag', 'BAG', 'B'], M.shop ? ['shop', 'SHOP', 'N'] : ['map', 'MAP', 'N']]; let tx0 = X + 18; ctx.textAlign = 'left'; // the tabs: your Pokemon, your bag (since 1.48.0) and the map (since 1.49.0; alone on the airship)
@@ -117,7 +117,7 @@ function brDrawMgr(B, touch, narrow) {
     if (padT) pchip('RB');
     if (!tall) { ctx.font = '800 10px system-ui,sans-serif'; const go = RN || brMapLive(B); ctx.fillStyle = go ? '#ffd23f' : '#9aa6c8'; ctx.fillText((brMapLive(B) ? 'THE FLIGHT ' : 'THE MATCH ') + (go ? 'GOES ON' : 'WAITS') + ' WHILE THIS IS OPEN', tx0, Y + 35); } }
   { const cw = touch ? 92 : 112, cx = X + W - cw - 14; hudRound(ctx, cx, Y + 14, cw, 30, 9); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.font = '900 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.fillText(touch ? 'CLOSE' : padOn ? 'CLOSE · B' : 'CLOSE · ESC', cx + cw / 2, Y + 33); ctx.textAlign = 'left'; U(cx, Y + 14, cw, 30, function () { const S0 = BR; if (S0) brMgrClose(S0); }); }
-  if (M.tab === 'bag' || M.tab === 'map' || M.tab === 'shop') { (M.tab === 'bag' ? brDrawBag : M.tab === 'shop' ? mtDraw : brDrawMap)(B, X, Y, W, H, tall, touch, sc, U, T, now); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1; ctx.lineJoin = 'miter'; ctx.setLineDash([]); return; }
+  if (M.tab === 'bag' || M.tab === 'map' || M.tab === 'shop') { (M.tab === 'bag' ? brDrawBag : M.tab === 'shop' ? mtDraw : brDrawMap)(B, X, Y, W, H, tall, touch, sc, U, T, now); hudT(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1; ctx.lineJoin = 'miter'; ctx.setLineDash([]); return; }
   const lab = function (txt, sub, x, y) { ctx.font = '900 11px system-ui,sans-serif'; ctx.fillStyle = '#ffd23f'; ctx.fillText(txt, x, y); if (sub) { const w0 = ctx.measureText(txt).width; ctx.font = '700 9px system-ui,sans-serif'; ctx.fillStyle = '#8f9abd'; ctx.fillText(sub, x + w0 + 8, y); } };
   const L = brMgrList(s), card = function (i, x, y, w, h, cp) { brMgrCard(B, L[i], x, y, w, h, i, cp, T); if (L[i] || (M.swap && brMgrSwapOk(B, i))) U(x, y, w, h, function () { const S0 = BR; if (S0 && S0.mgr) brMgrPick(S0, i, true); }); };
   let RX, RY, RW, RH;
@@ -195,5 +195,5 @@ function brDrawMgr(B, touch, narrow) {
   const rx = RX + 22 + bw * 2; hudRound(ctx, rx, AY, bw, 40, 10); ctx.fillStyle = armed ? '#e8484a' : relWhy ? 'rgba(255,255,255,.04)' : 'rgba(232,72,74,.16)'; ctx.fill(); ctx.strokeStyle = relWhy ? 'rgba(255,255,255,.1)' : '#e8484a'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.font = bf; ctx.fillStyle = armed ? '#ffffff' : relWhy ? '#6f7899' : '#ff9a9a'; ctx.fillText(armed ? 'SURE?' : 'RELEASE', rx + bw / 2, AY + (touch || relWhy ? 25 : 21)); if (!touch && !relWhy) { ctx.font = '800 9px system-ui,sans-serif'; ctx.fillText(padOn ? (armed ? 'Y AGAIN' : 'Y') : armed ? 'V AGAIN' : 'V', rx + bw / 2, AY + 34); } ctx.textAlign = 'left';
   U(rx, AY, bw, 40, function () { const S0 = BR; if (S0 && S0.mgr) brMgrRelease(S0); });
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = 'left'; ctx.globalAlpha = 1; ctx.lineJoin = 'miter';
+  hudT(); ctx.textAlign = 'left'; ctx.globalAlpha = 1; ctx.lineJoin = 'miter';
 }

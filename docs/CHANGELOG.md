@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.10: Clear of the notch
+- **Nothing under the notch.** Held sideways, an iPhone's notch covered part of your goal, your team and your items, and the round corners cut into the map. Now everything the game shows stands beside it, in line with the stick and the buttons. The island still fills the whole screen. The same goes for the camera hole of other phones, and for the bar at the foot of the screen.
+- **The start screen too.** Held sideways, the notch hid the first letter of IsleMon and the start of many lines below it.
+
 ## 2.46.9: Badges from every region
 - **Every badge counts.** The medal "Badge case" only knew Kanto's badges and your island's own. If you beat Leaders in Hoenn or Galar, it stayed where it was. Now badges from every region count for it, also the ones you already have.
 - **Your trainer card shows them.** The back of the card shows the badges of the region where you have the most.

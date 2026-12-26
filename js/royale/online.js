@@ -360,6 +360,6 @@ function rnDrawNote(B) { // a line while you wait for the host, or for your own 
   brCover(B, x, y, w, h); hudRound(ctx, x, y, w, h, 10); ctx.fillStyle = 'rgba(14,20,40,.94)'; ctx.fill(); ctx.strokeStyle = '#9fe0ff'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.textAlign = 'left'; ctx.fillStyle = '#e8f6ff'; L.forEach(function (q, i) { ctx.fillText(n || i < L.length - 1 ? q : q.slice(0, -1) + dots, x + 15, y + 5 + f + i * lh, w - 24); }); }
 function rnDrawOver(B) { // it has ended without a winner
-  ctx.fillStyle = 'rgba(8,12,24,.6)'; ctx.fillRect(0, 0, vw, vh); brUi(B, 0, 0, vw, vh, function () {}); brUiBg(B); const W = Math.min(340, vw - 24), H = 168, X = (vw - W) / 2, Y = (vh - H) / 2; hudRound(ctx, X, Y, W, H, 18); ctx.fillStyle = 'rgba(14,20,40,.97)'; ctx.fill(); hudRound(ctx, X, Y, W, 8, 18); ctx.fillStyle = '#9fe0ff'; ctx.fill();
+  ctx.fillStyle = 'rgba(8,12,24,.6)'; hudAll(); brUiAll(B, function () {}); const W = Math.min(340, vw - 24), H = 168, X = (vw - W) / 2, Y = (vh - H) / 2; hudRound(ctx, X, Y, W, H, 18); ctx.fillStyle = 'rgba(14,20,40,.97)'; ctx.fill(); hudRound(ctx, X, Y, W, 8, 18); ctx.fillStyle = '#9fe0ff'; ctx.fill();
   ctx.textAlign = 'center'; ctx.font = '900 24px "Trebuchet MS",system-ui,sans-serif'; ctx.fillStyle = '#ffffff'; ctx.fillText('MATCH OVER', X + W / 2, Y + 50); ctx.font = '700 13px system-ui,sans-serif'; ctx.fillStyle = '#c5cde4'; ctx.fillText(rnWhy(RN.over), X + W / 2, Y + 78, W - 28); ctx.textAlign = 'left';
   brBtn(B, X + 20, Y + H - 64, W - 40, 46, ROOM ? 'BACK TO THE ROOM' : 'MENU', true, brQuit); }
