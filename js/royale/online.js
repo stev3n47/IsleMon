@@ -345,7 +345,7 @@ function rnFrame(dt) { // what has come in, then this frame's steps. An online m
 function rnBg() { // your page is out of sight, so no frames are drawn: the host plays on by what comes in and by a clock (its own trainer stands still); and everyone's page gets through the start
   if (!RN || !BR || !document.hidden || (!RN.host && BR.ph !== 'pick')) return; const now = performance.now(), dt = now - last; if (dt < 30) return; last = now; rnFrame(Math.min(250, dt)); }
 function rnOver(B, why) { RN.over = why; if (B.mgr) brMgrClose(B); if (paused) { paused = false; $('paused').classList.add('hid'); musBusSet(); } if (!B.self.alive) { B.specOn = false; if (!B.rec) brRecord(B); } } // the match has ended without a winner: 'end' the host ended it, 'left' the host left, 'lost' the line to the host, 'moved' you are in it in another tab
-function rnWhy(k) { return { end: 'The host ended the match.', left: 'The host left, and the match ran in their browser.', moved: 'You are playing in another tab.' }[k] || 'The connection to the host was lost.'; }
+function rnWhy(k) { return { end: 'The host ended the match.', left: 'The host left, and the match ran in their browser.', moved: 'You are playing in another tab.', gone: 'The pages that had the match were closed.' }[k] || 'The connection to the host was lost.'; }
 function rnHostGone(B, said) { if (!B.won) rnOver(B, said ? 'left' : 'lost'); }
 // -- what an online match shows that yours alone does not --
 function rnNote(B) { // what it says ('': nothing to say). While it is up no news card, place name or storm warning is drawn: it stands where they do, and nothing moves meanwhile

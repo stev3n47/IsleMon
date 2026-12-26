@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.13: Every keyboard
+- **Play on any keyboard.** On a Russian, Greek, Arabic, Hebrew or Korean keyboard, or while typing in Japanese or Chinese, only the arrow keys and the numbers did anything. Now every key works by where it lies, so you walk with the same four keys as everybody else.
+- **French keyboards.** You walk with Z Q S D and switch with A and E, and the hints in a match and How to play say so.
+- **No waiting for nothing.** When two phones had closed the game, the others were told to wait for a match nobody had any more. Now the room says so at once and is ready for the next one.
+- **“Is the code right?”** No longer asked when you come back to a room you were in before. It says that nobody has the room open just now, and lets you in once the host is back.
+
 ## 2.46.12: Back in the match in seconds
 - **The host's phone closed the game?** Phones do that when you look at another app. Until now everybody stood still for over a minute, and if someone else had been away for a moment too, the match was over for all. Now, once the host is back, the match goes on for everyone within about ten seconds, the host included.
 - **Waiting with a reason.** If the friend whose page carries on isn't there yet, the others read who they are waiting for, and the match waits for them too.
