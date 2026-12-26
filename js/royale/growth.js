@@ -44,7 +44,7 @@ function brGain(B, t, P, n) { // n experience for one Pokemon; levels it up and 
   while (P.lv < BR_LVMAX && P.xp >= (P.lv + 1) * (P.lv + 1) * (P.lv + 1)) { brLevel(P, P.lv + 1); up = true; }
   if (!up) return;
   const L = BR_LEARN[P.dex]; if (L) for (let i = 0; i < L.length; i += 2) if (L[i] > lv0 && L[i] <= P.lv) brOffer(B, t, P, L[i + 1]); // the moves its species learns on the way
-  const act = P === t.poke; if (act && t.self) B._lu = B.t; // (a medal waits for its big words: medalkit.js)
+  const act = P === t.poke; if (act && t.self) B.lvUp = B.t; // (a medal waits for its big words: medalkit.js)
   if (act && t.self) { const near = brNear(B, P.x, P.y), lu = near && pfxPlay('ui/level-up', P.x, P.y, { opt: { actor: pfxBrActor(B, P) }, f: function () { return P.hp > 0 ? { x: P.x, y: P.y - P.z } : null; } });
     if (!lu) brTxt(B, P.x, P.y - 64, 'LEVEL UP!', '#7fe0ff', true, P.y);
     if (near && !lu) { emit('magic', P.x, P.y + 2, 4, 24, { spd: 0.8, up: 1.6, life: 30, s: 4, jx: 26, jy: 12, ty: 12 }); let k = 50; efkPlay('power', P.x, P.y, { c: [127, 224, 255], f: function () { return --k > 0 && P.hp > 0 ? { x: P.x, y: P.y, z: P.z || 0 } : null; } }); } }
