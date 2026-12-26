@@ -137,7 +137,7 @@ function islBld(p) { // a Pokemon Center, Mart, Gym, house or a town's landmark 
   g.textBaseline = 'alphabetic';
   return (islBldC[key] = { c: c, P: P, H: H, wh: wh, rd: rd, wall: wall, key: key, flat: flat });
 }
-function islPropH(p) { if (p.k === 'bld') return islBld(p).H; if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') { const S = STK.model(p); return S ? S.H * 2 + (p.big ? p.bd * 0.7 : 6) : 30; } const q = ATL[p.k]; return q ? q[3] * (p.s || (p.k.charAt(0) === 's' ? 2 : 1)) : 30; }
+function islPropH(p) { if (p.k === 'bld') return p.gone ? 14 : islBld(p).H; /* (rubble is low, and has no model to measure: until 2.46.3 a town's house you had wrecked could not be drawn once you stood behind it, and the screen lost its buttons) */ if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') { const S = STK.model(p); return S ? S.H * 2 + (p.big ? p.bd * 0.7 : 6) : 30; } const q = ATL[p.k]; return q ? q[3] * (p.s || (p.k.charAt(0) === 's' ? 2 : 1)) : 30; }
 function islPropW(p) { if (p.k === 'bld') return p.w; if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') { const S = STK.model(p); return S ? S.W * 2 : 30; } const q = ATL[p.k]; return q ? q[2] * (p.s || (p.k.charAt(0) === 's' ? 2 : 1)) : 30; }
 // ----- wind and cloud (since 1.32.0) -----
 // Trees and bushes lean in the wind, more at the top: drawn in bands, each shifted by whole pixels. Cloud shadows drift

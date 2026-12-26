@@ -1,5 +1,6 @@
 'use strict';
 // Royale: a frame of the match (brRender).
+const OOPS = []; function brOops(x) { const m = String(x && x.message); if (OOPS.indexOf(m) >= 0) return; OOPS.push(m); setTimeout(function () { throw x; }, 0); } // (since 2.46.3) one thing on the island that can't be drawn is left out, and everything else stays: your health, your moves, the map. It is still reported, once, so that a test sees it
 function brRender(B) {
   dT0 = dT1; dT1 = B.t; // (tkN: the step count at the last drawn frame and now)
   const outNow = !B.self.alive || !!B.won || !!(RN && RN.over) || prEndUp(B); if (outNow !== !!B.outCls) { B.outCls = outNow; $('battle').classList.toggle('brout', outNow); } // touch controls step aside for the results
@@ -79,7 +80,7 @@ function brRender(B) {
   for (let i = 0; i < ents.length && peek.length < 12; i++) { const q = ents[i]; if (!q.e || (q.self && !B.fm)) continue; const t = q.t;
     const o = q.fm ? t : q.e === 1 ? (t.alive && !t.sneak && !(t.ride && t.ride.k === 'fly') ? t : null) : (t.poke && t.poke.hp > 0 ? t.poke : null); if (!o || Math.abs(o.x - cx) > 400 || Math.abs(o.y - cy) > 400) continue;
     const dx = o.x - cx, dy = o.y - cy; peek.push({ x: o.x, y: o.y, sx: cs * dx - sn * dy, sy: sn * dx + cs * dy }); }
-  for (let i = 0; i < ents.length; i++) {
+  for (let i = 0; i < ents.length; i++) { try {
     const e = ents[i];
     if (!e.e && SO) { const S = STK.model(e); if (S) { // stacked scenery: its picture for this angle, leaning in the wind, see-through while you stand behind it
         const dx = STK.footX(e) - cx, dy = STK.footY(e) - cy, ex = cs * dx - sn * dy, ey = sn * dx + cs * dy, sx = vw / 2 + ex * z, sy = vh * 0.5 + ey * z, br = (Math.hypot(S.W, S.D) / 2 + 2) * STK.V * z;
@@ -122,7 +123,7 @@ function brRender(B) {
     if (t.alive && t.shieldT > B.t && !(B.prac && t !== me)) { const a = t.pcT > 0 ? 1 : Math.min(1, (t.shieldT - B.t) / 30); ctx.globalAlpha = elimF * 0.5 * a; ctx.fillStyle = 'rgba(255,138,176,.35)'; ctx.strokeStyle = '#ff8ab0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(tx, lift ? tyD - 16 : t.y - 16, 20, 24, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); } // the Center's protection
     ctx.globalAlpha = 1;
     if (e.self) meDr = [set, moving ? 'Walk' : 'Idle', tr0, tyD, trSc, tx];
-  }
+  } catch (x) { brOops(x); for (let k = 0; k < 4; k++) ctx.restore(); /* (none is open here but what it left) */ ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); } }
   }; bodies();
   if (turned) body();
   { const LK = me.alive && !me.sky ? brLockOk(B, me) : null; if (LK) { const p = brTgtPt(LK); if (turned) up(p.x, p.y, 12); pxLock(ctx, p.x, p.y, 18 + Math.round(throb(B.t * 0.2) * 1.5), '#ffd23f'); if (turned) body(); } } // locked on: four corners round it, breathing
