@@ -5,7 +5,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 ## 2.46.3: every big win counts, and a map you can read
 
 - **What is true of badges now holds for all your big wins.** Beat a raid, Team Rocket or another region's villains, the Champion, or catch the legend that runs, and lose your connection at that very moment: it used to be missing from your medals and from the story of your match. Now it counts as soon as you are back, and only once.
-- **When the host leaves, you stay where you are.** Everyone who was not carrying the match on was thrown to the edge of the island, where the airship had come in, even out of a house. And if you were just flying in for your second chance, that flight broke off. Both hold now.
+- **When the host leaves, you stay where you are.** Everyone who was not carrying the match on was thrown to the edge of the island, where the airship had come in, even out of a house. And if you were just flying in for your second chance, that flight broke off. Both hold now. The new host also knows how much your screen shows, so no rival opens fire on you from outside it.
 - **A win you slept through is yours.** With your line down, a rival plays on for you. If it won, and the next match began before you were back, your win was gone. In a team of two, a page that was loaded again also set your winning streak back.
 - **With friends, everyone sees the same fight.** Unless your page ran the match, a rival's red ! before its first move never showed, your goal card could send you against a team twice as strong as yours, and another player's vitamins and type item did nothing to your Pokémon. You also never got the goal for a treasure in your cave. And what a Mart has only one of stays sold after your page was loaded again.
 - **Fewer matches lost as the host leaves.** If the player who carries on had no connection just then, they need up to a minute to notice, and everyone else gave up about a second before. Now they wait a little longer.
@@ -18,6 +18,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 - **Team Rocket always comes.** In one Kanto match of five they never took over anything.
 - **Around the towns counts every town.** For that medal, only Kanto's towns had counted. Now all ten or eleven of each region do.
 - **Rivals don't freeze beside a ride** when somebody is too close for them to get on.
+- **One kind of letters.** Swimmer ♂, Pokéfan ♀, Farfetch'd and the money you win were written in a plain font beside everyone else's pixel letters. Now ♂, ♀, ₽ and é are pixel letters too, with the small é of the first games: POKéMON.
 - **A big map you can read.** Every name keeps clear of the pins: a Poké Mart or a Pokémon Center used to stand on the first letter of its own town. Names stay closer to their places, a few more landmarks have room for theirs, and the help line at the bottom is no longer cut off on a computer.
 
 ## 2.46.2: your badge finds you, and legends keep their moves
