@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.14: The whole screen
+- **Full screen.** Held sideways, an Android phone loses a good part of its height to the browser's own bars. Turn on Full screen in Settings or on the pause card, and the match gets all of it. It works on a computer too.
+- **Back or Esc pauses.** Leaving full screen in a match of your own pauses it, and RESUME brings it back. To stop it for good, use the same switch.
+- **On an iPhone** no page may do this. There, put the game on your Home Screen: Settings shows you how.
+
 ## 2.46.13: Every keyboard
 - **Play on any keyboard.** On a Russian, Greek, Arabic, Hebrew or Korean keyboard, or while typing in Japanese or Chinese, only the arrow keys and the numbers did anything. Now every key works by where it lies, so you walk with the same four keys as everybody else.
 - **French keyboards.** You walk with Z Q S D and switch with A and E, and the hints in a match and How to play say so.

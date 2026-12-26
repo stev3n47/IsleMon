@@ -847,6 +847,8 @@ A link to a match has its number in `seed=`. The rest are optional: `map=` and a
 
 **The camera** has three distances, also as CAMERA in Settings. On a computer CLOSE shows about 600 by 340 pixels of the island, FAR about 1150 by 680, and MID lies between them. Each is a whole-pixel scale, so the pixels stay even.
 
+**Full screen** (since 2.46.14, a switch in Settings and on the pause card, off to begin with). While it is on, the first tap or key in a match takes the whole screen: a browser allows it on nothing else. Leaving it with Esc or the phone's Back pauses a match of your own, and RESUME takes the screen again. An iPhone or iPad has no such switch: the one lets no page do it, and the other leaves full screen as soon as a finger moves down.
+
 ## How it looks and sounds
 
 **The stacked view** (VIEW: STACKED, the default). The island's trees, rocks, buildings, lanterns and crates are little voxel models drawn by sprite stacking: each is cut into one-voxel slices, drawn one above the other, each a pixel higher up the screen. Light comes from a fixed sun and is baked into each voxel, every model casts a shadow, trees sway, and tall scenery goes see-through while you stand behind it. The camera turns in 45-degree steps. Trainers and Pokémon stay upright pixel sprites that face the right way for the turn. VIEW: FLAT is the plain view from above.
