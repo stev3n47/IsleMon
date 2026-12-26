@@ -154,7 +154,7 @@ function brWildDown(B, w, src) { // a wild Pokemon fainted: experience for whoev
   if (src && !src.wild && src.poke) { const n = brXpFor(D.lv, src.poke.lv) * (w.raid && (!top || top === src) ? 2 : 1); brXp(B, src, n); if (!top || !brOwn(top, src) || top === src) brTeamXp(B, src, n); } // (a partner who did most of it gets their own share, on the next line)
   if (top && top !== src && top.poke) brXp(B, top, brXpFor(D.lv, top.poke.lv) * 2);
   if (w.raid) { brDrop(B, { x: D.x, y: D.y, tier: 2, kind: 'drop', items: Object.assign({ master: 1, candy: 2, maxrev: 1, ultra: 3 }, brRaidN(B, w) > MGA ? { key: 1 } : null), drop: true, ph: 0, res: top, resT: B.t + 900 }); // kept for them for 15 s
-    brRaidWon(B, brRaidN(B, w), src, top); if (RN) rnEmit(['rk', src ? rnId(src) : -1, top ? top.ni : -1, brRaidN(B, w)]); }
+    const id = RN ? w.wid : (B.rdW || []).length; brRaidWon(B, brRaidN(B, w), src, top, id); if (RN) rnEmit(['rk', src ? rnId(src) : -1, top ? top.ni : -1, brRaidN(B, w), id]); }
 }
 function brWildWant(B) { const Z = B.zone; return Math.round(B.wk * Math.min(Math.round((Z.phase >= 4 ? 10 : 20) + 170 * clamp(Z.r / (ISL_W * 0.732), 0, 1)), 4 + Math.round(Z.r * Z.r / 12100))); } // how many wild Pokemon the circle has room for
 function brWildUpkeep(B) { // every half second: keep the wilds topped up inside the circle, send the ones the storm reaches away, wake the ones near people
@@ -187,10 +187,13 @@ function brRaidSpawn(B) { // the raid lands inside the next circle: a legendary,
 function brRaidSay(B, dex, lv, ti) { // it has landed, near town ti (-1: nowhere near one)
   const n = monOf(dex).name, T = B.map.towns[ti]; B.feed.push({ msg: 'Raid: ' + n + ' Lv ' + lv + (T ? ' near ' + T.name : '') + '! Prize: Master Ball' + (dex > MGA ? ' and Key Stone' : ''), col: '#ffd23f', life: 360 }); B.banner = { name: 'Raid: ' + n, t: B.t }; sfx('ult'); cry(dex % MGA, 0.9, 0.4);
 }
+function brRaidMine(B, id, dex, late) { if (brOnce(B, 'r' + id) < 2) return; hwAdd(B, 'raid', { d: dex, r: 1 }); if (late) B.feed.push({ msg: monOf(dex).name + ' is beaten. You did the most of it!', col: '#ffd23f', life: 300 }); } // yours, if you did the most of it
+function brRaidIn(B, L) { // (since 2.46.3) the raids that are beaten, for a page that may not have heard of it (rdW: which, its number, and who did the most)
+  if (Array.isArray(L)) L.slice(-9).forEach(function (r) { if (!Array.isArray(r) || !BYDEX[r[1] % MGA] || (B.rdW = B.rdW || []).some(function (q) { return q[0] === r[0]; })) return; B.rdW.push([r[0], r[1], r[2]]); if (r[2] === B.self.ni) brRaidMine(B, r[0], r[1], true); }); }
 function brRaidScr(B, dex) { // the roost is announced a moment before the bird lands (since 1.120.0 with the cry of the one that is coming)
   cry(dex % MGA, 0.9, 0.5); if (dex > MGA) brMgFetch(dex - MGA); B.feed.push({ msg: dex > MGA ? 'Mega energy is gathering somewhere on the island…' : 'A legendary cry echoes across the island…', col: '#ffd23f', life: 300 });
 }
-function brRaidWon(B, dex, src, top) { // and it is beaten: by whom, and whose the prize is
-  if (top && top.self) hwAdd(B, 'raid', { d: dex, r: 1 });
+function brRaidWon(B, dex, src, top, id) { // and it is beaten: by whom, and whose the prize is
+  (B.rdW = B.rdW || []).push([id, dex, top ? top.ni : -1]); if (top && top.self) brRaidMine(B, id, dex, false);
   const n = monOf(dex).name, by = src && !src.wild; B.feed.push({ msg: (by ? brName(src) + ' defeated ' + n : n + ' fainted') + '! It dropped a Master Ball' + (dex > MGA ? ' and a Key Stone' : '') + (top ? (top.self ? ' for you' : ' for ' + brName(top)) : ''), col: '#ffd23f', life: 300, dex: by ? src.dex : null });
 }
