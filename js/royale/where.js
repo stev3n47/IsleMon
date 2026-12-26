@@ -3,7 +3,7 @@
 // ===== WHERE TO (since 2.37.0) =====
 // The rule 'map' says it (BR_RULE; in a link map=hoenn; without it: the first island, as in every link from before). On its way to a match it can also be 'any', a region to be drawn, or 'first', the first island chosen on
 // purpose: mpAim turns both into what the match is really played on, before it begins, so that links, rooms, kept matches and results all name the same place.
-const MP_DAY0 = 20813, MP_DAYS = ['kanto', 'johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola', 'galar', 'paldea', '']; // today's match goes round the maps, a day each, from this day on (brDayNow; the day this came out). Never change either: everyone has to get the same
+const MP_DAY0 = 20814, MP_DAYS = ['kanto', 'johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola', 'galar', 'paldea', '']; // today's match goes round the maps, a day each, from this day on (brDayNow; the day this came out). Never change either: everyone has to get the same
 function mpDayMap(n) { return n < MP_DAY0 ? '' : MP_DAYS[(n - MP_DAY0) % MP_DAYS.length]; } // the day's map
 function mpIs(v) { return v === 'any' || v === 'first' || (typeof v === 'string' && v !== '' && !!MP_BY[v]); } // is it something to choose?
 let mpAny = false; // the region of the match about to begin was drawn (BR.any: another one next time)
