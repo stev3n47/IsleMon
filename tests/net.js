@@ -56,7 +56,7 @@ const GAMES = {
   roam: { seed: 139, people: 3, rule: { at: 'land' }, secs: 62, roam: 6, rocatch: 46, cut: [[1, 17, 21]], reload: [[2, 27, 30]] },
   champ: { seed: 149, people: 3, rule: { at: 'land' }, secs: 72, champ: 6, cut: [[1, 21, 23.5]], reload: [[2, 28, 31]] },
   champs: { seed: 157, people: 3, rule: { at: 'land', map: 'sinnoh' }, secs: 72, champ: 6, cut: [[1, 21, 23.5]], reload: [[2, 28, 31]] }, // the same on a region's map, with its own Champion (since 2.43.0)
-  crown: { seed: 151, people: 3, rule: { at: 'land' }, secs: 66, champ: 6, cwin: 7, watch: [[40]] },
+  crown: { seed: 151, people: 3, rule: { at: 'land' }, secs: 84, champ: 6, cwin: 7, watch: [[40]] },
   swaps: { seed: 97, people: 3, rule: { at: 'half' }, secs: 40, same: [14, 22, 30] },
   goodbye: { seed: 211, people: 4, rule: { at: 'half' }, secs: 95, hunt: 2, move: [[24, 'bye', 1], [54, 'bye', 1]] },
   crash: { seed: 223, people: 4, rule: { at: 'half' }, secs: 90, hunt: 1, move: [[26, 'lost', 6, 58, [3, 13]]], cut: [[2, 70, 76]] },
