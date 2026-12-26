@@ -651,15 +651,15 @@ Once a match, in the full and the fifteen-minute one, a Champion lands on the is
 
 | Region | Champion | Comes on | Three of | The star | Held item |
 |---|---|---|---|---|---|
-| Kanto | **Blue** | Pidgeot | Alakazam, Exeggutor, Arcanine, Rhydon | Blastoise | Leftovers |
-| Johto | **Lance** | Dragonite | Gyarados, Aerodactyl, Kingdra, Charizard | Dragonite | Shell Bell |
-| Hoenn | **Steven** | Skarmory | Claydol, Aggron, Cradily, Armaldo | Metagross | Focus Band |
-| Sinnoh | **Cynthia** | Togekiss | Spiritomb, Roserade, Milotic, Lucario | Garchomp | Sitrus Berry |
-| Unova | **Alder** | Braviary | Accelgor, Escavalier, Vanilluxe, Conkeldurr | Volcarona | Quick Claw |
-| Kalos | **Diantha** | Talonflame | Hawlucha, Tyrantrum, Aurorus, Goodra | Gardevoir | Lum Berry |
-| Alola | **Kukui** | Braviary | Lycanroc, Snorlax, Magnezone, Braviary | Incineroar | Sitrus Berry |
-| Galar | **Leon** | Charizard | Aegislash, Dragapult, Haxorus, Rhyperior | Charizard | Focus Band |
-| Paldea | **Geeta** | Bombirdier | Veluza, Gogoat, Avalugg, Kingambit | Glimmora | Lucky Egg |
+| Kanto | **Blue** of Pallet Town | Pidgeot | Alakazam, Exeggutor, Arcanine, Rhydon | Blastoise | Leftovers |
+| Johto | **Lance** of Blackthorn City | Dragonite | Gyarados, Aerodactyl, Kingdra, Charizard | Dragonite | Shell Bell |
+| Hoenn | **Steven** of Mossdeep City | Skarmory | Claydol, Aggron, Cradily, Armaldo | Metagross | Focus Band |
+| Sinnoh | **Cynthia** of Celestic Town | Togekiss | Spiritomb, Roserade, Milotic, Lucario | Garchomp | Sitrus Berry |
+| Unova | **Alder** of the Long Road | Braviary | Accelgor, Escavalier, Vanilluxe, Conkeldurr | Volcarona | Quick Claw |
+| Kalos | **Diantha** of the Silver Screen | Talonflame | Hawlucha, Tyrantrum, Aurorus, Goodra | Gardevoir | Lum Berry |
+| Alola | **Kukui** of the Beach Lab | Braviary | Lycanroc, Snorlax, Magnezone, Braviary | Incineroar | Sitrus Berry |
+| Galar | **Leon** of Postwick | Charizard | Aegislash, Dragapult, Haxorus, Rhyperior | Charizard | Focus Band |
+| Paldea | **Geeta** of the League | Bombirdier | Veluza, Gogoat, Avalugg, Kingambit | Glimmora | Lucky Egg |
 
 - **The ring** is 392 px wide and lies in the open inside the fourth circle. Step into it on foot with a Pokémon that can fight, and it begins: four Pokémon, one after another. Theirs stay in the ring, can't be caught and never hurt a trainer. Out of the ring for three seconds and it is off: they heal and wait again. With nobody left to fight, one of yours gets back on its feet with a third of its health.
 - **Nobody comes between you.** While you are in the ring no rival goes for you or for the Champion's Pokémon, unless you hit them from there.
