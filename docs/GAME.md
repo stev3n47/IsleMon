@@ -651,7 +651,7 @@ Once a match, in the full and the fifteen-minute one, a Champion lands on the is
 
 | Region | Champion | Comes on | Three of | The star | Held item |
 |---|---|---|---|---|---|
-| Kanto | **Tamsin** of the Old Roads | Pidgeot | Hypno, Exeggutor, Dodrio, Gengar | Arcanine | Leftovers |
+| Kanto | **Tamsin** of the Old Roads | Pidgeot | Arcanine, Hypno, Weezing, Gengar | Rhydon | Leftovers |
 | Johto | **Tobiah** of the Bell Towers | Noctowl | Heracross, Skarmory, Donphan, Miltank | Ampharos | Shell Bell |
 | Hoenn | **Nerea** of the Coral Reefs | Pelipper | Sharpedo, Ludicolo, Cradily, Whiscash | Walrein | Sitrus Berry |
 | Sinnoh | **Torvald** of the High Snows | Staraptor | Abomasnow, Bastiodon, Rhyperior, Weavile | Mamoswine | Focus Band |
