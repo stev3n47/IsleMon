@@ -75,7 +75,7 @@ const GAMES = {
   champmove: { seed: 283, people: 4, rule: { at: 'land' }, secs: 80, champ: 9, who: 'other', move: [[5, 'bye', 1]], cmove: [['on', 'lost', 3, 9, 0.5], ['crown', 'shut', 1, 0, 1]] },
   crownmove: { seed: 293, people: 3, secs: 100, champ: 10, who: 'dep', cmove: [['won', 'lost', 3, 9, 0.5]] },
   starmove: { seed: 307, people: 3, rule: { at: 'land' }, secs: 60, champ: 6, who: 'dep', cmove: [['potion', 'shut', 1, 0, 0.2]] },
-  crownmiss: { seed: 311, people: 4, rule: { at: 'land' }, secs: 65, champ: 6, who: 'other', cmove: [['down', 'lost', 3, 8, 1.4, 'dep']] },
+  crownmiss: { seed: 311, people: 4, rule: { at: 'land' }, secs: 62, champ: 6, who: 'other', cmove: [['down', 'lost', 3, 8, 1.4, 'dep']] }, // (the prize is kept for who won it for 20 s, till 63 s here: then anybody may take it)
   crownlate: { seed: 313, people: 4, rule: { at: 'land' }, secs: 60, champ: 6, who: 'other', cmove: [['down', 'lost', 3, 0, 3.4, 'who']] },
   crownhost: { seed: 317, people: 3, rule: { at: 'land' }, secs: 50, champ: 6, who: 'host', cmove: [['crown', 'lost', 3, 0, 0.02]] },
   gymland: { seed: 157, people: 3, rule: { at: 'half', map: 'johto' }, secs: 110, gym: 8, move: [[14, 'shut', 1, 40], [60, 'lost', 3, 74]] }, // the same five with what is a region's own: its Leaders,
