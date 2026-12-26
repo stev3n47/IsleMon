@@ -14,7 +14,7 @@ function mlTone(m) { return ['#f0a868', '#dfe8f6', '#ffd23f', '#c8f4f2'][m]; } /
 function mlCalm(B) { // is this a moment to look at something pretty? (That no other news is up is seen to in calm.js)
   const s = B.self; return s.alive && !s.sky && B.ph === 'play' && !B.won && !(B.mgr && B.mgr.tab) && !(s.fightT > B.t - 240) && !(s.pvpT > B.t - 360) && !(B.uaT > B.t - 240) && !(B.learn && B.learn.length) && !s.fi && !(s.room && s.room.gy && s.room.gy.st !== 'idle' && s.room.gy.st !== 'won' && s.room.gy.st !== 'shut'); }
 function mlBig(B) { // does something else have the stage, right where a medal would hang? Your Pokemon's LEVEL UP, one that evolves, or a Champion who hands you the crown (that brings a medal of its own)
-  const s = B.self, K = B.chp; return B.t - (B._lu === undefined ? -1e9 : B._lu) < 170 || !!(s.poke && s.poke.evo) || (!!K && K.st === 'won' && B.t - K.t < CM_OFF + 60 && K.L.indexOf(s.ni) >= 0); }
+  const s = B.self, K = B.chp; return B.t - (B.lvUp === undefined ? -1e9 : B.lvUp) < 170 || !!(s.poke && s.poke.evo) || (!!K && K.st === 'won' && B.t - K.t < CM_OFF + 60 && K.L.indexOf(s.ni) >= 0); }
 function mlShow(B) { // once a tick: is it time for the next one? And the sounds of the one that is there
   const L = B.ml; if (!L || !L.got.length) return; if (L.rs) { mlResSnd(B, L); return; }
   if (L.at) { const T = B.t - L.at; if (T < ML_T - 18) L.up = T; /* (how far it came before it had to go) */ if (T === 16) { sfx('ballin'); brBuzz(40, 0.25, 0.2); } else if (T === 60) sfx('lvl'); else if (T > ML_T) { L.at = 0; if (L.up < 90 && L.on) { L.on.d = 0; L.n--; } } /* (hardly begun: it comes again) */ else if (T > 30 && T < ML_T - 18 && !mlCalm(B)) L.at = B.t - ML_T + 18; return; } // (a fight begins: off it goes)
