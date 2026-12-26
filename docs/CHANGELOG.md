@@ -7,6 +7,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 - **The pause card fits.** With large text on a small phone RESUME was off the screen, with no way to get to it, and on a phone held sideways the ends of the card were cut off. Now what does not fit scrolls and RESUME always stays in sight. Its settings have the same signs and names as in Settings.
 - **One tap, one press.** On a touch screen a tap on pause could also press the button of the card that came up under your finger, and MENU at the end of a match could go on to press PLAY on the start screen. Now a tap counts only on the screen it began on.
 - **ROYALE WINNER! has room.** On the winner's card the big words were squeezed between NEW BEST! and SHARE.
+- **Badges you can see.** The Gym badges you have not won yet were black shapes on dark blue. Now each shows what it looks like, in cool steel, and turns to colour when you win it.
 - **A tidier Close.** In How to play, Credits and Save code the text no longer slides past above and below the Close button.
 
 ## 2.46.4: what's new, to read in the game

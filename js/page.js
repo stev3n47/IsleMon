@@ -9,7 +9,7 @@ function lobbyDraw() { // after a match, and as the page opens
   whereDraw(); contDraw(); learnDraw(); dayDraw(); gdMark(); whoCard(); bdgDraw(); mlsDraw(); hofDraw(); diffDraw(); hdKeep();
 }
 let bdgAt = null; // whose badges you look at (since 2.41.0, as every region can have its own); null: those of the map you are about to play on
-function bdgDraw() { // your Gym badges (since 2.12.0), one region at a time: the ones you haven't won as shadows
+function bdgDraw() { // your Gym badges (since 2.12.0), one region at a time: the ones you haven't won in steel
   const p = $('bdgp'), r = $('bdgr'), L = MP.filter(function (P) { return !P.id || P.gyms; }), id = bdgAt === null ? st.mp : bdgAt, S = L.find(function (P) { return P.id === id; }) || L[0], M = { mp: S.id }, R = gyBg(M), A = gyWho(M), x = r.scrollLeft; let n = 0, all = 0; p.textContent = r.textContent = '';
   L.forEach(function (P) { const k = gyBg({ mp: P.id }).filter(Boolean).length, of = gyWho({ mp: P.id }).length, b = el('button', 'chip' + (P === S ? ' on' : ''), P.id ? P.n : 'Kanto'); n += k; all += of; b.type = 'button'; b.setAttribute('aria-pressed', P === S ? 'true' : 'false'); b.setAttribute('aria-label', b.textContent + ': ' + k + ' of ' + of); b.appendChild(el('small', '', k + '/' + of)); b.onclick = function () { const at = L.indexOf(P); bdgAt = P.id; bdgDraw(); r.children[at].focus({ preventScroll: true }); }; r.appendChild(b); });
   r.classList.toggle('hid', L.length < 2); r.scrollLeft = x; { const b = r.children[L.indexOf(S)], d = b.offsetLeft - r.offsetLeft; if (d < x || d + b.offsetWidth > x + r.clientWidth) r.scrollLeft = d - 12; } // (the one you look at is never out of sight)
