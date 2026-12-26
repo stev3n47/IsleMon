@@ -35,7 +35,17 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `assets/br_clerks.png` | The two clerks at the Poké Marts and the Department Store, and the coin | Drawn by us, texel by texel, in `tools/mart/clerks.py` | Our drawings after Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_rocket.png` | Team Rocket: two grunts, Jessie, James, Archer and Ariana, and their R | Drawn by us, texel by texel, in `tools/rocket/rocket.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_champ.png` | The three Champions, Vela, Orrin and Selka, from the front, the left and behind | Drawn by us, texel by texel, in `tools/champ/champ.py` | Our own: they are characters of this game and of no other |
+| `assets/br_champs.png` | The regions' nine Champions, Blue, Lance, Steven, Cynthia, Alder, Diantha, Kukui, Leon and Geeta, from the front, the left and behind | Drawn by us, texel by texel, in `tools/champ/regions.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_leaders.png` | The eleven Gym Leaders and their badges | Drawn by us, texel by texel, in `tools/gym/leaders.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_johto.png`, `assets/br_hoenn.png` | The eight Gym Leaders of Johto and of Hoenn, and their badges | Drawn by us, texel by texel, in `tools/gym/johto.py` and `tools/gym/hoenn.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_rocket_johto.png`, `assets/br_magma.png`, `assets/br_aqua.png` | Johto's Team Rocket: two grunts, Petrel, Proton, Archer and Ariana; Team Magma: two grunts, Maxie, Tabitha and Courtney; Team Aqua: two grunts, Archie, Shelly and Matt | Drawn by us, texel by texel, in `tools/rocket/johto.py`, `magma.py` and `aqua.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_galar.png`, `assets/br_paldea.png` | The eight Gym Leaders of Galar and of Paldea, and their badges | Drawn by us, texel by texel, in `tools/gym/galar.py` and `tools/gym/paldea.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_yell.png`, `assets/br_star.png` | Team Yell: two grunts and Piers; Team Star: two grunts, Mela, Giacomo, Atticus and Ortega | Drawn by us, texel by texel, in `tools/rocket/yell.py` and `tools/rocket/star.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_unova.png`, `assets/br_plasma.png` | The eight Gym Leaders of Unova and their badges; Team Plasma: two grunts, N, Ghetsis and Colress | Drawn by us, texel by texel, in `tools/gym/unova.py` and `tools/rocket/plasma.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_sinnoh.png` | The eight Gym Leaders of Sinnoh and their badges | Drawn by us, texel by texel, in `tools/gym/sinnoh.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_galactic.png` | Team Galactic: two grunts, Cyrus, Mars, Jupiter and Saturn | Drawn by us, texel by texel, in `tools/rocket/galactic.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_kalos.png`, `assets/br_alola.png` | The Leaders of Kalos and the Captains and Kahunas of Alola, eight each, with their badges and Z-Crystals | Drawn by us, texel by texel, in `tools/gym/kalos.py` and `alola.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_flare.png`, `assets/br_skull.png` | Team Flare: two grunts, Lysandre, Celosia, Bryony and Xerosic. Team Skull: two grunts, Guzma, Plumeria and Gladion | Drawn by us, texel by texel, in `tools/rocket/flare.py` and `skull.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/music/` | Eight tracks (8 MB): `town` on the start screen and while a match is calm; `battle1` and `battle2` in turn for a fight, on Hard `decisive1` and `decisive2`, which also go with the raid and the Gyms; `final` for the last circle; `victory` and `defeat` at its end | [16-Bit Fantasy & Adventure](https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack) by Marllon Silva (xDeviruchi), cut at his loop points and re-encoded | Free to use with credit; no redistribution of the pack as it is |
 | `assets/sfx/` | 38 short sound effects (1.1 MB): balls, hits by effectiveness, conditions, doors, level-ups, items, menus and the rest. `sfx.json` says which file plays for which sound | [Pokémon Emerald sound effects](https://sounds.spriters-resource.com/game_boy_advance/pokemonemerald/asset/397734/), ripped by iteachvader, and two [HeartGold/SoulSilver jingles](https://sounds.spriters-resource.com/ds_dsi/pokemonheartgoldsoulsilver/asset/393812/), ripped by spaceemotion. Which sound goes with what is Emerald's own choice, from pret/pokeemerald's code (`tools/sfx/map.json`) | Official game audio, no licence |
 | `assets/efk/` | GPU effects. This game plays three: the heal mat's (`heal`), a knock-out's and an evolution's (`burst`), and a level-up's (`power`, where the pixel effect for it can't play). The rest are Pokémon Arena's, for its ultimates and Protect, and are not fetched here: `efx` in `js/royale/game.js` names those that are | Sample effects from the [Effekseer](https://effekseer.github.io) editor by NextSoft, tktk, AndrewFM, Pierre and the Effekseer project. [assets/efk/README.md](../assets/efk/README.md) | CC0, credit asked |
@@ -50,7 +60,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | What | Source |
 |---|---|
 | Types, the type chart, base stats and moves (`DATA` in `js/core/data.js`) | [PokéAPI](https://pokeapi.co) |
-| Evolutions, level-up moves, TMs and weights of the 43 kinds that came with fishing (in `js/royale/items.js`, put there by `tools/add_kinds.js`) | [@pkmn/dex](https://github.com/pkmn/ps) (MIT), the main games' data as Pokémon Showdown keeps it |
+| Evolutions, level-up moves, TMs and weights of the 43 kinds that came with fishing and of the 382 that came with the regions, and the abilities and rides of those (in `js/royale/items.js`, `growth.js` and `ability.js`, put there by `tools/add_kinds.js` and `tools/add_lines.js`) | [@pkmn/dex](https://github.com/pkmn/ps) (MIT), the main games' data as Pokémon Showdown keeps it |
 | Level-up learnsets, and the 40 TMs and HMs with who can learn them (`BR_LEARN`, `BR_TMS` in `js/royale/items.js`) | PokéAPI's FireRed/LeafGreen data for the first 151, with 174 level-up moves from its data on later games; for each of the 254 newer ones, the later game whose moves IsleMon has most of |
 | Mega forms (`MEGA_T` in `js/core/mega.js`) | PokéAPI, and Sprite Collab's list of forms |
 | Rules borrowed from the games | The Gen 3/4 catch formula with its wobbles, Gen 5's scaled experience formula |
@@ -59,9 +69,11 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 ## Made by code on the page (no files)
 
 - **The island:** ground, paths, shore, towns, landmarks and the minimap are generated at the start of each match and baked into chunks. Every house, Center, Mart, Gym and hall is drawn by code (`islBld`), and so is each room. The ground is painted texel by texel by `GRD` (`js/royale/ground.js`) from our own colour ramps and hand-drawn stamps. The grass and flowers on it (`meadow.js`), the storm's wall, the sparrows and butterflies (`light.js`) and the pixel letters (`pixel.js`) are code too.
-- **The towns:** each town's layout, colours, paving and landmark come from a theme per Kanto namesake (`ISL_THEME`). The layouts are generated, not copied from any game's map.
+- **The towns:** each town's layout, colours, paving and landmark come from a theme per Kanto namesake (`ISL_THEME`). The layouts are generated, not copied from any game's map. The regions' houses, lamps, landmarks, great halls and bridges are models and paint made by code (`townkit.js`, `landmarks.js`, `bridges.js`).
 - **The stacked view:** every model is built and lit by code (`js/royale/stacked.js`). The airship's comes from a drawing made with sprite-gen's pixel-draw, kept in `tools/airship/`; the sea's crests and the surf from two more, in `tools/sea/` and `tools/surf/`. The tool was run; none of its code is in the game.
+- **The landmarks from Kanto to Sinnoh** (`js/royale/fame_a.js`), the Pokémon Tower and the Bell Tower among them, are our own models, built voxel by voxel by code after what a fan remembers of the places. The few Pokémon that show up at them, some ten dots wide each, are spelled out by hand in the same file: our drawings after Nintendo / Creatures / GAME FREAK characters. No picture, model or tile of the games was used.
 - **The storm, item balls, HUD, screens and the result card** are drawn on the canvas.
+- **The landmarks from Unova to Paldea** (`js/royale/fame_b.js`), Prism Tower and the academy of Mesagoza among them, are our own models, built voxel by voxel by code. They are drawn after what a fan remembers of the places; no picture, model or tile of the games was used.
 - **Sound effects** for the dashes, swings, shots, beams and blasts of moves without a sound of their own are synthesized with the Web Audio API.
 - **Fonts:** none are downloaded; the page uses the system's.
 
@@ -73,10 +85,19 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `tools/build_br_moves.py` | The learnsets and TM tables in `js/royale/items.js` |
 | `tools/build_br_items.py` | `assets/br_items.png` |
 | `tools/gym/leaders.py` | `assets/br_leaders.png` |
+| `tools/gym/sinnoh.py`, `tools/rocket/galactic.py` | `assets/br_sinnoh.png`, `assets/br_galactic.png` |
+| `tools/gym/kalos.py`, `alola.py` | `assets/br_kalos.png`, `assets/br_alola.png` |
 | `tools/gym/oak.py` | `trainers/sprite/30027/`, from Oak in `leaders.py` and the Rich Boy in `trainers/` |
 | `tools/mart/clerks.py` | `assets/br_clerks.png` |
 | `tools/rocket/rocket.py` | `assets/br_rocket.png` |
 | `tools/champ/champ.py` | `assets/br_champ.png` |
+| `tools/champ/regions.py` | `assets/br_champs.png` |
+| `tools/gym/johto.py`, `tools/gym/hoenn.py` (with `sheet.py`, which also shows any of these pictures large beside Brock and Misty) | `assets/br_johto.png`, `assets/br_hoenn.png` |
+| `tools/rocket/johto.py`, `magma.py`, `aqua.py` (with `tools/gym/sheet.py`) | `assets/br_rocket_johto.png`, `assets/br_magma.png`, `assets/br_aqua.png` |
+| `tools/gym/galar.py`, `tools/gym/paldea.py` (with `sheet.py`) | `assets/br_galar.png`, `assets/br_paldea.png` |
+| `tools/rocket/yell.py`, `tools/rocket/star.py` (with `tools/gym/sheet.py`) | `assets/br_yell.png`, `assets/br_star.png` |
+| `tools/gym/unova.py`, `tools/rocket/plasma.py` (with `tools/gym/sheet.py`) | `assets/br_unova.png`, `assets/br_plasma.png` |
+| `tools/rocket/flare.py`, `skull.py` | `assets/br_flare.png`, `assets/br_skull.png` |
 | `tools/pmdfx/build_mfx.py` | The move effect tables in `js/core/movefx.js`, from a checkout of audinowho/DumpAsset |
 | `tools/sfx/import_sfx.py` (+ `map.json`) | `assets/sfx/`, from ripped sound files |
 | `tools/hgss/build_hgss_strip.py`, `tools/ground/grid_sprites.py`, `tools/town/town_sprites.py` | The strips of `assets/arena.png` and their names in `ATL`, in this order |

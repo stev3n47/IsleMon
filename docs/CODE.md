@@ -23,13 +23,14 @@ A name used where it may not be shows as "not defined".
 
 ## A match
 
-- **Starting.** `brLaunch()` puts up the loading card, then `brStart()` builds everything from one number: the island (`islBuild(seed)`), who is in, the partners on offer, items, rides, wild Pokémon, the storm and the raid. It all ends up in one object, `BR`. Outside a match `BR` is null.
+- **Starting.** `brLaunch()` puts up the loading card, then `brStart()` builds everything from one number: the island (`islBuild(seed, map)`), who is in, the partners on offer, items, rides, wild Pokémon, the storm and the raid. It all ends up in one object, `BR`. Outside a match `BR` is null.
 - **Running.** `brFrame()` runs for every picture the screen shows. It takes as many steps of 1/60 second as have passed (`brStep(BR, brInput())`), then draws (`brRender(BR)`). What moves is drawn between its last two steps, so it is smooth at 90 or 120 Hz too, and the game runs at one speed everywhere.
 - **Phases.** `BR.ph` goes from `'pick'` (choosing a partner; the world waits) to `'ship'` (the airship) to `'play'`. `BR.won` is set when one trainer is left.
 - **Who is who.** `BR.self` is you and `BR.others` the rivals: trainers `t` with a party `t.party`, a pen, a bag, and the Pokémon that is out, `t.poke`. `BR.wilds` are the wild ones. `BR.all` is everything that can be hit.
 - **Chance.** Each part of the setup draws from its own row of random numbers: `brWith(brRng(seed, k), f)`. That is why one number gives the same match everywhere. If you add something to the setup, give it a `k` nobody uses; a draw from another part's row changes every match after it.
 - **Moves.** `BRM` is the shared list `MOVES` as this game plays it: other ranges and speeds, and special kinds (charging, holding, building up, blowing up). Moves travel between browsers as their place in the list, so new ones go at the end.
 - **A match can be kept at any moment** (`keep.js`, since 2.25.0). So everything it consists of is plain data in `BR`: objects, lists, Maps, Sets, numbers, words. Pictures and functions may be in it only as something that is made again when it is missing. What stands in a table (`BRM`, `MONS`, `SG` …) is kept by name: add a new table to `kpAt`. The island is not kept but built again: what a match changes on it goes into `kpMap`. `node tests/match.js keep` finds what was forgotten.
+- **A map is a table** (`maps.js`, since 2.37.0). What a region can have, and what happens where it says nothing, is written at the top of that file: Leaders, partners, who lives there, raids, the team that takes over a hall. Whatever reads one of these asks the map: `gyWho(M)` for the Leaders, `rkTeam(M)` for the team, `mpName(M, k)` for what a country is called there. Which map it is stands in `BR.map.mp` and in the rules, never anywhere else. `node tests/match.js maps3` looks at the third region.
 - **Looks only watch.** `meadow.js`, `feel.js` and `light.js` are stepped by `feelTick()`, once a step but outside `brStep()`. Where something inside a step calls them (`feelHit`, `mdMark`, `ltShake` …), they only take a note: no random numbers, no change to the match. That is what keeps one number the same match everywhere, and `node tests/match.js 8 --hash` shows it.
 - **Online.** `RN` holds an online match and is null in any other. Every browser runs the whole match, and for each thing one of them decides ([ONLINE.md](ONLINE.md)).
 
@@ -44,7 +45,11 @@ The second line of every file says what it is for. The game:
 | `rules.js` | The match's own numbers: the island's size, how many play, the storm's phases, supply drops |
 | `trainers.js` | The trainers, their faces, and the walking sprites of their Pokémon |
 | `island.js` | A new island for every match: coast, towns, routes, woods and landmarks from one number |
-| `regions.js` | The four regions: where they lie, their ground, colours, scenery and landmarks |
+| `bridges.js` | The bridges (`hs`): the line each one follows across the water, and how its deck, rails and shadow are painted along it |
+| `maps.js` | The maps: what one consists of, how a region's coast, wild country and roads are made from it, and who lives there |
+| `map_kanto.js` … `map_paldea.js` | One region each: its coast, towns, landmarks, caves, wild country and roads, its Leaders, villains and Champion (`champ`) |
+| `where.js` | Which map a match is played on: the rule, surprises, today's, the small pictures and the cards to choose from |
+| `regions.js` | The eight kinds of wild country (four on the First Island): where they lie, their ground, colours, scenery and landmarks |
 | `ground.js` | The ground, painted texel by texel from our own colour ramps, and the marks fights leave on it |
 | `pixel.js` | Drawing on the island's own pixel grid (2 px of the world to a pixel): layers, ellipses, rings, the pixel letters, health bars, attack warnings |
 | `meadow.js` | Long grass and flowers, drawn blade by blade: wind, whoever walks through, burnt, cut and frozen patches |
@@ -65,13 +70,14 @@ The second line of every file says what it is for. The game:
 | `plan.js` | A match from its number: the six partners on offer, the rules, who starts where, the storm |
 | `mega.js` | Mega Evolution on the island: the Key Stone, and the raid that changes in front of you |
 | `raid.js` | Each raid's big attack: the marks, what they do, how rivals get out of them, and how it looks |
+| `legends.js` | The raids that only come to a region of their own: what each one's big attack does and what it is made of, their moves and HP. `raid.js` runs them |
 | `weather.js` | Rain and strong sun: when they come, what they change, and how they look and sound |
 | `ability.js` | Abilities: who has which, what they do in a blow, after it, with time and in the ball, and how they show |
 | `fish.js` | Fishing: where the shadows are, the cast, the bite and the pull, what comes ashore, and how rivals do it |
 | `fishkit.js` | How fishing looks and sounds: shadows, leaps, the rod, the line, the float and its ring |
 | `berry.js` | Berry trees: where they stand, what falls, who eats it, who was sitting up there, and how rivals use them |
 | `berrykit.js` | How berry trees look and sound: the trees in three stages, the berries, the word beside a tree, the marks on the maps |
-| `rocket.js` | Team Rocket: when they come and what they seize, the grunts and their boss, the stolen Pokémon, and the rivals who want it too |
+| `rocket.js` | Team Rocket, or the villains of the region: when they come and what they seize, the grunts and their boss, the stolen Pokémon, and the rivals who want it too |
 | `rocketkit.js` | How Team Rocket looks and sounds: the people, the cage, the flags, the hall's red light, the news and the marks on the maps |
 | `roam.js` | The legendary that runs: who comes, where it goes, what it notices, how it flees and when it stands, and its tracks |
 | `roamkit.js` | How it looks and sounds: sparks, burning prints, ribbons, the news, the words over it, the paws on the maps |
@@ -80,6 +86,7 @@ The second line of every file says what it is for. The game:
 | `shapes.js` | Colour-blind help: the shapes, stripes and signs that stand beside a colour |
 | `rain.js` | The falling rain and its splashes, and the rainbow after it |
 | `regionfx.js` | The regions in motion: snow, heat, tumbleweeds, embers, lava, fog, tracks |
+| `landfx.js` | The newer countries in motion: leaves that lie, fly up and fall, petals, bees and dragonflies, sunbeams, spores and what glows, the windmill's sails |
 | `cavefx.js` | The caves' light, eyes in the dark, bats, drips and dust, the storm in there, and their small map |
 | `roomfx.js` | The light in a room, its windows, and furniture that shakes, spills and falls apart |
 | `score.js` | Which music plays when, and the island's own sounds: wind, waves, birds |
@@ -115,9 +122,14 @@ The second line of every file says what it is for. The game:
 | `draw.js` | Drawing Pokémon and trainers, items, balls, tags, the airship, water effects |
 | `pokemon.js`, `bag.js`, `map.js` | The three tabs of the screen behind Tab: your Pokémon, the bag, the map with its waypoints |
 | `stacked.js` | Sprite stacking: trees, houses and the airship built from layers, so the view can turn |
+| `fame_a.js` | The landmarks a fan knows, from Kanto to Sinnoh: the Pokémon Tower, the Bell Tower, the Space Center, the Valley Windworks and more. Each is built from voxels once, and `move` paints what lives on it; what stands in their rooms is at the end, their footprints are `MP_LMA` in `maps.js`. Its names begin with `fa` |
 | `regionkit.js` | The regions' own models: pines, palms, cactus, crystals, mushrooms, and the four landmarks |
+| `landkit.js` | The models of autumn woods, jungle, flower fields and glowing wood, and their great things: the old maple, the temple, the windmill, the ring of mushrooms |
+| `landmarks.js` | Landmarks and the great halls of the regions (`HS_LM`): one model each and what moves on it, by the look (`sty`) a town or a hall names in its map file |
+| `townkit.js` | How a region's towns are built: ten ways to build a house, with the lamps and small things that go with each (`HS_KIT`, named by `th.k`) |
 | `cavekit.js` | The caves' rock, floors and pools, painted piece by piece, what stands in them, and their mouths outside |
 | `roomkit.js` | Floors, walls and windows of every kind of room, and the furniture's models: whole, battered and in pieces |
+| `fame_b.js` | The landmarks a fan knows, from Unova to Paldea: Prism Tower, the Ferris wheel of Nimbasa, Aether Paradise, Hammerlocke Castle, the academy of Mesagoza and more. Each is built from voxels once, and `move` paints what lives on it; their footprints are `MP_LMB` in `maps.js` |
 | `render.js` | One picture of the match (`brRender`) |
 | `room.js` | What the game keeps in the save, and the room: who plays online, and when |
 | `lobby.js` | Royale your way: where a match starts, by what rules, or one from a number |
@@ -143,7 +155,7 @@ What it shares with Pokémon Arena:
 | `input.js` | Controller, keys, mouse and touch, the pause card, the switches in Settings |
 | `worker.js` | The service worker: what it saves, and when a saved copy answers |
 
-How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `pf` running smoothly (`PF_` its numbers), `lt` light and small life, `sg` a raid's big attack, `wx` the weather, `gl` goals, `pr` followed by a capital or `PR_` the training island, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `ml` followed by a capital or `ML` medals and the trainer card, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `rg` the regions (`RG` their numbers, `rgf` what moves in them), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cm` followed by a capital or `CM` the Champion, `cb` colour-blind help, `sy` a calm screen, `kp` a match that is kept, `ag` a second chance, `wa` watching, `ho` followed by a capital or `HO_` an online match that changes hands, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
+How a name begins says where it belongs: `br` the match, `isl` the island, `rn` an online match, `rm` the room, `gd` the Pokédex on the start screen (what it holds is the game's: `brDex`), `px` the pixel grid, `md` the meadow, `feel` weight, `pf` running smoothly (`PF_` its numbers), `lt` light and small life, `sg` a raid's big attack (`lg` followed by a capital or `LG_`: those of the regions' raids), `wx` the weather, `gl` goals, `pr` followed by a capital or `PR_` the training island, `gy` the Gyms, `fm` winning and the Hall of Fame, `ld` the ladder, `rv` your own rival, `ml` followed by a capital or `ML` medals and the trainer card, `lf` the wild Pokémon's lives, `hw` how your match went, `bgm` the music and the island's sounds, `mp` the maps (`MP` all of them), `rg` the wild country in them (`RG` the kinds, `rgf` what moves in them, `wl` what moves in the four newer ones, `RGL` their models), `cv` followed by a capital or `CV` the caves (`cv` alone is the canvas), `fu` rooms and furniture (`FUK` their models, `FUX` what moves), `fb` the landmarks from Unova to Paldea, `ab` abilities (`AB` what each does, `AB_OF` who has it), `fi` followed by a capital or `FI_` fishing, `be` followed by a capital or `BE_` berry trees, `rk` Team Rocket, `ro` followed by a capital or `RO` the legendary that runs, `cm` followed by a capital or `CM` the Champion, `cb` colour-blind help, `sy` a calm screen, `kp` a match that is kept, `ag` a second chance, `wa` watching, `ho` followed by a capital or `HO_` an online match that changes hands, `mt` money and the Marts; in the shared code `sc` sprites, `mfx` and `dfx` move effects, `pfx` pixel effects, `efk` Effekseer, `mus` music, `pad` the controller. Positions are in pixels of the island (8192 across), times in steps (60 a second).
 
 ## Trying a change
 
@@ -167,10 +179,10 @@ node tests/run.js
 
 | | What it does | Needs |
 |---|---|---|
-| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the training island (`learn`), the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket, the legendary that runs, the medals and the Champion; and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
+| `tests/match.js` | Nine whole matches in node, played by a stand-in player, with the rules checked every second; partners in a team, the weather, the goals, the training island (`learn`), the Gyms, the regions, the caves, the rooms, the abilities, fishing, berry trees, the Marts, Team Rocket, the legendary that runs, the big attacks of the regions' raids (`legends`, in `tests/legends.js`), the medals and the Champion, and each region's own (`champs0` to `champs2`, three regions each); every region by three numbers, its Leaders and villains checked and beaten, and a whole match in each (`maps1` to `maps9`, written in `maps.js`; `who1` to `who9` only the Leaders and villains), and the rule that names one (`maps0`); and matches that are kept, brought back and compared value by value (`keep`) | node 18 or newer |
 | `tests/net.js` | Online matches between several copies of the game, over a pretend line with cuts, reloads and frozen pages, knock-outs, money paid while a line is down, people who watch, and hosts who leave, crash or come back late | node |
 | `tests/room.js` | The room of an online match over a pretend matchmaking server, on pretend time: who holds the code when a host leaves, crashes, hangs or is cut off, that there are never two, and that everyone gets back in | node |
-| `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection, and the training island from the start screen to the last card (`learn`). `--shots <folder>` keeps pictures. `gone` stops, cuts off and kills the pages that run a match; six minutes, so it only runs when named (Linux) | Playwright |
+| `tests/browser.js` | The page on a computer, on a phone, with a friend and without a connection, the training island from the start screen to the last card (`learn`), and a region's landmarks, halls and town kits (`town`). `--shots <folder>` keeps pictures. `gone` stops, cuts off and kills the pages that run a match; six minutes, so it only runs when named (Linux) | Playwright |
 | `run.js files` | One version number everywhere, every file and link is there, and the shared code is as it came | node |
 | `run.js code` | Every script can be read, the big effects that play are fetched, names used where they may not be, and the usual slips (the layer check) | ESLint 9 for the last two |
 
@@ -215,10 +227,11 @@ LOOKS in Settings and on the pause card: AUTO goes down and up by itself, FULL s
 | `release.js` | A release: the version number everywhere it stands |
 | `sync_core.js` | Brings the shared code over from Pokémon Arena |
 | `eslint.config.mjs` | The layer check |
-| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute), how hard each raid, each Gym Leader, Team Rocket and each Champion should hit and how hard the legendary that runs is to catch (`raids.js`, `gyms.js`, `rocket.js`, `champ.js` and `roam.js`, the same), whether doing what the goals say helps you win (`goals.js`, ten minutes), a walk past wild Pokémon. Each script says how to start it |
+| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute; with `first` at the end, a region's against those of the First Island), who lives where in each region and how much of it is its own (`homes.js`), how hard each raid, each Gym Leader, Team Rocket and each Champion should hit and how hard the legendary that runs is to catch (`raids.js`, `gyms.js`, `rocket.js`, `champ.js` and `roam.js`, the same; `MAP=johto` for a region's own), whether doing what the goals say helps you win (`goals.js`, ten minutes), a walk past wild Pokémon. Each script says how to start it |
 | `smooth/` | What a picture costs, scene by scene, on a pretend phone, and one version against another (see Running smoothly) |
 | `lobby_pictures.js`, `make_icons.py` | The start screen's pictures and clips, taken from the game itself, and the app icon |
 | `build_br_moves.py`, `build_br_items.py` | The learnsets and TMs, and the item icons |
+| `add_kinds.js`, `add_lines.js` | What kinds that are new to the game need: moves, TMs and weight; evolutions, abilities and rides. Both read them from @pkmn/dex (`PKDEX=`) and change nothing for the older ones |
 | `import_gen4_trainers.py` (with `gen4_manifest.json`), `hgss/`, `ground/`, `town/`, `sfx/`, `pmdfx/`, `efk_export.py`, `pixelfx_bundle.mjs` | Trainers, scenery, sounds and effects from their sources. [ASSETS.md](ASSETS.md) says which makes what |
 | `airship/`, `sea/`, `surf/` | The drawings that the airship, the sea's crests and the surf are built from |
 | `spritestack/` | The first try of the stacked view. The game does not use it |

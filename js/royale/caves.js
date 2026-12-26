@@ -14,25 +14,26 @@ const CV = [ // look: its colours (cavekit.js); up: levels above the island's; h
   { name: 'Rock Tunnel', look: 1, up: 0, hab: 'tunnel', star: [208, 95, 305], trove: { thunder: 1, maxrev: 1, great: 4 } },
   { name: 'Victory Road', look: 2, up: 2, hab: 'victory', star: [247, 372, 444, 611, 375], trove: { candy: 3, maxrev: 1, key: 1 } },
   { name: 'Cerulean Cave', look: 3, up: 2, hab: 'cerulean', star: [148, 113, 131], trove: { ultra: 4, full: 1, candy: 2 } }];
+function cvOf(M) { const P = mpOf(M.mp); return P.id ? P.caves : CV; } // (the caves of the map; since 2.37.0. A cave there says itself how it looks; its place in this list is C.k, how it looks C.look)
 const CV_SEE = 150, CV_OWN = 84, CV_LIT = 216, CV_LAMP = 150; // how far you make somebody out in the dark; how far your own eyes light the ground, a Fire or Electric Pokémon, a lamp (px)
 const CV_MW = 15, CV_MD = 9; // a mouth's mound (cells)
 // ----- on the island: two mouths for each -----
-function cvPlace(seed, N, ter, sol, X, towns, props, loot) { // (from islMake, before anything grows)
+function cvPlace(seed, N, ter, sol, X, towns, props, loot, P) { // (from islMake, before anything grows)
   const R = islRng(seed ^ 0x63617665), out = [], T0 = towns[0]; if (!T0) return out; const hw = CV_MW >> 1;
   const D = new Uint8Array(N * N), Q = new Int32Array(N * N); let h = 0, n = 0; { const s = T0.cy * N + T0.cx; D[s] = 1; Q[n++] = s; } // what can be reached on foot
   while (h < n) { const c = Q[h++], x = c % N; for (let k = 0; k < 4; k++) { if ((k === 0 && !x) || (k === 1 && x === N - 1)) continue; const j = c + [-1, 1, -N, N][k]; if (j < 0 || j >= N * N || D[j] || sol[j]) continue; D[j] = 1; Q[n++] = j; } }
   const ok = function (bx, by, road) { for (let y = by - CV_MD - 2; y <= by + 9; y++) for (let x = bx - hw - 2; x <= bx + hw + 2; x++) { if (x < 4 || y < 4 || x >= N - 4 || y >= N - 4) return false; const i = y * N + x, t = ter[i]; if (sol[i] || t <= TT.SHAL || X.reg[i] === RG.LAVA) return false; if (y <= by && (t === TT.TOWN || t === TT.BRIDGE || (!road && t === TT.PATH))) return false; }
     return D[(by + 4) * N + bx] === 1 && !X.big.some(function (b) { return Math.abs(b.cx - bx) < 26 && Math.abs(b.cy - by) < 26; }); };
-  const build = function (bx, by, k) { const G = 'rg_cave' + k; // the mound, its foot on row by, and trodden ground before it
+  const build = function (bx, by, k) { const look = P && P.id ? P.caves[k].look : k, G = 'rg_cave' + look; // the mound, its foot on row by, and trodden ground before it
     for (let y = by - CV_MD + 1; y <= by; y++) for (let x = bx - hw; x <= bx + hw; x++) { const u = (x - bx) / (hw + 0.6), v = (y - by) / (CV_MD - 0.3); if (u * u * u * u + v * v < 1) sol[y * N + x] = 2; }
     for (let y = by + 1; y <= by + 9; y++) for (let x = bx - 6; x <= bx + 6; x++) { const u = (x - bx) / 6.3, v = (y - by - 2) / 7.2, i = y * N + x; if (u * u + v * v < 1 + (islHash(x, y, seed + 71) - 0.5) * 0.3 && ter[i] !== TT.TOWN) ter[i] = TT.PATH; }
     props.push({ x: bx * 8 + 4, y: (by + 1) * 8, k: G, s: 1, sol: true, tall: true, big: 9, bd: CV_MD * 8, w: CV_MW * 8, cave: k }); };
-  towns.forEach(function (T, ti) { if (T.lm !== 'ruins') return; const k = ISL_LM.ruins.indexOf(T.name); if (k < 0) return; let a = null, b = null;
+  towns.forEach(function (T, ti) { if (T.lm !== 'ruins') return; const k = P && P.id ? P.caves.findIndex(function (q) { return q.name === T.name; }) : ISL_LM.ruins.indexOf(T.name); if (k < 0) return; let a = null, b = null;
     for (let d = 0; d < 9 && !a; d++) for (let j = 0; j < 11 && !a; j++) { const g = -1.5708 + (j & 1 ? 1 : -1) * Math.ceil(j / 2) * 0.42, bx = Math.round(T.cx + islCos(g) * (T.rx + 9 + d * 2.5)), by = Math.round(T.cy + islSin(g) * (T.ry + 4 + d * 2)) + (islSin(g) > 0 ? CV_MD : 0); if (ok(bx, by, false)) a = [bx, by]; } // behind the yard, or beside it
     if (!a) return; let bs = -1e9; const a0 = R() * 6.2832;
     for (let j = 0; j < 220; j++) { const g = a0 + j * 2.39996, r = 52 + (j * 37 % 78), bx = Math.round(a[0] + islCos(g) * r), by = Math.round(a[1] + islSin(g) * r * 0.9); if (Math.abs(bx - a[0]) < 26 || !ok(bx, by, false)) continue; let s = -Math.abs(r - 92) * 0.4;
       if (towns.some(function (q) { return Math.abs(q.cx - bx) < q.rx + 13 && Math.abs(q.cy - by) < q.ry + 17; })) continue; for (let y = -12; y <= 12; y += 4) for (let x = -12; x <= 12; x += 4) { const t = ter[(by + y) * N + bx + x]; s += t === TT.ROCK ? 1.6 : t === TT.FOREST ? 0.6 : 0; } if (s > bs) { bs = s; b = [bx, by]; } } // the other mouth: a walk away, among rocks or trees for choice
-    if (!b) return; build(a[0], a[1], k); build(b[0], b[1], k); const L = [a, b].sort(function (p, q) { return p[0] - q[0]; }); out.push({ k: k, town: ti, way: L.map(function (q) { return { dx: q[0] * 8 + 4, dy: (q[1] + 1) * 8 }; }), s: Math.floor(R() * 1e9) }); });
+    if (!b) return; build(a[0], a[1], k); build(b[0], b[1], k); const L = [a, b].sort(function (p, q) { return p[0] - q[0]; }); out.push({ k: k, look: P && P.id ? P.caves[k].look : k, town: ti, way: L.map(function (q) { return { dx: q[0] * 8 + 4, dy: (q[1] + 1) * 8 }; }), s: Math.floor(R() * 1e9) }); });
   return out; }
 // ----- inside: rooms and passages as rounds and strips, joined, their edges roughened by noise -----
 function cvShape(seed, k) { // f: over 0 is floor (cells); hub: the places worth walking to; pool: how deep the water is (0 none, 1 to wade, 2 deep)
@@ -58,8 +59,8 @@ function cvShape(seed, k) { // f: over 0 is floor (cells); hub: the places worth
   if (k === 3) { fill({ x: heart.x, y: heart.y + 3 }, 19, 10); fill(l2, 9, 5); fill(n1, 6.5, 4.5); fill(n3, 8, 5); } else { if (R() < wet * 2) fill(l2, 8.5, 5); if (R() < wet * 2) fill(n3, 7, 4.4); }
   return { f: f, pool: pool, core: core, line: line, hub: hub, ways: ways, heart: heart }; }
 function cvRooms(M) { // the caves' rooms, behind the houses' (from islRooms): M.rooms, their walls in M.rsol and what the ground is in M.rter
-  M.rter = new Uint8Array(ISL_RN * ISL_RH); (M.caves || []).slice(0, CV_N).forEach(function (C, n) { const S = cvShape(C.s, C.k), ox = CV_X0 + (n & 1) * (CV_W + 8), oy = (n >> 1) * (CV_H + 8) + 4, W = CV_W, H = CV_H, wx = function (cx) { return (ISL_RX + ox + cx) * 8; }, wy = function (cy) { return (oy + cy) * 8; };
-    const R = { i: M.rooms.length, kind: 'cave', cave: CV[C.k], k: C.k, b: { name: CV[C.k].name }, W: W, H: H, x: wx(0), y: wy(0), w: W * 8, h: H * 8, fx0: wx(6), fy0: wy(12), fx1: wx(W - 6), fy1: wy(H - 3), furn: [], S: S, ox: ox, oy: oy, seed: C.s, town: C.town };
+  M.rter = new Uint8Array(ISL_RN * ISL_RH); (M.caves || []).slice(0, CV_N).forEach(function (C, n) { const S = cvShape(C.s, C.look), ox = CV_X0 + (n & 1) * (CV_W + 8), oy = (n >> 1) * (CV_H + 8) + 4, W = CV_W, H = CV_H, wx = function (cx) { return (ISL_RX + ox + cx) * 8; }, wy = function (cy) { return (oy + cy) * 8; };
+    const R = { i: M.rooms.length, kind: 'cave', cave: cvOf(M)[C.k], k: C.look, b: { name: cvOf(M)[C.k].name }, W: W, H: H, x: wx(0), y: wy(0), w: W * 8, h: H * 8, fx0: wx(6), fy0: wy(12), fx1: wx(W - 6), fy1: wy(H - 3), furn: [], S: S, ox: ox, oy: oy, seed: C.s, town: C.town };
     R.ways = C.way.map(function (q, i) { const x = wx(S.ways[i]) + 4; return { i: i, dx: q.dx, dy: q.dy, outX: q.dx, outY: q.dy + 12, ex: x, inX: x, inY: R.fy1 - 16 }; }); const w0 = R.ways[0]; R.dx = w0.dx; R.dy = w0.dy; R.ex = w0.ex; R.inX = w0.inX; R.inY = w0.inY; R.outX = w0.outX; R.outY = w0.outY;
     for (let cy = 0; cy < H; cy++) for (let cx = 0; cx < W; cx++) { const i = cy * W + cx, j = (oy + cy) * ISL_RN + ox + cx, fl = S.f[i] > 0 && cy < H - 2; /* (one more row than fy1 says: the doorstep) */ M.rsol[j] = fl ? (S.pool[i] === 2 ? 1 : 0) : 2; M.rter[j] = fl ? [TT.ROCK, TT.SHAL, TT.DEEP][S.pool[i]] : TT.ROCK; }
     cvFurnish(M, R); cvNav(M, R); M.rooms.push(R); M.loot = M.loot.concat(R.balls.map(function (b) { return { x: b.x, y: b.y, tier: b.tier, town: -1, kind: 'cave', room: R.i, trove: b.trove || null }; })); }); }

@@ -225,12 +225,13 @@ def put(im, x0, y0, rows, pal):
         for i, c in enumerate(r):
             if c != '.': im.putpixel((x0 + i, y0 + j), tuple(int(pal[c][k:k + 2], 16) for k in (0, 2, 4)) + (255,))
 
-im = Image.new('RGBA', (len(WHO) * 32, 56), (0, 0, 0, 0))
-for n, (pal, txt) in enumerate(WHO):
-    rows = txt.strip('\n').split('\n'); bad = [(k, len(r), r) for k, r in enumerate(rows) if len(r) != 22]; assert not bad, (n, bad)
-    put(im, n * 32 + 5, 31 - len(rows), rows, dict(BASE, **pal))
-rows = SIGN.strip('\n').split('\n'); assert all(len(r) == 24 for r in rows), [(k, len(r)) for k, r in enumerate(rows) if len(r) != 24]
-put(im, 0, 32, rows, BASE)
-im.save(os.path.join(ROOT, 'assets', 'br_rocket.png'), optimize=True)
-if len(sys.argv) > 1:
-    big = Image.new('RGBA', im.size, (120, 150, 120, 255)); big.alpha_composite(im); big.resize((im.width * 8, im.height * 8), Image.NEAREST).save(sys.argv[1])
+if __name__ == '__main__':
+    im = Image.new('RGBA', (len(WHO) * 32, 56), (0, 0, 0, 0))
+    for n, (pal, txt) in enumerate(WHO):
+        rows = txt.strip('\n').split('\n'); bad = [(k, len(r), r) for k, r in enumerate(rows) if len(r) != 22]; assert not bad, (n, bad)
+        put(im, n * 32 + 5, 31 - len(rows), rows, dict(BASE, **pal))
+    rows = SIGN.strip('\n').split('\n'); assert all(len(r) == 24 for r in rows), [(k, len(r)) for k, r in enumerate(rows) if len(r) != 24]
+    put(im, 0, 32, rows, BASE)
+    im.save(os.path.join(ROOT, 'assets', 'br_rocket.png'), optimize=True)
+    if len(sys.argv) > 1:
+        big = Image.new('RGBA', im.size, (120, 150, 120, 255)); big.alpha_composite(im); big.resize((im.width * 8, im.height * 8), Image.NEAREST).save(sys.argv[1])

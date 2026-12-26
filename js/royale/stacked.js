@@ -250,10 +250,10 @@ const STK = (function () {
     if (p.gone) return null; // (a fallen building: rubble, drawn the 2D way)
     if (p._s !== undefined) return p._s; let S = null; const sn = p.sn ? 's' : ''; SNW = !!p.sn;
     if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') S = rgModel(p); // (since 2.19.0 a region's own: regionkit.js)
-    else if (p.k === 'bld') { const key = 'b' + sn + ':' + p.kind + p.w + 'x' + p.d + p.roof + (p.sty || '') + (p.fl || 1) + (p.wall || '') + (p.sign || ''); S = MODELS[key] || (MODELS[key] = mkBld(p)); }
+    else if (p.k === 'bld') { const key = 'b' + sn + ':' + p.kind + p.w + 'x' + p.d + p.roof + (p.sty || '') + (p.fl || 1) + (p.wall || '') + (p.sign || '') + (p.hk ? p.hk + p.hv + (p.flc || '') : ''); S = MODELS[key] || (MODELS[key] = HS_LM[p.sty] ? hsModel(p) : hsHouse(p) ? HS_TOWN.house(p) : mkBld(p)); } // (since 2.39.0: landmarks.js, townkit.js)
     else if (p.k === 'hg_tree' || /tree/.test(p.k)) { const big = (p.s || 1) >= 2, v = ((p.x * 7 + p.y * 13) >>> 3) & 3, key = 't' + big + v; S = MODELS[key] || (MODELS[key] = mkTree(101 + v * 17 + (big ? 5 : 0), big)); }
     else if (/rock/.test(p.k)) { const v = ((p.x * 5 + p.y * 3) >>> 3) % 3, key = 'r' + v; S = MODELS[key] || (MODELS[key] = mkRock(31 + v * 7, 1 + v * 0.12)); }
-    else if (p.k.charAt(2) === '_' && p.k.charAt(0) === 't' && p.k.charAt(1) === 'w') { const key = 'p' + sn + ':' + p.k; if (MODELS[key] === undefined) MODELS[key] = mkTown(p.k); S = MODELS[key]; }
+    else if (p.k.charAt(2) === '_' && p.k.charAt(0) === 't' && p.k.charAt(1) === 'w') { const key = 'p' + sn + ':' + p.k + (p.hk || ''); if (MODELS[key] === undefined) MODELS[key] = HS_TOWN.bit(p.k, p.hk) || mkTown(p.k); S = MODELS[key]; }
     else if (/tuft/.test(p.k)) { const v = ((p.x + p.y) >>> 3) % 3, key = 'u' + v; S = MODELS[key] || (MODELS[key] = mkTuft(77 + v)); }
     else { const k = p.k, key = 'p' + sn + ':' + k; if (MODELS[key] === undefined) MODELS[key] = k === 'cp_lantern' ? mkLantern() : k === 'cp_barrel' ? mkBarrel() : k === 'cp_crate' ? mkCrate(16) : k === 'cp_crate2' ? mkCrate(13) : /chest/.test(k) ? mkChest() : k === 'cp_pillar' ? mkPillar(34) : k === 'cp_pillar2' ? mkPillar(25) : k === 'cp_statue' ? mkStatue() : null; S = MODELS[key]; }
     SNW = false; return (p._s = S);
@@ -289,13 +289,15 @@ const STK = (function () {
   function frame(at, to) { spent = 0; tgt = at === to ? -1 : ((Math.round(to / 0.7853982) % 8) + 8) % 8 * 3; bud = tgt < 0 ? 5 : 9; } // each drawn frame may spend about 5 ms building pictures (9 while the camera turns, the pictures for where it is turning to first)
   function build(S, a, R, old) {
     const cs = Math.cos(a), sn = Math.sin(a), hw = S.W * R / 2, hd = S.D * R / 2, rx = Math.abs(cs) * hw + Math.abs(sn) * hd, ry = Math.abs(sn) * hw + Math.abs(cs) * hd;
-    const W = Math.ceil(rx * 2) + 4, H = Math.ceil(ry * 2 + S.H * R) + 4, ax = W / 2, ay = H - Math.ceil(ry) - 2;
+    let W = Math.ceil(rx * 2) + 4, H = Math.ceil(ry * 2 + S.H * R) + 4, ax = W / 2, ay = H - Math.ceil(ry) - 2, l = W, r = 0, t = H, u = 0;
+    for (let z = 0; z < S.H; z++) { const sl = S.slices[z]; if (!sl) continue; for (let k = 0; k < 4; k++) { const x = -hw + (sl._x + (k & 1) * sl.width) * R, y = -hd + (sl._y + (k >> 1) * sl.height) * R, X = ax + cs * x - sn * y, Y = ay - z * R + sn * x + cs * y; if (X < l) l = X; if (X > r) r = X; if (Y - R < t) t = Y - R; if (Y > u) u = Y; } }
+    l = Math.max(0, Math.floor(l) - 2); t = Math.max(0, Math.floor(t) - 2); W = Math.max(1, Math.min(W, Math.ceil(r) + 2) - l); H = Math.max(1, Math.min(H, Math.ceil(u) + 2) - t); ax -= l; ay -= t; // (since 2.38.0 no bigger than what is in it, by whole pixels: a tree's picture was a third empty air, and all of it was laid down each frame)
     if (!scr) scr = document.createElement('canvas'); scr.width = W; scr.height = H; const g = scr.getContext('2d'); g.imageSmoothingEnabled = false; // (a resize also clears it)
     for (let z = 0; z < S.H; z++) { const sl = S.slices[z]; if (!sl) continue; for (let k = 0; k < R; k++) { g.setTransform(cs, sn, -sn, cs, ax, ay - z * R - k); g.drawImage(sl, -hw + sl._x * R, -hd + sl._y * R, sl.width * R, sl.height * R); } } // each layer turned, one voxel higher up the screen than the last
     g.setTransform(1, 0, 0, 1, 0, 0);
     const o = old ? old.c : document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d'); // a dark one-pixel outline, so it stands off the ground
     og.drawImage(scr, -1, 0); og.drawImage(scr, 1, 0); og.drawImage(scr, 0, -1); og.drawImage(scr, 0, 1); og.globalCompositeOperation = 'source-in'; og.fillStyle = 'rgba(24,26,30,.62)'; og.fillRect(0, 0, W, H); og.globalCompositeOperation = 'source-over'; og.drawImage(scr, 0, 0);
-    const f = V / R; return { c: o, ax: ax * f, ay: ay * f, w: W * f, h: H * f, px: W * H };
+    const f = V / R; return { c: o, ax: ax * f, ay: ay * f, w: W * f, h: H * f, bw: (Math.ceil(rx * 2) + 4) * f, px: W * H }; // (bw: how wide it stands, for who is behind it)
   }
   // a model's picture for the camera's turn: kept for 24 turns (15 degrees apart); the 8 the camera rests at are sharp (2 pixels a voxel) and always exact,
   // the ones between, seen only while it turns, are half as fine and can stand in for each other
@@ -314,8 +316,8 @@ const STK = (function () {
   // draws a picture at the origin, leaning top px (world) at the model's top hp: in bands each shifted a whole pixel more, along the world's x on the turned screen (cs, sn); straight blits, so it stays crisp and cheap
   function draw(g, pc, top, hp, cs, sn) {
     const c = pc.c, f = pc.h / c.height, K = Math.min(8, Math.round(Math.abs(top) * pc.ay / hp)); if (!K) { g.drawImage(c, -pc.ax, -pc.ay, pc.w, pc.h); return; }
-    const sg = top < 0 ? -1 : 1, step = hp / Math.abs(top); let yb = c.height; // (each band, from the bottom up: band k is where the lean rounds to k pixels)
-    for (let k = 0; k <= K && yb > 0; k++) { const yt = k === K ? 0 : Math.max(0, Math.min(yb, Math.round((pc.ay - (k + 0.5) * step) / f))); if (yb > yt) g.drawImage(c, 0, yt, c.width, yb - yt, -pc.ax + Math.round(sg * k * cs), -pc.ay + yt * f + Math.round(sg * k * sn), pc.w, (yb - yt) * f); yb = yt; }
+    const sg = top < 0 ? -1 : 1, step = hp / Math.abs(top); let yb = c.height, was = 0; // (each band, from the bottom up: band k is where the lean rounds to k pixels)
+    for (let k = 0; k <= K && yb > 0; k++) { const yt = k === K ? 0 : Math.max(0, Math.min(yb, Math.round((pc.ay - (k + 0.5) * step) / f))); if (yb > yt) { const up = Math.round(sg * k * sn), h = Math.min(c.height, yb + Math.max(0, Math.ceil((was - up) / f))) - yt; g.drawImage(c, 0, yt, c.width, h, -pc.ax + Math.round(sg * k * cs), -pc.ay + yt * f + up, pc.w, h * f); was = up; } yb = yt; } // (since 2.38.0: a band that goes up a pixel on the turned screen takes a row more along, or the ground showed through as a thin line)
   }
   // ---- shadows: the sun stays put in the world, so each 512 px chunk of the island bakes its shadows once, merged ----
   const SHC = new WeakMap();
@@ -347,5 +349,5 @@ const STK = (function () {
   function rowFor(row, ang) { const a = (90 - 45 * row) * Math.PI / 180, b = a + ang; return ((Math.round((Math.PI / 2 - b) / (Math.PI / 4)) % 8) + 8) % 8; }
   // the island's models, built a few at a time while there is time (the starter card, the airship)
   function prebake(M, ms) { if (M.stkDone) return; const t0 = performance.now(), P = M.stkQ || (M.stkQ = M.props.filter(function (p) { return p.k === 'bld' || /^rg_(cr|pe|ca|ru|ol)/.test(p.k); }).concat(M.props)); let i = M.stkI || 0; while (i < P.length && performance.now() - t0 < ms) model(P[i++]); M.stkI = i; if (i >= P.length) { M.stkDone = true; M.stkQ = null; } } // (since 2.36.0 the big ones first, while the starter card is up: one of those takes a weak phone half a second)
-  return { kit: { Vox: Vox, bake: bake, hash: hash, cap: cap, tree: mkTree, rock: mkRock, tuft: mkTuft }, draw: draw, model: model, footX: footX, footY: footY, pic: pic, frame: frame, shadows: shadows, forget: forget, groundBegin: groundBegin, groundEnd: groundEnd, rowFor: rowFor, prebake: prebake, V: V, SH: SH, ship: ship, shipPic: shipPic };
+  return { kit: { R: R, ramp: ramp, Vox: Vox, bake: bake, hash: hash, cap: cap, tree: mkTree, rock: mkRock, tuft: mkTuft }, draw: draw, model: model, footX: footX, footY: footY, pic: pic, frame: frame, shadows: shadows, forget: forget, groundBegin: groundBegin, groundEnd: groundEnd, rowFor: rowFor, prebake: prebake, V: V, SH: SH, ship: ship, shipPic: shipPic };
 })();

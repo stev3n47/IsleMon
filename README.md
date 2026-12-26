@@ -17,24 +17,25 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 
 ## What makes it its own
 
-- **A new island every match.** Up to ten towns with the character of their Kanto namesakes, up to fourteen landmarks, beaches, woods and open sea. Every house has rooms you can walk into, and walls that come down when a fight gets out of hand.
-- **Four regions with a life of their own.** Snow falls on Mt. Silver and keeps your tracks, the air shimmers over the Desert Resort, lava bubbles round Mt. Ember, and fog drifts through the Great Marsh. Each has its own wild Pokémon.
+- **Ten maps to play on.** All nine regions, from Kanto to Paldea, each with its own coast, towns, caves and wild country where you know them from, and its own Pokémon at home. Cross the bridges of Unova, wade between the islands of Alola, climb down into Paldea's great crater. Surprise me takes you somewhere new each time.
+- **And an island nobody has seen before.** The First Island is laid out anew every match: up to ten towns with the character of their Kanto namesakes, up to fourteen landmarks, beaches, woods and open sea. On every map each house has rooms you can walk into, and walls that come down when a fight gets out of hand.
+- **Eight kinds of country with a life of their own.** Snow falls on Mt. Silver and keeps your tracks, the air shimmers over the Desert Resort, lava bubbles round Mt. Ember, and fog drifts through the Great Marsh. Leaves whirl up behind you in the woods of Ecruteak, sunbeams fall through the jungle on Route 119, bees hum over Floaroma Meadow, and your steps glow in the Glimwood Tangle. Each has its own wild Pokémon.
 - **Caves in the dark.** Mt. Moon, Rock Tunnel, Victory Road and Cerulean Cave have two ways in, a treasure in the great hall, and Pokémon you rarely meet outside. Bring a Fire or Electric Pokémon to light the way.
-- **One number is a whole match.** It decides the island, the partners, the rivals, the items, the storm and the raid. Send a friend the number and you play the same match.
+- **One number is a whole match.** It decides the lie of the land, the partners, the rivals, the items, the storm and the raid. Send a friend the number and you play the same match.
 - **Pokémon that behave.** The colour of a wild one's level says whether it attacks on sight, fights back or runs. Some sleep. Sneak up on one and it is easier to catch.
 - **Wild Pokémon with lives of their own.** Herds graze and go to the water together, Meowth stalks Rattata, two Eevee play tag. When it rains they look for a tree, and when the storm comes they run.
 - **Twenty-five minutes, fifteen or six.** A whole match with 24 trainers, the same with a faster storm, or a quick one with 12. Stop whenever you like: a match on your own is kept, and goes on where you left it.
-- **526 kinds from nine regions,** and every island has its own mix of them.
+- **908 kinds from nine regions,** and every match has its own mix of them. Each region is home to its own Pokémon, partners, raids and legends.
 - **Real learnsets.** Moves come from the games, spaced to fit a match. A fifth move, or a TM, brings up a card: which one to forget?
 - **Moves that do what they are known for.** Solar Beam charges, Rollout builds up, Wrap holds, Fire Spin burns where it lies, Explosion is a last resort.
 - **Abilities.** Static stings whoever strikes up close, Levitate floats over an Earthquake, Swift Swim loves the rain. Every Pokémon has one of 98, and you see it work.
 - **Get around.** Fly on Charizard, surf on Lapras, gallop on Rapidash. Rides stand about for anyone, and sky taxis take you to any spot on the map.
 - **Fishing.** Cast at the shadows off the shore, wait for the float to go under, and pull. A big one runs before it gives in, and 43 kinds come only to your rod.
 - **Berry trees.** Shake one for a quick heal in the field. In some of them a wild Pokémon is sitting.
-- **Gym Leaders in the towns.** Beat Brock, Misty or one of nine others in their own Gym for a strong prize and a badge you keep.
-- **Team Rocket.** Once a match they take over a hall or a cave with a stolen Pokémon in a cage. Beat the grunts and their boss, and it comes with you.
+- **Gym Leaders in the towns.** Beat Brock, Misty or one of the many others in their own Gym for a strong prize and a badge you keep. Every region has its own.
+- **Team Rocket.** Once a match they take over a hall or a cave with a stolen Pokémon in a cage. Beat the grunts and their boss, and it comes with you. Other regions have other villains.
 - **A legend on the run.** Raikou, Entei or Suicune races across the island. Follow its tracks on the map, sneak up, cut it off, run it out of breath, and catch it.
-- **A Champion lands.** Late in the match one of three Champions flies in over your head and waits in a ring. Win four fights, and the crown is yours until the match ends.
+- **A Champion lands.** Late in the match a Champion flies in over your head and waits in a ring. Each of the nine regions has its own. Win four fights, and the crown is yours until the match ends.
 - **Money and real Poké Marts.** Every trainer you beat pays you. Spend it at the counter on balls, medicine, TMs and the stone your Eevee is waiting for.
 - **A ladder that grows with you.** Each win takes you a step up, from Poké Ball 1 to Champion, and the others get better with every step.
 - **A rival of your own.** One trainer is in every match, with a partner that beats yours and a memory of who won last time.

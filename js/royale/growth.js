@@ -7,13 +7,13 @@
 const BR_PACE = 0.7, BR_EVO_FB = { cable: 38, fire: 34, water: 34, thunder: 34, leaf: 34, moon: 34, sun: 34, ice: 34, shiny: 34 };
 function brPaceLv(L) { return L <= 1 ? 1 : Math.max(2, Math.round(L * BR_PACE)); }
 let brShCan = null; function brShinyCan(dex) { // (since 1.124.0) can you have a shiny one in the Royale: 1 yes, 2 yes, and by evolving one too, 0 no (the legendaries, and what never appears wild)
-  if (!brShCan) { brShCan = {}; const add = function (d, k) { if (!BYDEX[d] || (brShCan[d] && brShCan[d] <= k)) return; brShCan[d] = k; (BR_EVO[d] || []).forEach(function (e) { add(e[0], 2); }); }; for (const h in BR_HAB) BR_HAB[h].forEach(function (e) { add(e[0], 1); }); }
+  if (!brShCan) { brShCan = {}; const add = function (d, k) { if (!BYDEX[d] || (brShCan[d] && brShCan[d] <= k)) return; brShCan[d] = k; (BR_EVO[d] || []).forEach(function (e) { add(e[0], 2); }); }; for (const h in BR_HAB) BR_HAB[h].forEach(function (e) { add(e[0], 1); }); MP.forEach(function (P) { const W = P.wild && P.wild.add || {}; for (const h in W) W[h].forEach(function (e) { add(e[0], 1); }); }); }
   return brShCan[dex] || 0; }
 function brEvoNext(dex) { const E = BR_EVO[dex]; if (!E) return null; // [what it becomes, the level it does at] by level, or null
   for (let i = 0; i < E.length; i++) { const e = E[i][1], L = typeof e === 'number' ? e : dex === 133 ? 0 : E[i][2] || BR_EVO_FB[e] || 0; if (L && BYDEX[E[i][0]]) return [E[i][0], Math.max(BR_LV0 + 2, Math.round(L * BR_PACE))]; }
   return null; }
 (function () { // a species learns each move at the earliest level any stage of its line does (Blastoise's Hydro Pump at Squirtle's 47, not 68), at the Royale's pace
-  const pre = {}, src = {}; for (const f in BR_EVO) BR_EVO[f].forEach(function (e) { pre[e[0]] = +f; }); for (const d in BR_LEARN) src[d] = BR_LEARN[d];
+  const pre = {}, src = {}; for (const f in BR_EVO) BR_EVO[f].forEach(function (e) { if (!LG_OLDER.has(e[0])) pre[e[0]] = +f; }); for (const d in BR_LEARN) src[d] = BR_LEARN[d];
   for (const d in src) { const at = {}, ord = []; for (let x = +d, k = 0; x && k < 3; x = pre[x], k++) { const L = src[x]; if (L) for (let i = 0; i < L.length; i += 2) { const id = L[i + 1]; if (!(id in at)) { at[id] = L[i]; ord.push(id); } else if (L[i] < at[id]) at[id] = L[i]; } }
     const r = []; ord.map(function (id, i) { return [brPaceLv(at[id]), i, id]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (e) { r.push(e[0], e[2]); }); BR_LEARN[d] = r; }
 })();
@@ -23,7 +23,7 @@ function brNext(P) { // what a Pokemon's next levels bring: mv [move, level] and
   if (to) { const N = BR_LEARN[to] || []; for (let i = 0; i < N.length; i += 2) if (N[i] <= at && !had[N[i + 1]] && P.mv.indexOf(N[i + 1]) < 0) nw.push(N[i + 1]); }
   return { mv: mv, evo: to ? [to, E ? 0 : at, nw] : null }; }
 function brGrows(dex) { // how a line grows over a match: its first form, what that starts with, and [level, move or -1, what it becomes] in order (since 1.116.0)
-  const pre = {}; for (const f in BR_EVO) BR_EVO[f].forEach(function (e) { pre[e[0]] = +f; });
+  const pre = {}; for (const f in BR_EVO) BR_EVO[f].forEach(function (e) { if (!LG_OLDER.has(e[0])) pre[e[0]] = +f; });
   let d = dex; while (pre[d] && brEvoNext(pre[d])) d = pre[d]; // (Vaporeon starts its own line: which stone Eevee gets is up to you)
   const first = d, mv0 = brMovesAt(BYDEX[d], BR_LV0), have = {}, ev = []; let lv = BR_LV0; mv0.forEach(function (id) { have[id] = 1; });
   { const L = BR_LEARN[d] || []; for (let i = 0; i < L.length; i += 2) if (L[i] <= BR_LV0) have[L[i + 1]] = 1; }
@@ -35,6 +35,9 @@ function brEvoItem(P, id) { const E = BR_EVO[P.dex]; if (!E || P.evo) return 0; 
 function brWildKind(dex, L) { // (since 2.5.0) a wild one where its line parts: any of the ways, so there are Politoed as well as Poliwrath, and out here an Eevee of that level has found a stone of some kind
   for (let k = 0; k < 3; k++) { const E = BR_EVO[dex], e = brEvoNext(dex) || (dex === 133 ? [0, brPaceLv(BR_EVO_FB.moon)] : null); if (!e || L < e[1]) break; dex = E.length > 1 ? E[Math.floor(Math.random() * E.length)][0] : e[0]; } return dex; }
 function brWildForm(dex, L) { for (let k = 0; k < 3; k++) { const e = brEvoNext(dex); if (!e || L < e[1]) break; dex = e[0]; } return dex; }
+const LG_AS = { 261: 1, 315: 0, 476: 1 }; // (since 2.40.0) kinds nobody meets on the First Island but in a trainer's hands: Team Rocket's Poochyena, Erika's Roselia, the Champion Orrin's Probopass. There they are as they always were: none evolves, and those with a 1 have no ability (Roselia always had hers)
+function lgAs(dex) { return !!BR && !BR.map.mp && LG_AS[dex] !== undefined; }
+function lgForm(dex, L, T) { if (lgAs(dex)) return dex; for (let k = 0; k < 3; k++) { const e = brEvoNext(dex); if (!e || L < e[1] || T.indexOf(e[0]) >= 0) break; dex = e[0]; } return dex; } // what a trainer's Pokémon is by that level: as far along its line as it gets without being one that stands in the team T already (Milo's Gossifleur beside his Eldegoss)
 // ---- experience, levels and evolution ----
 function brGain(B, t, P, n) { // n experience for one Pokemon; levels it up and starts an evolution it has earned
   if (!P || P.hp <= 0 || P.lv >= BR_LVMAX || n <= 0) return; P.xp += n; let up = false; const lv0 = P.lv;

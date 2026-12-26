@@ -5,6 +5,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 "In tests" means scripted runs of whole matches. Where a person's play is measured, the stand-in player has human reaction times and human aim (`tools/humanbots/`).
 
 - [A match](#a-match): number, partners, the drop
+- [The maps](#the-maps): the nine regions, and which one you play on
 - [The island](#the-island): towns, landmarks, buildings, water
 - [Wild Pokémon](#wild-pokémon): where they live, tempers, catching, shinies
 - [Your Pokémon](#your-pokémon): party and pen, levels, moves, TMs, held items, healing
@@ -27,7 +28,7 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 **The match's number.** One number decides everything that is settled before the first step: the island, the six partners, the 23 rivals with their skill, Pokémon and landing spots, the airship's path, every item ball and what is in it, the 130 or so wild Pokémon that are there from the start, the six storm circles, the supply drops, and the raid with its landing spot. Each of these is drawn from its own stream of random numbers (`brRng`), so changing one, such as fewer rivals, leaves the others as they were. What happens during the match is not repeated. The number is in the corner of the partner card and of the result. SAME MATCH on the result plays it again, and PLAY AGAIN draws a new one.
 
-**Today's match.** Every day has a number of its own (`brDaySeed`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty, it does not move you on the ladder, and your own rival is not in it. It counts in the record like any other match. How the first try went (place, KOs, catches, time, and since 2.13.0 the team) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
+**Today's match.** Every day has a number of its own (`brDaySeed`), and since 2.37.0 a map of its own (`mpDayMap`), worked out from the date where the player is, so everyone gets the same match on the same date. Its rivals are always of normal difficulty, it does not move you on the ladder, and your own rival is not in it. It counts in the record like any other match. How the first try went (place, KOs, catches, time, and since 2.13.0 the team) is kept until the next day's, to share. A match that is still being played at midnight belongs to the day it was started.
 
 **How long.** Over PLAY you pick 25 minutes, 15 minutes (the shorter clock, below) or a quick match, and the page remembers it (`st.brn`, since 2.25.0). A match from a link is played as the link says, unless you pick a length after all.
 
@@ -42,7 +43,7 @@ Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
 **A second chance and watching** are for rooms (since 2.26.0): whoever is knocked out before the third circle is marked comes back once by airship, with their strongest Pokémon and a small bag, and whoever comes to the room during a match can watch it. [ONLINE.md](ONLINE.md) has both. Alone there is none: the next match is one press away.
 
-**Partners.** Each match offers six partners drawn from its number: three true starters, one Grass, one Fire and one Water, of any region, and three more from a list of 22. No two of the six share a type, so each is another choice.
+**Partners.** Each match offers six partners drawn from its number: three true starters, one Grass, one Fire and one Water, of any region, and three more from a list of 22. No two of the six share a type, so each is another choice. That is the First Island; [a region](#the-maps) offers its own.
 
 | | |
 |---|---|
@@ -112,9 +113,78 @@ Since 2.33.0 (`practice.js`): the game, learnt by doing it, in ten lessons and a
 - **SKIP** is on the card and on the pause card. Leave when you like: the start screen takes you back to the lesson you were at (`st.br.pr`).
 - **It counts nowhere.** Not in the record, the Pokédex, the ladder or your rival's score, and a match you left to go on with stays as it is. The steps of a first match that you did there are not shown again.
 
+## The maps
+
+Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.js`) a match is played on one of ten maps, all of them 8192 pixels square.
+
+| Map | Its shape | Its wild country |
+|---|---|---|
+| **Kanto** | two long shores with a bay between them, Cinnabar out in the south sea | Cinnabar Volcano, the Seafoam Islands' ice, the Safari Zone's marsh, the Celadon Gardens in flower |
+| **Johto** | the Lake of Rage in the north, Cianwood off the west coast | Mt. Silver, the Ruins of Alph's sand, the marsh round the Lake of Rage, the autumn woods of Ecruteak, the glowing Ilex Forest |
+| **Hoenn** | land in the west, sea in the east, with Sootopolis and Mossdeep out in it | Mt. Chimney, the Route 111 Desert, the Route 119 Jungle, the flowers of Route 104 |
+| **Sinnoh** | cut in two by Mt. Coronet, deep snow in the north, the Battle Zone across the water | Snowpoint, the Battle Zone's volcano, the Great Marsh, Floaroma Meadow |
+| **Unova** | rivers all round, and a city on its bridges | the Desert Resort, Twist Mountain, Reversal Mountain, the Moor of Icirrus, the autumn woods of the Abundant Shrine |
+| **Kalos** | three parts round Lumiose City | Frost Cavern and the Snowbelle Woods, the Lumiose Badlands, Laverre Swamp, the flowers of the Rivière Walk, the autumn Brun Way |
+| **Alola** | four islands and Aether Paradise, joined by long sandbanks | Wela Volcano Park, the Haina Desert, Mount Lanakila, the Lush Jungle, Melemele Meadow |
+| **Galar** | long and tall, with the Wild Area in the middle | the Crown Tundra and the snows of Route 8, the Dusty Bowl, the glowing Glimwood Tangle, Turffield's flower meadows, the jungle of the Forest of Focus |
+| **Paldea** | round, with the great crater in its middle | Area Zero, which glows, Glaseado Mountain, the Asado Desert, the autumn Tagtree Thicket, the flowers of the South Province |
+| **First Island** | another one every time | Mt. Silver, the Desert Resort, Mt. Ember, the Great Marsh |
+
+**What stays and what changes.** A region's coast, towns, landmarks, caves and wild country lie in the same places every time. The match's number decides the rest: woods, rocks, yards, item balls, who has which Gym, who is where, and small bends of the shore. The First Island is made from the number alone, exactly as every island was before 2.37.0, so an old number still gives the same island and the same match.
+
+**Which one.** *Where to* on the start screen has a card for each, with a small picture of its real coast. *Surprise me*, which is chosen at first, takes you to a region you have not been to lately: the last five you played on are left out. The First Island is only played when you choose it, or on its day: [today's match](#a-match) goes round all ten, one a day, the same for everybody. A match on any map counts for your record and the ladder. The name stands in the result, in the Hall of Fame and in what you share.
+
+**Who lives there** (since 2.40.0). Seven to eight of every ten wild Pokémon you meet in a region are from there, whatever the mix, and they live where they belong: its birds, bugs and rodents in the long grass where a journey begins, its fish off its shores, its miners in its caves. In every kind of place they are at least about half. The rare ones stay rare. The rest are visitors, so a match on the same map is not the same twice. A region's partners, raids and the legend on the run are its own as well.
+
+| Region | Its own kinds | Partners | Raids | On the run |
+|---|---|---|---|---|
+| **Kanto** | 80% | Bulbasaur, Charmander, Squirtle; Machop, Geodude, Magnemite, Jigglypuff, Clefairy, Pinsir, Drowzee, Tauros | Articuno, Zapdos, Moltres, Mega Mewtwo | Raikou, Entei, Suicune |
+| **Johto** | 76% | Chikorita, Cyndaquil, Totodile; Mareep, Phanpy, Heracross, Natu, Togepi, Sneasel, Teddiursa, Snubbull | Lugia, Ho-Oh | Raikou, Entei, Suicune |
+| **Hoenn** | 76% | Treecko, Torchic, Mudkip; Aron, Ralts, Bagon, Beldum, Makuhita, Swablu | Kyogre, Groudon, Mega Rayquaza | Latias, Latios |
+| **Sinnoh** | 73% | Turtwig, Chimchar, Piplup; Shinx, Starly, Riolu, Gible, Drifloon, Bronzor, Hippopotas | Dialga, Palkia, Giratina | Mesprit, Cresselia |
+| **Unova** | 75% | Snivy, Tepig, Oshawott; Lillipup, Drilbur, Scraggy, Axew, Pawniard, Timburr, Solosis, Zorua | Reshiram, Zekrom, Kyurem | Tornadus, Thundurus, Landorus |
+| **Kalos** | 73% | Chespin, Fennekin, Froakie; Honedge, Goomy, Pancham, Dedenne, Klefki, Swirlix, Espurr | Xerneas, Yveltal, Zygarde | Articuno, Zapdos, Moltres |
+| **Alola** | 71% | Rowlet, Litten, Popplio; Grubbin, Jangmo-o, Mudbray, Cutiefly, Stufful, Togedemaru, Mimikyu | Solgaleo, Lunala, Necrozma | Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini |
+| **Galar** | 79% | Grookey, Scorbunny, Sobble; Rookidee, Cufant, Morpeko, Pincurchin, Clobbopus, Silicobra | Zacian, Zamazenta, Eternatus | Glastrier, Spectrier |
+| **Paldea** | 79% | Sprigatito, Fuecoco, Quaxly; Tadbulb, Nacli, Cyclizar, Lechonk, Wattrel, Tinkatink | Koraidon, Roaring Moon, Terapagos | Ogerpon, Walking Wake |
+
+- **Where it is written.** Each region's file says it in its slots `wild` (which kinds, where and how often), `start`, `raids` and `roam`. The First Island has none of them and is as it always was.
+- **How it was measured.** `node tools/humanbots/homes.js` counts every wild Pokémon of six islands of each region as a match begins, and again once they have grown. A kind counts as the region's own if it or what it grew from is of its generation.
+- **The 27 first partners** (Bulbasaur to Quaxly) live in the wild in their own region only.
+- **The three others** on offer are drawn from the list, and no two of the six share a type. They were measured against the First Island's partners, some 50 to 280 fights each. Those chosen win 36 to 75 of 100. Of the first partners themselves three are weaker: Cyndaquil (30), Snivy (33) and Treecko (35). They are on offer all the same, because Johto, Unova and Hoenn would not be the same without them.
+
+**Places you know.** From Unova to Paldea the towns have the landmark they are known for, and each of them does something. They come alive when you walk up, and answer a blow that lands beside them:
+
+| | |
+|---|---|
+| **Unova** | Nimbasa's Ferris wheel turns, Driftveil's red drawbridge goes up for the ships, and two lights circle Dragonspiral Tower at Icirrus |
+| **Kalos** | Prism Tower opens its crown at dusk and light runs up it, the sea lies round the Tower of Mastery, Anistar's crystal sundial shows the hour, and the great ball on the Poké Ball Factory rocks |
+| **Alola** | A hole opens in the sky over Aether Paradise at dusk, it always rains on the Shady House of Po Town, a houseboat like a Wailmer spouts at Seafolk Village, and the Hokulani Observatory looks for its stars |
+| **Galar** | A red storm turns over Hammerlocke Castle at dusk, Motostoke's wheels turn and its lift goes up on steam, petals fall from the Rose Tower of Wyndon, and the crowd in Turffield's stadium makes a wave |
+| **Paldea** | The great Poké Ball on the academy of Mesagoza shines at dusk, water falls down the steps of Cascarrafa, and Artazon's giant Sunflora beams at you |
+
+Inside it fits as well: a classroom in the academy, a quiet hall with candles in the two old towers, a galley in the houseboat, a laboratory at the Aether Foundation. They change nothing in a fight: each is a house like any other, with a door in the south, a room and an item ball.
+
+**Everything a match has is on every map:** ten or eleven towns with a Pokémon Center and a Poké Mart each, Gyms, four caves, halls, rides, fishing, berry trees, the raid and the legend on the run. Every place can be reached on foot. Where the sea is in the way there is a bridge or a sandbank, and rivals use them too. The regions have [Leaders and villains of their own](#johto-and-hoenn-who-is-there). On a map without, those of Kanto are on tour: the ones whose town is on the map are at home, and the others take the Gyms that are left.
+
+**Towns and landmarks of the regions** (since 2.39.0). A region's towns are built in the way that fits the place: tiled roofs with paper lamps, log cabins under snow, brick rows, houses on posts under palm leaves, towers of glass. There are ten such ways, and the town's own colours go into them. Several towns have a landmark nobody else has. Something turns, swings, steams or lights up on each, more so when you come near, and a heavy blow beside it shakes it and sends the birds up. Every region has a great hall for its Pokémon League, which can be entered like any Gym. None of this changes where one can walk or what a wall stops, and the First Island looks as it did.
+
+**Bridges** (since 2.39.0) follow their own line across the water, slanting ones too, with rails, posts and a shadow on the water. What they are made of depends on the region: wood, stone, brick, sandstone or steel. One walks on them as before.
+
+**Places you know, from Kanto to Sinnoh.** The towns have the landmark they are known for, and each does something, by itself, when you walk up, and when a blow lands beside it (`fame_a.js`, since 2.39.0):
+
+| | |
+|---|---|
+| **Kanto** | A ghost looks out of the Pokémon Tower in Lavender Town, the lift runs up and down Silph Co. in Saffron City, and the S.S. Anne lies at her quay in Vermilion City with steam up |
+| **Johto** | Maple leaves fall round the Bell Tower of Ecruteak City, and now and then a great bird passes over it. Violet City's Sprout Tower sways with its pillar. The Radio Tower stands in Goldenrod City, and out in the country between there and Union Cave is the Pokéathlon Dome, a hall |
+| **Hoenn** | Once a minute the rocket of Mossdeep's Space Center goes up, and comes down again. A rope bridge swings between Fortree's houses in the trees. The one who lives at the Weather Institute changes with the weather and brings its own |
+| **Sinnoh** | Three white mills turn at the Valley Windworks, faster when it blows, and a balloon hangs about that is none. Eterna City has Team Galactic's building, Jubilife City a television station with a programme on its screen, Sunyshore City the Vista Lighthouse among its solar panels |
+
+Inside, the Pokémon Tower is full of graves, the pagodas have a quiet hall, and the stations a studio. Johto has no Department Store on this map: the Radio Tower took its place. Nothing here changes a fight.
+
 ## The island
 
-8192 pixels square, made new for each match, with up to ten towns and fourteen landmarks between them.
+What follows is the First Island; the buildings, caves, light and water are the same on every map. 8192 pixels square, made new for each match, with up to ten towns and fourteen landmarks between them.
 
 **Towns.** Each takes the character of its Kanto namesake: the colours, the feel and a landmark, not the map. Every layout is generated. A town is a main street and a square, with a row of buildings either side and a lane behind the south row. Pallet and Lavender are villages; Cerulean, Vermilion, Celadon and Saffron are cities, wider and with more two-storey houses. Each has its own roofs, walls, paving, fences, flowers and square, and a landmark you can walk into:
 
@@ -129,7 +199,7 @@ Since 2.33.0 (`practice.js`): the game, learnt by doing it, in ten lessons and a
 - Fuchsia City: the Safari Zone Gate, a pond, pink roofs, rail fences and a tree.
 - Cinnabar Island: the Old Mansion, with cracked walls and boarded windows, dark volcanic paving and boulders.
 
-**Regions** (since 2.19.0, `regions.js`). Four of them, in a new place on every island, each about an eighth of the land; the rest is home ground, green as ever.
+**Wild country** (since 2.19.0, `regions.js`). Four kinds, in a new place on every First Island, each about an eighth of the land; the rest is home ground, green as ever.
 
 | | Ground and scenery | At its heart | Town |
 |---|---|---|---|
@@ -138,7 +208,18 @@ Since 2.33.0 (`practice.js`): the game, learnt by doing it, in ten lessons and a
 | **Mt. Ember** | ash, basalt with glowing cracks, lava, burnt trees, vents | a volcano | Cinnabar Island |
 | **Great Marsh** | shallow pools, reeds, trees on tall roots, giant mushrooms | a very old tree | Fuchsia City |
 
-The town goes there when the land allows it. Three item balls lie round each landmark, one of them of the best kind. Lava cannot be walked on, though shots and fliers cross it. Snow and ice are only ground: nobody slides, and nobody freezes. Every footprint in the snow stays for 45 seconds, in ash and mud for 25, whoever made it. The region's name is on the big map and comes up as you walk in.
+The town goes there when the land allows it. Three item balls lie round each landmark, one of them of the best kind. Lava cannot be walked on, though shots and fliers cross it. Snow and ice are only ground: nobody slides, and nobody freezes. Every footprint in the snow stays for 45 seconds, in ash and mud for 25, whoever made it. The name is on the big map and comes up as you walk in. On the other maps each has the name it has there, and some have only two or three of the four.
+
+**Four more on the maps of the regions** (since 2.38.0; `landkit.js`, `landfx.js`). The First Island has none of them.
+
+| | Ground and scenery | At its heart | What is different there |
+|---|---|---|---|
+| **Autumn woods** | red, orange and gold maples, ginkgos, birches, bracken, leaves everywhere | an old maple with a shrine at its foot | Who runs through the leaves sends them flying. The bare trail stays for 35 seconds. |
+| **Jungle** | trees like roofs, tall palms, banana plants, creepers, turquoise pools | a temple with a tree on its roof | Berry trees stand close together: up to 10 more than elsewhere. |
+| **Flower fields** | tulips and lavender in rows, cherry trees, hedges, bee boxes | a windmill | The rows hide you as tall grass does. Butterflies circle over any item ball that lies there. |
+| **Glowing wood** | tall pale trees, mushrooms and pools that shine, blue mist | a ring of giant mushrooms | Every step glows for 12 seconds, and mushrooms flare as somebody passes. |
+
+All of this is the same for you and for the others. Nobody who hides leaves a trail or a light. Leaves and lights are looks: no match is decided by them.
 
 **Landmarks** are named after Kanto places by what is round them: ruins in the rocks (Mt. Moon, Rock Tunnel, Victory Road, Cerulean Cave), docks on the shore (S.S. Anne Dock, Bill's Cottage), camps in the woods (Viridian Forest, Safari Zone) and halls in the open (Fighting Dojo, Silph Co.). Each has better item balls, and most have a building to enter.
 
@@ -173,7 +254,7 @@ The town goes there when the land allows it. Three item balls lie round each lan
 
 About 190 roam the island once it has filled up, in the long grass, woods, rocks, shore, open water, the four regions and the caves, some in packs, none right beside a trainer.
 
-**The mix.** 526 kinds from nine generations live on the islands: the first 151 (but Ditto and Mew) and 377 newer ones, chosen line by line because they grow into something worth having. Each island has its own mix, drawn from the match's number (`brMixOf`): about half the lines, and at least a third of what usually lives in each habitat. So the grass of one match is full of Shinx and Mareep, and of the next one of Fletchling and Rockruff. Where a line parts, as Poliwhirl's or Kirlia's does, a wild one may have gone any of the ways. A wild Eevee from about Lv 24 has evolved into one of its eight.
+**The mix.** On the First Island 526 kinds from nine generations live: the first 151 (but Ditto and Mew) and 377 newer ones, chosen line by line because they grow into something worth having. Each match there has its own mix, drawn from its number (`brMixOf`): about half the lines, and at least a third of what usually lives in each habitat. The nine regions draw on the same mix and have [Pokémon of their own](#the-maps) on top, 382 kinds more, so there are 908 in all. So the grass of one match is full of Shinx and Mareep, and of the next one of Fletchling and Rockruff. Where a line parts, as Poliwhirl's or Kirlia's does, a wild one may have gone any of the ways. A wild Eevee from about Lv 24 has evolved into one of its eight.
 
 **Levels** keep pace with the trainers. About half of the new ones come out within 900 pixels of you, from 2 levels below your best Pokémon to 1 above it. While fewer than four fair fights are that close, all of them do, so there is always something to train on. The others are at most 3 levels above the median level of the trainers still standing (4 after about five minutes). Those left far below are cleared away out of sight, a fresh one coming in their place.
 
@@ -217,7 +298,7 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 
 Walking off or throwing a ball reels the line in; a hit, a fall or a ride ends it. Your partner steps to the dry side of you and watches the float. Rivals with nobody near and no storm to flee walk to a shadow and fish, about ten casts between them in the first minutes, and pull in time about 7 times in 8.
 
-**Berry trees** (since 2.28.0, `berry.js`, drawn by `berrykit.js`). Up to 42 stand on open ground in the green country and the Great Marsh, at least 420 px apart; where, and what grows on each, comes from the match's number. One on an islet that nobody can walk to stays bare and does not count.
+**Berry trees** (since 2.28.0, `berry.js`, drawn by `berrykit.js`). Up to 42 stand on open ground in the green country and the Great Marsh, at least 420 px apart; a jungle has up to 10 more, 210 px apart (since 2.38.0). Where, and what grows on each, comes from the match's number. One on an islet that nobody can walk to stays bare and does not count.
 
 | Berry | What it does | How many fall | How often |
 |---|---|---|---|
@@ -229,7 +310,7 @@ Walking off or throwing a ball reels the line in; a hit, a fall or a ride ends i
 
 F or a tap shakes the tree you stand beside; so does a roll into it, and any shot that hits it. The berries come down on your side and lie there for a minute and a half. Whoever walks over one eats it if it helps: the Pokémon that is out first, else the one of the party that is worst off; a Pokémon that walks over one itself takes it too. Whoever is well leaves it. The tree is ripe again after three minutes and shows green berries after half of that. In one tree in five sat a wild Pokémon (`BR_HAB.tree`), a level or two below your best at most; it jumps down beside you and needs a second and a half to find its feet. A rival whose Pokémon is below 62% walks to a berry within 260 px or a tree within 520, when nobody is near.
 
-**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 526, in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 377 newer ones. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
+**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 908 (526 before 2.40.0), in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 759 newer ones. A card says where its kind lives, and in which region if it is only one: "Only in Johto: long grass". Raids and the legends on the run are among them, with the regions they come to. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
 
 **Your trainer.** Eight of the 26 are there from the start; each of the others comes at a number of kinds in your Pokédex: 5, 10, 15, 20, 30, 40, 50, 65, 80, 100, 120, 145, 170, 200, 240, 290, 340 and all of them. Which comes when is `BR_WHO_AT` in `who.js`. It is only a look. A match number gives the same rivals with the same Pokémon whoever you are: if one of them looked like you, they take the face you would have had. *Anyone* is the trainer the match gives you, and that can be one you have not unlocked.
 
@@ -334,7 +415,7 @@ Mold Breaker gets past whatever would shield the foe. `node tests/duel.js` plays
 
 ## Getting around
 
-**Riding your own.** M climbs onto one of 28 fliers (such as Charizard, Pidgeot, Dragonite, Salamence, Togekiss, Talonflame or Corviknight) to cross anything on the island, onto a Water type or the Dratini line to surf, or onto one of 37 land mounts (such as Arcanine, Rapidash, Luxray, Garchomp, Mamoswine or Lycanroc) to run faster. The filter Rides in the Pokédex shows them all. From the saddle you can't attack, throw balls or go indoors, and any hit knocks you off for five seconds.
+**Riding your own.** M climbs onto one of 54 fliers (such as Charizard, Pidgeot, Dragonite, Salamence, Togekiss, Talonflame or Corviknight) to cross anything on the island, onto a Water type or the Dratini line to surf, or onto one of 75 land mounts (such as Arcanine, Rapidash, Luxray, Garchomp, Mamoswine or Lycanroc) to run faster. The filter Rides in the Pokédex shows them all. From the saddle you can't attack, throw balls or go indoors, and any hit knocks you off for five seconds.
 
 **Rides for anyone.** 16 Pokémon stand about the island, one by the end of each town's main street and the rest in the open. Your own Pokémon rests in its ball meanwhile. A trainer's hit lands on the ride and costs nobody HP: a sturdy one shrugs off the first or the first two, and the next knocks you off. Speeds, with you on foot as 1:
 
@@ -385,10 +466,10 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 
 **The raid** is announced when the second circle is marked and lands inside it 15 seconds later, at about 9:45. It is on the map from then on.
 
-- **A great Pokémon as it is** in about half the matches: Articuno, Zapdos, Moltres, Raikou, Entei, Suicune, Lugia, Ho-Oh, Kyogre, Groudon, Garchomp or Giratina, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health (the five toughest 2.3 to 3.2 times). Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. It leaves trainers five or more levels below it alone, and flies away once the last circles start.
+- **A great Pokémon as it is** in about half the matches: Articuno, Zapdos, Moltres, Raikou, Entei, Suicune, Lugia, Ho-Oh, Kyogre, Groudon, Garchomp or Giratina, five levels above the trainers' middle level (15 to 28), with 3.5 times a wild Pokémon's health (the five toughest 2.3 to 3.2 times). Balls bounce off it until it is down to 30%, and your chance of catching it is at least your share of the damage done to it, times the ball's bonus. It leaves trainers five or more levels below it alone, and flies away once the last circles start. These twelve come to the First Island; [each region has its own](#the-maps).
 - **A Pokémon that Mega Evolves** in the others: Charizard, Alakazam, Slowbro, Gengar, Kangaskhan, Aerodactyl, Mewtwo, Rayquaza or Lucario. It does nothing until someone comes close or hits it, then changes in front of them. Nothing can hurt it while it does. Kangaskhan comes 3 levels lower than the others would, Mewtwo 4, Rayquaza 5. Caught, it turns back into itself and leaves a Key Stone.
 - **The eight newer ones** (Lugia, Ho-Oh, Kyogre, Groudon, Garchomp, Giratina, Rayquaza and Lucario) come twice as often as the first thirteen.
-- **How hard each hits** was set so that a stand-in player alone, with three Pokémon at the middle level, who gets out of two marks in three, beats any that Mega Evolves in about six fights of ten and any other in about three of four (`tools/humanbots/raids.js`).
+- **How hard each hits** was set so that a stand-in player alone, with three Pokémon at the middle level, who gets out of two marks in three, beats any that Mega Evolves in about six fights of ten and any other in about three of four (`tools/humanbots/raids.js`). The regions' seventeen were set to the same (since 2.40.0, some 200 fights each): a fight lasts 40 to 75 seconds, where Articuno, Lugia and Groudon take 40 to 55.
 - **Its marks** have an edge of light and dark dashes that runs round them, and stripes inside, so that they stand out by brightness and movement and not by their red alone (`pxTell`, since 2.12.0). With *reduce motion* set the edge stands still.
 - **The prize** for beating it: a Master Ball, 3 Ultra Balls, 2 Rare Candies and a Max Revive, and a Key Stone from one that Mega Evolved. It is kept 15 seconds for whoever did the most damage, who also gets double experience.
 - **A Key Stone** Mega Evolves your own Pokémon of those nine for 90 seconds: 100 more stat points, and sometimes a new type. The seconds stop while it is in its ball. Three or so also lie in the island's best item balls, and rivals use them too.
@@ -398,13 +479,18 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 | What happens | What to do | Who does it |
 |---|---|---|
 | **Rings** run out from it, each with a gap | Walk to the gap, or roll through | Lugia (Aeroblast), Moltres, Suicune, Kangaskhan |
-| **Walls** cross the ground, each with a gap somewhere else | Get to the gap, or roll through | Kyogre (Origin Pulse), Articuno, Slowbro |
-| **Strikes from above**, where you stand and where you are going | Keep walking, never stop on a mark | Ho-Oh (Sacred Fire), Zapdos, Alakazam |
-| **Lines** fan out and burst from near to far, twice | Stand between them, then move again | Groudon (Precipice Blades), Entei, Aerodactyl |
-| **Rushes** along a marked line, three or four times. Garchomp does it underground, with only its fin showing, and bursts out at the end | Step off the line each time | Garchomp (Dig), Raikou |
-| **A dive.** It rises out of sight, its shadow follows you, then a ring shows where it will land | Get out of the ring | Rayquaza (Dragon Ascent), Charizard |
+| **Walls** cross the ground, each with a gap somewhere else | Get to the gap, or roll through | Kyogre (Origin Pulse), Articuno, Slowbro. Lunala's (Moongeist Beam) are bent like the moon |
+| **Strikes from above**, where you stand and where you are going | Keep walking, never stop on a mark | Ho-Oh (Sacred Fire), Zapdos, Alakazam, Zygarde (Thousand Arrows) |
+| **Lines** fan out and burst from near to far, twice | Stand between them, then move again | Groudon (Precipice Blades), Entei, Aerodactyl, Kyurem (Glaciate, three times). Necrozma's (Photon Geyser) run out on all sides |
+| **Rushes** along a marked line, three or four times. Garchomp does it underground, with only its fin showing, and bursts out at the end | Step off the line each time | Garchomp (Dig), Raikou, Zacian (Behemoth Blade: the cut opens once more behind it), Koraidon (Collision Course: it leaps at the end) |
+| **A dive.** It rises out of sight, its shadow follows you, then a ring shows where it will land | Get out of the ring | Rayquaza (Dragon Ascent), Charizard, Zekrom (Bolt Strike: then lightning runs out on six sides), Solgaleo (Sunsteel Strike: then a ring of fire with a gap) |
 | **A hole** opens under you, drags everyone to its middle and bursts | Run outward and roll | Giratina (Shadow Force), Gengar, Mewtwo |
 | **A stance.** It waits, with three Aura Spheres circling it. Whoever hits it is struck from behind | Don't hit it. Wait until it has nothing left | Lucario |
+| **A shield** comes at you, slowly, and bashes at the end (since 2.40.0, like all that follow) | Don't hit it from the front. Run round it and strike from behind | Zamazenta (Behemoth Bash) |
+| **Arms** turn about it, or two hands of a clock | Walk ahead of them close to it, or roll through | Dialga (Roar of Time), Yveltal (Oblivion Wing, there and back), Eternatus (Eternabeam, two at once) |
+| **Tears** across you, two or three at a time, open all along at once | Stand between the lines | Palkia (Spacial Rend: every tear opens again at the end), Roaring Moon (Night Slash) |
+| **Light everywhere** but in three small places | Run to one of them | Xerneas (Geomancy: where the flowers open), Terapagos (Tera Starstorm: in the shade of the crystals) |
+| **A ball of fire** comes after you, stops and bursts | Lead it away, get out of its ring, then through the gap | Reshiram (Blue Flare) |
 
 **Wide open.** When it is over, the raid stands still for nearly two seconds (Lucario for almost three if nobody fell for its stance), with stars over its head, and every hit does 35% more. Putting it to sleep or freezing it cuts the attack short and leaves it open too, unless it is out of reach just then. Rivals get out of the way as well as their rank lets them, and the better ones see through Lucario's stance. A Pokémon's page in the Pokédex says what its big attack is.
 
@@ -418,7 +504,7 @@ Since 2.13.0 a win has a scene of its own (`fame.js`), for 6½ seconds or until 
 
 ## Gym Leaders
 
-Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleven in all, about six on each island. Who that is follows from the town.
+Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleven in all, about six on each island. Who that is follows from the town. These are the island's and Kanto's; the other regions have their own.
 
 | Leader | Where | Type | Badge |
 |---|---|---|---|
@@ -438,11 +524,133 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 - **They fight like a good trainer's:** they keep their distance, circle and pick their moves. They cannot be caught, and none of them leaves the room.
 - **If you leave** or have nobody left, the Leader calls it off after three seconds, rests for five, and starts afresh with the next one who comes. When the storm reaches the town, the Leader goes home.
 - **How hard each hits** was set so that a stand-in player with three Pokémon at the middle level and no items wins about six times in ten (`tools/humanbots/gyms.js`). A fight takes about a minute.
+- **They evolve** with their level, as the villains' do (since 2.40.0), but never into one that stands in the same team already: Milo's Gossifleur stays a Gossifleur beside his Eldegoss.
 - **The prize:** the Gym's item ball, the Leader's TM, two Rare Candies, a Revive, two Hyper Potions and two Ultra Balls. It is kept 15 seconds for whoever did the most damage. Each Pokémon beaten is worth half as much experience again as a wild one.
-- **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. A match with changed rules gives none.
+- **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. It stays in your browser, with how often you have beaten each Leader. The start screen shows them region by region, beginning with the map you are about to play on. A match with changed rules gives none.
 - **Rivals** of the better kinds take one on when they pass near with two healthy Pokémon at about its level. In four matches they won four Gyms in the first three minutes.
 
+### Johto and Hoenn: who is there
+
+Since 2.41.0 both have eight Leaders of their own, one in every Gym, and since 2.42.0 villains of their own.
+
+| Johto | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Falkner | Violet City | Flying | Zephyr | Fly |
+| Bugsy | Azalea Town | Bug | Hive | Giga Drain |
+| Whitney | Goldenrod City | Normal | Plain | Strength |
+| Morty | Ecruteak City | Ghost | Fog | Shadow Ball |
+| Chuck | Cianwood City | Fighting | Storm | Brick Break |
+| Jasmine | Olivine City | Steel | Mineral | Iron Tail |
+| Pryce | Mahogany Town | Ice | Glacier | Ice Beam |
+| Clair | Blackthorn City | Dragon | Rising | Dragon Claw |
+
+| Hoenn | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Roxanne | Rustboro City | Rock | Stone | Rock Tomb |
+| Brawly | Dewford Town | Fighting | Knuckle | Bulk Up |
+| Wattson | Mauville City | Electric | Dynamo | Thunder |
+| Flannery | Lavaridge Town | Fire | Heat | Overheat |
+| Norman | Petalburg City | Normal | Balance | Facade |
+| Winona | Fortree City | Flying | Feather | Aerial Ace |
+| Tate and Liza | Mossdeep City | Psychic | Mind | Calm Mind |
+| Wallace | Sootopolis City | Water | Rain | Water Pulse |
+
+- **Tate and Liza** lead together: one picture, one badge, and both speak (`two` in `gyms`).
+- **Every type has a floor of its own** in the Gym: clouds for Flying, a honeycomb for Bug, riveted plates for Steel, cracked ice, a dragon's scales, a moon for Dark, rings and hearts for Fairy, and the older ones of Kanto's eleven.
+- **Johto's Team Rocket** wears the R too, but other people lead it: Petrel, Proton, Archer or Ariana. They steal Slowpoke, Dratini, Larvitar, Togepi, Lapras, Heracross, Miltank, Skarmory, Shuckle or Stantler.
+- **Hoenn has two teams,** and the match's number says which one is about. **Team Magma** (Maxie, Tabitha or Courtney) wants more land and comes with fire and ground; **Team Aqua** (Archie, Shelly or Matt) wants more sea and comes with water. Magma steals Beldum, Bagon, Trapinch, Absol, Torkoal, Mawile, Anorith, Ralts, Zangoose or Larvitar, Aqua Feebas, Castform, Lapras, Relicanth, Clamperl, Wailmer, Spheal, Dratini, Corsola or Sableye.
+
+### Galar and Paldea: who is there
+
+Both have eight Leaders since 2.41.0 and a villain team of their own since 2.42.0. Their badges are called what their type is: Galar's are pieces of one ring with the Dragon Badge in the middle, Paldea's are crystals set in gold.
+
+| Galar | Where | Type and badge | TM |
+|---|---|---|---|
+| Milo | Turffield | Grass | Bullet Seed |
+| Nessa | Hulbury | Water | Dive |
+| Kabu | Motostoke | Fire | Fire Blast |
+| Bea | Stow-on-Side | Fighting | Bulk Up |
+| Opal | Ballonlea | Fairy | Calm Mind |
+| Gordie | Circhester | Rock | Rock Tomb |
+| Marnie | Spikemuth | Dark | Thief |
+| Raihan | Hammerlocke | Dragon | Dragon Claw |
+
+| Paldea | Where | Type and badge | TM |
+|---|---|---|---|
+| Katy | Cortondo | Bug | Aerial Ace |
+| Brassius | Artazon | Grass | Solar Beam |
+| Iono | Levincia | Electric | Thunder |
+| Kofu | Cascarrafa | Water | Surf |
+| Larry | Medali | Normal | Facade |
+| Ryme | Montenevera | Ghost | Shadow Ball |
+| Tulip | Alfornada | Psychic | Psychic |
+| Grusha | Glaseado Gym | Ice | Blizzard |
+
+- **Wyndon has no Gym,** as it has the league. **The Glaseado Gym** is no town's: it stands alone in the snow, west of Montenevera (a hall whose sign is `at`).
+- **Team Yell** (Galar) are Marnie's fans: painted faces, horns and towels. They have not stolen the Pokémon in the cage, only borrowed it for her show, and the news says so (`got` in `team`). Their one boss is her brother Piers. They borrow Dreepy, Duraludon, Toxel, Indeedee, Eiscue, Cufant, Wooloo, Axew, Snorlax or Lapras.
+- **Team Star** (Paldea) are pupils who skip school, with a star on the helmet and glasses like stars. The boss is that of one of four squads: Mela, Giacomo, Atticus or Ortega, each with a Varoom at the end. They steal Frigibax, Charcadet, Pawmi, Tatsugiri, Cyclizar, Glimmet, Fidough, Deino, Dratini, Rotom or Dreepy.
+
+### Unova: who is there
+
+| Unova | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Cilan | Striaton City | Grass | Trio Badge | Giga Drain |
+| Lenora | Nacrene City | Normal | Basic Badge | Secret Power |
+| Burgh | Castelia City | Bug | Insect Badge | Aerial Ace |
+| Elesa | Nimbasa City | Electric | Bolt Badge | Thunderbolt |
+| Clay | Driftveil City | Ground | Quake Badge | Earthquake |
+| Skyla | Mistralton City | Flying | Jet Badge | Fly |
+| Brycen | Icirrus City | Ice | Freeze Badge | Ice Beam |
+| Iris | Opelucid City | Dragon | Legend Badge | Dragon Claw |
+
+- **Team Plasma** are knights in hoods of mail, with a P and a Z on their shield. They say that they set Pokémon free, and lock one up for it. The boss is N, who hears what Pokémon say and is the only one to mean it, Ghetsis, who wants them all for himself, or Colress, who measures how strong they can get. They steal Zorua, Axew, Deino, Larvesta, Litwick, Minccino, Deerling, Audino, Eevee, Riolu or Archen.
+
+### Sinnoh: who is there
+
+Since 2.41.0 Sinnoh has eight Leaders of its own too (`gyms` in `map_sinnoh.js`), one in every Gym.
+
+| Sinnoh | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Roark | Oreburgh City | Rock | Coal | Rock Tomb |
+| Gardenia | Eterna City | Grass | Forest | Bullet Seed |
+| Maylene | Veilstone City | Fighting | Cobble | Brick Break |
+| Crasher Wake | Pastoria City | Water | Fen | Waterfall |
+| Fantina | Hearthome City | Ghost | Relic | Shadow Ball |
+| Byron | Canalave City | Steel | Mine | Iron Tail |
+| Candice | Snowpoint City | Ice | Icicle | Ice Beam |
+| Volkner | Sunyshore City | Electric | Beacon | Thunderbolt |
+
+### Kalos and Alola: who is there
+
+Since 2.41.0 both have eight of their own too (`gyms` in `map_kalos.js` and `map_alola.js`), one in every Gym.
+
+| Kalos | Where | Type | Badge | TM |
+|---|---|---|---|---|
+| Viola | Santalune City | Bug | Bug | Aerial Ace |
+| Grant | Cyllage City | Rock | Cliff | Rock Tomb |
+| Korrina | Shalour City | Fighting | Rumble | Brick Break |
+| Ramos | Coumarine City | Grass | Plant | Giga Drain |
+| Clemont | Lumiose City | Electric | Voltage | Thunderbolt |
+| Valerie | Laverre City | Fairy | Fairy | Calm Mind |
+| Olympia | Anistar City | Psychic | Psychic | Psychic |
+| Wulfric | Snowbelle City | Ice | Iceberg | Ice Beam |
+
+Alola has no Gym Leaders in the games. Its eight are Captains and Kahunas, near where they live, and what they give are Z-Crystals. That is said in their names (`n: 'Captain Lana'`), in `badge` and, on the start screen, in the map's `bdg`. Everything else is as in any Gym.
+
+| Alola | Where | Type | Gives | TM |
+|---|---|---|---|---|
+| Kahuna Hala | Iki Town | Fighting | Fightinium Z | Brick Break |
+| Captain Ilima | Hau’oli City | Normal | Normalium Z | Facade |
+| Captain Kiawe | Paniola Town | Fire | Firium Z | Flamethrower |
+| Captain Lana | Heahea City | Water | Waterium Z | Surf |
+| Kahuna Olivia | Konikoni City | Rock | Rockium Z | Rock Tomb |
+| Captain Sophocles | Malie City | Electric | Electrium Z | Thunderbolt |
+| Captain Acerola | Tapu Village | Ghost | Ghostium Z | Shadow Ball |
+| Captain Mina | Seafolk Village | Fairy | Fairium Z | Calm Mind |
+
 ## Team Rocket
+
+They are the villains of the island and of Kanto. A region can have a team of its own, or several, of which the match's number draws one (`team` in `maps.js`). All that follows holds for them too; only who comes, what they bring and steal, what they say, their colours and their sign are their own.
 
 Once a match, in the full and the fifteen-minute one, Team Rocket takes a place over (since 2.29.0, `rocket.js`, drawn by `rocketkit.js`): 6¼ minutes in, 3½ in the shorter match, while there is still time to get there. It is a hall that has no Leader (Silph Co., the Power Plant, the Pokémon Lab) or a cave, inside the circles that are yet to come. Everybody hears of it, and a black R marks it on both maps.
 
@@ -454,27 +662,47 @@ Once a match, in the full and the fifteen-minute one, Team Rocket takes a place 
 - **Rivals** want it too: three at a time at most, good ones with two healthy Pokémon who are near enough. They set out 50 seconds after the news, so you can be there first.
 - **When the storm reaches the place** they are gone, and the stolen Pokémon with them.
 
+**In Sinnoh it is Team Galactic** (since 2.42.0): cold, sure of themselves, and every grunt with the same haircut. The boss is Cyrus, Mars, Jupiter or Saturn. They steal Riolu, Gible, Pachirisu, Spiritomb, Munchlax, Eevee, Togepi, Happiny, Lapras, Piplup, Chimchar or Turtwig.
+
+**In Kalos it is Team Flare** (since 2.42.0): vain, rich and very well dressed. The boss is Lysandre, Celosia and Bryony together, or Xerosic. They steal what is rare or loved there: Goomy, Honedge, Noibat, Hawlucha, Dedenne, Eevee, Riolu, Lapras, Bagon, Tyrunt, Amaura or Froakie.
+
+**In Alola it is Team Skull:** loud, and not good at it. The boss is Guzma, Plumeria or Gladion. They steal Rockruff, Mimikyu, Popplio, Litten, Rowlet, Jangmo-o, Lapras, Snorlax, Eevee, Dratini, Togedemaru or Drampa.
+
 ## The legendary that runs
 
-Once a match, in the full and the fifteen-minute one, Raikou, Entei or Suicune runs across the island (since 2.30.0, `roam.js`, drawn by `roamkit.js`): from 4 minutes in, 2¼ in the shorter match, until the last circles. Which one follows from the match's number, and it is never the one that comes as the raid. One in sixty is shiny.
+Once a match, in the full and the fifteen-minute one, Raikou, Entei or Suicune, or on a region's map a legend of its own, runs across the island (since 2.30.0, `roam.js`, drawn by `roamkit.js`): from 4 minutes in, 2¼ in the shorter match, until the last circles. Which one follows from the match's number, and it is never the one that comes as the raid. One in sixty is shiny.
 
 - **Where it is.** Nobody knows. It goes from one end of the circle to the other and only stops for a few seconds at a time. Every 20 seconds its tracks turn up: on both maps a paw marks where it was, with an arrow for the way it went, and the last six are joined by a dotted line. The same prints lie on the ground there. Within 1,000 px you see it itself on the small map.
 - **When it notices you:** within 165 px, 75 when you sneak and 55 in tall grass. Then it looks up for a third of a second and is gone, at 2.9 px a step. You walk at 1.9 and ride at up to 4.
 - **Its breath** is the bar over it. It lasts five and a half seconds flat out, and three and a half when it is paralysed, which slows it as well. Then it stands for four seconds, whether you have caught up or not. If it has nowhere to go while you are close, it is cornered and stands at once. After that it breaks out, with two thirds of its breath back.
 - **While it stands** it fights whoever is nearest, and a ball holds it half as easily again. Balls, holds, sleep and traps work on it as on any wild Pokémon, except that you never take it by surprise.
 - **It keeps pace:** three levels above the middle trainer until someone hurts it, with 2.8 times the HP of its kind. Its wounds stay from one meeting to the next. It is never knocked out: the last HP stays.
-- **How hard it is** was set with a stand-in player on foot with three Pokémon at the middle level and ten Great Balls (`tools/humanbots/roam.js`): alone on the island it takes them two minutes, with nine to fourteen stands and four or five balls, and they get it more than nine times in ten.
+- **How hard it is** was set with a stand-in player on foot with three Pokémon at the middle level and ten Great Balls (`tools/humanbots/roam.js`): alone on the island it takes them two minutes, with nine to fourteen stands and four or five balls, and they get it about nine times in ten. The regions' own are as hard (since 2.40.0): caught 85 to 96 times in a hundred, after one and a half to four minutes.
 - **Rivals** keep off for a minute and a half. After that a good one goes for it if it comes within 300 px, two at a time at most. In four whole matches none of them caught it.
 
 ## A Champion
 
 Once a match, in the full and the fifteen-minute one, a Champion lands on the island (since 2.32.0, `champ.js`, drawn by `champkit.js`): 16 minutes in, 8¾ in the shorter match, when Team Rocket and the raid are over and only the storm was still to come. Not in quick matches, late starts or practice. Everybody hears of it, they fly right over your head on the way, and a crown marks the place on both maps.
 
-- **Who comes** follows from the match's number, and so do the place and three of the four Pokémon. The three Champions are this game's own: **Vela** of the Open Sky (dragons and fliers, last Salamence), **Orrin** of the Iron Peaks (steel and rock, last Tyranitar) and **Selka** of the Moon Tide (night and water, last Milotic).
+- **Who comes** follows from the match's number, and so do the place and three of the four Pokémon. On the First Island one of three comes, and they are this game's own: **Vela** of the Open Sky (dragons and fliers, last Salamence), **Orrin** of the Iron Peaks (steel and rock, last Tyranitar) and **Selka** of the Moon Tide (night and water, last Milotic).
+- **Each region has its own** (since 2.43.0), and there it is always that one; the number still decides the place and three of the four Pokémon. They are the Champions you know from the other games; Alola's is Professor Kukui, who set up its League. Drawings and words are ours.
+
+| Region | Champion | Comes on | Three of | The star | Held item |
+|---|---|---|---|---|---|
+| Kanto | **Blue** of Pallet Town | Pidgeot | Alakazam, Exeggutor, Arcanine, Rhydon | Blastoise | Leftovers |
+| Johto | **Lance** of Blackthorn City | Dragonite | Gyarados, Aerodactyl, Kingdra, Charizard | Dragonite | Shell Bell |
+| Hoenn | **Steven** of Mossdeep City | Skarmory | Claydol, Aggron, Cradily, Armaldo | Metagross | Focus Band |
+| Sinnoh | **Cynthia** of Celestic Town | Togekiss | Spiritomb, Roserade, Milotic, Lucario | Garchomp | Sitrus Berry |
+| Unova | **Alder** of the Long Road | Braviary | Accelgor, Escavalier, Vanilluxe, Conkeldurr | Volcarona | Quick Claw |
+| Kalos | **Diantha** of the Silver Screen | Talonflame | Hawlucha, Tyrantrum, Aurorus, Goodra | Gardevoir | Lum Berry |
+| Alola | **Kukui** of the Beach Lab | Braviary | Lycanroc, Snorlax, Magnezone, Braviary | Incineroar | Sitrus Berry |
+| Galar | **Leon** of Postwick | Charizard | Aegislash, Dragapult, Haxorus, Rhyperior | Charizard | Focus Band |
+| Paldea | **Geeta** of the League | Bombirdier | Veluza, Gogoat, Avalugg, Kingambit | Glimmora | Lucky Egg |
+
 - **The ring** is 392 px wide and lies in the open inside the fourth circle. Step into it on foot with a Pokémon that can fight, and it begins: four Pokémon, one after another. Theirs stay in the ring, can't be caught and never hurt a trainer. Out of the ring for three seconds and it is off: they heal and wait again. With nobody left to fight, one of yours gets back on its feet with a third of its health.
 - **Nobody comes between you.** While you are in the ring no rival goes for you or for the Champion's Pokémon, unless you hit them from there.
 - **Their Pokémon** are three levels above the middle trainer, the last one, the star of the team, five. The star has nearly half as much health again as a trainer's own, and one Full Restore. None of the four heals itself with a move.
-- **How hard they hit** was set with a stand-in player who has three Pokémon at the middle level and one Hyper Potion (`tools/humanbots/champ.js`): they win 55 of 100 challenges against Vela, 51 against Orrin and 56 against Selka (518 played, at levels 22 to 37), in 73 to 88 seconds each. When they lose, two or three of the four are down. It is harder at the low levels, where the four's fully grown kinds count for more.
+- **How hard they hit** was set with a stand-in player who has three Pokémon at the middle level and one Hyper Potion (`tools/humanbots/champ.js`): they win 55 of 100 challenges against Vela, 51 against Orrin and 56 against Selka (518 played, at levels 22 to 37), in 73 to 88 seconds each. When they lose, two or three of the four are down. It is harder at the low levels, where the four's fully grown kinds count for more. The regions' own are as hard (since 2.43.0): won 51 to 59 times in 100.
 - **What it brings.** A crown over your head until the match ends, for all to see. Your whole team, those in the pen too, is healed and goes a level up, and so is your partner's. ₽160 a level, and a prize kept 20 seconds for you: a Max Revive, two Full Restores and a held item (Quick Claw from Vela, Focus Band from Orrin, Leftovers from Selka).
 - **Rivals** want it too, one at a time: a good one with two healthy Pokémon who is near enough. It sets out 50 seconds after the landing, and not while somebody stands at the ring. One that only walks across does not begin a challenge, and neither does your partner.
 - **They leave** when the fourth circle has closed or when the storm reaches the ring. A challenge that is on may be finished first, as long as the ring is dry. In a match without a storm they stay until somebody has beaten them.
@@ -562,7 +790,7 @@ Since 2.16.0 (`story.js`). While you play, the game notes your trail (a step eve
 
 Change the rules for everyone in the match: teams (everyone alone, or teams of two), the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, 15 min, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none), the weather (changing, always rain, always sun, always fair) and the difficulty. The 15 min storm is the shorter clock, and a fast one halves every time of it and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty and the 15 min storm alone don't count as a change, and teams have a record of their own.
 
-A link to a match has its number in `seed=`. The rest are optional: `start=land`, `half`, `final` or `quick`, `team=2`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `sky=rain`, `sun` or `off`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
+A link to a match has its number in `seed=`. The rest are optional: `map=` and a region in small letters, as in `map=hoenn` (without it: the First Island), `start=land`, `half`, `final` or `quick`, `team=2`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `sky=rain`, `sun` or `off`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
 
 ## Controls and screens
 
@@ -608,7 +836,7 @@ A link to a match has its number in `seed=`. The rest are optional: `start=land`
 
 **Berry trees** (`berrykit.js`) are built like the other trees, a voxel at a time, with every fruit rounded by itself, in three stages: bare, green, ripe. One that is shaken leans over and swings back, drops leaves, and its berries bounce where they land. Whoever shakes it throws themselves against the trunk.
 
-**Team Rocket** (`rocketkit.js`). Their flags are hoisted on both sides of the door and wave there, a red light goes round in the hall with their R on its floor, and crates stand about. The cage is drawn bar by bar, with the Pokémon moving behind them; now and then it rattles at the bars. A beaten boss braces for it and flies off out of the picture, down to a twinkle, the cage bursts, and the Pokémon hops over to whoever freed it. With less motion asked for in the system, they fade out instead.
+**Team Rocket** and the others (`rocketkit.js`). Each team has its own sign and colours, on the flags, the floor, the crates and the maps. Their flags are hoisted on both sides of the door and wave there, a red light goes round in the hall with their R on its floor, and crates stand about. The cage is drawn bar by bar, with the Pokémon moving behind them; now and then it rattles at the bars. A beaten boss braces for it and flies off out of the picture, down to a twinkle, the cage bursts, and the Pokémon hops over to whoever freed it. With less motion asked for in the system, they fade out instead.
 
 **The legendary that runs** (`roamkit.js`). The news is a band across the screen that it runs right through: the words come up in its wake, it stops at the far end, looks round and is off. In flight three shadows of itself follow it, the grass parts and trees shake as it passes. Sparks leap from Raikou's coat to the ground. Entei's prints burn and cool from yellow to dark. Suicune's ribbons are drawn along the way it came, and its steps push the water itself (`wvPush`). With less motion asked for, the band only fades in and out, and there are no shadows, ribbons or sparks.
 
