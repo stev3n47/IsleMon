@@ -121,6 +121,7 @@ The second line of every file says what it is for. The game:
 | `draw.js` | Drawing Pokémon and trainers, items, balls, tags, the airship, water effects |
 | `pokemon.js`, `bag.js`, `map.js` | The three tabs of the screen behind Tab: your Pokémon, the bag, the map with its waypoints |
 | `stacked.js` | Sprite stacking: trees, houses and the airship built from layers, so the view can turn |
+| `fame_a.js` | The landmarks a fan knows, from Kanto to Sinnoh: the Pokémon Tower, the Bell Tower, the Space Center, the Valley Windworks and more. Each is built from voxels once, and `move` paints what lives on it; what stands in their rooms is at the end, their footprints are `MP_LMA` in `maps.js`. Its names begin with `fa` |
 | `regionkit.js` | The regions' own models: pines, palms, cactus, crystals, mushrooms, and the four landmarks |
 | `landkit.js` | The models of autumn woods, jungle, flower fields and glowing wood, and their great things: the old maple, the temple, the windmill, the ring of mushrooms |
 | `landmarks.js` | Landmarks and the great halls of the regions (`HS_LM`): one model each and what moves on it, by the look (`sty`) a town or a hall names in its map file |

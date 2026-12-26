@@ -159,6 +159,17 @@ Since 2.37.0 (`maps.js`, a file for each region: `map_kanto.js` to `map_paldea.j
 
 **Bridges** (since 2.39.0) follow their own line across the water, slanting ones too, with rails, posts and a shadow on the water. What they are made of depends on the region: wood, stone, brick, sandstone or steel. One walks on them as before.
 
+**Places you know, from Kanto to Sinnoh.** The towns have the landmark they are known for, and each does something, by itself, when you walk up, and when a blow lands beside it (`fame_a.js`, since 2.39.0):
+
+| | |
+|---|---|
+| **Kanto** | A ghost looks out of the Pokémon Tower in Lavender Town, the lift runs up and down Silph Co. in Saffron City, and the S.S. Anne lies at her quay in Vermilion City with steam up |
+| **Johto** | Maple leaves fall round the Bell Tower of Ecruteak City, and now and then a great bird passes over it. Violet City's Sprout Tower sways with its pillar. The Radio Tower stands in Goldenrod City, and out in the country between there and Union Cave is the Pokéathlon Dome, a hall |
+| **Hoenn** | Once a minute the rocket of Mossdeep's Space Center goes up, and comes down again. A rope bridge swings between Fortree's houses in the trees. The one who lives at the Weather Institute changes with the weather and brings its own |
+| **Sinnoh** | Three white mills turn at the Valley Windworks, faster when it blows, and a balloon hangs about that is none. Eterna City has Team Galactic's building, Jubilife City a television station with a programme on its screen, Sunyshore City the Vista Lighthouse among its solar panels |
+
+Inside, the Pokémon Tower is full of graves, the pagodas have a quiet hall, and the stations a studio. Johto has no Department Store on this map: the Radio Tower took its place. Nothing here changes a fight.
+
 ## The island
 
 What follows is the First Island; the buildings, caves, light and water are the same on every map. 8192 pixels square, made new for each match, with up to ten towns and fourteen landmarks between them.
