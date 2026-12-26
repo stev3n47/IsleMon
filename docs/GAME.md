@@ -768,6 +768,8 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 **Your progress stays** (since 2.46.4). Once you have played, the page asks the browser not to throw your save away when it runs short of room. Chrome and Safari decide that by themselves; Firefox would ask you each time, so there it is left alone.
 
+**Settings** (since 2.46.5) stands in groups: Sound, In a match, On the screen and Effects, and below them what opens a sheet of its own. Each row has a sign, a name, a word about it, and a switch or what it is set to; a tap anywhere on it changes it. The rows are the page's (`SR_ROWS` in `js/page.js`): they dress the buttons that the shared code and the game put there, and a button nobody has given a row stands below them as it is.
+
 **On your Home Screen** (since 2.46.4). Settings has a button for it on a phone, until the game is there: Chrome and its like then ask by themselves, and for an iPhone it lists the steps. There the game starts from nothing on an iPhone, so its steps begin with copying your save code. Whoever has played three matches in a phone's browser is told of it once.
 
 **What's new** (since 2.46.4, in Settings) shows the last fourteen versions of the [release notes](CHANGELOG.md). After an update, whoever has played before gets one line at the foot of the start screen, once: what the biggest of the new versions brought, with a button to the notes. There the versions that are new to you are open and marked.

@@ -2,6 +2,9 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.5: Settings in order
+- **Settings you can find your way in.** It was one long wall of dark buttons in capitals. Now everything stands in groups (Sound, In a match, On the screen, Effects), each with a small pixel sign, its name, a word about what it does, and a real switch or what it is set to. A tap anywhere on the row changes it.
+
 ## 2.46.4: what's new, to read in the game
 - **What's new.** These notes are in the game now: Settings, then What's new. After an update one line on the start screen says what it brought, once, with a button to read on.
 - **On your Home Screen.** In Settings a phone now shows how to put IsleMon on its Home Screen, or does it at a tap where it can. There the game has the whole screen, starts without a connection, and keeps what you have won.
