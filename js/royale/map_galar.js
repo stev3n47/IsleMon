@@ -47,7 +47,7 @@ mpAdd({ id: 'galar', gen: 8, n: 'Galar', say: 'Long and tall: meadows in the sou
   start: [[810], [813], [816], [821, 878, 877, 871, 852, 843]],
   raids: [888, 889, 890],
   roam: [896, 897],
-  champ: { n: 'Maud', ti: 'the Long Walls', d: 0.94, tone: '#c8a0e4', fly: 823, big: 1.5, team: [861, 863, 834, 849, 887], gift: 'band',
-    hi: ['Halt! Nobody passes my wall without a fight. Lucky you.', 'I have held this line in rain, sleet and worse. Try me.'], out: ['The wall is down! Forty years, and it took you one afternoon.'], off: 'All quiet, then. I will take the next watch.', last: 'To the wall, @! Not one step back!',
-    look: { c: '#a878d0', l: '#f4e4ff', d: '#48306c', g: '190,140,240', bg: ['#242438', '#6c5088'], ty: 8, fx: 'fire', e: ['aa..aaa..aa', 'aa..aaa..aa', 'aaaaaaaaaaa', 'aaaaaaaaaaa', '...........', 'aaaaa.aaaaa', 'aaaaa.aaaaa', '...........', 'aa.aaaaa.aa', 'aa.aaaaa.aa', '...........'] } },
+  champ: { n: 'Leon', ti: 'Galar', d: 0.94, tone: '#f0585c', fly: 6, big: 1.35, team: [681, 887, 612, 464, 6], gift: 'band',
+    hi: ['There you are! I took three wrong turns to find you. Worth it!', 'Hear that crowd? Let us give them the best match of all time!'], out: ['What a time that was! You are the greatest now. Wear it proudly!'], off: 'Time to go! It is this way. No, that way. Follow me!', last: 'The one you have been waiting for! @, light it up!',
+    look: { c: '#dc3c4c', l: '#ffe8b0', d: '#5c1c48', g: '255,100,90', bg: ['#2c1c40', '#a83048'], ty: 9, fx: 'fire', e: ['...........', 'a....a....a', 'aa..aaa..aa', 'a.a.aaa.a.a', 'a.aaa.aaa.a', 'a..a...a..a', 'aa.aa.aa.aa', 'aaaaaaaaaaa', 'aaaaaaaaaaa', '...........', 'aaaaaaaaaaa'] } },
   roads: [['Postwick', 'Slumbering Weald'], ['Turffield', 'Max Lair'], ['Hulbury', 'Warm-Up Tunnel'], ['Motostoke', 'Hammerlocke'], ['Stow-on-Side', 'Glimwood Tangle'], ['Glimwood Tangle', 'Ballonlea'], ['Circhester', 'Battle Tower'], ['Battle Tower', 'Wyndon'], ['Postwick', 'Max Lair', 'bar']] });

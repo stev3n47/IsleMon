@@ -59,7 +59,7 @@ mpAdd({ id: 'hoenn', gen: 3, n: 'Hoenn', say: 'Half jungle, half sea: a volcano 
   start: [[252], [255], [258], [304, 280, 371, 374, 296, 333]],
   raids: [382, 383, MGA + 384],
   roam: [380, 381],
-  champ: { n: 'Nerea', ti: 'the Coral Reefs', d: 0.88, tone: '#ff8c78', fly: 279, big: 1.7, team: [319, 272, 346, 340, 365], gift: 'sitrus',
-    hi: ['I just came up for air, and look who is here. Dive in!', 'Deep breath! You will need it.'], out: ['Phew! I am out of air, and you are still going. Yours!'], off: 'The tide is right. Back down I go!', last: 'From the very bottom: @!',
-    look: { c: '#f87060', l: '#ffe0d0', d: '#8c2c40', g: '255,130,110', bg: ['#0c3054', '#1c7ca0'], ty: 10, fx: 'magic', e: ['.a...a...a.', '.a...a...a.', '.aa..a..aa.', '..a..a..a..', 'a.aa.a.aa.a', 'a..aaaaa..a', 'aa..aaa..aa', '.aaaaaaaaa.', '....aaa....', '....aaa....', '..aaaaaaa..'] } },
+  champ: { n: 'Steven', ti: 'Hoenn', d: 0.95, tone: '#a8c4e4', fly: 227, big: 1.6, team: [344, 306, 346, 348, 376], gift: 'band',
+    hi: ['I was looking for rare stones. You may be a better find.', 'Steel shows what it is made of when it is struck. So do we.'], out: ['Flawless. I have never seen a gem shine like this. It is yours.'], off: 'There is a cave I have not seen yet. Another time.', last: 'The hardest of all. @, stand firm!',
+    look: { c: '#8cacd4', l: '#f0f8ff', d: '#3c4870', g: '170,205,255', bg: ['#20243c', '#5c6c9c'], ty: 8, fx: 'magic', e: ['...aaaaa...', '..a.a.a.a..', '.a..a.a..a.', 'aaaaaaaaaaa', 'a..a...a..a', '.a.a...a.a.', '.a..a.a..a.', '..a.a.a.a..', '...aa.aa...', '....aaa....', '.....a.....'] } },
   roads: [['Petalburg City', 'Dewford Town', 'bar'], ['Abandoned Ship', 'Seafloor Cavern', 'bar'], ['Lilycove City', 'Mossdeep City', 'bar'], ['Mossdeep City', 'Sootopolis City', 'bar'], ['Lilycove City', 'Sootopolis City'], ['Mossdeep City', 'Victory Road', 'bar'], ['Mossdeep City', 'Shoal Cave', 'bar'], ['Slateport City', 'Abandoned Ship']] });
