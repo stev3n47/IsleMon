@@ -26,13 +26,14 @@ const NAMES = ['Ann', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay', 'Gus', 'Hal'];
 // down: [[who, second]]: at that second this player is knocked out by the nearest rival, on the machine that decides about it. The first time the airship brings everyone back, the second time they are out (since 2.26.0)
 // fall: [second]: a rival is out then, on the host's machine, a house comes down, a lamp is lit, some furniture breaks and a berry tree is shaken: all of it must be so on every machine
 // watch: [[from second, cut from, cut to, 1 for a page loaded again]]: someone who is not in the match comes to watch it then, and looks at another trainer every eight seconds. They must see what the host has where they look (since 2.26.0)
+// old: [who, a Pokémon, shiny]: this player sets out with an old friend of theirs instead of one of the six (since 2.49.0)
 // cut, reload, freeze: [[who, from second, to second]]; leave: [[who, second]]. 0 is the host
 // move: [[second, how, after, back, late, deaf]]: at that second the match loses its host ('bye': they say so and are out; 'shut': their page closes, with a last word; 'lost': not a sound), and `after` seconds later whoever
 // was named takes over. The others come one after the other (late: [who, seconds] one that takes longer; deaf: [[who], seconds] these no longer heard the old host for so long before it went), back: the second at which the old host is there again, on a new page. Nobody who was out may be in again,
 // no bag may fall twice, and everyone's KOs, places and money must be what they were (since 2.46.0)
 // cmove: [[when, how, after, back, wait, deaf]]: the same, `wait` seconds after something about the Champion (CMWHEN), one after the other; deaf: 'dep' or 'who', that one hears nothing from then on (since 2.46.0)
 const GAMES = {
-  start: { seed: 51, people: 4, secs: 120, hunt: 1, cut: [[1, 30, 42]], reload: [[2, 60, 64]], freeze: [[3, 80, 92]] },
+  start: { seed: 51, people: 4, secs: 120, hunt: 1, old: [1, 60, 1], cut: [[1, 30, 42]], reload: [[2, 60, 64]], freeze: [[3, 80, 92]] },
   reload: { seed: 57, people: 3, rule: { at: 'half' }, secs: 200, hunt: 2, reload: [[1, 30, 33], [2, 60, 63], [1, 100, 104], [2, 150, 152]] },
   eight: { seed: 59, people: 8, rule: { at: 'half' }, secs: 75, hunt: 1, cut: [[4, 20, 35]], reload: [[5, 40, 43]] },
   cuts: { seed: 53, people: 4, rule: { at: 'half' }, secs: 120, hunt: 1, cut: [[1, 15, 16], [1, 40, 41], [2, 60, 61.5], [3, 80, 110]], leave: [[2, 100]] },
@@ -237,7 +238,7 @@ function play(name, log) {
       O.cut.concat(O.reload).forEach(function (u) { if (u[0] !== k) return; if (at(u[1])) both(k, function (c) { c.down = true; c.q = []; }); if (at(u[2]) && !due[k]) rejoin(k, O.reload.indexOf(u) >= 0); });
       const g = G[k]; g.setNow(now); if (gone[k] || still[k] || during(O.freeze, k, s) || (during(O.reload, k, s) && !O.reload.some(function (u) { return u[0] === k && at(u[2]); }))) continue;
       lines.forEach(function (c) { if (c.b !== k) return; while (c.q.length && c.q[0][0] <= now) { g.ctx.MSG = c.q.shift()[1]; g.run('rnIn(RN.peers[' + (k === hst ? seat(c.a) : 0) + '], globalThis.MSG)'); } });
-      if (f === 60 + k * 45 && k < n) g.run(O.cave ? 'rnPick(BR, Math.max(0, BR.offer.findIndex(function (d) { return ' + (k === 1 ? '' : '!') + 'cvBright({ hp: 1, m: BYDEX[d] }); })))' : 'rnPick(BR, ' + (O.seed + k) % 6 + ')'); // (in the caves the first guest is the one with the light)
+      if (f === 60 + k * 45 && k < n) g.run(O.cave ? 'rnPick(BR, Math.max(0, BR.offer.findIndex(function (d) { return ' + (k === 1 ? '' : '!') + 'cvBright({ hp: 1, m: BYDEX[d] }); })))' : O.old && O.old[0] === k ? 'BR.old = [{ d: ' + O.old[1] + ', f: 62, lv: 40, n: 2, sh: ' + O.old[2] + ' }]; rnPick(BR, WN_ID + ' + O.old[1] + ')' : 'rnPick(BR, ' + (O.seed + k) % 6 + ')'); // (in the caves the first guest is the one with the light)
       if (O.leave.some(function (u) { return u[0] === k && at(u[1]); })) { g.run("rnTo(0, ['bye']); for (const p of RN.peers) if (p) { const ev = p.ev; p.ev = []; rnSend(p, [BR.t, 0, ev, [], []]); }"); gone[k] = true; continue; }
       try { g.run('BR.zoom = brZoom(BR.zk); rnFrame(1000 / 60);'); } catch (e) { errs.push('copy ' + k + ' at ' + s.toFixed(1) + ' s: ' + String(e.stack).split('\n').slice(0, 5).join(' | ')); }
     }

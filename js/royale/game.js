@@ -27,7 +27,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   else if (k === 'n' && !armed) { if (!e.repeat) brMgrOpen(B, 'map'); }
   else if (armed && k in MV_KEYS) { if (!e.repeat) held.brCmd = 'learn' + MV_KEYS[k]; }
   else if (k in BK) { if (!e.repeat) held.brCmd = BK[k]; }
-  else if (B.ph === 'pick' && (k === '5' || k === '6')) { if (!e.repeat) press(+k - 1); }
+  else if (B.ph === 'pick' && (k === '5' || k === '6')) { if (!e.repeat) press(+k - 1); } else if (B.ph === 'pick' && /^[789]$/.test(k)) { if (!e.repeat) wnKey(B, +k - 7); }
   else if (k === '[' || k === ',' || k === ']' || k === '.') { if (!e.repeat) brTurn(B, k === '[' || k === ',' ? -1 : 1); }
   else if (k === '-' || k === '_' || k === '=' || k === '+') { if (!e.repeat) brCamStep(B, k === '=' || k === '+' ? 1 : -1); }
   else if (k in MV_KEYS || k === 'h') { if (!e.repeat) { const i = k in MV_KEYS ? MV_KEYS[k] : 0; press(i, k in MV_KEYS && held.rpt); if (e.isTrusted) mvHoldSet('k' + k, i); } }
@@ -42,9 +42,9 @@ function brPad(p) {
   if (paused) { padPause(p); return; }
   if (RN && RN.over && s.alive && !B.won) { if (tap(0) || tap(1) || tap(9)) brQuit(); return; }
   if (fmOn(B)) { if (tap(0) || tap(1) || tap(9)) fmSkip(B); return; } if (prEndUp(B)) { if (tap(0)) prPlay(); else if (tap(1)) brQuit(); return; }
-  if (B.ph === 'pick') { const n = B.offer.length; if (!(B.pickSel >= 0)) B.pickSel = 0;
-    if (rep('l', lf)) B.pickSel = (B.pickSel + n - 1) % n; if (rep('r', rt)) B.pickSel = (B.pickSel + 1) % n; if (rep('u', up)) B.pickSel = (B.pickSel + n - (B.pickCols || 3)) % n; if (rep('d', dn)) B.pickSel = (B.pickSel + (B.pickCols || 3)) % n;
-    if (tap(0) && B.t > 20) brPickStarter(B, B.pickSel); else if (tap(9)) padKey('Escape'); return; }
+  if (B.ph === 'pick') { if (!(B.pickSel >= 0)) B.pickSel = 0;
+    if (rep('l', lf)) wnSel(B, -1, 0); if (rep('r', rt)) wnSel(B, 1, 0); if (rep('u', up)) wnSel(B, 0, -1); if (rep('d', dn)) wnSel(B, 0, 1);
+    if (tap(0) && B.t > 20) wnTake(B); else if (tap(3) && B.old.length > WN_N[1]) wnMore(B, WN_N[B.pickCols < 3 ? 0 : 1]); else if (tap(9)) padKey('Escape'); return; }
   if (B.mgr) { held.padAim = null;
     if (armed) { for (let j = 0; j < 4; j++) if (tap(PAD_MB[j])) padKey(String(j + 1)); if (tap(1)) padKey('n'); if (tap(8)) padKey('t'); return; } // a move card over the screen, armed: the move buttons pick, B skips
     if (o && tap(8)) { padKey('t'); return; }

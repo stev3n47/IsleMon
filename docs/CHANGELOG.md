@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.49.0: Old friends
+- **Bring back a winner.** Pokémon you have won with now wait beside the six partners. Pick one and it sets out with you again, as the young one it once was: your Charizard as Charmander.
+- **It knows you.** Its card says how many wins you have together. One that was shiny is shiny again.
+- **Fair for all.** It starts at the same level as any other partner, so it is a choice of the heart. Not in today’s match, which is the same for everyone.
+- **With friends too.** In a room everyone sees their own old friends.
+
 ## 2.48.0: Every Mega on the island
 - **38 Pokémon can Mega Evolve now,** not nine: Tyranitar, Gardevoir, Gallade, Absol, Houndoom, Sceptile, Steelix, Altaria, Lopunny, Hawlucha and many more. Kyogre and Groudon turn into their Primal forms.
 - **A Key Stone for sale.** One Poké Mart in each match has one, for ₽8,000. Its mark glows on the map, and a line tells you where it is.

@@ -111,11 +111,11 @@ function brSkyStep(B, inp) { // the ship flies on; people jump (bots at their sp
   if (B.ph === 'ship' && !B.self.sky) B.ph = 'play';
 }
 function brPickStarter(B, i) { // your partner for the match
-  if (B.ph !== 'pick') return; if (RN) { rnPick(B, i); return; } const O = B.offer || BR_STARTERS; brPickGo(B, O[i] || O[Math.floor(Math.random() * O.length)]);
+  if (B.ph !== 'pick') return; if (RN) { rnPick(B, i); return; } const O = B.offer || BR_STARTERS; brPickGo(B, wnDex(B, i) || O[Math.floor(Math.random() * O.length)], i);
 }
-function brPickGo(B, dex) { // and off you go
+function brPickGo(B, dex, i) { // and off you go (i: the pick, wnDex)
   const s = B.self;
-  s.poke = brMon(dex, B.lv0, s.x + 18, s.y + 2); s.party = [s.poke].concat(B.mates); s.act = 0; s.pref = brPref(s.poke); scGet(dex, 2); if (B.rv) rvPick(B, dex); bdStart(B);
+  s.poke = brMon(dex, B.lv0, s.x + 18, s.y + 2); s.party = [s.poke].concat(B.mates); s.act = 0; s.pref = brPref(s.poke); scGet(dex, 2); if (B.rv) rvPick(B, dex); bdStart(B); wnBack(B, s.poke, i);
   B.ph = 'ship'; B.t0 = B.t - B.clock0; sfx('pick'); cry(dex, 1, 0.3); msndWantMv(s.poke.mv); brMfxWant(s.poke.mv); B.feed.push({ msg: s.poke.m.name + ', I choose you!', col: '#ffd23f', life: 200, dex: s.dex }); if (B.rule.at) brSetDown(B);
   if (netWarned && netBack && !B.tipNet) { B.tipNet = true; brTip(B, netMsg(), true); } // (since 1.75.0) the warning came as a toast in the menu: while the host still fails, say it again in the match
 }
