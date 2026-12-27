@@ -400,7 +400,7 @@ function brRender(B) {
   let tipTop = 0; const low = touch && narrow ? syLnY(B) : 0, lift = low && low < syBagTop() - 1, mid = lift ? 0 : vh * 0.5 + 24; // tipTop: the top of whatever holds the tip spot this frame (the low feed goes over it). low: where these lines end on a phone held upright
   const tdt = B.tipL != null ? Math.max(0, Math.min(6, B.t - B.tipL)) : 0; B.tipL = B.t; // (tips run on game time: they hold while paused or in a menu, and last as long at any frame rate)
   if (B.tips) while (B.tips.length && brTipGone(B, B.tips[0])) { B.tips.shift(); B.tipE = 0; }
-  brLcY = -1; if (B.learn && B.learn.length && me.alive && !me.sky && !B.won) { brLearnCard(B, touch, narrow, !!st.left); B.tipE = 0; tipTop = -1; } // a move on offer takes the tip spot (the tip waits)
+  brLcY = -1; if (B.learn && B.learn.length && me.alive && !me.sky && !B.won) { if (!B.mgr) brLearnCard(B, touch, narrow, !!st.left); B.tipE = 0; tipTop = -1; } // a move on offer takes the tip spot (the tip waits)
   else if (B.tips && B.tips.length && me.alive && !me.sky && !B.won && B.uaT > B.t - 100) { } // UNDER ATTACK has the tip spot: the tip waits
   else if (B.tips && B.tips.length && syIs(B, 'tip')) { const k = Math.min(1, ((B.tipE || 0) + tdt) / 330); // tips: one at a time, about five seconds each
     if (k >= 1) { B.tips.shift(); B.tipE = 0; } else { const msg = B.tips[0].m, face = B.tips[0].who, a = Math.max(0, Math.min(1, k * 8, (1 - k) * 6)); ctx.textAlign = 'center';

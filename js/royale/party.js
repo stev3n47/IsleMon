@@ -106,6 +106,7 @@ function brFreeAt(B, t, P, x, y, out) { // t's P is a wild one from here on, at 
   brWildFlee(B, w, t); w.fleeT = Math.max(w.fleeT, 140); return w;
 }
 function brLetGo(B, t, P) { // P leaves for good, from the party or the pen, and goes back to the wild; whatever it held goes back in the bag
+  if (t.self && B.learn) B.learn = B.learn.filter(function (o) { return o.P !== P; }); /* (since 2.46.18: "wants to learn" had stayed on the Pokémon screen for one that was gone, as the match waits there) */
   if (P.m.base) brForm(P, false); if (P.held) { t.bag[P.held] = (t.bag[P.held] || 0) + 1; P.held = null; }
   if (t.self) B.feed.push({ msg: 'Bye-bye, ' + P.m.name + '! It went back to the wild', col: '#c5cde4', life: 200, dex: t.dex });
   const k = t.pen ? t.pen.indexOf(P) : -1, out = P === t.poke; if (out && t.ride && !t.ride.W) brDismount(B, t, 2);

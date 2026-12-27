@@ -93,6 +93,7 @@ function brDrawBag(B, X, Y, W, H, tall, touch, sc, U, T, now) { // the bag tab: 
   // the item chosen: what it is, what it does, and who it would help
   let RX, RY, RW, RH; if (tall) { RX = X + 14; RY = Y + 278; RW = W - 28; RH = H - 278 - 14; } else { RX = X + 392; RY = Y + 56; RW = W - 392 - 16; RH = H - 56 - 16; }
   hudRound(ctx, RX, RY, RW, RH, 12); ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fill();
+  brMgrBx[4] = RX * sc; brMgrBx[5] = (RX + RW) * sc; brMgrBx[6] = (RY + RH - 50) * sc;
   const id = M.it, AY = RY + RH - 50, msg = M.msg && M.msg.until > now ? M.msg : null;
   if (!id) { brBagIcon(ctx, RX + RW / 2, RY + RH / 2 - 34, 2); ctx.textAlign = 'center'; ctx.font = '800 13px "Trebuchet MS",system-ui,sans-serif'; ctx.fillStyle = '#c5cde4'; ctx.fillText(any ? 'Nothing in this pocket' : 'Your bag is empty', RX + RW / 2, RY + RH / 2 + 24);
     ctx.font = '700 10px system-ui,sans-serif'; ctx.fillStyle = '#8f9abd'; ctx.fillText('Item balls and fallen trainers\u2019 bags fill it', RX + RW / 2, RY + RH / 2 + 42); ctx.textAlign = 'left'; return; }

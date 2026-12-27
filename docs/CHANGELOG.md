@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.18: Out of the way
+- **New moves wait beside your Pokémon.** The card that asks which move to forget lay right over SEND OUT and SWAP, or over your pen on a phone, each time you opened your Pokémon. Now it sits below, and every button stays free.
+- **Gone is gone.** A Pokémon you let go could still ask to learn a move. It no longer does.
+
 ## 2.46.17: Inside the Gym
 - **You can see yourself at the door.** On a phone held upright, the news, the hints and UNDER ATTACK! lay right over you when you walked into a Gym or a house. Now they stay clear of you.
 - **Your badge, in full view.** Its name came down on top of the goal card just as that said DONE!. Now it hangs below it.

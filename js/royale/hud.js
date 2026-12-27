@@ -95,12 +95,16 @@ function brMoveBar(B) { // the move bar along the bottom: name, type, cooldown s
   ctx.font = '700 9px system-ui,sans-serif'; ctx.fillStyle = 'rgba(228,232,255,.6)'; ctx.fillText(padOn ? 'A' : 'SPACE', x + rw / 2, y0 + 42); ctx.textAlign = 'left';
   if (glHi(B, 'roll')) glRing(B, x, y0, rw, sh, 10); brUi(B, x, y0, rw, sh, function () { held.dodgeT = 12; }); // clicking ROLL rolls
 }
+let brMgrBx = null; // where the Pokémon screen stands this frame: its left, top, right and bottom edge, then the left and right edge of the part about the one chosen and the top of its buttons (0 where a tab has none)
+function brLcAt(B, cmp) { // where the card of a new move goes while that screen is open (since 2.46.18): under it, else over the items in it. It had lain over SEND OUT and SWAP on a computer and over the pen on a phone, and a move that waits comes back every time the screen opens
+  const Q = brMgrBx; if (!Q) return null; const room = vh - Q[3] - 10, k = room >= 104 && !cmp ? 0 : 1, h = k ? 88 : 104; if (room >= h) return { x: vw / 2, w: Math.min(vw - 24, 470), h: h, y: Q[3] + Math.min(10, (room + 10 - h) / 2), k: k };
+  if (!Q[6] || (B.mgr.tab === 'bag' && !B.learn.some(function (o) { return o.tm; }))) return null; /* no room under it: not over the map or a shop, and over the bag only for a TM from there. The move waits */ const w = Math.min(vw - 16, Math.max(Q[5] - Q[4], 340)); return { x: Math.max(w / 2 + 8, Q[5] - w / 2), w: w, h: 88, y: Q[6] - 28 - 88, k: 1 }; }
 let brLcY = -1; // where this frame's move card starts (-1: none), so UNDER ATTACK can go over it (since 1.69.0)
 function brLearnCard(B, touch, narrow, lefty) { // "X wants to learn Y": pick the move to forget (click/tap it, or T then 1-4), or skip
-  const o = B.learn[0], P = o.P, mv = BRM[o.id], armed = o.arm > B.t, side = touch && !narrow, cmp = touch && narrow; // cmp: a shorter card on a narrow phone, clear of you
+  const o = B.learn[0], P = o.P, mv = BRM[o.id], armed = o.arm > B.t, side = touch && !narrow, at = B.mgr ? brLcAt(B, touch && narrow) : null, cmp = at ? !!at.k : touch && narrow; if (B.mgr && !at) return; // cmp: a shorter card on a narrow phone, clear of you
   const sp = side ? brSideSpan(lefty) : null, lo = sp ? sp.lo : 12, hi = sp ? sp.hi : vw - 12;
-  const cw = Math.min(hi - lo, 470, touch ? 1e9 : 2 * (vw / 2 - 204)), ch = cmp ? 88 : 104, cx = Math.round((lo + hi) / 2 - cw / 2);
-  const bot = !touch ? vh - 112 : narrow ? syBagTop() : sp && sp.top ? Math.min(sp.top, vh - 14 - 38 - 10) : vh - 14 - 38 - 10, cy = Math.round(bot - ch); brLcY = cy; // where the tips go, grown upwards
+  const cw = at ? at.w : Math.min(hi - lo, 470, touch ? 1e9 : 2 * (vw / 2 - 204)), ch = cmp ? 88 : 104, cx = Math.round((at ? at.x : (lo + hi) / 2) - cw / 2);
+  const bot = !touch ? vh - 112 : narrow ? syBagTop() : sp && sp.top ? Math.min(sp.top, vh - 14 - 38 - 10) : vh - 14 - 38 - 10, cy = Math.round(at ? at.y : bot - ch); brLcY = cy; // where the tips go, grown upwards
   const F = '"Trebuchet MS",system-ui,sans-serif', fit = function (s, w, wt, f0, f1) { let f = f0; ctx.font = wt + ' ' + f + 'px ' + F; while (f > f1 && ctx.measureText(s).width > w) ctx.font = wt + ' ' + (--f) + 'px ' + F; while (s.length > 4 && ctx.measureText(s).width > w) s = s.slice(0, -2) + '…'; return s; };
   hudRound(ctx, cx, cy, cw, ch, 12); ctx.fillStyle = 'rgba(14,20,40,.94)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = TCOL[mv.t]; ctx.stroke();
   brUi(B, cx, cy, cw, ch, function () {}); brUiBg(B); // a tap on the card is not an attack (a mouse in a fight attacks through it, since 1.60.0)
