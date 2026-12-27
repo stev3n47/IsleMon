@@ -18,7 +18,7 @@ function hoPick(B) { // the first in the room's order who is still in it; if all
   let b = -1; const ok = function (i) { return i !== RN.me && hoFit(B, RN.peers[i]); }, up = function (i) { return ok(i) && B.nt[i].alive; }; if (RN.dep >= 0 && up(RN.dep)) return;
   for (let i = 0; i < RN.H && b < 0; i++) if (up(i)) b = i; if (b < 0 && RN.dep >= 0 && ok(RN.dep)) return; for (let i = 0; i < RN.H && b < 0; i++) if (ok(i)) b = i;
   if (b !== RN.dep) hoName(b); }
-function hoName(b) { RN.dep = b; RN.hf = null; rnEmit(['hod', b]); rmTell(); }
+function hoName(b) { RN.dep = b; if (b >= 0) RN.nd = 1; /* (since this page has the match, somebody has been named) */ RN.hf = null; rnEmit(['hod', b]); rmTell(); }
 function hoFeed(B) { // after each step: a little of the copy goes with what that page is told anyway
   if (B.won) return; if (B.t % 30 === 11) hoPick(B); const p = RN.dep >= 0 ? RN.peers[RN.dep] : null; if (!p || B.ph === 'pick' || p.away || p.cut || p.off || (p.full && p.full())) return;
   const F = RN.hf || (RN.hf = { T: new Map(), W: new Map(), s: {}, i: 0, L: [] }); if (B.t % 4 === 0) hoFeedT(B, p, F); else if (B.t % 8 === 2) hoFeedW(B, p, F, 24, 6); else if (B.t % 60 === 41) hoFeedS(B, p, F); }
@@ -67,7 +67,7 @@ function hoRest(B, p, a) { if (!RN.host && rnHas(HO_TAB, a[1])) hoCopy().s[a[1]]
 // ----- taking over -----
 function hoTake(B, left, peer) { // this page is the host from here on. left: the old one left the match for good (else it may be back); peer(ni): someone's place at the line
   rnTake(B); if (BR !== B || !RN) return; const C = RN.hc || { T: {}, W: new Map(), s: {} }, now = performance.now(), hn = RN.hn, me = RN.me; peer = peer || function (ni) { const p = rnPeer(ni, function () { }); p.cut = true; return p; };
-  RN.host = true; RN.hn = me; RN.dep = -1; RN.hc = RN.hf = null; RN.q = []; RN.pc = []; RN.peers = []; RN.lost = false; RN.quiet = 0; RN.d = 0; RN.end = RN.over = ''; RN.ln0 = RN.ln; RN.ln += 64; RN.wn += 64; C.W.forEach(function (S, id) { RN.wn = Math.max(RN.wn, id + 64); }); /* (numbers nobody has seen: what the old host gave out last may not have got here) */
+  RN.host = true; RN.hn = me; RN.dep = -1; RN.nd = 0; RN.hc = RN.hf = null; RN.q = []; RN.pc = []; RN.peers = []; RN.lost = false; RN.quiet = 0; RN.d = 0; RN.end = RN.over = ''; RN.ln0 = RN.ln; RN.ln += 64; RN.wn += 64; C.W.forEach(function (S, id) { RN.wn = Math.max(RN.wn, id + 64); }); /* (numbers nobody has seen: what the old host gave out last may not have got here) */
   RN.ho = { n: hn, left: left ? 1 : 0, T: 0, L: [], P: [] }; for (let i = 0; i < RN.H; i++) { if (i === me) continue; const p = RN.peers[i] = peer(i), X = C.T[i] && C.T[i][1]; p.cut = true; p.last = now; if (X && i !== hn) { if (X[3] === 2) p.off = true; p.away = X[3] | 0; } }
   if (B.ph === 'pick') { hoTakePick(B, hn, left); return; } B.medT = 0; hoStorm(B); hoWorn(B);
   B.nt.forEach(function (t) { if (!t.self) hoTrain(B, t, C.T[t.ni]); }); rnHum(B); const s = B.self; if (!s.alive && RN.myE && !RN.myPl) { RN.ho.L.push(RN.myE.slice(0, 5)); RN.ho.P.push(s); brDrop(B, { x: s.x, y: s.y, tier: 2, kind: 'drop', items: rnItems(RN.myE[5]), drop: true, ph: 0, room: s.room || null }); brRecord(B); } /* (it had gone out just then, and the old host never heard) */

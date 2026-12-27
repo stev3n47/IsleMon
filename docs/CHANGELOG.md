@@ -2,6 +2,9 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.26: No waiting for nothing
+- **You hear it sooner when an online match is lost.** When the host and then the next page that had the match both closed within moments, whoever was left could look at a frozen match for almost two minutes. Now you're told as soon as you're back in the room, and the next match can start.
+
 ## 2.46.25: Two tabs, all the way
 - **Nothing gets lost.** Play in two tabs at once, and everything you catch and win in either one is kept.
 - **One match counts once,** even when you go on with it in another tab.
