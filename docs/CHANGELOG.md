@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.17: Inside the Gym
+- **You can see yourself at the door.** On a phone held upright, the news, the hints and UNDER ATTACK! lay right over you when you walked into a Gym or a house. Now they stay clear of you.
+- **Your badge, in full view.** Its name came down on top of the goal card just as that said DONE!. Now it hangs below it.
+
 ## 2.46.16: Seen and read
 - **LEVEL UP! on a phone.** The big golden words stood behind your cards or the storm clock on every phone, so all you ever saw was a bit of them. Now they drop in letter by letter under your Pokémon’s feet, where you can read them.
 - **Nobody gets lost in the woods.** Under several trees at once, your Pokémon, wild ones and rivals were almost gone. They show through the leaves now, as you do. Whoever sneaks stays hidden.
