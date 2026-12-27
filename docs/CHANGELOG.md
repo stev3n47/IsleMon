@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.21: Home is where you live
+- **Homes that fit their land.** Houses in the autumn woods are built of maple, in the jungle of bamboo, in the flower fields they are pale and pink, and in the glowing wood violet. The pot plants match.
+- **The match always goes on.** Should one Pokémon or one trainer ever get stuck on a mistake in the game, only they are affected. The picture used to stand still.
+
 ## 2.46.20: A room with a view
 - **Every house can be walked into.** On eight of the nine region maps some houses, and a few Pokémon Centers, went dark as you came in: you, your health, your moves and the map were gone until you found the door again. That is fixed in all of them.
 - **A view of their own.** Their windows now look out on autumn woods, jungle, flower fields or the glowing wood.

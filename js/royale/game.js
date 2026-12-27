@@ -144,11 +144,13 @@ function brLerp(B, a) { // draw everything that moves a part a (0 to 1) of the w
   for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (!(t.sky > 1)) continue; lerp1(t, a); if (t._pz !== undefined && t.z !== t._pz && Math.abs(t.z - t._pz) < 64) { brLZ.push(t, t.z); t.z = t._pz + (t.z - t._pz) * a; } } // the drop, smooth on a fast screen: until 1.99.0 the camera slid between steps and a falling trainer didn't, so it shook on screen at 90 Hz and up
 }
 function brUnlerp(B) { for (let i = 0; i < lerpL.length; i += 3) { lerpL[i].x = lerpL[i + 1]; lerpL[i].y = lerpL[i + 2]; } lerpL.length = 0; for (let i = 0; i < brLZ.length; i += 2) brLZ[i].z = brLZ[i + 1]; brLZ.length = 0; B.camX = B._cx; B.camY = B._cy; }
+function brTick(B, inp) { // one step, and what moves along with it; false: this match is over and gone. (since 2.46.21) should something in it ever break, the picture still goes on: it had stood still from then on, with the match behind it
+  brMark(B); try { brStep(B, inp); } catch (x) { brOops(x); } if (BR !== B) return false; try { tickParts(); gsStep(brDusty); feelTick(B); } catch (x) { brOops(x); } return true; }
 function brFrame(now) {
   raf = requestAnimationFrame(brFrame); if (!BR) return; const d0 = now - last; pfOpen(now); sfxN = 0; padPoll(); if (!BR) return; padLabels(); if (rsDue) { rsDue = false; resize(); } // (the sound cap counts per frame; padPoll: a controller, since 1.52.0; rsDue: a softer canvas, since 1.75.0)
   let dt = snapDt(now - last); last = now; if (dt > 100) dt = 100; fDt = dt;
   if (RN) { rnFrame(dt); if (!BR) return; }
-  else if (!paused && (!BR.mgr || brMapLive(BR))) { acc += feelPace(dt); let n = 0; while (acc >= TICK && n < 4) { acc -= TICK; n++; brMark(BR); brStep(BR, BR.mgr ? brMapInp(brInput()) : brInput()); if (!BR) return; tickParts(); gsStep(brDusty); feelTick(BR); kpTick(BR); } if (n === 4) acc = 0; }
+  else if (!paused && (!BR.mgr || brMapLive(BR))) { acc += feelPace(dt); let n = 0; while (acc >= TICK && n < 4) { acc -= TICK; n++; if (!brTick(BR, BR.mgr ? brMapInp(brInput()) : brInput())) { if (!BR) return; break; } kpTick(BR); } if (n === 4) acc = 0; }
   else if (BR.mgr) { acc = 0; if (!paused && BR.self.swapCd > 0) BR.self.swapCd -= dt / TICK; const c = held.brCmd; held.brCmd = null; if (c === 'nolearn') brLearnPick(BR, BR.self, -1); else if (c && c.slice(0, 5) === 'learn') brLearnPick(BR, BR.self, +c.slice(5)); } // the Pokemon screen: the match waits (a move card over it still takes its answer; since 1.98.0 the switch wait runs down, so a swap it refused goes through a second later: it had never run out while the screen was open)
   if (!!BR.mgr !== !!BR.mgrCls) { BR.mgrCls = !!BR.mgr; $('battle').classList.toggle('brmgr', BR.mgrCls); brStkT = -1e9; } // (the touch controls step aside)
   if (paused || BR.mgr) BR.uiHold = null; else brUiHoldTick(BR);

@@ -177,14 +177,26 @@ function brTrot(B, t, P) { // a trainer's Pokemon runs along beside it, unless a
   } else P.moving = !!P.act;
   P.row = ((2 - Math.round(Math.atan2(P.fy, P.fx) / 0.7854)) % 8 + 8) % 8;
 }
+function brTry(f, a, b, c) { try { return f(a, b, c); } catch (x) { brOops(x); } } // (since 2.46.21) one part of a step, one trainer's, one Pokémon's: should it ever break, everyone else still gets their turn, and the storm still comes
 function brStep(B, inp) {
   B.t++; B.navN = 0;
   if (B.ph === 'pick') { if (inp.move >= 0 && inp.move < B.offer.length) brPickStarter(B, inp.move); held.moveT = 0; held.dodgeT = 0; if (RN) rnPickStep(B); return; } // the world waits until you choose
-  const s = B.self, M = B.map, Z = B.zone, all = B.all; if (RN) agStep(B);
-  if (s.sky === 3) brHopStep(B, inp); if (s.sky === 1 || s.sky === 2 || (B.ship && B.ship.t < B.ship.T + 300) || (RN && B.tr.some(function (t) { return (t.sky === 2 || t.sky === 1) && !t.net; }))) brSkyStep(B, inp); /* (sky 3: on a taxi. A jump off one glides down as off the airship. Since 1.123.0 the airship, and whoever is still on it or on the way down, goes on while you are on one: they had hung there till you got off) */ brMntStep(B); if (RN) rnPups(B); if (s.fi) fiIn(B, s, inp);
+  const s = B.self, all = B.all; if (RN) agStep(B);
+  if (s.sky === 3) brTry(brHopStep, B, inp); if (s.sky === 1 || s.sky === 2 || (B.ship && B.ship.t < B.ship.T + 300) || (RN && B.tr.some(function (t) { return (t.sky === 2 || t.sky === 1) && !t.net; }))) brTry(brSkyStep, B, inp); /* (sky 3: on a taxi. A jump off one glides down as off the airship. Since 1.123.0 the airship, and whoever is still on it or on the way down, goes on while you are on one: they had hung there till you got off) */ brMntStep(B); if (RN) rnPups(B); if (s.fi) fiIn(B, s, inp);
+  brTry(pfCmd, B, inp); brTry(brLearnTick, B, s); brTry(pfSelf, B, inp);
+  // Bots: fight at the range their moves like (strafing round you), walk into the circle, limp to a Pokemon Center when hurt
+  let liveN = 0; for (let k = 0; k < B.tr.length; k++) if (B.tr[k].alive) liveN++;
+  for (let k = 0; k < B.hum.length; k++) { const o = B.hum[k]; o.fresh = !o.sky && (B.t - (o.landT || 0) < BR_FRESH || glCalm(B, o)); o.cap1 = liveN > 4 && o.alive && o.hunt && o.hunt.alive && o.huntT > B.t - 60 ? o.hunt : null; } // fresh: you only just landed; cap1: (since 1.69.0) one rival hunts you at a time, until four are left: a second joins only if you hit it. In 56 of 125 trainer KOs two or more had
+  pfWhere(B); for (let i = 0; i < B.others.length; i++) brTry(pfBot, B, i, all);
+  brTry(brDoors, B, inp); brTry(cvTick, B); pfMons(B, all); for (let i = B.proj.length - 1; i >= 0; i--) brTry(pfShot, B, i, all); pfRest(B, all);
+}
+function pfCmd(B, inp) { // (from brStep) what you have asked for: a ball, a berry, another Pokémon, a move to learn
+  const s = B.self;
   if (inp.cmd && s.alive && !s.sky && !B.won) { const c = inp.cmd; if (c === 'prev' || c === 'next') brCycle(B, s, c === 'next' ? 1 : -1); else if (c === 'ball') brThrowSmart(B, s, null, true); else if (c === 'heal') brHealSmart(B, s); else if (c === 'use') brUseSmart(B, s); else if (c === 'rel') brRelease(B, s); else if (c === 'lock') { if (!inp.at || !fiTap(B, s, inp.at)) brLock(B, s, inp.at); } else if (c === 'fish') mtAct(B, s) || beAct(B, s) || fiGo(B, s, useMouse && mouseAim ? brMousePt(B) : held.padAim ? fiStick(B, s, held.padAim) : null); else if (c === 'ride') brRide(B, s);
     else if (c === 'teach') { const o = B.learn && B.learn[0]; if (o) o.arm = o.arm > B.t ? 0 : B.t + 300; else { const nx = brTmNext(B, s); if (nx) brUse(B, s, nx); } } /* (no card up: T teaches your next TM) */ else if (c === 'nolearn') brLearnPick(B, s, -1); else if (c.slice(0, 5) === 'learn') brLearnPick(B, s, +c.slice(5)); }
-  brLearnTick(B, s);
+}
+function pfSelf(B, inp) { // (from brStep) you: watching once you are out, walking, rolling, and the move you press
+  const s = B.self, M = B.map;
   if (!s.alive && !B.won) { // out: watch someone else (A / D or the arrows to change)
     if (inp.roll && B.t - B.outT > 50 && !B.specOn) { B.specOn = true; if (!B.spec || !B.spec.alive) brSpecNext(B, 1); }
     const mx = Math.sign(inp.mx || 0); if (B.specOn && mx && mx !== B.specMx) brSpecNext(B, mx); B.specMx = mx;
@@ -204,11 +216,6 @@ function brStep(B, inp) {
     }
     if (inp.move >= 0 && s.poke && s.poke.hp > 0) { const C0 = s.poke.cast; if (C0 && C0.mv.boom && C0.mi === inp.move) { if (inp.fresh && brCanStop(s.poke, C0.mi)) brChgStop(B, s); held.moveT = held.fresh = 0; } /* (since 1.125.0) the same move again calls a blast off */ else { const a = inp.aim ? brAimDir(B, s, inp.move, inp.aim) : brAimPt(B, s, inp.move); if (brCast(B, s, inp.move, a.x, a.y)) { held.moveT = 0; held.aimDir = null; held.fresh = 0; const C = s.poke.cast; if (C && C.mv.chg) C.dir = inp.aim || null; } } }
   }
-  // Bots: fight at the range their moves like (strafing round you), walk into the circle, limp to a Pokemon Center when hurt
-  let liveN = 0; for (let k = 0; k < B.tr.length; k++) if (B.tr[k].alive) liveN++;
-  for (let k = 0; k < B.hum.length; k++) { const o = B.hum[k]; o.fresh = !o.sky && (B.t - (o.landT || 0) < BR_FRESH || glCalm(B, o)); o.cap1 = liveN > 4 && o.alive && o.hunt && o.hunt.alive && o.huntT > B.t - 60 ? o.hunt : null; } // fresh: you only just landed; cap1: (since 1.69.0) one rival hunts you at a time, until four are left: a second joins only if you hit it. In 56 of 125 trainer KOs two or more had
-  pfWhere(B); for (let i = 0; i < B.others.length; i++) pfBot(B, i, all);
-  brDoors(B, inp); cvTick(B); pfMons(B, all); for (let i = B.proj.length - 1; i >= 0; i--) pfShot(B, i, all); pfRest(B, all);
 }
 // (since 2.36.0) brStep is cut into parts: a function as long as it was is thrown out and compiled again whenever one of its thousands of guesses fails, about 170 times a match, and on a phone it ran the slow way most of the time
 function pfNear(B, t, P, all, lowPoke, quiet, ma, nd2) { // whom may bot t go for? The nearest, weighed by what it is
@@ -300,21 +307,18 @@ function pfBot(B, i, all) { // (from brStep) a bot's step: what it wants, and wh
     if (Math.abs(t.vx) > Math.abs(t.vy)) t.dir = t.vx > 0 ? 2 : 6; else t.dir = t.vy > 0 ? 0 : 4;
     t.step++;
 }
-function pfMons(B, all) {
-  // timers, then each Pokemon: its move, or trotting along beside its trainer
-  for (let i = 0; i < all.length; i++) {
-    const t = all[i];
-    if (t.wild) { if (!t.alive) { if (t.poke.faintT > 0) t.poke.faintT--; } else if (t.net) rnWildTick(B, t); else brWildTick(B, t); continue; }
-    if (t.elimT > 0) t.elimT--; if (t.hit > 0) t.hit--;
-    if (!t.alive || t.net) continue;
-    if (t.stagT > 0) t.stagT--; if (t.rideCd > 0) t.rideCd--; if (t.rollCd > 0) t.rollCd--; if (t.pcCd > 0) t.pcCd--; if (t.swapCd > 0) t.swapCd--; if (t.itemCd > 0) t.itemCd--; if (t.ballCd > 0) t.ballCd--;
-    if (t.ride && t.ride.W) { if (t.room) brDismount(B, t, 2); else { brMntTick(B, t); continue; } } // (since 1.121.0) on one of the island's rides: your own Pokemon rests in its ball till you get down
-    if (!(t.sendT > 0) && t.poke && t.poke.hp <= 0 && (t.party.some(function (p) { return p.hp > 0; }) || brPenBest(t))) t.sendT = BR_SEND_T; // (since 1.109.0) nothing out that can fight while one in the party or the pen can (a Revive on one in its ball, TO PEN or a release on the Pokemon screen): it comes out after the usual moment, as after a faint
-    if (t.sendT > 0 && --t.sendT === 0) { const j = bdNext(t); if (j >= 0) brSwap(B, t, j, true); else brPenIn(B, t); }
-    const P = t.poke; if (!P) continue;
-    if (t.ride && (t.ride.P !== P || P.hp <= 0 || P.evo || t.room)) brDismount(B, t, P.hp <= 0 ? 1 : 2); // it fainted, or something took its place: off you come
-    brMonTick(B, t); brTrot(B, t, P);
-  }
+function pfMons(B, all) { for (let i = 0; i < all.length; i++) brTry(pfMon, B, all[i]); }
+function pfMon(B, t) { // timers, then its move, or trotting along beside its trainer
+  if (t.wild) { if (!t.alive) { if (t.poke.faintT > 0) t.poke.faintT--; } else if (t.net) rnWildTick(B, t); else brWildTick(B, t); return; }
+  if (t.elimT > 0) t.elimT--; if (t.hit > 0) t.hit--;
+  if (!t.alive || t.net) return;
+  if (t.stagT > 0) t.stagT--; if (t.rideCd > 0) t.rideCd--; if (t.rollCd > 0) t.rollCd--; if (t.pcCd > 0) t.pcCd--; if (t.swapCd > 0) t.swapCd--; if (t.itemCd > 0) t.itemCd--; if (t.ballCd > 0) t.ballCd--;
+  if (t.ride && t.ride.W) { if (t.room) brDismount(B, t, 2); else { brMntTick(B, t); return; } } // (since 1.121.0) on one of the island's rides: your own Pokemon rests in its ball till you get down
+  if (!(t.sendT > 0) && t.poke && t.poke.hp <= 0 && (t.party.some(function (p) { return p.hp > 0; }) || brPenBest(t))) t.sendT = BR_SEND_T; // (since 1.109.0) nothing out that can fight while one in the party or the pen can (a Revive on one in its ball, TO PEN or a release on the Pokemon screen): it comes out after the usual moment, as after a faint
+  if (t.sendT > 0 && --t.sendT === 0) { const j = bdNext(t); if (j >= 0) brSwap(B, t, j, true); else brPenIn(B, t); }
+  const P = t.poke; if (!P) return;
+  if (t.ride && (t.ride.P !== P || P.hp <= 0 || P.evo || t.room)) brDismount(B, t, P.hp <= 0 ? 1 : 2); // it fainted, or something took its place: off you come
+  brMonTick(B, t); brTrot(B, t, P);
 }
 function pfShot(B, i, all) { // a shot flies on until it hits a rival Pokemon or trainer, a tree, rock or wall, or runs out of range
   const M = B.map;
@@ -338,9 +342,7 @@ function pfShot(B, i, all) { // a shot flies on until it hits a rival Pokemon or
 }
 function pfRest(B, all) { // the rest of a step
   const s = B.self, M = B.map, Z = B.zone;
-  if (B.gz.length) brGzTick(B);
-  brBallTick(B);
-  brStorm(B); wxStep(B); abTick(B); fiStep(B); beStep(B); gyStep(B); rkStep(B); rkFx(B); roStep(B); cmStep(B); mtStep(B); glStep(B); hwStep(B); mlTick(B); if (B.rv) rvTick(B);
+  if (B.gz.length) brTry(brGzTick, B); brTry(brBallTick, B); brTry(brStorm, B); brTry(wxStep, B); brTry(abTick, B); brTry(fiStep, B); brTry(beStep, B); brTry(gyStep, B); brTry(rkStep, B); brTry(rkFx, B); brTry(roStep, B); brTry(cmStep, B); brTry(mtStep, B); brTry(glStep, B); brTry(hwStep, B); brTry(mlTick, B); if (B.rv) brTry(rvTick, B);
   if (!B.raid && !B.raidAnnT && B.plan.raid && (!RN || RN.host) && (Z.phase >= 2 || (Z.state === 'off' && brClock(B) > brClkAt(B.clk, 1) * 60)) && B.ph === 'play' && !B.won) { B.raidAnnT = B.t + 900; brRaidScr(B, B.plan.raid.d); if (RN) rnEmit(['rd', 0, B.plan.raid.d]); } // (without a storm it comes when the second circle would have been marked)
   if (B.raidAnnT && B.t >= B.raidAnnT && !B.won) { B.raidAnnT = 0; brRaidSpawn(B); }
   if (B.t % 120 === 31 && B.self.bag && B.self.bag.key > 0 && B.self.party) B.self.party.forEach(function (P) { if (BR_MEGA[P.dex]) brMgFetch(P.dex); }); // (your Key Stone would work on it: its Mega form's sprites, cry and sounds, ahead of time)
