@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.19: In full
+- **The pause card says it all.** On many phones “Share this match” ended in dots, and with larger text other switches did too. Now every word is there.
+- **Nothing hidden below.** With very large text some switches of the pause card were out of sight. Now more of them fit, and the last row fades when there is more to scroll to.
+
 ## 2.46.18: Out of the way
 - **New moves wait beside your Pokémon.** The card that asks which move to forget lay right over SEND OUT and SWAP, or over your pen on a phone, each time you opened your Pokémon. Now it sits below, and every button stays free.
 - **Gone is gone.** A Pokémon you let go could still ask to learn a move. It no longer does.
