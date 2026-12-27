@@ -47,6 +47,9 @@ const STK = (function () {
     const W = M.W, D = M.D, m = M.mat(name, rmp, { noise: 0.05 }) + 1, rnd = hash(seed + 71), a = rnd() * 6, b = rnd() * 6; for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) { let z = M.H - 1; while (z >= 0 && !M.a[M.i(x, y, z)]) z--; if (z < 0) continue; const i = M.i(x, y, z), v = M.a[i]; if (M.mats[v - 1].flat >= 0.5) continue;
       const n = 0.5 + 0.25 * Math.sin(x * 0.52 + a + 1.7 * Math.sin(y * 0.31 + b)) + 0.25 * Math.sin(y * 0.6 + b + 1.5 * Math.sin(x * 0.27 + a)) + (rnd() - 0.5) * 0.12; if (n > cover) continue; M.a[i] = m; M.tint[i] = 0; if (n < cover - 0.3 && z > 1 && M.a[i - W * D]) { M.a[i - W * D] = m; M.tint[i - W * D] = 0; } } }
   // (since 2.36.0 every cell and the ones round it are looked up in one padded copy, PA: solid below the ground, empty beside and above. Asking Vox.get for each of the ninety neighbours took twenty times as long, and a model baked in the middle of a match was a freeze)
+  function sheet(L) { // a model's layers side by side on one canvas, each with its edge once more round it, as a turned one may be read a hair outside of itself (since 2.46.15; a canvas for each made eight thousand of them a match, all kept, and a phone pays for every one)
+    let ar = 0, mw = 0, x = 0, y = 0, rh = 0; L.forEach(function (s) { if (s) { ar += (s.w + 2) * (s.h + 2); mw = Math.max(mw, s.w + 2); } }); if (!ar) return; const SW = Math.max(mw, Math.ceil(Math.sqrt(ar)) + 6), c = document.createElement('canvas');
+    L.forEach(function (s) { if (!s) return; if (x + s.w + 2 > SW) { x = 0; y += rh; rh = 0; } s.sx = x + 1; s.sy = y + 1; s.c = c; x += s.w + 2; rh = Math.max(rh, s.h + 2); }); c.width = SW; c.height = y + rh; const g = c.getContext('2d'); L.forEach(function (s) { if (s) { g.putImageData(s.im, s.sx - 1, s.sy - 1); s.im = null; } }); }
   function bake(M, seed, L) { if (SNW) cap(M, seed || 1, 0.74, 'snow', RGK.R.snow); // (L: where the sun is in the model's own frame, when that is not the world's: the airship)
     const W = M.W, D = M.D, H = M.H, rnd = hash(seed || 1), slices = [], SU = L || SUN, id = new ImageData(W, D), px = id.data; // (one image reused for every layer, each kept cropped to what it holds)
     const pw = W + 2, pl = pw * (D + 2), PA = new Uint8Array(pl * (H + 4)), OV = []; PA.fill(255, 0, pl); for (let z = 0, i = 0; z < H; z++) for (let y = 0; y < D; y++, i += W) PA.set(M.a.subarray(i, i + W), (z + 1) * pl + (y + 1) * pw + 1);
@@ -67,9 +70,9 @@ const STK = (function () {
         px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; px[o + 3] = 255;
       }
       if (x1 < 0) { slices.push(null); continue; }
-      const c = document.createElement('canvas'); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1; c.getContext('2d').putImageData(id, -x0, -y0); c._x = x0; c._y = y0; slices.push(c); // (where it sits in the layer: _x, _y)
-      for (let y = y0; y <= y1; y++) px.fill(0, (y * W + x0) * 4, (y * W + x1 + 1) * 4);
+      const w = x1 - x0 + 1, h = y1 - y0 + 1, n = (w + 2) * 4, im = new ImageData(w + 2, h + 2), to = im.data; for (let y = 0; y < h; y++) { const a = ((y + y0) * W + x0) * 4, b = a + w * 4, o = (y + 1) * n; to.set(px.subarray(a, b), o + 4); to.set(px.subarray(a, a + 4), o); to.set(px.subarray(b - 4, b), o + n - 4); px.fill(0, a, b); } to.copyWithin(0, n, n * 2); to.copyWithin((h + 1) * n, h * n, (h + 1) * n); slices.push({ c: null, sx: 0, sy: 0, w: w, h: h, x: x0, y: y0, im: im }); // (x, y: where it sits in the layer; sx, sy: where on the sheet c)
     }
+    sheet(slices);
     if (M.noShadow) return { W: W, D: D, H: H, slices: slices, pics: [] }; // (the airship casts its own, from above)
     // the shadow it casts, in world directions (voxels): every voxel throws a point SH * z away from its foot
     const sw = Math.ceil(W + H * Math.abs(SH[0])) + 2, sd = Math.ceil(D + H * Math.abs(SH[1])) + 2, ox = SH[0] < 0 ? Math.ceil(H * -SH[0]) + 1 : 1, oy = SH[1] < 0 ? Math.ceil(H * -SH[1]) + 1 : 1;
@@ -235,7 +238,7 @@ const STK = (function () {
       const sd = p === 3 ? 1 : -1, cq = Math.max(-12.3, Math.min(-6.1, u)), nx = u - cq, ny = v - sd * PV, nz = w - PW, l = Math.hypot(nx, ny, nz) || 1; return [nx / l, ny / l, nz / l]; };
     M.noShadow = true; const ca = Math.cos(a), sa = Math.sin(a), S = bake(M, 41, [SUN[0] * ca + SUN[1] * sa, -SUN[0] * sa + SUN[1] * ca, SUN[2]]); // (the sun, turned into the ship's frame)
     const f = document.createElement('canvas'); f.width = W; f.height = D; const fg = f.getContext('2d'); // its outline seen from above, for its shadow on the ground
-    for (let z = 0; z < H; z++) { const sl = S.slices[z]; if (sl) fg.drawImage(sl, sl._x, sl._y); } fg.globalCompositeOperation = 'source-in'; fg.fillStyle = 'rgb(18,26,52)'; fg.fillRect(0, 0, W, D);
+    for (let z = 0; z < H; z++) { const sl = S.slices[z]; if (sl) fg.drawImage(sl.c, sl.sx, sl.sy, sl.w, sl.h, sl.x, sl.y, sl.w, sl.h); } fg.globalCompositeOperation = 'source-in'; fg.fillStyle = 'rgb(18,26,52)'; fg.fillRect(0, 0, W, D);
     S.foot = f; S.a = a; S.zc = zc; S.PV = PV; S.PW = PW; S.sp = new Map(); return S;
   }
   function ship(a) { if (!SHIP || SHIP.a !== a) { const t = performance.now(); SHIP = mkShip(a); SHIP.ms = performance.now() - t; } return SHIP; }
@@ -290,10 +293,10 @@ const STK = (function () {
   function build(S, a, R, old) {
     const cs = Math.cos(a), sn = Math.sin(a), hw = S.W * R / 2, hd = S.D * R / 2, rx = Math.abs(cs) * hw + Math.abs(sn) * hd, ry = Math.abs(sn) * hw + Math.abs(cs) * hd;
     let W = Math.ceil(rx * 2) + 4, H = Math.ceil(ry * 2 + S.H * R) + 4, ax = W / 2, ay = H - Math.ceil(ry) - 2, l = W, r = 0, t = H, u = 0;
-    for (let z = 0; z < S.H; z++) { const sl = S.slices[z]; if (!sl) continue; for (let k = 0; k < 4; k++) { const x = -hw + (sl._x + (k & 1) * sl.width) * R, y = -hd + (sl._y + (k >> 1) * sl.height) * R, X = ax + cs * x - sn * y, Y = ay - z * R + sn * x + cs * y; if (X < l) l = X; if (X > r) r = X; if (Y - R < t) t = Y - R; if (Y > u) u = Y; } }
+    for (let z = 0; z < S.H; z++) { const sl = S.slices[z]; if (!sl) continue; for (let k = 0; k < 4; k++) { const x = -hw + (sl.x + (k & 1) * sl.w) * R, y = -hd + (sl.y + (k >> 1) * sl.h) * R, X = ax + cs * x - sn * y, Y = ay - z * R + sn * x + cs * y; if (X < l) l = X; if (X > r) r = X; if (Y - R < t) t = Y - R; if (Y > u) u = Y; } }
     l = Math.max(0, Math.floor(l) - 2); t = Math.max(0, Math.floor(t) - 2); W = Math.max(1, Math.min(W, Math.ceil(r) + 2) - l); H = Math.max(1, Math.min(H, Math.ceil(u) + 2) - t); ax -= l; ay -= t; // (since 2.38.0 no bigger than what is in it, by whole pixels: a tree's picture was a third empty air, and all of it was laid down each frame)
     if (!scr) scr = document.createElement('canvas'); scr.width = W; scr.height = H; const g = scr.getContext('2d'); g.imageSmoothingEnabled = false; // (a resize also clears it)
-    for (let z = 0; z < S.H; z++) { const sl = S.slices[z]; if (!sl) continue; for (let k = 0; k < R; k++) { g.setTransform(cs, sn, -sn, cs, ax, ay - z * R - k); g.drawImage(sl, -hw + sl._x * R, -hd + sl._y * R, sl.width * R, sl.height * R); } } // each layer turned, one voxel higher up the screen than the last
+    for (let z = 0; z < S.H; z++) { const sl = S.slices[z]; if (!sl) continue; for (let k = 0; k < R; k++) { g.setTransform(cs, sn, -sn, cs, ax, ay - z * R - k); g.drawImage(sl.c, sl.sx, sl.sy, sl.w, sl.h, -hw + sl.x * R, -hd + sl.y * R, sl.w * R, sl.h * R); } } // each layer turned, one voxel higher up the screen than the last
     g.setTransform(1, 0, 0, 1, 0, 0);
     const o = old ? old.c : document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d'); // a dark one-pixel outline, so it stands off the ground
     og.drawImage(scr, -1, 0); og.drawImage(scr, 1, 0); og.drawImage(scr, 0, -1); og.drawImage(scr, 0, 1); og.globalCompositeOperation = 'source-in'; og.fillStyle = 'rgba(24,26,30,.62)'; og.fillRect(0, 0, W, H); og.globalCompositeOperation = 'source-over'; og.drawImage(scr, 0, 0);

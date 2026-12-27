@@ -100,21 +100,26 @@ function islBakeChunk(M, ci, cj) { // one 512 px chunk of ground, a texel to 2 w
   const c = document.createElement('canvas'); c.width = c.height = ISL_CB; const g = c.getContext('2d'); g.putImageData(islPaint(M, ci * ISL_CH, cj * ISL_CH, ISL_CB).im, 0, 0);
   return { c: c, art: true }; // (art: nothing here waits for the atlas any more)
 }
+// (since 2.46.15) the sea goes on past the border of the map: the airship comes in from out there, and a turned view shows its corners. It had been one flat blue, with a straight edge. The floor out there mirrors what lies inside and sinks as it goes, so a shallow or a beach at the border rounds off into deep water. Nobody can go there: looks only
+function islFloor(M, cx, cy) { // how high the ground is (hg: 0 the deepest) at a cell, on the map or off it
+  const N = ISL_N; if (cx >= 0 && cy >= 0 && cx < N && cy < N) return M.hg[cy * N + cx]; const x = clamp(cx, 0, N - 1), y = clamp(cy, 0, N - 1), far = Math.abs(cx - x) + Math.abs(cy - y), mx = clamp(x * 2 - cx, 0, N - 1), my = clamp(y * 2 - cy, 0, N - 1);
+  return Math.max(0, Math.min(M.hg[my * N + mx], M.hg[y * N + x] + 4) - far * 3); }
+function islTerOut(M, cx, cy) { const h = islFloor(M, cx, cy); return h > 97 ? TT.SAND : h > 56 ? TT.SHAL : TT.DEEP; } // and what it is there (the island's own heights for them: island.js)
 function islTexTer(M, bx, by) { // the terrain (since 2.19.0 and the region: rgTexCode) under a texel, through a small warp so cell edges wobble instead of stepping (islWaterAt's warp)
   const N = ISL_N, wx = bx * 2 + 1, wy = by * 2 + 1, ox = 3.5 * Math.sin(wy * 0.11 + 1.7 * Math.sin(wx * 0.043)), oy = 3.5 * Math.sin(wx * 0.13 + 1.3 * Math.sin(wy * 0.051));
-  const cx = Math.floor((wx + ox) / 8), cy = Math.floor((wy + oy) / 8); return cx < 0 || cy < 0 || cx >= N || cy >= N ? TT.DEEP : rgTexCode(M, cy * N + cx, bx, by); }
+  const cx = Math.floor((wx + ox) / 8), cy = Math.floor((wy + oy) / 8); return cx < 0 || cy < 0 || cx >= N || cy >= N ? islTerOut(M, cx, cy) : rgTexCode(M, cy * N + cx, bx, by); }
 function islPaint(M, X0, Y0, B) { // B x B texels of ground from (X0, Y0), painted by GRD (our own ground): a whole chunk, or since 1.112.0 the patch under a mark. The same texels either way, as each comes from its place alone (X0 and Y0 on a 16 px step, B a multiple of 8: the slow noise's grid)
   const P = 6, W = B + P * 2, N = ISL_N, im = new ImageData(B, B), bx0 = X0 >> 1, by0 = Y0 >> 1, tq = new Uint8Array(W * W);
   const warpTer = function (bx, by) { return islTexTer(M, bx, by); };
   const fs = GRD.fs, sx = new Float32Array(W), sy = new Float32Array(W); for (let i = 0; i < W; i++) { sx[i] = 1.7 * Math.sin(((bx0 + i - P) * 2 + 1) * 0.043); sy[i] = 1.3 * Math.sin(((by0 + i - P) * 2 + 1) * 0.051); } // (the warp's inner waves, once a row and column)
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const wx = (bx0 + x - P) * 2 + 1, wy = (by0 + y - P) * 2 + 1, cx = Math.floor((wx + 3.5 * fs(wy * 0.11 + sx[x])) / 8), cy = Math.floor((wy + 3.5 * fs(wx * 0.13 + sy[y])) / 8);
-    const i = cy * N + cx; tq[y * W + x] = cx < 0 || cy < 0 || cx >= N || cy >= N ? TT.DEEP : M.reg[i] ? rgTexCode(M, i, bx0 + x - P, by0 + y - P) : M.ter[i]; }
+    const i = cy * N + cx; tq[y * W + x] = cx < 0 || cy < 0 || cx >= N || cy >= N ? islTerOut(M, cx, cy) : M.reg[i] ? rgTexCode(M, i, bx0 + x - P, by0 + y - P) : M.ter[i]; }
   const ter = function (bx, by) { const x = bx - bx0, y = by - by0; return x >= -P && y >= -P && x < B + P && y < B + P ? tq[(y + P) * W + x + P] : warpTer(bx, by); };
   const G = B / 8 + 1, mg = new Float32Array(G * G); // slow noise every 16 world px, smoothed between
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) mg[j * G + i] = M.mot((X0 + i * 16) / 80, (Y0 + j * 16) / 80, 2);
   const mot = function (x, y) { const fx = (x < 0 ? 0 : x) / 8, fy = (y < 0 ? 0 : y) / 8, i = Math.min(G - 2, fx | 0), j = Math.min(G - 2, fy | 0), u = fx - i, v = fy - j, a = mg[j * G + i], b2 = mg[j * G + i + 1], c2 = mg[(j + 1) * G + i], d2 = mg[(j + 1) * G + i + 1]; return a + (b2 - a) * u + (c2 - a) * v + (a - b2 - c2 + d2) * u * v; };
   const hv = function (wx, wy) { const fx = wx / 8 - 0.5, fy = wy / 8 - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0; // (the sea's depth, smoothed between cells)
-    const at = function (cx, cy) { return cx < 0 || cy < 0 || cx >= N || cy >= N ? 0 : M.hg[cy * N + cx]; }, a = at(x0, y0), b = at(x0 + 1, y0), c3 = at(x0, y0 + 1), d3 = at(x0 + 1, y0 + 1);
+    const a = islFloor(M, x0, y0), b = islFloor(M, x0 + 1, y0), c3 = islFloor(M, x0, y0 + 1), d3 = islFloor(M, x0 + 1, y0 + 1);
     return a + (b - a) * u + (c3 - a) * v + (a - b - c3 + d3) * u * v; };
   const sol = function (bx, by) { const cx = bx >> 2, cy = by >> 2; return cx >= 0 && cy >= 0 && cx < N && cy < N && M.sol[cy * N + cx]; };
   const ts = M.tsty, sty = ts ? function (bx, by) { const cx = bx >> 2, cy = by >> 2; if (cx < 1 || cy < 1 || cx >= N - 1 || cy >= N - 1) return 0; const i = cy * N + cx; return ts[i] || ts[i - 1] || ts[i + 1] || ts[i - N] || ts[i + N]; } : null; // (a town's paving style; the warp can put paving a cell off its own)
@@ -123,6 +128,7 @@ function islPaint(M, X0, Y0, B) { // B x B texels of ground from (X0, Y0), paint
   GRD.paint({ B: B, P: P, X0: X0, Y0: Y0, tq: tq, d: im.data, H: islHash, ter: ter, sol: sol, mot: mot, hv: hv, sty: sty, deco: deco, brg: hsNear(M, X0 / 8 - 6, Y0 / 8 - 6, (X0 + B * 2) / 8 + 6, (Y0 + B * 2) / 8 + 6), brw: brw });
   return { im: im, tq: tq, W: W, P: P };
 }
+const ISL_OUT = 4; // how many chunks past the border the sea is painted
 function islGround(g, M, x0, y0, x1, y1, pad) { // draw the baked chunks under the view; pad: world px each chunk spills over its edges (the stacked view's turned ground, so no seam shows between them)
   let n = 0; const art = !!artImg(ATL_URL), need = function (ch) { return !ch || (art && !ch.art); };
   const i0 = Math.floor(x0 / ISL_CH), i1 = Math.floor(x1 / ISL_CH), j0 = Math.floor(y0 / ISL_CH), j1 = Math.floor(y1 / ISL_CH);
@@ -132,6 +138,8 @@ function islGround(g, M, x0, y0, x1, y1, pad) { // draw the baked chunks under t
       if (need(ch)) { n++; ch = M.chunks[key] = pfChunk(M, ci, cj); } // (all that is in view, since 2.36.0: it is nearly always painted already, and where you jump to unpainted ground, one long picture is better than holes in it)
       if (ch && g) { const p = pad || 0; g.drawImage(ch.c, ci * ISL_CH - p, cj * ISL_CH - p, ISL_CH + p * 2, ISL_CH + p * 2); } // (no g: only bake)
     }
+  if (g && (i0 < 0 || j0 < 0 || i1 >= ISL_NCH || j1 >= ISL_NCH)) { const O = M.out || (M.out = new Map()), p = pad || 0; for (let cj = Math.max(-ISL_OUT, j0); cj <= Math.min(ISL_NCH - 1 + ISL_OUT, j1); cj++) for (let ci = Math.max(-ISL_OUT, i0); ci <= Math.min(ISL_NCH - 1 + ISL_OUT, i1); ci++) { if (ci >= 0 && cj >= 0 && ci < ISL_NCH && cj < ISL_NCH) continue;
+    const key = cj * 64 + ci; let c = O.get(key); if (c) O.delete(key); else { n++; c = islBakeChunk(M, ci, cj).c; if (O.size > 63) for (const k of O.keys()) { O.delete(k); break; } } O.set(key, c); g.drawImage(c, ci * ISL_CH - p, cj * ISL_CH - p, ISL_CH + p * 2, ISL_CH + p * 2); } } // (the sea past the border, kept while it is looked at; at most 16 MB of it)
   M.bakedNow = n > 0 || pfAhead(M, i0, i1, j0, j1, 0); // (since 2.36.0 what lies just outside is painted ahead in pieces, a few ms a picture: smooth.js)
 }
 function islPrebake(M, sky) { // while nobody can see the ground move (sky: the starter card, the airship), the rest of the island too, and in play a little at a time where the phone has room (since 2.36.0 from where the camera is outwards, and in pieces: a chunk a picture held a weak phone to fifteen pictures a second all through the flight)

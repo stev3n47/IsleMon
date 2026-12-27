@@ -2,6 +2,14 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.15: Out to sea
+- **The sea goes on.** The airship comes in over the water, and there the sea ended in a straight line, with one flat blue behind it, right on the first screen of a match. Now it goes on, waves and all.
+- **A calm start to the flight.** Once you had chosen a partner, the picture could spring to the side. It stays with the airship now.
+- **Page through your items with a thumb.** On the Pokémon screen, two tiny arrows sat right above your items, and a tap that missed them used one. On a touch screen, the last place in the grid now turns the page, as big as the items are.
+- **Lighter on your phone.** The game uses much less memory, and lets go of a match once it is over. An evening of matches in a row no longer fills your phone.
+- **On a Mac,** pressing Cmd while you walked could leave you walking on by yourself. It no longer does.
+- **What’s new** opens only the newest three versions by itself. The others are a tap away.
+
 ## 2.46.14: The whole screen
 - **Full screen.** Held sideways, an Android phone loses a good part of its height to the browser's own bars. Turn on Full screen in Settings or on the pause card, and the match gets all of it. It works on a computer too.
 - **Back or Esc pauses.** Leaving full screen in a match of your own pauses it, and RESUME brings it back. To stop it for good, use the same switch.

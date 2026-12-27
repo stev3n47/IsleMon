@@ -13,3 +13,5 @@ function kbSet(v) { // (the words in How to play are in the page already)
   if (v === kbAz) return; kbAz = v; document.querySelectorAll('#how .ck').forEach(function (p) { if (!p.dataset.kb) p.dataset.kb = p.innerHTML; p.innerHTML = kbT(p.dataset.kb); }); }
 function kbT(s) { return kbAz ? s.replace(/\bW( ?)A ?S ?D\b/g, 'Z$1Q$1S$1D').replace(/\bQ(?=(\/| or | and )E\b)/g, 'A') : s; } // a hint that names keys, as this keyboard has them
 { const K = navigator.keyboard; if (K && K.getLayoutMap) try { K.getLayoutMap().then(function (m) { if (m.get('KeyQ') === 'a' && m.get('KeyW') === 'z') kbSet(true); }).catch(function () { }); } catch (e) { } }
+// A Mac tells no page that a key was let go while Cmd was down (since 2.46.15): after Cmd+L the third move went on by itself, and a trainer walked on alone. Cmd lets go of everything, and what is pressed with it is the browser's
+window.addEventListener('keydown', function (e) { const cmd = e.key === 'Meta', g = cmd || e.metaKey ? game() : null; if (!g) return; if (cmd) { held.up = held.dn = held.lf = held.rt = 0; held.basic = false; g.letGo(); } else e.stopImmediatePropagation(); }, true);

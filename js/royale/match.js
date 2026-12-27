@@ -18,7 +18,8 @@ function brInput() { // keys, buttons and clicks; a press is remembered for a mo
   return inp;
 }
 // ---- results and spectating ----
-function brClear() { cancelAnimationFrame(raf); BR = null; brAimReset(); brEnts.length = 0; paused = false; efkStop(); pfxStop(); $('paused').classList.add('hid'); } // the match on screen makes way for the next one
+function brForgot() { brEnts.length = 0; [FEEL, LT, WX, WL, RGF, CMF, CVF, FUX, MTX, ROF, BGM].forEach(function (o) { o.B = o.M = null; }); MD.M = WV.src = WV.mask = pfG = null; } // nothing left over points to a match that is over (since 2.46.15): it holds its whole island, 70 MB of it painted, and was kept until the next one had been built beside it
+function brClear() { cancelAnimationFrame(raf); BR = null; brAimReset(); brForgot(); paused = false; efkStop(); pfxStop(); $('paused').classList.add('hid'); } // the match on screen makes way for the next one
 function brRestart(same) { if (!BR) return; if (RN) { rmNext(); return; } const q = BR, to = same !== true && (q.any || q.day) ? mpAim({ map: q.any ? 'any' : st.mp }, 0).map : q.rule.map, any = same !== true && mpAny; /* (where a surprise takes you, it takes you somewhere else again) */ brLaunch(function () { if (!BR) return; brSeedQ = same === true ? q.seed : 0; brRuleQ = q.day && same !== true ? {} : Object.assign({}, q.rule); brRuleQ.map = to; mpAny = any; if (q.fix) delete brRuleQ.diff; if (same === true && !brRuleQ.diff && q.dif !== ldDiff()) { brRuleQ.diff = q.dif; ldFix = true; } /* (since 2.14.0: the same rivals, though you have moved up the ladder) */ brClear(); brStart(); }, to); }
 let brLoadEl = null;
 function brLaunch(f, to) { // (since 1.75.0) building the island takes about a second on a phone, and several on a slow one, with the screen frozen: a loading screen shows at once, the work starts once it is up, and it goes with the first frame of the match. to: the map, where f knows it before it is run (else the rules say)
@@ -147,7 +148,7 @@ function brZoneCenter(M, Z, nr) { // a land spot for the next circle, chosen so 
 function brQuit() {
   if (!BR) return; if (RN) { if (!rmStay()) rmBack(); return; } brAimReset(); // (an online match: back to the room)
   mvHold.length = 0; brCurW = ''; cv.style.cursor = '';
-  cancelAnimationFrame(raf); BR = null; brEnts.length = 0; paused = false; efkStop(); pfxStop(); matchHide(); // drop entity refs so eliminated trainers can be GC'd
+  cancelAnimationFrame(raf); BR = null; brForgot(); paused = false; efkStop(); pfxStop(); matchHide(); // drop entity refs so eliminated trainers can be GC'd
   $('battle').classList.remove('br', 'brsky', 'brout', 'brnostk', 'brmgr'); if ($('basic').dataset.was !== undefined) $('basic').innerHTML = $('basic').dataset.was; brgoSub();
 }
 function brSpd(t) { const P = t.poke; if (t.ride) return (t.ride.W ? t.ride.sp * (BR && islTerAt(BR.map, t.x, t.y) === TT.SHAL ? 0.75 : 1) : BR_RIDE_SP[t.ride.k]) * (t.stagT > 0 ? 0.45 : 1); return (t.stagT > 0 ? 0.45 : 1) * (BR && islTerAt(BR.map, t.x, t.y) === TT.SHAL ? BR_WADE_SP : 1) * (P && P.haste > 0 ? 1.3 : 1) * (BR ? abRun(t) : 1) * (P && P.hp > 0 && P.st && P.st.k === 1 ? 0.75 : 1) * (BR && t.gzT >= BR.t - 1 ? t.gzS : 1); } // stagger, Agility, paralysis, and since 1.122.0 sand or a whirlpool underfoot
@@ -422,5 +423,6 @@ function pfRest(B, all) { // the rest of a step
   { const q = syCam(B); fx += q.x * cs + q.y * sn; fy += q.y * cs - q.x * sn; } // (since 2.31.0 on a touch screen: a little to one side, slowly, when whom you fight stands behind the buttons)
   B.camX += (fx - B.camX) * 0.14; B.camY += (fy - B.camY) * 0.14;
   const hw = vw / (2 * B.zoom), hh = vh / (2 * B.zoom);
-  if (!vr) { B.camX = clamp(B.camX, Math.min(hw, ISL_W / 2), Math.max(ISL_W - hw, ISL_W / 2)); B.camY = clamp(B.camY, Math.min(hh, ISL_W / 2), Math.max(ISL_W - hh, ISL_W / 2)); }
+  B.camO = s.sky === 1 && !pull ? ISL_OUT * ISL_CH / 2 : (B.camO || 0) > 1 ? B.camO * 0.93 : 0; // (since 2.46.15) how far past the border it may look: out over the sea with the airship, and gently back once you jump. (It had stood still on the ship while you chose, and sprung over to the island with the first tick of the flight)
+  if (!vr) { const lo = B.camO, hx = ISL_W / 2; B.camX = clamp(B.camX, Math.min(hw - lo, hx), Math.max(ISL_W - hw + lo, hx)); B.camY = clamp(B.camY, Math.min(hh - lo, hx), Math.max(ISL_W - hh + lo, hx)); }
 }

@@ -56,12 +56,12 @@ function islCrestsArt() { // the crests, cut out of the tile (on a torus: one ma
   return (islCrestArt = { cv: cv, C: C, cw: cw, ch: ch });
 }
 function islDepthAt(M, wx, wy) { // the sea's depth (0..255) at a world point, smoothed between cells as the bake has it
-  const N = ISL_N, fx = wx / 8 - 0.5, fy = wy / 8 - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0, at = function (cx, cy) { return cx < 0 || cy < 0 || cx >= N || cy >= N ? 0 : M.hg[cy * N + cx]; };
-  const a = at(x0, y0), b = at(x0 + 1, y0), c = at(x0, y0 + 1), d = at(x0 + 1, y0 + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  const fx = wx / 8 - 0.5, fy = wy / 8 - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0;
+  const a = islFloor(M, x0, y0), b = islFloor(M, x0 + 1, y0), c = islFloor(M, x0, y0 + 1), d = islFloor(M, x0 + 1, y0 + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 const ISL_CRW = 30, ISL_CRH = 22; // the crests' jittered grid (world px): one to a cell at most, about four in five on open sea and fewer in the shallows
 function islCrestsAt(M, ci, cj) { // the crests on one chunk, found once: only where the crest and a margin round it lie on one kind of water
-  const key = cj * ISL_NCH + ci; if (!M.crest) M.crest = {}; if (M.crest[key]) return M.crest[key];
+  const key = cj * 64 + ci; if (!M.crest) M.crest = {}; if (M.crest[key]) return M.crest[key];
   const A = islCrestsArt(), out = [], X0 = ci * ISL_CH, Y0 = cj * ISL_CH;
   for (let gy = Math.floor(Y0 / ISL_CRH); gy * ISL_CRH < Y0 + ISL_CH; gy++) for (let gx = Math.floor(X0 / ISL_CRW); gx * ISL_CRW < X0 + ISL_CH; gx++) {
     const k = Math.floor(islHash(gx, gy, 41) * A.C.length), c = A.C[k], w = c.w * 2, h = c.h * 2, x = gx * ISL_CRW + Math.floor(islHash(gx, gy, 42) * (ISL_CRW - w)), y = gy * ISL_CRH + Math.floor(islHash(gx, gy, 43) * (ISL_CRH - h));
@@ -74,7 +74,7 @@ function islCrestsAt(M, ci, cj) { // the crests on one chunk, found once: only w
 }
 function islCrests(g, M, t, x0, y0, x1, y1) { // (2D and stacked) the crests in view, over the baked ground; a frame of the loop lasts 14 ticks
   const A = islCrestsArt(), fr = Math.floor(t / 14);
-  for (let cj = Math.max(0, Math.floor((y0 - 16) / ISL_CH)); cj <= Math.min(ISL_NCH - 1, Math.floor(y1 / ISL_CH)); cj++) for (let ci = Math.max(0, Math.floor((x0 - 32) / ISL_CH)); ci <= Math.min(ISL_NCH - 1, Math.floor(x1 / ISL_CH)); ci++) {
+  const hi = ISL_NCH - 1 + ISL_OUT; for (let cj = Math.max(-ISL_OUT, Math.floor((y0 - 16) / ISL_CH)); cj <= Math.min(hi, Math.floor(y1 / ISL_CH)); cj++) for (let ci = Math.max(-ISL_OUT, Math.floor((x0 - 32) / ISL_CH)); ci <= Math.min(hi, Math.floor(x1 / ISL_CH)); ci++) {
     const L = islCrestsAt(M, ci, cj);
     for (let n = 0; n < L.length; n += 5) { const x = L[n], y = L[n + 1]; if (x > x1 || y > y1 || x < x0 - 32 || y < y0 - 16) continue; const k = L[n + 2], c = A.C[k];
       g.drawImage(A.cv, (k * 4 + ((fr + L[n + 3]) & 3)) * A.cw, L[n + 4] * A.ch, c.w, c.h, x, y, c.w * 2, c.h * 2); } }
@@ -160,7 +160,7 @@ function wvDraw(g) { // (2D) the changed pixels up to the grid's canvas, and the
   if (WV.awake) g.drawImage(WV.cv, WV.ox * WV_C, WV.oy * WV_C, WV.W * WV_C, WV.H * WV_C);
 }
 function islWaterAt(M, wx, wy) { // (the reactive water's mask on the island) 0 land, 1 deep, 2 shallow, on the baked ground's wobbly coast (islBakeChunk's warp)
-  const ox = 3.5 * Math.sin(wy * 0.11 + 1.7 * Math.sin(wx * 0.043)), oy = 3.5 * Math.sin(wx * 0.13 + 1.3 * Math.sin(wy * 0.051)), t = islTerAt(M, wx + ox, wy + oy);
+  const ox = 3.5 * Math.sin(wy * 0.11 + 1.7 * Math.sin(wx * 0.043)), oy = 3.5 * Math.sin(wx * 0.13 + 1.3 * Math.sin(wy * 0.051)), x = wx + ox, y = wy + oy, t = x < 0 || y < 0 || y >= ISL_W || (x >= ISL_W && x < ISL_RX * 8) ? islTerOut(M, Math.floor(x / 8), Math.floor(y / 8)) : islTerAt(M, x, y);
   return t === TT.DEEP ? 1 : t === TT.SHAL ? 2 : 0;
 }
 function islSinkPx(M, x, y, max) { // how far a body standing here sinks into the water (px): deeper the further out from the beach, max at the drop-off
