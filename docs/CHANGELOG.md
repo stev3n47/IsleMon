@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.47.0: Mega until it faints
+- **A Mega stays Mega.** Use a Key Stone, and your Pokémon keeps its Mega form until it faints: also in its ball, in the pen, when you leave a match and go on later, and online. Before, it turned back after 90 seconds.
+- **The same goes for your rivals,** so beat a Mega before you walk on.
+- **On your card** the Mega sign sits in the corner of its picture, and its hearts show below again.
+
 ## 2.46.26: No waiting for nothing
 - **You hear it sooner when an online match is lost.** When the host and then the next page that had the match both closed within moments, whoever was left could look at a frozen match for almost two minutes. Now you're told as soon as you're back in the room, and the next match can start.
 

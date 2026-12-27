@@ -3,11 +3,11 @@
 // ===== MEGA EVOLUTION ON THE ISLAND (since 1.127.0) =====
 // In about half the matches the raid is not a legendary but one of the nine below. It lands as itself, waits, and Mega Evolves in front of the
 // first person who comes near, or as soon as anyone hits it. Beaten, it leaves a Key Stone beside its Master Ball; caught, it turns back and leaves one
-// too. A Key Stone (a rare find in the best item balls as well) does the same for your own Pokemon of the nine while it is out, for BR_MG_T ticks.
+// too. A Key Stone (a rare find in the best item balls as well) does the same for your own Pokemon of the nine, and it stays so until it faints (since 2.47.0: before, for 90 seconds, and a clock that ran while you only walked about felt like a fault).
 // P.dex never changes, only P.m, its record: with the Mega's (its .base is the ordinary one) come its stats, types, name and sprites, while what it
-// learns, where it lives and how it carries you stay its own. P.mgT is the time left, counted only while it is out; a raid's is 0, for good. P.evo.mg:
+// learns, where it lives and how it carries you stay its own. P.evo.mg:
 // it is changing just now, for MG_POP ticks, and nothing can touch it. P.mgB: when its shell burst.
-const BR_MEGA = {}, BR_MG_T = 5400, BR_MG_SEE = 300, BR_MGLV = { 115: 3, 150: 4, 384: 5 }, BR_MGD = { 6: 0.27, 65: 0.35, 80: 0.21, 94: 0.21, 115: 0.4, 142: 0.27, 150: 0.43, 384: 0.35, 448: 0.33 }; // each one's moves as a raid (it keeps them once caught); 90 s; how near you must be to see it happen; how many levels lower Kangaskhan and Mewtwo come; how hard each hits (the others: BR_LGD): set so that a stand-in player alone, with three Pokemon at the middle level, beats each one in about 6 fights of 10 (a bird in 7 to 8)
+const BR_MEGA = {}, BR_MG_SEE = 300, BR_MGLV = { 115: 3, 150: 4, 384: 5 }, BR_MGD = { 6: 0.27, 65: 0.35, 80: 0.21, 94: 0.21, 115: 0.4, 142: 0.27, 150: 0.43, 384: 0.35, 448: 0.33 }; // each one's moves as a raid (it keeps them once caught); how near you must be to see it happen; how many levels lower Kangaskhan and Mewtwo come; how hard each hits (the others: BR_LGD): set so that a stand-in player alone, with three Pokemon at the middle level, beats each one in about 6 fights of 10 (a bird in 7 to 8)
 (function (o) { for (const d in o) BR_MEGA[d] = o[d].map(function (n) { return MOVES.indexOf(MBYN[n]); }); })({
   6: ['Flamethrower', 'Dragon Claw', 'Heat Wave', 'Fire Spin'], 65: ['Psychic', 'Shadow Ball', 'Future Sight', 'Psybeam'], 80: ['Surf', 'Psychic', 'Ice Beam', 'Zen Headbutt'], 94: ['Shadow Ball', 'Sludge Bomb', 'Shadow Punch', 'Confuse Ray'],
   115: ['Earthquake', 'Stomp', 'Crunch', 'Dizzy Punch'], 142: ['Stone Edge', 'Take Down', 'Wing Attack', 'Ancient Power'], 150: ['Psychic', 'Shadow Ball', 'Ice Beam', 'Swift'],
@@ -22,14 +22,14 @@ function brRaidDmg(w) { return BR_LGD[w.dex] || BR_MGD[w.dex]; } // how hard a r
 function brFlies(P) { return (P.m.base || P.m).ty.indexOf(2) >= 0; }
 function brNm0(P) { return (P.m.base || P.m).name; } // its ordinary name, for the small cards: the sign says the rest
 function brVo(P) { const d = P.m.dex; if (d === P.dex || cries[d]) return d; cryLoad(d); return P.dex; } // whose cry it gives: its Mega form's, once that is in
-function brForm(P, on) { const h = P.hp, H = P.mhp, G = on ? MEGA[P.dex] : null; P.m = G || BYDEX[P.dex]; brLevel(P, P.lv); P.hp = h; P.mhp = H; P.an = ''; if (!G) P.mgT = 0; } // into its Mega form, or out of it (its HP stays as it is, a raid's three and a half times as much too)
+function brForm(P, on) { const h = P.hp, H = P.mhp, G = on ? MEGA[P.dex] : null; P.m = G || BYDEX[P.dex]; brLevel(P, P.lv); P.hp = h; P.mhp = H; P.an = ''; } // into its Mega form, or out of it (its HP stays as it is, a raid's three and a half times as much too)
 function brMgFetch(d, urgent) { scGet(MGA + d, urgent); cryLoad(MGA + d); megaSnd(); }
 function brMgWhy(t, P) { // why a Key Stone would do nothing for P ('' if it would work)
   if (!P) return 'Send out a Pokémon first'; if (!BR_MEGA[P.dex]) return P.m.name + " can’t Mega Evolve"; if (P !== t.poke || (t.ride && t.ride.W)) return 'Only for the Pokémon that is out';
   return P.hp <= 0 ? P.m.name + ' has fainted' : P.m.base ? P.m.name + ' has Mega Evolved already' : P.evo ? P.m.name + ' is evolving' : t.ride ? 'Not while it carries you' : ''; }
 function brKeyTip(B, t) { // for your first Key Stone
   const P = t.party.concat(t.pen || []).find(function (p) { return BR_MEGA[p.dex]; });
-  return P ? brKey(B, 'Press X in a fight', 'Use the Key Stone from your bag (View, then RB)', 'Tap the Key Stone in your item bar') + ' and your ' + brNm0(P) + ' Mega Evolves for ' + BR_MG_T / 60 + ' seconds' : 'A Key Stone! It Mega Evolves Lucario, Charizard, Alakazam, Gengar and five others: catch one of them'; }
+  return P ? brKey(B, 'Press X in a fight', 'Use the Key Stone from your bag (View, then RB)', 'Tap the Key Stone in your item bar') + ' and your ' + brNm0(P) + ' Mega Evolves, until it faints' : 'A Key Stone! It Mega Evolves Lucario, Charizard, Alakazam, Gengar and five others: catch one of them'; }
 function brMgWake(B, w) { // the raid stands there as itself until a person close by has it on their screen, or someone hits it (since 2.16.0 also with what does nothing to it, a Poison move on Lucario: it had fought back as itself, with blows of no number at all). Only once it has Mega Evolved does it pick a fight
   const P = w.poke; w.calmT = Math.max(w.calmT || 0, B.t + MG_POP + 60);
   if (P.hp >= P.mhp && !w.foe && !B.hum.some(function (t) { if (!t.alive || t.sky || t.room) return false; const d2 = (t.x - P.x) * (t.x - P.x) + (t.y - P.y) * (t.y - P.y); return d2 < 110 * 110 || (d2 < BR_MG_SEE * BR_MG_SEE && brSeen(B, t, P.x, P.y - 30, 30)); })) return; w.mgW = 0; brMegaGo(B, w, P); }
@@ -37,15 +37,13 @@ function brMegaGo(B, t, P) { // it begins: light is drawn in, and a shell of it 
   P.evo = { t: 0, T: MG_POP, to: MGA + P.dex, mg: 1 }; P.cast = P.act = null; P.z = 0; if (t.wild) t.nUp = B.t; brMgFetch(P.dex, !!t.self); if (P.shiny) scGet(MGA + SHI + P.dex, !!t.self);
   if (brNear(B, P.x, P.y)) { if (!msndPlay('#mega', 'cast')) sfx('charge'); if (t.self) brBuzz(600, 0.15, 0.35); }
   if (t.self) B.feed.push({ msg: P.m.name + ' is reacting to your Key Stone!', col: '#ffe08a', life: 160, dex: t.dex }); }
-function brMgDone(B, t, P) { P.evo = null; brForm(P, true); P.mgT = t.wild ? 0 : BR_MG_T; if (t.wild) t.nUp = B.t; if (P === t.poke) { t.pref = brPref(P); brMgFx(B, t, P); } } // the shell bursts: there it stands
+function brMgDone(B, t, P) { P.evo = null; brForm(P, true); if (t.wild) t.nUp = B.t; if (P === t.poke) { t.pref = brPref(P); brMgFx(B, t, P); } } // the shell bursts: there it stands
 function brMgFx(B, t, P) { // and what every screen that shows it makes of that
   const G = P.m, c = G.c, x = P.x, y = P.y, near = brNear(B, x, y), s = scGet(G.dex), h = ((s && s.h) || 34) * 1.3 * (P.big || 1); P.mgB = B.t;
   if (near || t.self) B.feed.push({ msg: (t.self || t.wild ? '' : brName(t) + "'s ") + G.base.name + ' Mega Evolved into ' + G.name + '!', col: '#ffe08a', life: 260, dex: t.wild ? null : t.dex });
   if (!near) return; if (!msndPlay('#mega', 'boom')) sfx('ult'); cry(brVo(P), 1, t.self || t.raid ? 0.5 : 0.3); if (t.self || t.raid) { B.shake = Math.max(B.shake, 12); brBuzz(320, 0.9, 0.7); } gsAdd(x, y, 110, 3.5);
   vfx.push({ k: 'shock', x: x, y: y, r: 60 + h, life: 22, max: 22, c: c[0], rgb: mgRgb(c[0]) }, { k: 'shock', x: x, y: y, r: 36 + h * 0.7, life: 15, max: 15, c: '#ffffff', rgb: '255,255,255' });
   if (RMQ.matches) return; for (let q = 0; q < 26; q++) { const a = q * 0.2417 + Math.random() * 0.1, w = 1.5 + Math.random() * 2.4, L = 24 + Math.random() * 16; P2({ k: 'debris', x: x + Math.cos(a) * h * 0.4, y: y + Math.sin(a) * h * 0.2, z: h * (0.15 + Math.random() * 0.8), vx: Math.cos(a) * w, vy: Math.sin(a) * w * 0.6, vz: 1.4 + Math.random() * 3, life: L, max: L, s: 2.6 + Math.random() * 2.6, c: q % 3 ? c[q % 2] : MG_RB[q % 6], d: 0 }); } emit('spark', x, y, h * 0.5, 14, { spd: 5, up: 3, life: 16 }); } // (the shell's pieces)
-function brMgEnd(B, t, P) { const n = P.m.name; brForm(P, false); if (t.poke === P) t.pref = brPref(P); brMgOff(B, t, P); if (t.self) B.feed.push({ msg: n + ' turned back into ' + P.m.name, col: '#c5cde4', life: 200, dex: t.dex }); } // its time is up
-function brMgOff(B, t, P) { if (!brNear(B, P.x, P.y)) return; brBallPuff(P); sfx('swap'); brTxt(B, P.x, P.y - 56, 'BACK TO NORMAL', '#c5cde4', !!t.self, P.y); }
 let brMgC = null; // the little canvas the shell is drawn on, at half size: its pixels come out as big as the sprites'
 function brMgShow(B, P, set, sc, tm) { // while it changes: the ground lights up, and in the closing shell its white shape flickers between the two forms, faster and faster (with the device set to reduce motion it keeps its old shape until the shell opens)
   const t = P.evo.t, c = MEGA[P.dex].c, rm = RMQ.matches, s2 = brShi(P.evo.to, P.shiny), h = set.h * sc, q = (t - 10) / (MG_POP - 10), b = Math.min(1, t / MG_POP); light(P.x, P.y, (70 + 70 * b) * (P.big ? 1.4 : 1), mgRgb(c[0]), 0.2 + 0.5 * b);
@@ -65,6 +63,4 @@ function brMgHue(T) { return RMQ.matches ? '#e6a0ff' : 'hsl(' + T * 2 % 360 + ',
 function brRaidCol(B, T) { return B.raid && brRaidN(B, B.raid) > MGA ? brMgHue(T) : '#ffd23f'; }
 function brRaidMark(B, x, y, r, T) { // the raid's star on the maps. The dark edge keeps it apart from the land and the sea, whatever its colour just then
   ctx.fillStyle = brRaidCol(B, T); ctx.strokeStyle = '#120e28'; ctx.lineWidth = r * 0.5; ctx.lineJoin = 'round'; brStar(ctx, x, y, r * (1 + throb(T * 0.15) * 0.12)); ctx.stroke(); ctx.fill(); ctx.lineJoin = 'miter'; }
-function brMgSec(P) { return Math.ceil((P.mgT || 0) / 60) + ' s'; }
-function brMgLeft(P, x, y) { // on your card, over the foot of its picture: the sign and the seconds left, orange for the last ten
-  const n = Math.ceil((P.mgT || 0) / 60), lb = n + ' s', low = n <= 10; ctx.font = '900 10px system-ui,sans-serif'; const w = ctx.measureText(lb).width + 21; hudRound(ctx, x - w / 2, y - 7, w, 14, 5); ctx.fillStyle = 'rgba(10,8,30,.86)'; ctx.fill(); ctx.strokeStyle = low ? '#ff9a5a' : brMgHue(BR ? BR.t : 0); ctx.lineWidth = 1.5; ctx.stroke(); mgSignAt(x - w / 2 + 9, y, 0.38); ctx.fillStyle = low ? '#ff9a5a' : '#ffffff'; ctx.fillText(lb, x - w / 2 + 16, y + 3.6); }
+function brMgTag(x, y) { mgSignAt(x, y, 0.42 * (RMQ.matches ? 1 : 1 + throb((BR ? BR.t : 0) * 0.05) * 0.06)); } // on your card, in the corner of its picture: the sign

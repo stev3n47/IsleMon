@@ -10,7 +10,7 @@
 'use strict';
 const load = require('./load.js').load, player = require('./player.js'), pupil = require('./pupil.js');
 const MATCHES = { 3: {}, 41: { storm: 'mid' }, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
-const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'asks', 'comes', 'learn', 'gyms', 'rival', 'bond', 'beams', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'bites', 'fishing', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'legends', 'medals', 'maps0', 'maps1', 'maps2', 'maps3', 'maps4', 'maps5', 'maps6', 'maps7', 'maps8', 'maps9', 'champ', 'champs0', 'champs1', 'champs2', 'keep0', 'keep1', 'keep2', 'keep3']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
+const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'asks', 'comes', 'learn', 'gyms', 'rival', 'bond', 'mega', 'beams', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'bites', 'fishing', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'legends', 'medals', 'maps0', 'maps1', 'maps2', 'maps3', 'maps4', 'maps5', 'maps6', 'maps7', 'maps8', 'maps9', 'champ', 'champs0', 'champs1', 'champs2', 'keep0', 'keep1', 'keep2', 'keep3']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
 const HUNTS = [5, 8, 21, 77], LONG = 27 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
@@ -237,6 +237,16 @@ function beams() {
   const t0 = Date.now(), r = JSON.parse(start(9, {}, 4242).run('globalThis.ID = function (n) { return MOVES.findIndex(function (m) { return m.n === n; }); }; ' + BEAMS)), bad = r[0], pc = function (x) { return Math.round(x * 100) + '%'; };
   console.log((bad.length ? 'FAIL ' : 'PASS ') + 'the big moves: of an equal a Flamethrower takes ' + pc(r[1]) + ', a Solar Beam ' + pc(r[2]) + ', a Hyper Beam ' + pc(r[3]) + ' (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); bad.slice(0, 14).forEach(function (w) { console.log('     ' + w); }); return !bad.length;
 }
+// Mega Evolution (since 2.47.0): your own of the nine stays Mega until it faints: over minutes on end, in its ball, in the pen, through a level, over a match that is left and gone on with, and in what an online match tells of it; a faint ends it, and a Revive brings back the ordinary one
+const MEGAS = `(function () { const B = BR, s = B.self, bad = [], ok = function (y, what) { if (!y) bad.push(what); }, I = { mx: 0, my: 0, move: -1, roll: false, sneak: false, cmd: null, at: null }; brPickStarter(B, 0); B.ph = 'play'; B.wilds = []; B.ship.t = B.ship.T; B.tr.forEach(function (t) { t.sky = 0; t.z = 0; if (t !== s && t !== B.others[0] && t !== B.others[1]) t.alive = false; }); [B.others[0], B.others[1]].forEach(function (o) { o.think = 1e9; o.x = s.x + 3000; o.y = s.y; }); B.zone.state = 'calm'; B.zone.left = B.zone.len = 1e9; B.zone.r = 1e5; brWildSpawn = function () { return null; }; s.landT = B.t; if (B.all.indexOf(s) < 0) B.all.push(s);
+  const run = function (n) { for (let i = 0; i < n; i++) { s.hp = s.mhp; brStep(B, I); } }, D = Object.keys(BR_MEGA).map(Number), say = []; D.forEach(function (d) { const P = brMon(d, 40, s.x + 20, s.y), Q = brMon(143, 40, s.x + 20, s.y), n = P.m.name; s.party = [P, Q]; s.act = 0; s.poke = P; s.pen = []; s.bag = { key: 1, revive: 1 }; s.itemCd = 0; ok(brUse(B, s, 'key') !== false && !s.bag.key, n + ': the stone does nothing'); run(MG_POP + 5); ok(P.m === MEGA[d] && !P.evo, n + ' has not Mega Evolved');
+    P.m === MEGA[d] && run(6000); ok(P.m === MEGA[d], n + ' is itself again after 100 seconds'); brSwap(B, s, 1, true); run(300); ok(P.m === MEGA[d], n + ' is itself again in its ball'); brSwap(B, s, 0, true); run(120); ok(P.m === MEGA[d] && s.poke === P, n + ' is itself again out of its ball'); P.lv++; brLevel(P, P.lv); ok(P.m === MEGA[d], n + ' is itself again a level on');
+    const R = rnMonIn(rnMonOut(P), 0, 0); ok(R && R.m === MEGA[d] && R.mhp === P.mhp, n + ': online it is told as ' + (R && R.m.name)); const j = kpOut(B), K = JSON.parse(j.slice(j.indexOf('\\n') + 1)), Z = kpOpen(K.B, B.map).self.party[0]; ok(Z.m === MEGA[d], n + ': a match gone on with brings ' + (Z.m && Z.m.name) + (Z.m && Z.m.dex === MEGA[d].dex ? ', a copy of it' : ''));
+    P.hp = 0; brFaint(B, s, null, 0); ok(P.m === BYDEX[d] && P.hp <= 0, n + ' has fainted, and is ' + P.m.name); s.itemCd = 0; run(200); P.hp = P.mhp; ok(P.m === BYDEX[d], n + ' comes back as ' + P.m.name); say.push(n); }); return JSON.stringify([bad, say]); })()`;
+function mega() {
+  const t0 = Date.now(), r = JSON.parse(start(9, {}, 4242).run(MEGAS)); console.log((r[0].length ? 'FAIL ' : 'PASS ') + 'Mega until it faints: ' + r[1].join(', ') + ' (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); r[0].slice(0, 14).forEach(function (w) { console.log('     ' + w); }); return !r[0].length;
+}
+
 // the bond (since 2.44.0): who sets out with how many hearts, at which levels one comes, what they do to a blow, the hanging on (once a minute, and never for one that isn't attached), what a rival
 // keeps, sends out and lets go of, and that a whole team down never lets a catch go
 const BOND = `(function () { const B = BR, s = B.self, bad = [], ok = function (y, what) { if (!y) bad.push(what); }, near = function (a, b, what) { if (Math.abs(a - b) > 0.02) bad.push(what + ': ' + a.toFixed(3) + ', not ' + b); };
@@ -753,6 +763,7 @@ else if (args.indexOf('gyms') >= 0) process.exit(gyms() ? 0 : 1);
 else if (args.indexOf('rival') >= 0) process.exit(rival() ? 0 : 1);
 else if (args.indexOf('life') >= 0) process.exit(life() ? 0 : 1);
 else if (args.indexOf('bond') >= 0) process.exit(bond() ? 0 : 1);
+else if (args.indexOf('mega') >= 0) process.exit(mega() ? 0 : 1);
 else if (args.indexOf('beams') >= 0) process.exit(beams() ? 0 : 1);
 else if (args.indexOf('story') >= 0) process.exit(story() ? 0 : 1);
 else if (args.indexOf('caves') >= 0) process.exit(caves() ? 0 : 1);
