@@ -40,6 +40,7 @@ mlAdd([
   { id: 'dodge', g: 1, a: 'gust', c2: '#9fe8ff', n: 'Not a scratch', v: [1, 10, 50], t: ['Dodge a raid Pokémon’s whole attack', 'Dodge # whole attacks of raid Pokémon'], k: 'dodge' },
   { id: 'rocket', g: 1, a: 'streak', c2: '#fff0a0', n: 'Blasting off', v: [1, 5, 20], t: ['Help to beat a villain team’s boss', 'Help to beat a villain team’s boss # times'], k: 'rocket' },
   { id: 'free', g: 1, a: 'key', c2: '#ffe27a', n: 'Set free', v: [1, 3, 5], t: ['Free a Pokémon from a villain team’s cage', 'Free # different kinds from a villain team’s cage'], l: 'free' },
+  { id: 'egg', g: 2, a: 'egg', c2: '#ffe07a', n: 'Day Care', v: [1, 5, 20, 60], t: ['Hatch an egg', 'Hatch # eggs'], k: 'egg' }, // (since 2.50.0)
   { id: 'mega', g: 1, a: 'helix', c2: '#ffb0f0', n: 'Beyond evolution', v: [1, 5, 12, 25], t: ['Mega Evolve one of your Pokémon', 'Mega Evolve # different kinds'], l: 'mega' }, // (since 2.48.0)
   { id: 'net', g: 2, a: 'net', c2: '#d8ffe0', n: 'Good throw', v: [5, 100, 1000], t: ['Catch # Pokémon', 'Catch # Pokémon'], f: function (R, X, B) { return mlSum(R, 'c') + (B ? B.self.caught || 0 : 0); } },
   { id: 'dex', g: 2, a: 'book', c2: '#ff6a5a', n: 'Know them all', v: [25, 100, 250, 0], t: function (n) { return n === mlMax() ? 'Have every kind in your Pokédex' : 'Have ' + n + ' kinds in your Pokédex'; }, f: function (R) { return R.dx.length; } },

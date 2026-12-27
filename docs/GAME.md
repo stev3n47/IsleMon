@@ -305,6 +305,11 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 
 Walking off or throwing a ball reels the line in; a hit, a fall or a ride ends it. Your partner steps to the dry side of you and watches the float. Rivals with nobody near and no storm to flee walk to a shadow and fish, about ten casts between them in the first minutes, and pull in time about 7 times in 8.
 
+**Eggs** (since 2.50.0, `eggs.js`). Nine nests lie in the long grass away from the towns, at least 760 px apart, each with an egg; two of the eggs are golden, with a light over them. Walk over one and you take it along, one at a time. It is not in your bag: a ring on the POKÉMON button shows how far it is.
+- **It hatches as you walk or ride**, after about 75 seconds on the move, a golden one after half as long again; in a Quick match sooner. With a Pokémon in your party that has Flame Body or Magma Armor it takes half the time. It waits while you fight, and while your party and your pen are both full.
+- **What comes out** is a baby like Pichu, Togepi or Riolu, or Eevee; out of a golden egg one of the rare families: Dratini, Larvitar, Bagon, Beldum, Gible, Deino, Larvesta, Goomy, Jangmo-o, Dreepy or Frigibax. On a region's map it is someone of that region, its first partners among them. It is two levels below your best, but no stronger than the wild ones of the moment, and has two hearts from the start. One in 12 is shiny, out of a golden egg one in four.
+- **Rivals** take three plain eggs at most between them and leave the golden ones alone. Whoever is knocked out drops their egg, and it has to be warmed from the start.
+
 **Berry trees** (since 2.28.0, `berry.js`, drawn by `berrykit.js`). Up to 42 stand on open ground in the green country and the Great Marsh, at least 420 px apart; a jungle has up to 10 more, 210 px apart (since 2.38.0). Where, and what grows on each, comes from the match's number. One on an islet that nobody can walk to stays bare and does not count.
 
 | Berry | What it does | How many fall | How often |
@@ -783,7 +788,7 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Medals and your trainer card
 
-Since 2.34.0 there are 41 medals in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 115 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
+Since 2.34.0 there are 42 medals in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 119 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
 
 - **What counts** is what counts for your record: the whole match on either clock, quick matches, teams of two, today's match, and rooms with the usual rules. A match with changed rules, practice and watching add nothing.
 - **In a room** each player's own page counts for them. What everyone does together, like beating Team Rocket's boss, counts for all who helped, and for those too whose line was down just then (since 2.46.3).

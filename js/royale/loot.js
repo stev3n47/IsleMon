@@ -25,6 +25,7 @@ function brVolt(B, t, L) { const lv2 = brWildBand(B), gL = Math.max(BR_LV0, Math
 function brVoltSay(B, L) { if (brNear(B, L.x, L.y)) { cry(100, 1.15, 0.45); brTxt(B, L.x, L.y - 40, "IT'S A VOLTORB!", '#ffb060', true, L.y); } }
 function brPickup(B, t) { // walk over an item ball, or a fallen trainer's bag, to take what fits
   for (let i = B.loot.length - 1; i >= 0; i--) { const L = B.loot[i]; if (Math.abs(L.x - t.x) > 20 || Math.abs(L.y - t.y) > 16) continue;
+    if (egIs(L)) { if (egTake(B, t, L)) { B.loot.splice(i, 1); if (RN) rnEmit(['l-', L.id]); } continue; } /* (since 2.50.0) */
     if (L.guise) { B.loot.splice(i, 1); if (RN) rnEmit(['gv', L.id, t.ni]); if (!RN || RN.host) brVolt(B, t, L); brVoltSay(B, L); continue; }
     if (!brResOk(B, t, L)) { if (t.self && !(t.resMsgT > B.t)) { t.resMsgT = B.t + 120; brTxt(B, t.x, t.y - 62, (L.room ? 'This prize' : 'The raid prize') + ' is kept for ' + brName(L.res) + ' a few seconds', '#c5cde4', false, t.y); } continue; }
     if (!L.items) L.items = L.roll || brLootRoll(L.tier, L.kind);
@@ -57,7 +58,7 @@ function brBagOut(t) { // what falls when a trainer goes down: everything they h
   it.potion = (it.potion || 0) + 1; if (Math.random() < 0.3) it.revive = (it.revive || 0) + 1; // since 1.42.0 a fallen trainer's bag always has some medicine (the bots had used theirs: 8 test matches left 1 Potion and no Revives in all their bags)
   return it; }
 function brGone(B, t, src) { // a trainer is out: their bag falls where they stood, and your result is fixed
-  const it = brBagOut(t); if (!RN || RN.host) brDrop(B, { x: t.x, y: t.y, tier: 2, kind: 'drop', items: it, drop: true, ph: Math.random() * 6.28, room: t.room || null });
+  egDrop(B, t); const it = brBagOut(t); if (!RN || RN.host) brDrop(B, { x: t.x, y: t.y, tier: 2, kind: 'drop', items: it, drop: true, ph: Math.random() * 6.28, room: t.room || null });
   t.outAt = B.t;
   if (t.self) { let ahead = 0; for (let i = 0; i < B.others.length; i++) if (B.others[i].alive || B.others[i].outAt === B.t) ahead++; B.place = t.tm ? brTeamPlc(B, t) : ahead + 1; B.outT = B.t; B.banner = null; const m = brMate(B, t); B.spec = m && m.alive ? m : src && !src.wild && src.alive ? src : null; B.outBy = src && src !== t && !src.wild ? brName(src) : null; if (!RN || RN.host) brRecord(B); }
   if (B.spec === t) B.spec = src && !src.wild && src.alive ? src : B.specOn ? t : null; // watching: the one who beat them, or (since 1.95.0) the next in the roster after them (brStep moves on)

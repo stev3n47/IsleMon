@@ -176,6 +176,7 @@ function brPartyHud(B, X, Y, W, sc) { // your three Pokemon under the card: clic
     hudRound(ctx, x, y, w, h, 9); ctx.fillStyle = 'rgba(14,20,40,.82)'; ctx.fill(); ctx.strokeStyle = pn ? '#9fe0ff' : 'rgba(255,210,63,.55)'; ctx.lineWidth = 1.5; ctx.stroke();
     if (ic) { brIcon(ctx, 'poke', x + w / 2, y + 19, 0.55); ctx.font = '900 10px system-ui,sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText('POKÉMON', x + w / 2, y + h - 7, w - 6); ctx.textAlign = 'left'; } else { brIcon(ctx, 'poke', x + 14, y + h / 2, 0.42); ctx.font = '900 11px system-ui,sans-serif'; ctx.fillStyle = '#ffffff'; ctx.fillText('POKÉMON' + (B.touch ? '' : padOn ? ' (VIEW)' : ' (TAB)'), x + 27, y + h / 2 + 4); }
     if (pn) { const bx = x + w - 8, by = y; ctx.beginPath(); ctx.arc(bx, by, 8, 0, 6.2832); ctx.fillStyle = '#9fe0ff'; ctx.fill(); ctx.font = '900 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#16203a'; ctx.fillText('+' + pn, bx, by + 3); ctx.textAlign = 'left'; } // catches waiting in your pen
+    egBadge(B, x + 3, y + 1);
     brUi(B, x * sc, y * sc, w * sc, h * sc, function () { const S0 = BR; if (S0) brMgrOpen(S0); }); }
 }
 const BR_BAGPX = ['................', '......oooo......', '.....oSssSo.....', '....oooooooo....', '...ollllllllo...', '..olwwllllllldo.', '..olwlllllllldo.', '..oddddyydddddo.', '..orrrryYrrrrdo.', '.oorrrrrrrrrrdoo', '.osoooooooooodso', '.osodrrrrrrrdoso', '.osodrrrrrrrdoso', '.osooddddddddoso', '..orrrrrrrrrrdo.', '...oooooooooooo.'],

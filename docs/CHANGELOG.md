@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.50.0: Eggs
+- **Find an egg.** Nine nests lie in the long grass of every match. Walk over an egg to take it along, one at a time.
+- **It hatches as you walk,** or ride. A ring on the POKÉMON button shows how far it is. With a Pokémon like Magby or Slugma in your party it goes twice as fast.
+- **The young one is yours from the start.** It has two hearts already, so it hits harder and holds out longer than one you catch. Pichu, Togepi, Riolu, Eevee and more, and on a region’s map the ones from there.
+- **Two eggs are golden.** Look for the light over the nest. Something rare is in it, like Dratini, Larvitar or Beldum, and one in four is shiny. Rivals leave those alone, but your friends don’t.
+- **New medal: Day Care,** for hatching eggs.
+
 ## 2.49.0: Old friends
 - **Bring back a winner.** Pokémon you have won with now wait beside the six partners. Pick one and it sets out with you again, as the young one it once was: your Charizard as Charmander.
 - **It knows you.** Its card says how many wins you have together. One that was shiny is shiny again.
