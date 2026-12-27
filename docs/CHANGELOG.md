@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.55.0: A light from the ball
+- **Your Fire Pokémon lights up caves without being out.** Any Fire or Electric Pokémon in your party does it now, from its ball, just as far as at your side. The ball glows at your belt.
+- **Old lamps wake for it too.** And remember that others see your light from afar, as you see theirs.
+- **Fixed: the hint about the dark** never showed. Now it tells you who lights the way, or who could.
+
 ## 2.54.0: Give your partner a hand
 - **In teams of two you can give your partner things.** Press GIVE in your bag for an item, or on the Pokémon screen for a Pokémon. You have to be near each other.
 - **Some evolve on the way.** Give away a Haunter and it arrives as a Gengar, as in the games. That goes for all that need a Link Cable.
