@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.48.0: Every Mega on the island
+- **38 Pokémon can Mega Evolve now,** not nine: Tyranitar, Gardevoir, Gallade, Absol, Houndoom, Sceptile, Steelix, Altaria, Lopunny, Hawlucha and many more. Kyogre and Groudon turn into their Primal forms.
+- **A Key Stone for sale.** One Poké Mart in each match has one, for ₽8,000. Its mark glows on the map, and a line tells you where it is.
+- **You see who can.** The rainbow sign on a Pokémon's picture on the Pokémon screen says that it can Mega Evolve, and your bag names those of yours a Key Stone works on.
+- **Champion Diantha's Gardevoir** Mega Evolves in front of you.
+- **A new medal,** for Mega Evolving different kinds.
+
 ## 2.47.0: Mega until it faints
 - **A Mega stays Mega.** Use a Key Stone, and your Pokémon keeps its Mega form until it faints: also in its ball, in the pen, when you leave a match and go on later, and online. Before, it turned back after 90 seconds.
 - **The same goes for your rivals,** so beat a Mega before you walk on.

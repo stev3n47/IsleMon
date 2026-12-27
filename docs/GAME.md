@@ -374,6 +374,7 @@ Since 2.27.0 (`marts.js`, drawn by `martkit.js`). Everyone starts with ₽500, a
 - **Every Mart and the Department Store has a clerk.** The maps mark them with a blue square, grey once the storm is at the door and the clerk has gone. Stand on the mat at the counter for a quarter of a second and the shop opens; F, or a tap on the words, opens it from anywhere near. Nobody is served within four seconds of being hit, and the clerk ducks while there is a fight in the shop.
 - **What all of them sell:** at first Poké and Great Balls, Potions, Super Potions, Full Heals, Revives and Fresh Water. With the second circle or your first badge come Ultra Balls, Hyper Potions, Soda Pop and the X items, with the next Max Potions, Max Revives and Lemonade, and then Full Restores and Rare Candies (`mtTier`).
 - **What each has of its own,** from the match's number: three TMs, one of them of the town's Gym's type, and two evolution stones. The Department Store has every stone and the Link Cable, six TMs, six held items and the vitamins. One of each to a customer.
+- **A Key Stone** (since 2.48.0) is for sale in one of them, for ₽8,000: which one comes from the match's number. Half a minute after you have landed a line says where, and its mark on the maps has a frame like a slow rainbow until you have bought it. A rival with the money and a Pokémon for it buys one as well.
 - **Prices** are close to the games' (`MT_PRICE`): a Poké Ball ₽200, a Revive ₽1,500, a stone ₽2,000, a TM ₽1,000 to ₽3,000 by its power. SELL gives half. Nobody buys a Master Ball.
 - **Rivals shop too.** One with money walks to a Mart that is near enough: next door with ₽400, twice as far as others with ₽2,500. It buys a stone one of its Pokémon needs, a Revive, balls, medicine and Rare Candies.
 
@@ -486,7 +487,7 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 - **How hard each hits** was set so that a stand-in player alone, with three Pokémon at the middle level, who gets out of two marks in three, beats any that Mega Evolves in about six fights of ten and any other in about three of four (`tools/humanbots/raids.js`). The regions' seventeen were set to the same (since 2.40.0, some 200 fights each): a fight lasts 40 to 75 seconds, where Articuno, Lugia and Groudon take 40 to 55.
 - **Its marks** have an edge of light and dark dashes that runs round them, and stripes inside, so that they stand out by brightness and movement and not by their red alone (`pxTell`, since 2.12.0). With *reduce motion* set the edge stands still.
 - **The prize** for beating it: a Master Ball, 3 Ultra Balls, 2 Rare Candies and a Max Revive, and a Key Stone from one that Mega Evolved. It is kept 15 seconds for whoever did the most damage, who also gets double experience.
-- **A Key Stone** Mega Evolves your own Pokémon of those nine: 100 more stat points, and sometimes a new type. It stays so until it faints (since 2.47.0; before, for 90 seconds). In duels at the same level that is worth 4 to 24 wins more in a hundred: Charizard wins 72 instead of 48. Three or so also lie in the island's best item balls, and rivals use them too.
+- **A Key Stone** Mega Evolves your own Pokémon, every kind that has a Mega form (`MEGA`): 38 since 2.48.0, before that those nine. 32 of them live or evolve on the maps, most on every one; Kyogre, Groudon, Latias, Latios, Mewtwo and Rayquaza come as raids or run about. (Darkrai, Diancie and Zeraora have one too, but are on no map.) It means 100 more stat points, and sometimes a new type. The rainbow sign on a Pokémon’s picture on the Pokémon screen says that it can. It stays so until it faints (since 2.47.0; before, for 90 seconds). In duels at the same level that is worth some 20 wins more in a hundred: Charizard wins 72 instead of 48, Steelix 75 instead of 42, Gardevoir 71 instead of 63. Three or so also lie in the island's best item balls, one is for sale ([Money](#money-and-poké-marts)), and rivals use them too.
 
 **Each raid's big attack.** About every ten seconds a raid that is fighting does the one thing that is its own. Its name comes up in red over its health, and everything it is about to hit is marked first. A mark can be walked out of, and a roll carries you through whatever lands. One that hits takes about a fifth of a full health bar, and never more than three quarters of one. Below 60% health the raid does more of it: another ring, two more lines, a second dive.
 
@@ -709,7 +710,7 @@ Once a match, in the full and the fifteen-minute one, a Champion lands on the is
 | Hoenn | **Steven** of Mossdeep City | Skarmory | Claydol, Aggron, Cradily, Armaldo | Metagross | Focus Band |
 | Sinnoh | **Cynthia** of Celestic Town | Togekiss | Spiritomb, Roserade, Milotic, Lucario | Garchomp | Sitrus Berry |
 | Unova | **Alder** of the Long Road | Braviary | Accelgor, Escavalier, Vanilluxe, Conkeldurr | Volcarona | Quick Claw |
-| Kalos | **Diantha** of the Silver Screen | Talonflame | Hawlucha, Tyrantrum, Aurorus, Goodra | Gardevoir | Lum Berry |
+| Kalos | **Diantha** of the Silver Screen | Talonflame | Hawlucha, Tyrantrum, Aurorus, Goodra | Gardevoir, which Mega Evolves (since 2.48.0) | Lum Berry |
 | Alola | **Kukui** of the Beach Lab | Braviary | Lycanroc, Snorlax, Magnezone, Braviary | Incineroar | Sitrus Berry |
 | Galar | **Leon** of Postwick | Charizard | Aegislash, Dragapult, Haxorus, Rhyperior | Charizard | Focus Band |
 | Paldea | **Geeta** of the League | Bombirdier | Veluza, Gogoat, Avalugg, Kingambit | Glimmora | Lucky Egg |
@@ -776,7 +777,7 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Medals and your trainer card
 
-Since 2.34.0 there are 40 medals in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 111 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
+Since 2.34.0 there are 41 medals in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 115 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
 
 - **What counts** is what counts for your record: the whole match on either clock, quick matches, teams of two, today's match, and rooms with the usual rules. A match with changed rules, practice and watching add nothing.
 - **In a room** each player's own page counts for them. What everyone does together, like beating Team Rocket's boss, counts for all who helped, and for those too whose line was down just then (since 2.46.3).

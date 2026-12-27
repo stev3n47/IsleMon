@@ -345,7 +345,7 @@ function pfRest(B, all) { // the rest of a step
   if (B.gz.length) brTry(brGzTick, B); brTry(brBallTick, B); brTry(brStorm, B); brTry(wxStep, B); brTry(abTick, B); brTry(fiStep, B); brTry(beStep, B); brTry(gyStep, B); brTry(rkStep, B); brTry(rkFx, B); brTry(roStep, B); brTry(cmStep, B); brTry(mtStep, B); brTry(glStep, B); brTry(hwStep, B); brTry(mlTick, B); if (B.rv) brTry(rvTick, B);
   if (!B.raid && !B.raidAnnT && B.plan.raid && (!RN || RN.host) && (Z.phase >= 2 || (Z.state === 'off' && brClock(B) > brClkAt(B.clk, 1) * 60)) && B.ph === 'play' && !B.won) { B.raidAnnT = B.t + 900; brRaidScr(B, B.plan.raid.d); if (RN) rnEmit(['rd', 0, B.plan.raid.d]); } // (without a storm it comes when the second circle would have been marked)
   if (B.raidAnnT && B.t >= B.raidAnnT && !B.won) { B.raidAnnT = 0; brRaidSpawn(B); }
-  if (B.t % 120 === 31 && B.self.bag && B.self.bag.key > 0 && B.self.party) B.self.party.forEach(function (P) { if (BR_MEGA[P.dex]) brMgFetch(P.dex); }); // (your Key Stone would work on it: its Mega form's sprites, cry and sounds, ahead of time)
+  if (B.t % 120 === 31 && B.self.bag && B.self.bag.key > 0 && B.self.party) B.self.party.forEach(function (P) { if (MEGA[P.dex]) brMgFetch(P.dex); }); // (your Key Stone would work on it: its Mega form's sprites, cry and sounds, ahead of time)
   const dmgPerTick = Z.phase === 0 || B.won ? 0 : (Z.state === 'over' || Z.state === 'done' ? BR_OVERTIME_DPS : B.clk.st[Z.phase - 1][3]) / 60; // the storm stops once there is a winner
   for (let i = 0; i < all.length && dmgPerTick > 0; i++) {
     const t = all[i]; if (!t.alive || t.wild || t.net) continue;

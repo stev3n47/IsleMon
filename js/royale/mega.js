@@ -3,7 +3,7 @@
 // ===== MEGA EVOLUTION ON THE ISLAND (since 1.127.0) =====
 // In about half the matches the raid is not a legendary but one of the nine below. It lands as itself, waits, and Mega Evolves in front of the
 // first person who comes near, or as soon as anyone hits it. Beaten, it leaves a Key Stone beside its Master Ball; caught, it turns back and leaves one
-// too. A Key Stone (a rare find in the best item balls as well) does the same for your own Pokemon of the nine, and it stays so until it faints (since 2.47.0: before, for 90 seconds, and a clock that ran while you only walked about felt like a fault).
+// too. A Key Stone (a rare find in the best item balls as well) does the same for your own Pokemon, whichever has a Mega form (since 2.48.0 all of MEGA, 41 kinds; before, the nine), and it stays so until it faints (since 2.47.0: before, for 90 seconds, and a clock that ran while you only walked about felt like a fault).
 // P.dex never changes, only P.m, its record: with the Mega's (its .base is the ordinary one) come its stats, types, name and sprites, while what it
 // learns, where it lives and how it carries you stay its own. P.evo.mg:
 // it is changing just now, for MG_POP ticks, and nothing can touch it. P.mgB: when its shell burst.
@@ -25,11 +25,17 @@ function brVo(P) { const d = P.m.dex; if (d === P.dex || cries[d]) return d; cry
 function brForm(P, on) { const h = P.hp, H = P.mhp, G = on ? MEGA[P.dex] : null; P.m = G || BYDEX[P.dex]; brLevel(P, P.lv); P.hp = h; P.mhp = H; P.an = ''; } // into its Mega form, or out of it (its HP stays as it is, a raid's three and a half times as much too)
 function brMgFetch(d, urgent) { scGet(MGA + d, urgent); cryLoad(MGA + d); megaSnd(); }
 function brMgWhy(t, P) { // why a Key Stone would do nothing for P ('' if it would work)
-  if (!P) return 'Send out a Pokémon first'; if (!BR_MEGA[P.dex]) return P.m.name + " can’t Mega Evolve"; if (P !== t.poke || (t.ride && t.ride.W)) return 'Only for the Pokémon that is out';
+  if (!P) return 'Send out a Pokémon first'; if (!MEGA[P.dex]) return P.m.name + " can’t Mega Evolve"; if (P !== t.poke || (t.ride && t.ride.W)) return 'Only for the Pokémon that is out';
   return P.hp <= 0 ? P.m.name + ' has fainted' : P.m.base ? P.m.name + ' has Mega Evolved already' : P.evo ? P.m.name + ' is evolving' : t.ride ? 'Not while it carries you' : ''; }
+function brMgSome(B, n) { // n kinds that can Mega Evolve and can be had on this island, wild or one step on from a wild one: the likeliest first, and in another order in each match (since 2.48.0)
+  const H = brMix || BR_HAB, W = {}; for (const h in H) H[h].forEach(function (e) { [[e[0]]].concat(BR_EVO[e[0]] || []).forEach(function (q) { if (MEGA[q[0]]) W[q[0]] = (W[q[0]] || 0) + e[1]; }); });
+  return Object.keys(W).map(Number).sort(function (a, b) { return W[b] * (1 + (b * 7 + B.seed) % 5) - W[a] * (1 + (a * 7 + B.seed) % 5) || a - b; }).slice(0, n).map(function (d) { return BYDEX[d].name; }); }
+function brMgFor(B, t) { // the Key Stone's line in your bag: whom of yours it works on, or whom to look for
+  const L = t.party.concat(t.pen || []).filter(function (p) { return MEGA[p.dex] && !p.m.base; }).map(brNm0), S = brMgSome(B, 3), and = function (L) { return L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0]; };
+  return L.length ? ' It works on your ' + and(L.filter(function (n, i) { return L.indexOf(n) === i; }).slice(0, 3)) + '.' : S.length ? ' None of yours can. Here on the island ' + and(S) + ' can, among others.' : ''; }
 function brKeyTip(B, t) { // for your first Key Stone
-  const P = t.party.concat(t.pen || []).find(function (p) { return BR_MEGA[p.dex]; });
-  return P ? brKey(B, 'Press X in a fight', 'Use the Key Stone from your bag (View, then RB)', 'Tap the Key Stone in your item bar') + ' and your ' + brNm0(P) + ' Mega Evolves, until it faints' : 'A Key Stone! It Mega Evolves Lucario, Charizard, Alakazam, Gengar and five others: catch one of them'; }
+  const P = t.party.concat(t.pen || []).find(function (p) { return MEGA[p.dex] && !p.m.base; }), S = brMgSome(B, 3);
+  return P ? brKey(B, 'Press X in a fight', 'Use the Key Stone from your bag (View, then RB)', 'Tap the Key Stone in your item bar') + ' and your ' + brNm0(P) + ' Mega Evolves, until it faints' : 'A Key Stone! It Mega Evolves ' + (S.length ? S.join(', ') : 'Lucario, Gardevoir, Tyranitar') + ' and many others: catch one of them'; }
 function brMgWake(B, w) { // the raid stands there as itself until a person close by has it on their screen, or someone hits it (since 2.16.0 also with what does nothing to it, a Poison move on Lucario: it had fought back as itself, with blows of no number at all). Only once it has Mega Evolved does it pick a fight
   const P = w.poke; w.calmT = Math.max(w.calmT || 0, B.t + MG_POP + 60);
   if (P.hp >= P.mhp && !w.foe && !B.hum.some(function (t) { if (!t.alive || t.sky || t.room) return false; const d2 = (t.x - P.x) * (t.x - P.x) + (t.y - P.y) * (t.y - P.y); return d2 < 110 * 110 || (d2 < BR_MG_SEE * BR_MG_SEE && brSeen(B, t, P.x, P.y - 30, 30)); })) return; w.mgW = 0; brMegaGo(B, w, P); }
@@ -39,8 +45,8 @@ function brMegaGo(B, t, P) { // it begins: light is drawn in, and a shell of it 
   if (t.self) B.feed.push({ msg: P.m.name + ' is reacting to your Key Stone!', col: '#ffe08a', life: 160, dex: t.dex }); }
 function brMgDone(B, t, P) { P.evo = null; brForm(P, true); if (t.wild) t.nUp = B.t; if (P === t.poke) { t.pref = brPref(P); brMgFx(B, t, P); } } // the shell bursts: there it stands
 function brMgFx(B, t, P) { // and what every screen that shows it makes of that
-  const G = P.m, c = G.c, x = P.x, y = P.y, near = brNear(B, x, y), s = scGet(G.dex), h = ((s && s.h) || 34) * 1.3 * (P.big || 1); P.mgB = B.t;
-  if (near || t.self) B.feed.push({ msg: (t.self || t.wild ? '' : brName(t) + "'s ") + G.base.name + ' Mega Evolved into ' + G.name + '!', col: '#ffe08a', life: 260, dex: t.wild ? null : t.dex });
+  if (t.self) mlKind(B, 'mega', P.dex); /* (a medal) */ const G = P.m, c = G.c, x = P.x, y = P.y, near = brNear(B, x, y), s = scGet(G.dex), h = ((s && s.h) || 34) * 1.3 * (P.big || 1); P.mgB = B.t;
+  if (near || t.self) B.feed.push({ msg: (t.self || t.wild ? '' : brName(t) + "'s ") + G.base.name + (/^Primal/.test(G.name) ? ' turned into ' : ' Mega Evolved into ') + G.name + '!', col: '#ffe08a', life: 260, dex: t.wild ? null : t.dex });
   if (!near) return; if (!msndPlay('#mega', 'boom')) sfx('ult'); cry(brVo(P), 1, t.self || t.raid ? 0.5 : 0.3); if (t.self || t.raid) { B.shake = Math.max(B.shake, 12); brBuzz(320, 0.9, 0.7); } gsAdd(x, y, 110, 3.5);
   vfx.push({ k: 'shock', x: x, y: y, r: 60 + h, life: 22, max: 22, c: c[0], rgb: mgRgb(c[0]) }, { k: 'shock', x: x, y: y, r: 36 + h * 0.7, life: 15, max: 15, c: '#ffffff', rgb: '255,255,255' });
   if (RMQ.matches) return; for (let q = 0; q < 26; q++) { const a = q * 0.2417 + Math.random() * 0.1, w = 1.5 + Math.random() * 2.4, L = 24 + Math.random() * 16; P2({ k: 'debris', x: x + Math.cos(a) * h * 0.4, y: y + Math.sin(a) * h * 0.2, z: h * (0.15 + Math.random() * 0.8), vx: Math.cos(a) * w, vy: Math.sin(a) * w * 0.6, vz: 1.4 + Math.random() * 3, life: L, max: L, s: 2.6 + Math.random() * 2.6, c: q % 3 ? c[q % 2] : MG_RB[q % 6], d: 0 }); } emit('spark', x, y, h * 0.5, 14, { spd: 5, up: 3, life: 16 }); } // (the shell's pieces)
