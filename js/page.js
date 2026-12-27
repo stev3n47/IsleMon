@@ -94,8 +94,8 @@ function ladStep(now) {
   $('rvc').classList.toggle('no', !V); S.ok = rvFace($('rvc'), V ? V.d : 30023, RMQ.matches ? 40 : f, 1) && S.ok; } // (not met yet: a shadow)
 function rvFace(c, d, f, k) { const g = c.getContext('2d'), s = scGet(d, true); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); if (s) scDraw(g, s, 'Idle', f * 5, 0, c.width / 2, c.height - 6 * k, k); return !!s; }
 function rvSheet() { // their name and looks
-  const V = st.br.rv, I = TRAINER_IDS, show = function () { $('rvlk').textContent = TRAINER[V.d].name; let n = 0; const go = function () { if (!rvFace($('rvbig'), V.d, 40, 2) && n++ < 40) setTimeout(go, 120); }; go(); }, turn = function (s) { do V.d = I[(I.indexOf(V.d) + s + I.length) % I.length]; while (V.d === brWhoMe()); save(); show(); diffDraw(); };
-  if (!V) return; $('rvl').onclick = function () { turn(-1); }; $('rvrt').onclick = function () { turn(1); }; $('rvin').value = V.n; $('rvin').oninput = function () { const n = rmName(this.value); if (n) { V.n = n; save(); diffDraw(); } }; $('rvin').onchange = function () { this.value = V.n; }; $('rvin').onkeydown = function (e) { if (e.key === 'Enter') closeSheet('rvset'); }; show(); openSheet('rvset'); }
+  let V = st.br.rv; const I = TRAINER_IDS, now = function () { V = st.br.rv || V; } /* (another tab may have saved since) */, show = function () { $('rvlk').textContent = TRAINER[V.d].name; let n = 0; const go = function () { if (!rvFace($('rvbig'), V.d, 40, 2) && n++ < 40) setTimeout(go, 120); }; go(); }, turn = function (s) { now(); do V.d = I[(I.indexOf(V.d) + s + I.length) % I.length]; while (V.d === brWhoMe()); save(); show(); diffDraw(); };
+  if (!V) return; $('rvl').onclick = function () { turn(-1); }; $('rvrt').onclick = function () { turn(1); }; $('rvin').value = V.n; $('rvin').oninput = function () { now(); const n = rmName(this.value); if (n) { V.n = n; save(); diffDraw(); } }; $('rvin').onchange = function () { this.value = V.n; }; $('rvin').onkeydown = function (e) { if (e.key === 'Enter') closeSheet('rvset'); }; show(); openSheet('rvset'); }
 
 
 // ===== THE ISLAND BEHIND THE TITLE MOVES (since 2.3.0) =====

@@ -64,13 +64,13 @@ function kpIn(K) { // K: what kpOut wrote, read. The match has just been built a
   $('battle').classList.toggle('brsky', !!s.sky); bgmStart(B); B.zoom = brZoom(B.zk); kpT = B.t;
 }
 // ----- when -----
-let kpT = 0, kpH, kpFresh = false, kpOn = false; // when it was last kept, in the match's steps (0: not yet); what the browser holds, in a line (undefined: not looked yet); kpFresh: you chose to start a new one; kpOn: one is being brought back
+let kpT = 0, kpH, kpFresh = false, kpOn = false, kpLook = false; // when it was last kept, in the match's steps (0: not yet); what the browser holds, in a line (undefined: not looked yet); kpFresh: you chose to start a new one; kpOn: one is being brought back; kpLook: this page has looked before, so one of another version is from a newer page in another tab, and is left alone
 function kpKeep(B) { if (!kpMay(B)) return; kpT = B.t; try { localStorage.setItem(KP_KEY, kpOut(B)); kpH = undefined; } catch (e) { } } // (no room left in the browser: then it is not kept, as before 2.25.0)
 function kpDrop() { kpH = null; kpT = 0; try { localStorage.removeItem(KP_KEY); } catch (e) { } }
 function kpTick(B) { // after each step
   if (RN) return; if (!kpMay(B)) { if (kpT && (!B.self.alive || B.won)) kpDrop(); return; } if (!kpT || kpT > B.t) kpT = B.t; const d = B.t - kpT; if (d >= KP_WAIT || (d >= KP_EVERY && !(B.self.fightT > B.t - 240))) kpKeep(B); }
 function kpHead() { // the match you can go on with: { t how long it has gone on, n how many of them (of) are left, m your trainer, p your party }, or null. One from another version can't go on: its parts may have changed (old)
-  if (kpH !== undefined) return kpH && !kpH.old ? kpH : null; kpH = null; try { const s = localStorage.getItem(KP_KEY), i = s ? s.indexOf('\n') : 0; if (i > 0) { const h = JSON.parse(s.slice(0, i)); if (h && Array.isArray(h.p) && h.t > 0) { kpH = h; h.old = h.v !== VERSION; if (h.old) localStorage.removeItem(KP_KEY); } } } catch (e) { } return kpH && !kpH.old ? kpH : null; }
+  if (kpH !== undefined) return kpH && !kpH.old ? kpH : null; kpH = null; try { const s = localStorage.getItem(KP_KEY), i = s ? s.indexOf('\n') : 0; if (i > 0) { const h = JSON.parse(s.slice(0, i)); if (h && Array.isArray(h.p) && h.t > 0) { kpH = h; h.old = h.v !== VERSION; if (h.old) { if (kpLook) kpH = null; else localStorage.removeItem(KP_KEY); } } } kpLook = true; } catch (e) { } return kpH && !kpH.old ? kpH : null; }
 function kpTxt(h) { return (mpOf(h.w).id ? mpOf(h.w).n + ' \u00b7 ' : '') + mmss(Math.floor(h.t / 60)) + ' in \u00b7 ' + h.n + ' of ' + h.of + ' left'; }
 function kpNewGo() { if (kpOn) return; kpDrop(); kpFresh = false; } // (a new match takes the place of the one that was kept)
 function kpGo() { // go on with it. It waits, paused, until you are ready

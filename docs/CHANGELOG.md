@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.25: Two tabs, all the way
+- **Nothing gets lost.** Play in two tabs at once, and everything you catch and win in either one is kept.
+- **One match counts once,** even when you go on with it in another tab.
+- **PLAY or CONTINUE** is always right now, also when a match has been started or ended in another tab.
+- **A save code stays loaded.** A tab you hadn't looked at for a while could bring your old progress back.
+
 ## 2.46.24: Two tabs, one trainer
 - **Your progress is safe in two tabs.** An invitation opens a tab of its own, and the old one stays open. One switch pressed in the old tab could wipe every win, medal and Pokédex entry from the new one. Now both tabs always know the same.
 
