@@ -546,6 +546,10 @@ Since 2.13.0 a win has a scene of its own (`fame.js`), for 6½ seconds or until 
 - **Your team** (party and pen, six at most) stands around you: who fought last at your side, the biggest behind you. In a team of two it is around the one of you still standing. The camera comes a little closer. The result card waits until it is over.
 - **The Hall of Fame** (`st.br.hf`, on the start screen) keeps the last 60 wins: the day, your trainer, the team with levels and shinies, KOs, catches, time and the kind of match. Practice matches don't count.
 - **The picture to share** is drawn by the same painter as the podium (`fmPaint`), 1200 by 630. A win is a podium at sunrise, any other place a meadow by day. Phones get it through their own share sheet. Where that takes no pictures, only the words and the link are sent.
+- **The clip of your winning moment** (since 2.53.0, `clip.js`) is an MP4 of about 15 seconds: the last five before the win, the scene after it, and a card with your team. It has the shape of your screen, the world without the buttons, and no sound.
+  - The game films from the moment three trainers (or teams) are left, and keeps only the last five seconds until somebody wins. Whoever is out has none.
+  - It is made in the page by the browser's own encoder. Nothing is sent anywhere until you share it, and it is gone when the page is closed.
+  - The match comes first: where filming takes too long, the clip gets smaller, and after the smallest there is none. A browser without an encoder has the picture, as before.
 
 ## Gym Leaders
 

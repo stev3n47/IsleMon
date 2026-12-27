@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.53.0: A clip of your winning moment
+- **Win, and there is a clip of it.** The last seconds of the fight, your team celebrating and a card with who you won with, about 15 seconds in all. Press Clip on the result card to watch it, save it or send it to your friends.
+- **In the shape of your screen:** tall from a phone held upright, wide from a computer. The buttons are left out, so you see only the island.
+- **It stays on your device** until you share it. The clip has no sound.
+- **Your match comes first.** On a slower device the clip is smaller, or there is only the picture, as before.
+
 ## 2.52.0: A cup with friends
 - **Three matches, one winner.** In a room the host can now choose a cup of three: 10 points for a win, fewer the earlier you’re out, and 1 for every knockout.
 - **A table after every match** counts up the points and shows who has moved up. A small gold cup marks whoever leads in the next match, so everyone knows who to go after.
