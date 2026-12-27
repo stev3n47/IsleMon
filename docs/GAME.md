@@ -807,7 +807,7 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Medals and your trainer card
 
-Since 2.34.0 there are 42 medals in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 119 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
+Since 2.34.0 there are 43 medals in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 122 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
 
 - **What counts** is what counts for your record: the whole match on either clock, quick matches, teams of two, today's match, and rooms with the usual rules. A match with changed rules, practice and watching add nothing.
 - **In a room** each player's own page counts for them. What everyone does together, like beating Team Rocket's boss, counts for all who helped, and for those too whose line was down just then (since 2.46.3).

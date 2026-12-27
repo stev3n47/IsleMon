@@ -60,6 +60,7 @@ mlAdd([
   { id: 'one', g: 4, a: 'target', c2: '#ffb0e0', n: 'Two of a kind and one more', v: [1, 3, 8], t: ['Win with three or more Pokémon that all share a type', 'Win with such a team of # different types'], l: 'type' },
   { id: 'camp', g: 4, a: 'tent', c2: '#ffb84a', n: 'Under the stars', v: [1, 10, 30], t: ['Win without being healed in a Pokémon Center', 'Win # times without being healed in a Pokémon Center'], k: 'camp' },
   { id: 'duo', g: 4, a: 'link', c2: '#7ee0ff', n: 'Better together', v: [1, 5, 20], t: ['Win in a team of two with a friend', 'Win # times in a team of two with a friend'], k: 'duo' },
+  { id: 'cup', g: 4, a: 'cup', c2: '#ffd95a', n: 'Cup winner', v: [1, 3, 10], t: ['Win a cup with friends', 'Win # cups with friends'], k: 'cup' }, // (since 2.52.0)
   { id: 'grow', g: 4, a: 'sprout', c2: '#7ee08a', n: 'Growing up', v: [1, 50, 250], t: ['See one of your Pokémon evolve', 'See your Pokémon evolve # times'], k: 'evo' },
   { id: 'lone', g: 4, a: 'moon', c2: '#fff0a0', n: 'One is enough', v: [1], t: ['Win with your partner alone, and catch nobody', ''], k: 'lone', h: 'Must it always be a team?' },
   { id: 'thin', g: 4, a: 'candle', c2: '#ffb02e', n: 'By a thread', v: [1], m: [1], t: ['Win with ' + ML_THIN + ' HP or less of your own', ''], k: 'thin', h: 'A win is a win, however close.' },

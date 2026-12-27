@@ -2,6 +2,14 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.52.0: A cup with friends
+- **Three matches, one winner.** In a room the host can now choose a cup of three: 10 points for a win, fewer the earlier you’re out, and 1 for every knockout.
+- **A table after every match** counts up the points and shows who has moved up. A small gold cup marks whoever leads in the next match, so everyone knows who to go after.
+- **A podium at the end,** and a new medal for whoever wins the cup.
+- **Your points are safe** if your connection drops, your page loads again or the host leaves.
+- **Fixed: a knockout could go missing.** With friends, one made just before the end was sometimes left out when the last two places were decided.
+- **The room shows who is in it right under the code,** with no need to scroll.
+
 ## 2.51.0: A twist every day
 - **Today’s match has a rule of its own now,** a new one every day and the same for everyone. The card on the start screen says what it is.
 - **Mega day:** everyone starts with a Key Stone, and all six partners can Mega Evolve once they are fully grown.

@@ -205,7 +205,7 @@ function brRender(B) {
     hudRound(ctx, nx, ny, npW, npH, 4); ctx.fillStyle = 'rgba(14,20,40,.85)'; ctx.fill();
     hudRound(ctx, nx, ny, npW, 2, 4); ctx.fillStyle = !e.self && brOwn(t, B.self) ? BR_MATE : tr.tone || '#ffd23f'; ctx.fill();
     drawPortraitCircle(ctx, t.dex, nx + 7, ny + 7, 5);
-    pxSay(ctx, label, e.self ? '#ffd23f' : t.rv ? '#ffb45a' : brOwn(t, B.self) ? '#8ff0b0' : t.hum ? (t.tm ? '#ffc58a' : '#8ff0b0') : '#f0f3ff', nx + 15, ny + 11, 0, 9); if (t.champ) cmCrown(B, t, t.x, ny); // (a person's name in green; in teams your partner's, and other people's in orange)
+    pxSay(ctx, label, e.self ? '#ffd23f' : t.rv ? '#ffb45a' : brOwn(t, B.self) ? '#8ff0b0' : t.hum ? (t.tm ? '#ffc58a' : '#8ff0b0') : '#f0f3ff', nx + 15, ny + 11, 0, 9); if (t.champ) cmCrown(B, t, t.x, ny); else if (B.cup && cuLed(B, t)) cuMark(ctx, t.x, ny - 1); // (a person's name in green; in teams your partner's, and other people's in orange)
     const hpf = t.hp / t.mhp, barY = t.y - 36 - rH, BW = 34;
     lab(t.x, t.y, t.x, barY); if (off) ctx.translate(off.x, off.y);
     ctx.fillStyle = 'rgba(16,22,48,.82)'; ctx.fillRect(t.x - BW / 2 - 1, barY - 1, BW + 2, 6);
@@ -439,7 +439,7 @@ function brRender(B) {
   if (B.ph === 'pick') brDrawPick(B); if (RN) rnDrawNote(B);
   // results: when you are out (unless you are spectating) and when the match is decided
   { const aW = B.won ? clamp((B.t - (B.fm ? B.fm.t + B.fm.end : B.wonT + 45)) / 15, 0, 1) : 0, aO = !me.alive && !B.specOn ? RN && RN.over ? 1 : clamp((B.t - B.outT - 75) / 18, 0, 1) : 0, aR = Math.max(aW, aO); // (out: after the camera has pulled back. Whichever fade is further on: before 1.63.0 a rival winning while your card was up faded it out and in again)
-    if (aR > 0) { ctx.globalAlpha = aR; if (RN && RN.wa) waCard(B); else brDrawRes(B); ctx.globalAlpha = 1; } else if (!me.alive && B.specOn) brSpecChip(B); }
+    if (aR > 0) { ctx.globalAlpha = aR; if (RN && cuShow(B)) cuDraw(B); else if (RN && RN.wa) waCard(B); else brDrawRes(B); ctx.globalAlpha = 1; } else if (!me.alive && B.specOn) brSpecChip(B); }
   if (RN && RN.over && me.alive && !B.won) rnDrawOver(B); if (B.pr) prCard(B);
   if (B.mgr) { brDrawMgr(B, touch, narrow); if (B.mgr && B.learn && B.learn.length) brLearnCard(B, touch, narrow, !!st.left); } // the Pokemon screen, with a move card (from a TM used there) over it
   }; hud();

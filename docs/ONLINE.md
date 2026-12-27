@@ -10,8 +10,9 @@ Up to eight people play one match together, and rivals fill the other seats. Eve
 4. The host picks where to and the other rules (**Rules**, the same choices as Royale your way) and taps **Start**. Everyone lands in the same match and chooses a partner; it begins once all have chosen, or after 20 seconds.
 5. **A second chance** (since 2.26.0): whoever is knocked out before the third circle is marked comes back once. The host can turn it off under Rules.
 6. Whoever comes while a match is on can **watch** it (since 2.26.0), and plays in the next one.
-7. After the match the host starts the next one from the result card or from the room. The room stays open until the host closes it.
-8. **If the host leaves** the match, closes the page or loses their connection for good, another player's page carries on (since 2.46.0). The code and the link stay the same, and that player is the host of the room from then on.
+7. Three matches can be **a cup** (since 2.52.0): points for each, one winner at the end. See [A cup](#a-cup).
+8. After the match the host starts the next one from the result card or from the room. The room stays open until the host closes it.
+9. **If the host leaves** the match, closes the page or loses their connection for good, another player's page carries on (since 2.46.0). The code and the link stay the same, and that player is the host of the room from then on.
 
 ## The connection
 
@@ -117,6 +118,23 @@ Since 2.46.0 (`js/royale/hand.js`). Every guest's page runs the whole match alre
 - **In the room**, before or after a match, the same happens: the first guest looks after it, with its rules, list and number; it also remembers which region you all were in last, so that a surprise takes you somewhere else. Plain data that another file keeps on a seat goes along by itself (`hoExtra`; call `rmTell` after changing it, as for a name), and so does a trainer card in the list.
 - **The host and the deputy go in the same moment:** nobody else has the copy. The others wait for up to 80 seconds (up to 105 if neither page said goodbye), read that the connection to the host was lost, and the match is over. If the deputy's goodbye reached the host first, the host names somebody else as it goes (`hoNow`), who gets the whole copy with the goodbye.
 - **Nobody left to take over** (two players, and one leaves): the other's page carries on alone, against the rivals. The room stays open.
+
+## A cup
+
+Since 2.52.0 (`js/royale/cup.js`). In the room the host chooses **A cup of three** in place of single matches. Three matches are then one contest, for everybody in the room.
+
+| Place | 1 | 2 | 3 | 4 | 5 | 6 to 8 | 9 to 12 | 13 to 18 | 19 and on |
+|---|---|---|---|---|---|---|---|---|---|
+| Points | 10 | 8 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+
+Every knockout is worth one point more. In teams of two both get the points of their team's place, and each their own knockouts. With the same number of points whoever has won more matches is ahead, then who has more knockouts, then who was further in the last match. Partners can still be level: then they share the cup.
+
+- **After each match** the table comes up in place of the result card: first as it was, then the new points count up and everybody moves to their new place. *Your match* shows the usual card, and back. After the third match there is a podium.
+- **During a match** a small gold cup stands over the name of whoever leads, and the partners' card says which match it is.
+- **Only the host's page counts** (`cuCount`, as the match is decided). A match that is cut short, because nobody could carry it on, does not count: it is played again. The table travels with the room's news (`cu` in `room`), and which match it is and who leads with the start (`cu` in `go`).
+- **Your points are yours by the pass of your seat.** They survive a dropped line, a page that is loaded again and a change of host: whoever would carry on has the table among the room's papers (`hd`), and a host's page keeps it with its pass. Who leaves stays in the table. Who comes back in a new tab under the same name goes on where they were, and who joins later has no points for the matches before.
+- **In the room** everybody's points stand beside their name. The host can end a cup that is under way with a second press on *Single matches*.
+- Whoever wins one gets the medal *Cup winner*, unless the room plays with changed rules.
 
 ## The room
 
