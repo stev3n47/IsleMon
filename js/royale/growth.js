@@ -45,12 +45,15 @@ function brGain(B, t, P, n) { // n experience for one Pokemon; levels it up and 
   if (!up) return;
   const L = BR_LEARN[P.dex]; if (L) for (let i = 0; i < L.length; i += 2) if (L[i] > lv0 && L[i] <= P.lv) brOffer(B, t, P, L[i + 1]); // the moves its species learns on the way
   const act = P === t.poke; if (act && t.self) B.lvUp = B.t; // (a medal waits for its big words: medalkit.js)
-  if (act && t.self) { const near = brNear(B, P.x, P.y), lu = near && pfxPlay('ui/level-up', P.x, P.y, { opt: { actor: pfxBrActor(B, P) }, f: function () { return P.hp > 0 ? { x: P.x, y: P.y - P.z } : null; } });
-    if (!lu) brTxt(B, P.x, P.y - 64, 'LEVEL UP!', '#7fe0ff', true, P.y);
+  if (act && t.self) { const low = B.touch && Math.min(vw, vh) < 560, near = brNear(B, P.x, P.y), lu = near && pfxPlay('ui/level-up', P.x, P.y, { opt: Object.assign({ actor: pfxBrActor(B, P) }, low ? { text: ' ' } : null), f: function () { return P.hp > 0 ? { x: P.x, y: P.y - P.z } : null; } });
+    if (low) P._lw = B.t; else if (!lu) brTxt(B, P.x, P.y - 64, 'LEVEL UP!', '#7fe0ff', true, P.y); // (low: on a phone the effect's own big word stood behind your cards or the clock: lvWords, since 2.46.16)
     if (near && !lu) { emit('magic', P.x, P.y + 2, 4, 24, { spd: 0.8, up: 1.6, life: 30, s: 4, jx: 26, jy: 12, ty: 12 }); let k = 50; efkPlay('power', P.x, P.y, { c: [127, 224, 255], f: function () { return --k > 0 && P.hp > 0 ? { x: P.x, y: P.y, z: P.z || 0 } : null; } }); } }
   if (t.self) { if (act) sfx('lvl'); B.feed.push({ msg: P.m.name + ' grew to Lv ' + P.lv + '!', col: '#7fe0ff', life: 200, dex: t.dex }); }
   const to = brEvoLv(P); if (to) brEvolve(B, t, P, to, !act);
 }
+function lvWords(B, lab) { // (since 2.46.16) LEVEL UP! on a phone: gold, letter by letter, under the feet of your Pokemon or wherever there is room next to that
+  const P = B.self.poke, T = P ? B.t - P._lw - 12 : -1; if (!(T >= 0 && T < 120) || P.hp <= 0) return; const S = 'LEVEL UP!', still = RMQ.matches; lab(P.x, P.y, P.x, P.y + 30); const w = pxWide(ctx, S, 21), x = P.x - w / 2, y = P.y + 30; syKeep(B, x - 3, y, w + 6, 24, P, 5, 220); const a = clamp((120 - T) / 14, 0, 1);
+  for (let i = 0; i < S.length; i++) { const t = still ? 99 : T - i * 2.2; if (S[i] === ' ' || t < 0) continue; const k = clamp(t / 9, 0, 1), d = still ? 0 : (1 - k * k) * -30 + (k < 1 ? 0 : -Math.abs(Math.sin((t - 9) * 0.35)) * 5 * Math.max(0, 1 - (t - 9) / 18)), n = (T - 44) / 1.6 - i; ctx.globalAlpha = a * Math.min(1, t / 3 + 0.2); pxSay(ctx, S[i], t < 9 || (!still && n >= 0 && n < 2.2) ? '#ffffff' : '#ffd23f', x + pxWide(ctx, S.slice(0, i + 1), 21) - pxWide(ctx, S[i], 21), y + 19 + d, 0, 21); } ctx.globalAlpha = 1; } // (then a shine runs over it)
 // ---- learning moves: a level-up or a TM offers a move; you pick the one to forget (or skip), bots decide for themselves ----
 function brMvScore(P, id) { const m = BRM[id]; if (m.k === 'hold') return 58; if (!(m.p > 0)) return m.k === 'heal' ? 60 : m.k === 'zone' ? 54 : m.k === 'hex' ? 50 : 44; return (m.wo || (m.kg ? 72 : m.k === 'zone' ? m.p * 1.7 : m.p)) * (P.m.ty.indexOf(m.t) >= 0 ? 1.3 : 1); } // (a patch by what all its bites come to)
 function brOffer(B, t, P, id, tm, ask) { // tm: the bag key of the TM that teaches it (spent only if the move is learned); ask: show you the card even with a free slot (a TM you just picked up)

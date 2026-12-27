@@ -236,11 +236,14 @@ function brFlyRoute(B, MX, MY, Q, T) { // on the big map while you choose: from 
     if (!q.why) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1 - k; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 6 + k * 9, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1; } }
   ctx.lineCap = 'butt'; ctx.fillStyle = 'rgba(8,12,24,.9)'; ctx.beginPath(); ctx.arc(x0, y0, 9, 0, 6.2832); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff'; ctx.stroke(); brMntMark(ctx, x0, y0, 4.4, true);
 }
+const BR_DIM = [16, 27, 36, 42], brDims = {}; // (since 2.46.16) the Link Cable, the Black Belt, Mystic Water's cord and the Black Glasses are nearly black, and could not be seen in the dark places they lie in: a thin pale rim round them
+function brDim(im, c) { const o = document.createElement('canvas'), g = o.getContext('2d'); o.width = o.height = 32; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { g.drawImage(im, c * 32, 0, 32, 32, d[0], d[1], 32, 32); }); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#a9b8e0'; g.fillRect(0, 0, 32, 32); g.globalCompositeOperation = 'source-over'; g.drawImage(im, c * 32, 0, 32, 32, 0, 0, 32, 32); return o; }
 function brIcon(g, id, x, y, s) { // an item sprite centred on (x, y)
   const im = artImg(BR_IT_URL), c = typeof id === 'number' ? id : BR_IT[id][1];
   if (c < 0) { const r = 11 * s; g.fillStyle = TCOL[BRM[BR_TMS[BR_IT[id][3]][1]].t]; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); g.lineWidth = Math.max(1, 1.4 * s); g.strokeStyle = 'rgba(0,0,0,.45)'; g.stroke(); // a TM disc in its move's type colour
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x, y, r * 0.68, -2.5, -1); g.stroke(); g.fillStyle = '#12182b'; g.beginPath(); g.arc(x, y, r * 0.26, 0, 6.2832); g.fill(); return; }
   if (!im) { g.fillStyle = '#e8303c'; g.beginPath(); g.arc(x, y, 9 * s * 1.6, 3.1416, 0); g.fill(); g.fillStyle = '#f4f4f4'; g.beginPath(); g.arc(x, y, 9 * s * 1.6, 0, 3.1416); g.fill(); return; }
+  if (BR_DIM.indexOf(c) >= 0) { g.drawImage(brDims[c] || (brDims[c] = brDim(im, c)), x - 16 * s, y - 16 * s, 32 * s, 32 * s); return; }
   g.drawImage(im, c * 32, 0, 32, 32, x - 16 * s, y - 16 * s, 32 * s, 32 * s);
 }
 function brClock(B) { return B.t - (B.t0 || 0); } // ticks since the airship set off

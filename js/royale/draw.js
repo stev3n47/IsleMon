@@ -91,6 +91,7 @@ function brDrawMon(B, t) {
   const wash = B.t - P.mgB < 12 ? 'rgba(255,255,255,' + (1 - (B.t - P.mgB) / 12).toFixed(2) + ')' : P.hit > 4 ? 'rgba(255,255,255,1)' : P.hit > 0 ? 'rgba(255,255,255,.45)' : P.cast && P.cast.mv.boom ? brBoomWash(P.cast) : fr ? 'rgba(150,220,255,.55)' : par ? 'rgba(255,230,80,.45)' : P.power > 0 && (B.t >> 3) % 2 ? 'rgba(255,120,60,.22)' : null;
   const rw = P.act && P.act.k === 'roll' && P.act.t < P.act.mv.q.t && !RMQ.matches ? (P.row + (B.t >> 1)) % 8 : P.row; const pk = t.pfxK || (t.pfxK = 'b' + (++pfxSeq)), pstk = P.hp > 0 && near ? (P.st ? P.st.k : 0) : 0, pfast = P.hp > 0 && near && P.haste > 0 && P.moving && Math.abs(P.fx) > 0.35 ? Math.sign(P.fx) : 0;
   const FL = rd && t.ride.k === 'fly' ? brFlap(set, P.dex, B.t, P.row) : null, dA = FL ? FL.an : P.an, dT = FL ? FL.tm : tm, dX = P.x + (FL ? FL.x * sc : 0), dY = P.y - P.z - lz + hop + sy + (FL ? (FL.y - set.h * 0.5) * sc : 0); // (since 1.121.0 your own flier beats its wings too)
+  if (P._xw && P.hp > 0 && !sink) P._xd = [set, dA, dT, rw, dX, dY, sc]; // (for its x-ray under the trees: brRender)
   const pv = pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'back');
   if (t.roam && P.hp > 0) roBack(B, t, set, dA, dT, dX, dY, sc);
   ctx.globalAlpha = faintF; if (pv > 0.5) { if (sink) { ctx.save(); ctx.beginPath(); ctx.rect(P.x - 160, P.y - 400, 320, 400); ctx.clip(); } if (FL) pxDraw(ctx, set, dA, dT, rw, dX, dY, sc, wash); else feelDraw(ctx, P, set, dA, dT, rw, dX, dY, sc, wash); if (sink) ctx.restore(); }

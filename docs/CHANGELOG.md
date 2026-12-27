@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.16: Seen and read
+- **LEVEL UP! on a phone.** The big golden words stood behind your cards or the storm clock on every phone, so all you ever saw was a bit of them. Now they drop in letter by letter under your Pokémon’s feet, where you can read them.
+- **Nobody gets lost in the woods.** Under several trees at once, your Pokémon, wild ones and rivals were almost gone. They show through the leaves now, as you do. Whoever sneaks stays hidden.
+- **What they say can be read.** A Champion, a Gym Leader or a grunt who stood behind your cards spoke behind them too. Their words now go where there is room.
+- **Dark items stand out.** The Link Cable, the Black Belt, the Black Glasses and Mystic Water were nearly black on a dark bag. They have a pale rim now.
+- **Goals in full.** Some goals were too long for their card and ended in dots. They are shorter now, and nothing is cut off.
+
 ## 2.46.15: Out to sea
 - **The sea goes on.** The airship comes in over the water, and there the sea ended in a straight line, with one flat blue behind it, right on the first screen of a match. Now it goes on, waves and all.
 - **A calm start to the flight.** Once you had chosen a partner, the picture could spring to the side. It stays with the airship now.

@@ -75,11 +75,11 @@ function brRender(B) {
   if (turned) body(); else ctx.setTransform(zd, 0, 0, zd, ox, oy);
   B.mntTag = null; let meHid = false, meDr = null; const swT = performance.now() / 1000, mdx = me.x - cx, mdy = me.y - cy, msx = cs * mdx - sn * mdy, msy = sn * mdx + cs * mdy;
   const hi = (me.ride && me.ride.k === 'fly') || (me.sky && me.z > 60); // up in the air nothing stands in front of you (since 1.121.0 on a sky taxi and on the way down too: houses had gone see-through under you)
-  const bodies = function () {
-  const peek = []; // rivals and Pokemon near the middle of the screen: a tall tree or a house over one of them goes see-through too, so nothing fights you unseen (since 1.55.0; a sneaking trainer stays hidden)
+  const peek = [], bodies = function () {
+  peek.length = 0; // rivals and Pokemon near the middle of the screen: a tall tree or a house over one of them goes see-through too, so nothing fights you unseen (since 1.55.0; a sneaking trainer stays hidden)
   for (let i = 0; i < ents.length && peek.length < 12; i++) { const q = ents[i]; if (!q.e || (q.self && !B.fm)) continue; const t = q.t;
     const o = q.fm ? t : q.e === 1 ? (t.alive && !t.sneak && !(t.ride && t.ride.k === 'fly') ? t : null) : (t.poke && t.poke.hp > 0 ? t.poke : null); if (!o || Math.abs(o.x - cx) > 400 || Math.abs(o.y - cy) > 400) continue;
-    const dx = o.x - cx, dy = o.y - cy; peek.push({ x: o.x, y: o.y, sx: cs * dx - sn * dy, sy: sn * dx + cs * dy }); }
+    const dx = o.x - cx, dy = o.y - cy; o._xw = 1; o._xd = null; peek.push({ o: o, n: 0, x: o.x, y: o.y, sx: cs * dx - sn * dy, sy: sn * dx + cs * dy }); }
   for (let i = 0; i < ents.length; i++) { try {
     const e = ents[i];
     if (!e.e && SO) { const S = STK.model(e); if (S) { // stacked scenery: its picture for this angle, leaning in the wind, see-through while you stand behind it
@@ -87,7 +87,7 @@ function brRender(B) {
         if (sx < -br || sx > vw + br || sy + br < 0 || sy - br - S.H * STK.V * z > vh) continue; // (off screen, by the model's own size: no picture needed)
         const pc = STK.pic(S, SA);
         const fade = me.alive && !hi && S.H > 12 && msy < ey - 2 && msy > ey - (S.H * STK.V + 8) && Math.abs(msx - ex) < pc.bw * 0.42; if (fade) meHid = true;
-        let fade2 = fade; if (!fade && S.H > 12) for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.sy < ey - 2 && q.sy > ey - (S.H * STK.V + 8) && Math.abs(q.sx - ex) < pc.bw * 0.42) { fade2 = true; break; } }
+        let fade2 = fade; if (S.H > 12) for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.sy < ey - 2 && q.sy > ey - (S.H * STK.V + 8) && Math.abs(q.sx - ex) < pc.bw * 0.42) { fade2 = true; q.n++; } }
         const amp = islSwayAmp(e), zy = e.y * 1.41421356, top = amp ? amp * pfCl * (Math.sin(swT * 1.25 + e.x * 0.031 + zy * 0.017) + 0.4 * Math.sin(swT * 2.7 + zy * 0.05)) : 0, tq = top + ltTop(e), hp = S.H * STK.V, hop = GS.length ? Math.round(gsLift(e.x, e.y)) : 0;
         ctx.globalAlpha = fade2 ? 0.42 : 1; ctx.setTransform(zd, 0, 0, zd, Math.round(sx * dpr), Math.round((sy - hop * z) * dpr)); STK.draw(ctx, pc, tq, hp, cs, sn); if (e.sty && !fade2) hsMove(e, S, cs, sn);
         if (e.stg > 0) { const hx = (Math.abs(cs) * e.w + Math.abs(sn) * e.d) / 2, fy = (Math.abs(sn) * e.w + Math.abs(cs) * e.d) / 2; ctx.strokeStyle = 'rgba(28,20,14,' + (0.3 + e.stg * 0.14).toFixed(2) + ')'; ctx.lineWidth = 1.6; // worn: cracks down its face, more with each stage
@@ -98,7 +98,7 @@ function brRender(B) {
       if (turned) up(e.x, e.y);
       let fade = false; if (me.alive && !hi && (e.tall || e.k === 'bld') && me.y < e.y - 2) { const w = islPropW(e), h = islPropH(e); fade = me.y > e.y - h + 12 && Math.abs(me.x - e.x) < w * 0.5 + 12; }
       if (fade) meHid = true;
-      else if (peek.length && (e.tall || e.k === 'bld' || B.fm)) { const w = islPropW(e), h = islPropH(e); for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.y < e.y - 2 && q.y > e.y - h + 12 && Math.abs(q.x - e.x) < w * 0.5 + 12) { fade = true; break; } } }
+      else if (peek.length && (e.tall || e.k === 'bld' || B.fm)) { const w = islPropW(e), h = islPropH(e); for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.y < e.y - 2 && q.y > e.y - h + 12 && Math.abs(q.x - e.x) < w * 0.5 + 12) { fade = true; q.n++; } } }
       islDrawProp(ctx, e, B.t, fade); continue;
     }
     if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.fm) fmMon(B, e.t); else if (e.rk) rkPiece(e, B); else if (e.pr) prPiece(e, B); else if (e.cm) cmPiece(e, B); else if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.mt) mtClerk(B, e.t.S); else if (e.rg) rgfPiece(e); else if (e.cv) cvPiece(e, B); else if (e.fu) fuPiece(e, B); else if (e.fi) fiPiece(e, B); else if (e.be) bePiece(e, B); else if (e.sg) sgPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
@@ -122,7 +122,7 @@ function brRender(B) {
     if (islTerAt(M, t.x, t.y) === TT.TALL) mdFront(ctx, t.x, t.y, 30); }
     if (t.alive && t.shieldT > B.t && !(B.prac && t !== me)) { const a = t.pcT > 0 ? 1 : Math.min(1, (t.shieldT - B.t) / 30); ctx.globalAlpha = elimF * 0.5 * a; ctx.fillStyle = 'rgba(255,138,176,.35)'; ctx.strokeStyle = '#ff8ab0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(tx, lift ? tyD - 16 : t.y - 16, 20, 24, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); } // the Center's protection
     ctx.globalAlpha = 1;
-    if (e.self) meDr = [set, moving ? 'Walk' : 'Idle', tr0, tyD, trSc, tx];
+    if (e.self) meDr = [set, moving ? 'Walk' : 'Idle', tr0, tyD, trSc, tx]; else if (t._xw) t._xd = [set, moving ? 'Walk' : 'Idle', B.t, tr0, tx, tyD, trSc];
   } catch (x) { brOops(x); for (let k = 0; k < 4; k++) ctx.restore(); /* (none is open here but what it left) */ ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); } }
   }; bodies();
   if (turned) body();
@@ -135,6 +135,7 @@ function brRender(B) {
         if (k === 'leap' || k === 'air' || k === 'burrow') { ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x1, y1 + 12, q.r, q.r * 0.5, ringA(), 0, 6.2832); ctx.stroke(); } }
       if (k === 'zone' || mv.ring) { const G = mv.ring ? { x: P.x, y: P.y } : brGzAt(B, me, mv, x1, y1); if (turned) ground(); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(G.x, G.y, mv.ring || q.r, 0, 6.2832); ctx.globalAlpha = 0.18; ctx.fill(); ctx.globalAlpha = 0.75; ctx.stroke(); if (turned) body(); } // where the patch would lie (a rampage of petals: its ring)
       ctx.lineCap = 'butt'; ctx.globalAlpha = 1; } }
+  for (let i = 0; i < peek.length; i++) { const q = peek[i], X = q.o._xd, a = q.o._xa = (q.o._xa || 0) + ((q.n < 2 ? 0 : q.n < 3 ? 0.4 : 0.6) - (q.o._xa || 0)) * 0.2; q.o._xw = 0; q.o._xd = null; if (!X || a < 0.03) continue; if (turned) up(q.o.x, q.o.y); ctx.globalAlpha = a; scDraw(ctx, X[0], X[1], X[2], X[3], X[4], X[5], X[6]); ctx.globalAlpha = 1; } // (since 2.46.16) and of a Pokémon or a rival under two trees or more: each is see-through, but in a thick wood they had hidden it between them, your own too
   if (meHid && meDr && me.alive) { if (turned) up(me.x, me.y); ctx.globalAlpha = 0.8; scDraw(ctx, meDr[0], meDr[1], B.t, meDr[2], meDr[5], meDr[3], meDr[4], 'rgba(255,236,150,.35)'); ctx.globalAlpha = 1; } // x-ray of you through the canopy
   if (VR) { (VR.cave ? cvLight : fuLight)(B, VR); ctx.setTransform(zd, 0, 0, zd, ox, oy); } if (!VR) { ltDraw(B, ents, up, x0, y0, x1, y1); if (turned) body(); else ctx.setTransform(zd, 0, 0, zd, ox, oy); } // smoke, wings, the light of the hour
   const over = function () {
@@ -207,7 +208,7 @@ function brRender(B) {
     if (e.self && t.pcT > 0) { lab(t.x, t.y, t.x, t.y); ctx.strokeStyle = '#ff8ab0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(t.x, t.y - 16, 22, -1.5708, -1.5708 + 6.2832 * t.pcT / BR_PC_T); ctx.stroke(); }
   }
   }; plates();
-  if (VR && VR.gy && VR.gy.st !== 'shut') gyWords(B, VR.gy, lab); rkWords(B, VR, lab); cmWords(B, lab); if (B.pr) prWords(B, VR, lab); if (VR && VR.mt) mtWords(B, VR.mt, lab); else B.mtTag = null; if (B.badge) { lab(me.x, me.y, me.x, me.y - 84); gyPop(B); } if (B.rvW) rvWords(B, lab);
+  if (VR && VR.gy && VR.gy.st !== 'shut') gyWords(B, VR.gy, lab); rkWords(B, VR, lab); cmWords(B, lab); if (B.pr) prWords(B, VR, lab); if (VR && VR.mt) mtWords(B, VR.mt, lab); else B.mtTag = null; if (B.badge) { lab(me.x, me.y, me.x, me.y - 84); gyPop(B); } if (B.rvW) rvWords(B, lab); lvWords(B, lab);
   if (turned && B.self && B.self.alive && !B.self.room && !B.self.sky && B.map.rooms) { const s0 = B.self, RS = B.map.rooms; // the camera is turned, so a building can stand in front of its own door: mark each doorway near you, with an arrow the way in
     for (let i = 0; i < RS.length; i++) { const R = cvDoor(RS[i], s0.x, s0.y); if (R.dead || (R.dx - s0.x) * (R.dx - s0.x) + (R.dy - s0.y) * (R.dy - s0.y) > 150 * 150) continue;
       const qx = R.dx, qy = R.dy + 5, bob = RMQ.matches ? 0 : Math.sin(B.t / 9) * 1.5, ux = sn, uy = -cs, vx = -uy, vy = ux; up(qx, qy);
