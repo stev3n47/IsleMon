@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.22: Large words, small phones
+- **Messages you can read.** With large text, a message on the start screen stuck out on both sides of a phone, with half its button. Now it always fits. It also no longer covers the match length while you choose.
+- **Everything in its card.** On small phones and with large text your numbers, today's match and your trainer ran over the edge of their cards. On a tablet with the largest text, so did your trainer.
+
 ## 2.46.21: Home is where you live
 - **Homes that fit their land.** Houses in the autumn woods are built of maple, in the jungle of bamboo, in the flower fields they are pale and pink, and in the glowing wood violet. The pot plants match.
 - **The match always goes on.** Should one Pokémon or one trainer ever get stuck on a mistake in the game, only they are affected. The picture used to stand still.
