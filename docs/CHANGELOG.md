@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.20: A room with a view
+- **Every house can be walked into.** On eight of the nine region maps some houses, and a few Pokémon Centers, went dark as you came in: you, your health, your moves and the map were gone until you found the door again. That is fixed in all of them.
+- **A view of their own.** Their windows now look out on autumn woods, jungle, flower fields or the glowing wood.
+- **Your health and moves always stay.** Should something on the island ever fail to draw again, only that one thing is missing.
+
 ## 2.46.19: In full
 - **The pause card says it all.** On many phones “Share this match” ended in dots, and with larger text other switches did too. Now every word is there.
 - **Nothing hidden below.** With very large text some switches of the pause card were out of sight. Now more of them fit, and the last row fades when there is more to scroll to.
