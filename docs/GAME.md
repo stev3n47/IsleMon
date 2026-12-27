@@ -58,6 +58,11 @@ Since 2.51.0 today's match has one rule of its own, the same for everyone (`twis
 - **No friendly fire.** Moves, patches, blasts, holds and seeds pass a partner by, and shots fly through them.
 - **Shared experience.** What one gets for beating a Pokémon or a trainer, the other gets half of as well, within 700 px (44 m) and in the same building or both outdoors.
 - **A rival as partner** jumps just after you, comes back when it is more than about 190 px away, takes on those who have just hit you first, and leaves a wild Pokémon that you are fighting to you. It keeps inside the circle, and waits for you there.
+- **Giving** (`gift.js`, since 2.54.0). GIVE stands in the bag (one item with each press) and on the Pokémon screen (twice, as it is not a small thing), on G, on L3 and X with a controller. Partners have to be within 700 px and in the same building or both outdoors, on the ground, and the other needs room for it. What cannot go: a Mega, the last one that can fight, one that is just evolving or held.
+  - What it holds, its vitamins, moves, HP and colours go along. Its bond starts anew; given back, it has its hearts again, and the levels grown in between count.
+  - One that evolves with a Link Cable evolves as it changes hands. No cable is used up.
+  - It goes into the party, or into the pen when that is full. A rival with three only takes one that is stronger than its weakest, as when it catches one. It counts in the Pokédex of whoever gets it.
+  - A rival as partner gives too, at most one thing every 45 s, near you and never with a foe about: a stone one of yours evolves with, a Revive, a potion, a drink, or three balls when you have none.
 - **Places** count teams: #2 of 12. When you go out first, yours is settled once your partner is out too. The record is separate (`st.br.t`), and what you catch counts in your Pokédex.
 
 **A second chance and watching** are for rooms (since 2.26.0): whoever is knocked out before the third circle is marked comes back once by airship, with their strongest Pokémon and a small bag, and whoever comes to the room during a match can watch it. [ONLINE.md](ONLINE.md) has both. Alone there is none: the next match is one press away.

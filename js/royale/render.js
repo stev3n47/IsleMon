@@ -145,7 +145,7 @@ function brRender(B) {
   });
   const over = function () {
   // moves: shots, beams and the shared effect layers
-  brDrawBalls(B, turned ? up : null); if (B.fish) fiLines(B, VR); if (turned) body();
+  brDrawBalls(B, turned ? up : null); gfDraw(B, turned ? up : null); if (B.fish) fiLines(B, VR); if (turned) body();
   for (let i = 0; i < B.proj.length; i++) { const p = B.proj[i]; if (Math.abs(p.x - cx) < halfW && Math.abs(p.y - cy) < halfH) drawShot(p, B.t); }
   let fxN = B.proj.length + B.fx.length + vfx.length + parts.length + (PFX ? PFX.live.length + PFX.att.size : 0);
   for (let i = 0; i < B.all.length; i++) { const P = B.all[i].poke; if (P && P.act && P.act.k === 'beam' && brNear(B, P.x, P.y)) { fxN++; dfxBM = BR_PR * 2 + P.act.w; drawBeam(P.x + P.act.ux * 12, P.y - 12 + P.act.uy * 12, P.act.ex, P.act.ey, P.act.w * 0.7, P.act.mv.t, B.t, P.dex, 'xb' + i, P.act.mv); dfxBM = 0; } }

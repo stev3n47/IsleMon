@@ -35,7 +35,7 @@ function brBagKey(B, k) { const M = B.mgr, n = BR_POCKETS.length; // keys while 
   else if (k === 'a' || k === 'arrowleft') brBagStep(B, -1); else if (k === 'd' || k === 'arrowright') brBagStep(B, 1);
   else if (k === 'w' || k === 'arrowup') brBagStep(B, -(M.bcols || 7)); else if (k === 's' || k === 'arrowdown') brBagStep(B, M.bcols || 7);
   else if (k === 'q' || k === '[' || k === ',') brBagPocket(B, (M.pk + n - 1) % n); else if (k === 'e' || k === ']' || k === '.') brBagPocket(B, (M.pk + 1) % n);
-  else if (/^[1-6]$/.test(k)) brBagPocket(B, +k - 1); else if (k === 'enter') brBagGo(B); }
+  else if (/^[1-6]$/.test(k)) brBagPocket(B, +k - 1); else if (k === 'enter') brBagGo(B); else if (k === 'g') gfBag(B); }
 function brBagCard(B, P, x, y, w, h, i, T) { // a Pokemon as one row of the bag's USE ON list (i: 0-2 the party, 3-5 the pen; an empty slot is a dashed outline); gives back where its HP bar is
   const s = B.self; hudRound(ctx, x, y, w, h, 8);
   if (!P) { ctx.fillStyle = 'rgba(255,255,255,.03)'; ctx.fill(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(200,210,240,.2)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); ctx.font = '800 9px system-ui,sans-serif'; ctx.fillStyle = 'rgba(200,210,240,.35)'; ctx.textAlign = 'center'; ctx.fillText(i < 3 ? 'EMPTY' : 'PEN · FREE', x + w / 2, y + h / 2 + 3); ctx.textAlign = 'left'; return null; }
@@ -136,7 +136,8 @@ function brDrawBag(B, X, Y, W, H, tall, touch, sc, U, T, now) { // the bag tab: 
   const line = tip || (msg ? [msg.t, msg.c] : K === 'ball' ? ['', ''] : ok ? [padOn && !touch ? (K === 'drink' ? 'A drinks it' : 'A uses it on the Pokémon it helps most') : (touch ? 'Tap' : 'Click') + (K === 'drink' ? ' the card, or the button, to drink it' : ' any Pokémon with a lit edge, or the button'), '#8f9abd'] : [brBagNone(B, id), '#ffb0a0']);
   if (line[0]) { let t0 = line[0]; ctx.font = '700 11px system-ui,sans-serif'; while (t0.length > 8 && ctx.measureText(t0).width > RW - 24) t0 = t0.slice(0, -2); if (t0 !== line[0]) t0 += '…'; ctx.fillStyle = line[1]; ctx.fillText(t0, RX + 12, AY - 10); }
   const lbl = K === 'ball' ? (ok ? 'THROW AT ' + wd.poke.m.name.toUpperCase() : s.ride ? 'GET DOWN TO THROW' : wn ? (wd.cap ? 'A BALL IS ON IT' : wd.free === s ? 'IT WON’T COME BACK' : wd.raid && !wd.downed ? 'TOO STRONG TO CATCH YET' : 'NO ROOM FOR A CATCH') : wd ? 'WAIT A MOMENT' : 'NO WILD POKÉMON IN REACH') : !ok ? (K === 'drink' ? (!brThirsty(s) ? 'YOU HAVE ALL YOUR HP' : 'NOT NOW') : 'NO ONE CAN USE IT NOW') : K === 'drink' ? 'DRINK IT' : K === 'held' ? 'GIVE TO ' + bn : K === 'tm' ? 'TEACH ' + bn : 'USE ON ' + bn;
-  hudRound(ctx, RX + 10, AY, RW - 20, 40, 10); ctx.fillStyle = ok ? '#ffd23f' : 'rgba(255,255,255,.06)'; ctx.fill(); ctx.font = '900 12px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = ok ? '#16203a' : '#6f7899'; ctx.fillText(lbl, RX + RW / 2, AY + (touch || !ok ? 25 : 21));
-  if (!touch && ok) { ctx.font = '800 9px system-ui,sans-serif'; ctx.fillText(padOn ? 'A' : 'ENTER', RX + RW / 2, AY + 34); } ctx.textAlign = 'left';
-  U(RX + 10, AY, RW - 20, 40, function () { const S0 = BR; if (S0 && S0.mgr) brBagGo(S0); });
+  const gv = gfMate(B) ? Math.round((RW - 26) * 0.34) : 0, GW = RW - 20 - (gv ? gv + 6 : 0); if (gv) gfBtn(B, null, id, RX + RW - 10 - gv, AY, gv, 40, touch, U); // (gv: how wide GIVE is, in teams of two while your partner is in: since 2.54.0)
+  hudRound(ctx, RX + 10, AY, GW, 40, 10); ctx.fillStyle = ok ? '#ffd23f' : 'rgba(255,255,255,.06)'; ctx.fill(); ctx.font = '900 12px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = ok ? '#16203a' : '#6f7899'; ctx.fillText(lbl, RX + 10 + GW / 2, AY + (touch || !ok ? 25 : 21), GW - 12);
+  if (!touch && ok) { ctx.font = '800 9px system-ui,sans-serif'; ctx.fillText(padOn ? 'A' : 'ENTER', RX + 10 + GW / 2, AY + 34); } ctx.textAlign = 'left';
+  U(RX + 10, AY, GW, 40, function () { const S0 = BR; if (S0 && S0.mgr) brBagGo(S0); });
 }

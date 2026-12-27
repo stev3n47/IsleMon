@@ -380,7 +380,7 @@ function pfRest(B, all) { // the rest of a step
   if (B.shake > 0.1) B.shake *= 0.85; else B.shake = 0;
   for (let i = B.feed.length - 1; i >= 0; i--) { const f = B.feed[i]; if (f.b == null) f.b = B.t; if (--f.life <= 0) B.feed.splice(i, 1); } // (b: when it came in, for the narrow phone's one-line feed)
   if (B.won) fmTick(B);
-  if (!B.won && B.self.tm && B.t % 15 === 0) brTeamWp(B);
+  if (B.self.tm) { if (!B.won && B.t % 15 === 0) brTeamWp(B); gfTick(B); }
   if (!B.won && !B.self.alive && !B.self.tm && B.self.outAt === B.t && (!RN || RN.host)) { let ahead = 0; const k0 = B.self.kills || 0; for (let i = 0; i < B.others.length; i++) { const o = B.others[i]; if (o.alive || (o.outAt === B.t && (o.kills || 0) > k0)) ahead++; } if (ahead + 1 < B.place) { B.place = ahead + 1; brRecord(B); } } // (since 1.111.0) rivals out on the same tick as you rank as the crown does: one with more KOs is ahead of you, a tie is yours. They had all counted as ahead
   if (!B.won && B.self.tm && (!RN || RN.host)) { // (since 2.7.0) in teams: the last with someone standing. Both of the last two gone on the same tick: the one with more KOs
     let n = brTeamsIn(B), last = null; for (let i = 0; i < B.nt.length && !last; i++) if (B.nt[i].alive) last = B.nt[i]; if (n === 0) { for (let i = 0; i < B.nt.length; i++) { const o = B.nt[i]; if (o.outAt === B.t && (!last || brTeamK(B, o) > brTeamK(B, last))) last = o; } n = 1; } if (n === 1) brWin(B, last); }

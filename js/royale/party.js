@@ -106,18 +106,21 @@ function brFreeAt(B, t, P, x, y, out) { // t's P is a wild one from here on, at 
   brWildFlee(B, w, t); w.fleeT = Math.max(w.fleeT, 140); return w;
 }
 function brLetGo(B, t, P) { // P leaves for good, from the party or the pen, and goes back to the wild; whatever it held goes back in the bag
-  if (t.self && B.learn) B.learn = B.learn.filter(function (o) { return o.P !== P; }); /* (since 2.46.18: "wants to learn" had stayed on the Pokémon screen for one that was gone, as the match waits there) */
   if (P.m.base) brForm(P, false); if (P.held) { t.bag[P.held] = (t.bag[P.held] || 0) + 1; P.held = null; }
   if (t.self) B.feed.push({ msg: 'Bye-bye, ' + P.m.name + '! It went back to the wild', col: '#c5cde4', life: 200, dex: t.dex });
+  if (P === t.poke && t.ride && !t.ride.W) brDismount(B, t, 2);
+  brSetFree(B, t, P); brPart(B, t, P);
+  if (t.self && t.pen && t.pen.length && t.party.length < BR_PARTY && !B.mgr) B.feed.push({ msg: 'A party slot is free: bring one in from your pen (' + brKey(B, 'Tab', 'View', 'tap POKÉMON') + ')', col: '#9fe0ff', life: 220 });
+}
+function brPart(B, t, P) { // P is t's no longer, whoever has it now (the wild, or since 2.54.0 a partner): the others close up, and another comes out for it
+  if (t.self && B.learn) B.learn = B.learn.filter(function (o) { return o.P !== P; }); /* (since 2.46.18: "wants to learn" had stayed on the Pokémon screen for one that was gone, as the match waits there) */
   const k = t.pen ? t.pen.indexOf(P) : -1, out = P === t.poke; if (out && t.ride && !t.ride.W) brDismount(B, t, 2);
-  brSetFree(B, t, P);
   if (k >= 0) t.pen.splice(k, 1);
   else { t.party.splice(t.party.indexOf(P), 1);
     if (out) { t.poke = null; t.act = 0; const j = t.party.findIndex(function (p) { return p.hp > 0; }); if (j >= 0) brSwap(B, t, j, true); }
     else t.act = Math.max(0, t.party.indexOf(t.poke)); }
   if (k < 0 && (!t.party.length || (!B.mgr && !t.party.some(function (p) { return p.hp > 0; })))) { const Q = brPenBest(t) || (t.pen && t.pen[0]); if (Q) brJoin(B, t, Q); } // nobody left at all, or (out in the field) nobody who can fight: the pen's best comes in by itself (on the Pokemon screen you choose)
   if (!t.poke && t.party.length) { t.poke = t.party[0]; t.act = 0; t.poke.x = t.x + 18; t.poke.y = t.y + 4; }
-  if (t.self && t.pen && t.pen.length && t.party.length < BR_PARTY && !B.mgr) B.feed.push({ msg: 'A party slot is free: bring one in from your pen (' + brKey(B, 'Tab', 'View', 'tap POKÉMON') + ')', col: '#9fe0ff', life: 220 });
 }
 function brJoin(B, t, P) { // a Pokemon from your pen joins the party, once there is room
   const k = t.pen ? t.pen.indexOf(P) : -1; if (k < 0 || t.party.length >= BR_PARTY) return false;

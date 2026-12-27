@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.54.0: Give your partner a hand
+- **In teams of two you can give your partner things.** Press GIVE in your bag for an item, or on the Pokémon screen for a Pokémon. You have to be near each other.
+- **Some evolve on the way.** Give away a Haunter and it arrives as a Gengar, as in the games. That goes for all that need a Link Cable.
+- **It starts a new bond with your partner,** but doesn’t forget you: given back, it has its hearts again.
+- **A rival at your side gives you things too:** a stone one of yours evolves with, a Potion when you’re hurt, or a few balls when you’ve run out.
+
 ## 2.53.0: A clip of your winning moment
 - **Win, and there is a clip of it.** The last seconds of the fight, your team celebrating and a card with who you won with, about 15 seconds in all. Press Clip on the result card to watch it, save it or send it to your friends.
 - **In the shape of your screen:** tall from a phone held upright, wide from a computer. The buttons are left out, so you see only the island.
