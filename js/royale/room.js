@@ -20,6 +20,8 @@ svIn({ stk: true, buzz: true, goal: true, cb: false, gd: -1, cam: 'close', hudz:
   if (s.brn === 'mid' || s.brn === 'quick') st.brn = s.brn; // (since 2.25.0) how long a match PLAY starts
   if (typeof s.brr === 'string' && s.brr.length < 200) st.brr = s.brr; // (since 1.120.0) the rules last played on Royale your way, as they are in a link
   if (typeof s.nick === 'string') st.nick = rmName(s.nick); if (typeof s.rmr === 'string' && s.rmr.length < 200) st.rmr = s.rmr; // (since 1.123.0) your name in a room, and the rules the last one you made had
+  brSvIn(s); });
+function brSvIn(s) { // all that you have won and caught (st.br), from a save: as the page opens, and when another tab has saved (since 2.46.24, tabs.js)
   if (s.br && typeof s.br === 'object') ['n', 'w', 'best', 'k', 'c'].forEach(function (k) { st.br[k] = cnt(s.br[k]); if (s.br.q) st.br.q[k] = cnt(s.br.q[k]); if (s.br.t) st.br.t[k] = cnt(s.br.t[k]); }); // your record, that of your quick matches (since 2.6.0) and that of your teams of two (since 2.7.0)
   const kinds = function (v) { return (Array.isArray(v) ? v : []).filter(function (d, i, L) { return Number.isInteger(d) && d > 0 && d < 1026 && BYDEX[d] && L.indexOf(d) === i; }); }, b = s.br || {};
   st.br.sh = kinds(b.sh); // (since 1.124.0) your shiny collection: the kinds you have had, by number, the first first
@@ -30,7 +32,7 @@ svIn({ stk: true, buzz: true, goal: true, cb: false, gd: -1, cam: 'close', hudz:
   const D = b.day; if (D && cnt(D.d) && cnt(D.p)) st.br.day = { d: cnt(D.d), p: cnt(D.p), k: cnt(D.k), c: cnt(D.c), s: cnt(D.s), n: Math.max(1, cnt(D.n)), m: TRAINER[D.m] ? D.m : 0, t: fmReadT(D.t) };
   st.br.ld = ldRead(b.ld, cnt, st.br.w + st.br.q.w + st.br.t.w); st.br.rv = rvRead(b.rv, cnt); // (since 2.14.0) your rung on the ladder, and your rival
   st.br.tp = typeof b.tp === 'string' ? b.tp.slice(0, 9) : ''; st.br.hf = fmRead(b.hf, cnt);
-  st.br.ml = mlRead(b.ml, cnt); mlBack(); }); // (hf, since 2.13.0: the Hall of Fame, your wins, the first first) // (since 2.4.0) how your first try at the day's match went (brDayDone)
+  st.br.ml = mlRead(b.ml, cnt); mlBack(); } // (hf, since 2.13.0: the Hall of Fame, your wins, the first first) // (since 2.4.0) how your first try at the day's match went (brDayDone)
 function rmNick(n, i) { return n || 'Player ' + (i + 1); }
 function rmTx(c, m) { if (c && c.open) try { c.send(typeof m === 'string' ? m : JSON.stringify(m)); } catch (e) { } }
 function rmTxt(d) { return typeof d === 'string' ? d : new TextDecoder().decode(d); }

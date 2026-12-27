@@ -2,6 +2,9 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.46.24: Two tabs, one trainer
+- **Your progress is safe in two tabs.** An invitation opens a tab of its own, and the old one stays open. One switch pressed in the old tab could wipe every win, medal and Pokédex entry from the new one. Now both tabs always know the same.
+
 ## 2.46.23: A new day
 - **Today's match is always today's.** If you left the game open overnight, the card still showed yesterday's region and partners, while a tap started another match. Now it changes at midnight, and as soon as you come back.
 - **Told about updates.** When you come back after half an hour or more and there is a new version, the start screen says so. A match that is waiting for you is left in peace.
