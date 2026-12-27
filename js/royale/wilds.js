@@ -35,7 +35,7 @@ function brWild(B, dex, L, x, y, raid, ag, nt) { // ag: its temper, when the spa
   if (raid) { P.hpx = BR_RHP[P.m.dex] || 3.5; P.mhp = Math.round(P.mhp * P.hpx); P.hp = P.mhp; P.big = 1.75; P.noAb = 1; bdBoss(w); } else if (!nt && Math.random() < (w.tele ? 0.6 : 0.22)) P.nap = 1200 + Math.floor(Math.random() * 3600); // some are asleep in the grass: sneak up and throw
   if (lgAs(dex) && LG_AS[dex]) P.noAb = 1; /* (a trainer's, on the First Island: growth.js) */
   if (!nt && !raid && (P.dex === 11 || P.dex === 14)) { w.cocoon = 1; P.nap = 1e9; } // a cocoon rests: a Metapod or Kakuna hangs dormant until struck (or caught — sleepers are the easiest)
-  if (!nt && !raid && Math.random() < 1 / 300) { w.shiny = P.shiny = 1; scGet(P.dex + SHI); } // one in three hundred glitters: the same Pokemon in its shiny colours (since 1.124.0; before, only a gold star told it apart). brShinySeen greets it once it is on your screen
+  if (!nt && !raid && Math.random() < (twIs(B, 'shiny') ? 0.05 : 1 / 300)) { w.shiny = P.shiny = 1; scGet(P.dex + SHI); } // one in three hundred glitters: the same Pokemon in its shiny colours (since 1.124.0; before, only a gold star told it apart). brShinySeen greets it once it is on your screen
   P.fy = 1; B.wilds.push(w); B.all.push(w); if (RN && !nt) { w.wid = ++RN.wn; RN.W.set(w.wid, w); } return w;
 }
 function brMedLv(B) { // the middle standing trainer's best level, worked out once a second

@@ -228,7 +228,7 @@ function brBagHud(B, X, Y, cols, rows, S) { // what you carry: click or tap an i
 function brDrawPick(B) { // choose your partner, before the airship sets off
   const me = B.self, tr = TRAINER[me.dex] || {}, touch = B.touch;
   ctx.fillStyle = 'rgba(8,12,24,.6)'; hudAll();
-  const rt = brRuleTxt(B.rule), ex = rt ? 14 : 0, tall = vw < 560 && vh > vw, cols = tall ? 2 : 3, old = B.old && B.old.length > 0, W0 = tall ? 360 : 560, W = W0 + (old && !tall ? 138 : 0), H = (tall ? 612 : 452) + ex - (B.prac ? 164 : 0) + (old && tall ? 102 : 0), sc = Math.min(1, (vw - 16) / W, (vh - 16) / H); hudT(sc); B.pickCols = cols; // an upright phone: two columns of three at full size (three across shrank the cards to a third smaller: since 1.58.0)
+  const tall = vw < 560 && vh > vw, twH = twStrip(B, 0, undefined, (tall ? 360 : 560) - 32), rt = twH ? '' : brRuleTxt(B.rule), ex = twH || (rt ? 14 : 0), cols = tall ? 2 : 3, old = B.old && B.old.length > 0, W0 = tall ? 360 : 560, W = W0 + (old && !tall ? 138 : 0), H = (tall ? 612 : 452) + ex - (B.prac ? 164 : 0) + (old && tall ? 102 : 0), sc = Math.min(1, (vw - 16) / W, (vh - 16) / H); hudT(sc); B.pickCols = cols; // an upright phone: two columns of three at full size (three across shrank the cards to a third smaller: since 1.58.0)
   const X = (vw / sc - W) / 2, Y = (vh / sc - H) / 2; B._pk = { x: (X + W / 2) * sc, y: (Y + 8) * sc, w: (W - 16) * sc, h: (80 + ex) * sc }; /* (its heading: rnDrawNote) */
   hudRound(ctx, X, Y, W, H, 18); ctx.fillStyle = 'rgba(14,20,40,.96)'; ctx.fill(); hudRound(ctx, X, Y, W, 8, 18); ctx.fillStyle = tr.tone || '#ffd23f'; ctx.fill();
   drawPortraitCircle(ctx, B.prac ? PR_OAK : me.dex, X + 48, Y + 52, 28);
@@ -236,6 +236,7 @@ function brDrawPick(B) { // choose your partner, before the airship sets off
   { const f = function (n) { ctx.font = '900 ' + n + 'px "Trebuchet MS",system-ui,sans-serif'; return ctx.measureText('Choose your partner').width; }, w = f(26); if (w > W - 106) f(Math.floor(26 * (W - 106) / w)); ctx.fillStyle = '#ffffff'; ctx.fillText('Choose your partner', X + 88, Y + 70); } // (since 1.120.0 as large as fits: on a phone it had run up to the card's edge)
   ctx.font = '700 10px system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#8f99b8'; if (!B.prac) ctx.fillText(brMatchNm(B), X + W - 18, Y + 27); ctx.textAlign = 'left'; // (its number: ?seed= plays it again)
   if (rt) { ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#9fe0ff'; ctx.fillText(rt, X + 88, Y + 88, W - 106); } // what is not as usual
+  if (twH) twStrip(B, X + 16, Y + 84, W0 - 32);
   let tell = -1; const cw = 164, ch = 154, gx = 12, gy = 10, cx0 = X + (W0 - (cols * cw + (cols - 1) * gx)) / 2, cy0 = Y + 90 + ex; // two rows of three (three rows of two)
   for (let i = 0; i < B.offer.length; i++) { const dex = B.offer[i], m = BYDEX[dex], x = cx0 + (i % cols) * (cw + gx) + (B.prac && tall && i === 2 ? (cw + gx) / 2 : 0), y = cy0 + Math.floor(i / cols) * (ch + gy), set = scGet(dex, true);
     const hov = (useMouse && mouseAim && mouseAim.x / sc >= x && mouseAim.x / sc <= x + cw && mouseAim.y / sc >= y && mouseAim.y / sc <= y + ch) || (padOn && B.pickSel === i); // (or the controller's choice, since 1.52.0)

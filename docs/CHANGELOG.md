@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.51.0: A twist every day
+- **Today’s match has a rule of its own now,** a new one every day and the same for everyone. The card on the start screen says what it is.
+- **Mega day:** everyone starts with a Key Stone, and all six partners can Mega Evolve once they are fully grown.
+- **Water day, Fire day, Dragon day** and six more: every wild Pokémon on land is of that one type.
+- **Egg day, Eevee day, Payday, Glitter day** with many more shiny ones, **Growth day** with twice the EXP, a sale at the Poké Marts and others: 21 twists in all.
+- **It still counts** for your record, and the result you share says which day it was.
+
 ## 2.50.0: Eggs
 - **Find an egg.** Nine nests lie in the long grass of every match. Walk over an egg to take it along, one at a time.
 - **It hatches as you walk,** or ride. A ring on the POKÉMON button shows how far it is. With a Pokémon like Magby or Slugma in your party it goes twice as fast.
