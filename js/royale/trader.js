@@ -50,7 +50,7 @@ function qlAll(t) { const P = {}; qlGives(t).forEach(function (id) { P[id] = t.b
 function qlMons(t) { return t.party.concat(t.pen || []); }
 function qlNeed(t, id, k) { // how much t would miss the k-th of these (1: the last one it has): 0 not at all
   const K = BR_IT[id][2], v = BR_IT[id][3], L = qlMons(t), full = L.length >= BR_PARTY + (t.pen ? BR_PEN : 0);
-  if (K === 'evo') return L.some(function (p) { return p.hp > 0 && brEvoItem(p, id); }) ? 6 : 0; if (K === 'mega') return L.some(function (p) { return MEGA[p.dex] && !p.m.base; }) ? 9 : 0; if (K === 'tm') return brTmFor(t, id, t.poke) ? 1 : 0; if (K === 'held') return 1;
+  if (K === 'evo') return L.some(function (p) { return p.hp > 0 && brEvoItem(p, id); }) ? 6 : 0; if (K === 'pow') return 8; if (K === 'mega') return L.some(function (p) { return MEGA[p.dex] && !p.m.base; }) ? 9 : 0; if (K === 'tm') return brTmFor(t, id, t.poke) ? 1 : 0; if (K === 'held') return 1;
   if (K === 'vit') return L.some(function (p) { return p.hp > 0 && (p.vit ? p.vit[v] : 0) < 3; }) ? 3 : 0; if (K === 'ball') return full ? 0 : k > 6 ? 0.5 : k > 3 ? 1 : 3; if (K === 'x' || K === 'cure') return k > 2 ? 1 : 3; if (K === 'drink') return k > 2 ? 1 : 4;
   if (K === 'heal') return id === 'potion' ? (k > 2 ? 1 : 2) : id === 'super' ? (k > 3 ? 1.5 : 4) : k > 3 ? 4 : 6; if (K === 'rev') return k > 2 ? 4 : 8; return 7; }
 function qlPile(B, t, id) { // the things t needs least, as many as this one takes (all there is, when that is not enough)

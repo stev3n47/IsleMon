@@ -108,7 +108,7 @@ function brEvolve(B, t, P, to, now) { // now: no animation (a Pokemon resting in
 }
 function brEvoFx(B, t, P) { if (brNear(B, P.x, P.y)) { cry(P.dex, 1, 0.32); pfxPlay('ui/confetti', P.x, P.y - 4, { opt: { seed: 7 } }); efkPlay('burst', P.x, P.y, { z: 20, life: 26 }); sfx('ult'); brTxt(B, P.x, P.y - 64, P.m.name.toUpperCase() + '!', '#ffe08a', true, P.y); if (t.self) B.shake = Math.min(14, B.shake + 6); } }
 function brEvoDone(B, t, P, to) { if (to > MGA) { brMgDone(B, t, P); return; }
-  const from = P.m.name, od = P.dex; P.evo = null; P.dex = to; P.m = BYDEX[to]; brLevel(P, P.lv); P.an = ''; // the cooldowns carry on: evolving is no free reset
+  const from = P.m.name, od = P.dex; P.evo = null; P.dex = to; P.m = BYDEX[to]; if (P.te) pwTera(P, P.te - 1); brLevel(P, P.lv); P.an = ''; // the cooldowns carry on: evolving is no free reset
   if (t.poke === P) t.pref = brPref(P);
   if (P === t.poke) brEvoFx(B, t, P);
   if (t.self) { hwAdd(B, 'evo', { m: from, d: to, s: P.shiny ? 1 : 0 }); B.feed.push({ msg: from + ' evolved into ' + P.m.name + '!', col: '#ffe08a', life: 260, dex: t.dex }); if (P.shiny) brShinyGot(B, t); } // (each kind on the way counts for your shiny collection)

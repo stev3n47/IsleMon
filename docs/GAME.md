@@ -112,6 +112,8 @@ A card under your party shows one goal: the thing that would help you most just 
 | **Catch Raikou, Entei or Suicune** (since 2.30.0) | the one that runs is about, you carry three balls or more and two healthy Pokémon, and it is no more than four levels above you. It says where it was last seen and, close by, what to do |
 | **Beat the Champion** (since 2.32.0) | they are in their ring or about to land, nobody else is at it, the way is safe, you have two healthy Pokémon, and theirs are no more than five levels above yours. In the ring it says how many are left |
 | **Swap what you don't need** (since 2.58.0) | Quill is there or about to land, you have not swapped yet, the way is safe and what you carry is worth one of the four things |
+| **Fetch the region's own power** (since 2.67.0) | Alola, Galar and Paldea: one of the five spots is near and you carry none |
+| **Use it** (since 2.67.0) | you carry one, and a trainer or the raid is close |
 | **Beat a rival** | one close by that you are clearly stronger than: by level, number of Pokémon and how hurt it is. The later in the match, the bolder. With three left, whoever is there |
 | **Keep away** from a rival or the raid | a rival near you is four levels or more above you; the raid is right beside you and you can't win it yet |
 | **Be first in the middle** | late in the match |
@@ -399,10 +401,11 @@ About 220 item balls lie on an island: one in every building, some 45 in the str
 | Drinks, for you | Fresh Water (30 HP), Soda Pop (50), Lemonade (80) |
 | Boosts | X Attack, X Speed, Rare Candy, the six vitamins (10% on one stat, up to three of each; Carbos makes moves recharge faster) |
 | Evolution | Fire, Water, Thunder, Leaf, Moon, Sun, Ice and Shiny Stone, Link Cable, Key Stone |
+| Of one region | Z-Pendant (Alola), Giant’s Ring (Galar), Tera Geode (Paldea): see [the regions' own powers](#the-regions-own-powers). In the bag they are among the boosts |
 | The rest | TMs, held items |
 
 - **R heals** what needs it most: a drink first only when you are at 40% HP or less and in the storm; then a Revive for the Pokémon that is out, a status cure, a potion, a Full Heal for confusion or Leech Seed, a Revive for the bench, and a drink when your Pokémon need nothing you can give.
-- **X** uses what helps most just then: a Key Stone with a trainer or the raid close by, an X item in a fight, otherwise a Rare Candy, a vitamin, an X item, or a TM someone can learn. Stones and the Link Cable wait in the bag until you choose who gets them. A tap on any item in the bar uses that one.
+- **X** uses what helps most just then: a Key Stone or a region's own power with a trainer or the raid close by, an X item in a fight, otherwise a Rare Candy, a vitamin, an X item, or a TM someone can learn. Stones and the Link Cable wait in the bag until you choose who gets them. A tap on any item in the bar uses that one.
 - **Bag full.** When a ball holds something the bag has no room for, a medicine or drink at its limit is used where it really helps, so the new one fits. If nothing can be used, it says what is full and leaves that item for later.
 - **A beaten trainer** drops its whole bag, with a Potion added and, three times in ten, a Revive. And it pays you.
 
@@ -414,7 +417,7 @@ Since 2.27.0 (`marts.js`, drawn by `martkit.js`). Everyone starts with ₽500, a
 - **Every Mart and the Department Store has a clerk.** The maps mark them with a blue square, grey once the storm is at the door and the clerk has gone. Stand on the mat at the counter for a quarter of a second and the shop opens; F, or a tap on the words, opens it from anywhere near. Nobody is served within four seconds of being hit, and the clerk ducks while there is a fight in the shop.
 - **What all of them sell:** at first Poké and Great Balls, Potions, Super Potions, Full Heals, Revives and Fresh Water. With the second circle or your first badge come Ultra Balls, Hyper Potions, Soda Pop and the X items, with the next Max Potions, Max Revives and Lemonade, and then Full Restores and Rare Candies (`mtTier`).
 - **What each has of its own,** from the match's number: three TMs, one of them of the town's Gym's type, and two evolution stones. The Department Store has every stone and the Link Cable, six TMs, six held items and the vitamins. One of each to a customer.
-- **A Key Stone** (since 2.48.0) is for sale in one of them, for ₽8,000: which one comes from the match's number. Half a minute after you have landed a line says where, and its mark on the maps has a frame like a slow rainbow until you have bought it. A rival with the money and a Pokémon for it buys one as well.
+- **A Key Stone** (since 2.48.0) is for sale in one of them, for ₽8,000: which one comes from the match's number. Half a minute after you have landed a line says where, and its mark on the maps has a frame like a slow rainbow until you have bought it. A rival with the money and a Pokémon for it buys one as well. In Alola, Galar and Paldea the same Mart sells the region's own power, for ₽6,000 (since 2.67.0).
 - **Prices** are close to the games' (`MT_PRICE`): a Poké Ball ₽200, a Revive ₽1,500, a stone ₽2,000, a TM ₽1,000 to ₽3,000 by its power. SELL gives half. Nobody buys a Master Ball.
 - **Rivals shop too.** One with money walks to a Mart that is near enough: next door with ₽400, twice as far as others with ₽2,500. It buys a stone one of its Pokémon needs, a Revive, balls, medicine and Rare Candies.
 
@@ -475,6 +478,22 @@ Mold Breaker gets past whatever would shield the foe. `node tests/duel.js` plays
 - Magnitude: a quake of size 4 to 10, with the games' odds (10 to 150 power).
 - Fury Cutter: 40, then 60, then 80 power for hits in a row, each within 4 seconds of the last.
 - Self-Destruct and Explosion: after a second, everything in a wide ring is hit very hard and the user faints. Pressing the move again calls it off. A wild Koffing, Voltorb or Geodude, or what they evolve into, may do it when it is nearly beaten: a red ring comes 1.25 seconds before, and a ball thrown at it stops it.
+
+### The regions' own powers
+
+(`power.js`, `powerfx.js`, since 2.67.0.) Three of the maps have something no other has. It works on any Pokémon, for the one that is out. Mega Evolution is on every map as before.
+
+| Map | Item | What it does |
+|---|---|---|
+| Alola | Z-Pendant | A **Z-Move**: the Pokémon is charged at once for its [finisher](#fighting), at any level and with any number of hearts. Called off in the wind-up, the charge stays whole. It is lost only if the Pokémon is knocked out in the wind-up |
+| Galar | Giant’s Ring | **Dynamax**: for 45 seconds (`PW_T`) twice as tall, 1.5 times the HP, 1.2 times the damage, and nothing knocks it back. It is as full of health after as before. Back in its ball, carrying you or indoors it is over |
+| Paldea | Tera Geode | **Terastal**: it becomes the type of one of its own attacks, until it faints. Moves of that type gain 1.5 times, 1.7 if it had the type before (instead of 1.3); its old types' moves keep their 1.3. It takes hits as the new type does. The same kind with the same moves turns the same type all through a match, and the bag says which. It stays through evolving |
+
+- **Where they come from.** Five spots in the open country, at least 800 px apart, seen by everyone from the start, on the maps as well: an arch of driftwood, a ring of standing stones, an open geode. They come from the match's number. Then the best item balls (`PW_WT`), and the Mart that has the Key Stone. The bag has room for two.
+- **With Mega Evolution.** A Mega can't Dynamax or Terastallize, nor the other way round. A Z-Move works for a Mega too.
+- **Rivals** may empty two of the five spots, all together. They use theirs in a fight with a trainer or the raid, with at least half their health, from Lv 20 or once the third circle is there. None turns into a type that suits you.
+- **Champions.** Leon's Charizard Dynamaxes (1.2 times the HP, as it has more to begin with), Geeta's Glimmora Terastallizes into Rock, and Kukui's Incineroar uses its Z-Move at once and again below half its health.
+- **Goals** say when one of the spots is near, and when now is the moment.
 
 ## Getting around
 
@@ -780,9 +799,9 @@ Once a match, in the full and the fifteen-minute one, a Champion lands on the is
 | Sinnoh | **Cynthia** of Celestic Town | Togekiss | Spiritomb, Roserade, Milotic, Lucario | Garchomp | Sitrus Berry |
 | Unova | **Alder** of the Long Road | Braviary | Accelgor, Escavalier, Vanilluxe, Conkeldurr | Volcarona | Quick Claw |
 | Kalos | **Diantha** of the Silver Screen | Talonflame | Hawlucha, Tyrantrum, Aurorus, Goodra | Gardevoir, which Mega Evolves (since 2.48.0) | Lum Berry |
-| Alola | **Kukui** of the Beach Lab | Braviary | Lycanroc, Snorlax, Magnezone, Braviary | Incineroar | Sitrus Berry |
-| Galar | **Leon** of Postwick | Charizard | Aegislash, Dragapult, Haxorus, Rhyperior | Charizard | Focus Band |
-| Paldea | **Geeta** of the League | Bombirdier | Veluza, Gogoat, Avalugg, Kingambit | Glimmora | Lucky Egg |
+| Alola | **Kukui** of the Beach Lab | Braviary | Lycanroc, Snorlax, Magnezone, Braviary | Incineroar, with a Z-Move (since 2.67.0) | Sitrus Berry |
+| Galar | **Leon** of Postwick | Charizard | Aegislash, Dragapult, Haxorus, Rhyperior | Charizard, which Dynamaxes (since 2.67.0) | Focus Band |
+| Paldea | **Geeta** of the League | Bombirdier | Veluza, Gogoat, Avalugg, Kingambit | Glimmora, which Terastallizes (since 2.67.0) | Lucky Egg |
 
 - **The ring** is 392 px wide and lies in the open inside the fourth circle. Step into it on foot with a Pokémon that can fight, and it begins: four Pokémon, one after another. Theirs stay in the ring, can't be caught and never hurt a trainer. Out of the ring for three seconds and it is off: they heal and wait again. With nobody left to fight, one of yours gets back on its feet with a third of its health.
 - **Nobody comes between you.** While you are in the ring no rival goes for you or for the Champion's Pokémon, unless you hit them from there.

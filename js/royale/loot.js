@@ -2,7 +2,7 @@
 // Royale: what lies on the ground, going out, and the drop from the airship.
 // ---- ground loot ----
 function brLootRoll(tier, kind) { // what an item ball holds: one roll per tier step, Marts lean to balls and Centers to medicine
-  const T = BR_LOOT[tier], out = {}, wt = function (e) { const K = e[0] === 'stone' ? 'evo' : e[0] === 'tm' || e[0] === 'held' || e[0] === 'vit' ? e[0] : BR_IT[e[0]][2]; return e[1] * (kind === 'mart' && K === 'ball' ? 2.5 : kind === 'mart' && K === 'tm' ? 1.5 : kind === 'center' && (K === 'heal' || K === 'rev' || K === 'cure' || K === 'drink') ? 2.5 : kind === 'mart' && K === 'drink' ? 2 : 1); };
+  const T = pwLoot(BR_LOOT[tier], tier), out = {}, wt = function (e) { const K = e[0] === 'stone' ? 'evo' : e[0] === 'tm' || e[0] === 'held' || e[0] === 'vit' ? e[0] : BR_IT[e[0]][2]; return e[1] * (kind === 'mart' && K === 'ball' ? 2.5 : kind === 'mart' && K === 'tm' ? 1.5 : kind === 'center' && (K === 'heal' || K === 'rev' || K === 'cure' || K === 'drink') ? 2.5 : kind === 'mart' && K === 'drink' ? 2 : 1); };
   for (let k = 0; k <= tier; k++) { let tot = 0; for (let i = 0; i < T.length; i++) tot += wt(T[i]); let r = Math.random() * tot, e = T[0];
     for (let i = 0; i < T.length; i++) { r -= wt(T[i]); if (r <= 0) { e = T[i]; break; } }
     const id = e[0] === 'stone' ? BR_STONES[Math.floor(Math.random() * BR_STONES.length)] : e[0] === 'tm' ? 'tm' + Math.floor(Math.random() * BR_TMS.length) : e[0] === 'held' ? (Math.random() < 0.5 ? BR_HSPEC[Math.floor(Math.random() * BR_HSPEC.length)] : 'hb' + Math.floor(Math.random() * 18)) : e[0] === 'vit' ? BR_VITS[Math.floor(Math.random() * BR_VITS.length)] : e[0]; out[id] = (out[id] || 0) + e[2] + Math.floor(Math.random() * (e[3] - e[2] + 1)); }
@@ -26,6 +26,7 @@ function brVoltSay(B, L) { if (brNear(B, L.x, L.y)) { cry(100, 1.15, 0.45); brTx
 function brPickup(B, t) { // walk over an item ball, or a fallen trainer's bag, to take what fits
   for (let i = B.loot.length - 1; i >= 0; i--) { const L = B.loot[i]; if (Math.abs(L.x - t.x) > 20 || Math.abs(L.y - t.y) > 16) continue;
     if (egIs(L)) { if (egTake(B, t, L)) { B.loot.splice(i, 1); if (RN) rnEmit(['l-', L.id]); } continue; } /* (since 2.50.0) */
+    if (pwIs(L) && !pwMay(B, t)) continue;
     if (L.guise) { B.loot.splice(i, 1); if (RN) rnEmit(['gv', L.id, t.ni]); if (!RN || RN.host) brVolt(B, t, L); brVoltSay(B, L); continue; }
     if (!brResOk(B, t, L)) { if (t.self && !(t.resMsgT > B.t)) { t.resMsgT = B.t + 120; brTxt(B, t.x, t.y - 62, (L.room ? 'This prize' : 'The raid prize') + ' is kept for ' + brName(L.res) + ' a few seconds', '#c5cde4', false, t.y); } continue; }
     if (!L.items) L.items = L.roll || brLootRoll(L.tier, L.kind);
@@ -34,11 +35,12 @@ function brPickup(B, t) { // walk over an item ball, or a fallen trainer's bag, 
     for (const id in L.items) { const n = (t.bag[id] || 0) - (had[id] || 0); if (n > 0) got.push([id, n]); }
     if (t.self && left && !(t.fullT > B.t)) { t.fullT = B.t + 120; brTxt(B, t.x, t.y - 62 - (got.length ? Math.min(4, got.length) * 13 : 0), (got.length ? 'No room for ' : 'Bag full: ') + brFullList(t, left), '#c5cde4', false, t.y); } // (since 1.49.0) what is full, and how full
     if (t.self) for (let k = 0; k < got.length; k++) if (!(had[got[k][0]] > 0)) { t.bagNew = t.bagNew || {}; t.bagNew[got[k][0]] = B.t + k * 0.01; } // NEW in the bag until you look (since 1.49.0; since 1.50.0 only a kind you had none of, not a restock)
-    if (!got.length) continue; if (t.self) t.nGot = (t.nGot || 0) + 1;
+    if (!got.length) continue; if (t.self) t.nGot = (t.nGot || 0) + 1; if (pwIs(L)) pwTook(B, t, L);
     if (left) L.items = left; else B.loot.splice(i, 1); if (RN) rnEmit(left ? ['l=', L.id, left] : ['l-', L.id]);
     if (brNear(B, t.x, t.y)) { sfx(t.self ? 'item' : 'pick'); if (!pfxPlay('pickups/collect-burst', L.x, L.y - 6)) emit('spark', L.x, L.y - 6, 4, 8, { spd: 2, up: 1, life: 14 }); for (let k = 0; k < got.length && k < 4; k++) brTxt(B, t.x, t.y - 64 - k * 13, '+' + got[k][1] + ' ' + BR_IT[got[k][0]][0], '#bff0ff', false, t.y); }
     if (t.self) for (let k = 0; k < got.length; k++) if (BR_IT[got[k][0]][2] === 'held' && t.poke && !t.poke.held && !t.poke.evo) brHold(B, t, t.poke, got[k][0]); // free hands: it takes it at once
     if (t.self && !B.tipKey && got.some(function (g) { return g[0] === 'key'; })) { B.tipKey = true; brTip(B, brKeyTip(B, t), false, '', 0, function () { return brHas(B.self, 'key'); }); } // (since 1.127.0)
+    if (t.self) pwTip(B, got);
     if (t.self && !B.tipBag) { B.tipBag = true; brTip(B, brKey(B, 'Press B', 'Press View, then RB,', 'Tap BAG at the start of your item bar') + ' to see everything in your bag, by pocket', false, 'bag'); } // (since 1.49.0)
     if (t.self) for (let k = 0; k < got.length; k++) if (BR_IT[got[k][0]][2] === 'tm') { const P = brTmFor(t, got[k][0], t.poke); if (P) brOffer(B, t, P, BR_TMS[BR_IT[got[k][0]][3]][1], got[k][0], true); } // a TM someone can use: the learn card comes up (skip it to keep the TM)
     if (t.self) B.feed.push({ msg: 'Found ' + got.map(function (g) { const n = BR_IT[g[0]][0]; return g[1] > 1 ? g[1] + ' ' + (BR_IT[g[0]][2] === 'vit' || /s$/.test(n) ? n : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + 'ies' : n + 's') : n; }).join(', '), col: '#bff0ff', life: 170 });

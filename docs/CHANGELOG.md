@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.67.0: Alola, Galar and Paldea have a power of their own
+- **Alola: Z-Moves.** A Z-Pendant charges the Pokémon that is out at once for one huge move of its type, at any level and with any bond.
+- **Galar: Dynamax.** A Giant’s Ring makes a giant of it for 45 seconds: twice as tall, half as much health again, harder hits, and nothing knocks it back.
+- **Paldea: Terastal.** A Tera Geode turns it into the type of one of its own attacks, until it faints. That move hits harder, and it takes hits as its new type does. The bag tells you which type before you use it.
+- **They work on any Pokémon,** not only on those with a Mega form. Look for the driftwood arch, the ring of stones or the open geode: five on the map, marked from the start. The best item balls hold some too, and the Mart with the Key Stone sells one.
+- **Rivals use them,** though they leave you at least three of the five. And the Champions know theirs: Kukui’s Incineroar, Leon’s Charizard and Geeta’s Glimmora.
+- Mega Evolution stays as it is, on every map.
+- **Fixed:** on a very narrow phone, or with large text, a message on the start screen no longer covers PLAY.
+
 ## 2.66.0: The seasons come to the island
 - **The island follows the calendar.** Blossom and flowers in spring, golden leaves in autumn, snow in winter, and summer as you know it. South of the equator it’s the other way round.
 - **Winter has lights.** Coloured bulbs along the eaves in the green country’s towns, one lit tree for each town, snow on the roofs, and snowmen here and there. They’re at their best when dusk comes.

@@ -88,16 +88,17 @@ function brDrawMon(B, t) {
     if (k > 0.9) { ctx.globalAlpha = (k - 0.9) * (RMQ.matches ? 4 : 10); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(P.x, P.y - 14, 40 + (k - 0.9) * 300, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; }
     return; }
   const fr = P.st && P.st.k === 3, par = P.st && P.st.k === 1 && (B.t >> 2) % 4 === 0;
-  const wash = B.t - P.mgB < 12 ? 'rgba(255,255,255,' + (1 - (B.t - P.mgB) / 12).toFixed(2) + ')' : P.hit > 4 ? 'rgba(255,255,255,1)' : P.hit > 0 ? 'rgba(255,255,255,.45)' : P.cast && P.cast.mv.boom ? brBoomWash(P.cast) : fr ? 'rgba(150,220,255,.55)' : par ? 'rgba(255,230,80,.45)' : P.power > 0 && (B.t >> 3) % 2 ? 'rgba(255,120,60,.22)' : null;
+  const wash = B.t - P.mgB < 12 ? 'rgba(255,255,255,' + (1 - (B.t - P.mgB) / 12).toFixed(2) + ')' : P.hit > 4 ? 'rgba(255,255,255,1)' : P.hit > 0 ? 'rgba(255,255,255,.45)' : P.cast && P.cast.mv.boom ? brBoomWash(P.cast) : fr ? 'rgba(150,220,255,.55)' : par ? 'rgba(255,230,80,.45)' : P.te && P.hp > 0 ? pwWash(B, P) : P.power > 0 && (B.t >> 3) % 2 ? 'rgba(255,120,60,.22)' : null;
   const rw = P.act && P.act.k === 'roll' && P.act.t < P.act.mv.q.t && !RMQ.matches ? (P.row + (B.t >> 1)) % 8 : P.row; const pk = t.pfxK || (t.pfxK = 'b' + (++pfxSeq)), pstk = P.hp > 0 && near ? (P.st ? P.st.k : 0) : 0, pfast = P.hp > 0 && near && P.haste > 0 && P.moving && Math.abs(P.fx) > 0.35 ? Math.sign(P.fx) : 0;
   const FL = rd && t.ride.k === 'fly' ? brFlap(set, P.dex, B.t, P.row) : null, dA = FL ? FL.an : P.an, dT = FL ? FL.tm : tm, dX = P.x + (FL ? FL.x * sc : 0), dY = P.y - P.z - lz + hop + sy + (FL ? (FL.y - set.h * 0.5) * sc : 0); // (since 1.121.0 your own flier beats its wings too)
   if (P._xw && P.hp > 0 && !sink) P._xd = [set, dA, dT, rw, dX, dY, sc]; // (for its x-ray under the trees: brRender)
+  const pw = near && P.hp > 0 && (P.te || P.dmT > 0 || (P.big > 1 && !t.wild)); if (pw) pwBody(P, dX, dY, set.h * sc, B, false);
   const pv = pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'back');
   if (t.roam && P.hp > 0) roBack(B, t, set, dA, dT, dX, dY, sc);
   ctx.globalAlpha = faintF; if (pv > 0.5) { if (sink) { ctx.save(); ctx.beginPath(); ctx.rect(P.x - 160, P.y - 400, 320, 400); ctx.clip(); } if (FL) pxDraw(ctx, set, dA, dT, rw, dX, dY, sc, wash); else feelDraw(ctx, P, set, dA, dT, rw, dX, dY, sc, wash); if (sink) ctx.restore(); }
   if (sink) { ctx.globalAlpha = faintF; islWaterline(ctx, P.x, P.y + sy - sink, rd ? 17 : clamp((set.h || 30) * sc * 0.3, 6, 18)); }
   if (P.z < 4 && islTerAt(B.map, P.x, P.y) === TT.TALL) mdFront(ctx, P.x, P.y, 26 * Math.max(1, (P.big || 1) * 0.9));
-  pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'front'); if (P.shiny && P.hp > 0) brShineFx(B, P, dX, dY - set.h * sc * 0.5); if (P.m.base && P.hp > 0) brMgGlow(B, P, dX, dY, set.h * sc); const pfx = pfxOn();
+  pfxMon(pk, pstk, pfast, set, dA, dT, rw, sc, dX, dY, 'front'); if (P.shiny && P.hp > 0) brShineFx(B, P, dX, dY - set.h * sc * 0.5); if (pw) pwBody(P, dX, dY, set.h * sc, B, true); else if (P.m.base && P.hp > 0) brMgGlow(B, P, dX, dY, set.h * sc); const pfx = pfxOn();
   if (P.guard > 0 && !SA && !xGuard('xg' + pk, P.dex, P.x, P.y - P.z)) { const a = 0.35 + Math.sin(B.t * 0.4) * 0.12; ctx.globalAlpha = a * 0.5; ctx.fillStyle = '#bfe6fa'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 14 - P.z, 22, 24, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = a + 0.3; ctx.strokeStyle = '#e8f8ff'; ctx.lineWidth = 2; ctx.stroke(); }
   if (t.roam && P.hp > 0) roFront(B, t); ctx.globalAlpha = 1; if (t.lh && near) lfDraw(B, t, P.x, dY - set.h * sc * 0.75); if (near) bdDraw(B, t, P, dX, dY - set.h * sc * 0.75);
   if (near && P.hp > 0 && P.st && tkN(9) && !pfx) { const k = P.st.k; if (k === 4) emit('fire', P.x, P.y, 14, 1, { spd: 0.4, up: 1, life: 18, s: 4, jx: 14, ty: 9 }); else if (k === 5) emit('magic', P.x, P.y, 12, 1, { spd: 0.4, up: 0.8, life: 22, s: 4, jx: 14, ty: 3 }); else if (k === 1) emit('elec', P.x, P.y, 14, 1, { spd: 0.5, life: 7, jx: 18, jz: 14, s: 3 }); }
@@ -140,7 +141,7 @@ function brShineFx(B, P, x, y) { // (x, y): its middle. Eight stars go round it 
 function brShMk(P, x, y, r) { if (!P.shiny) return; ctx.fillStyle = 'rgba(10,14,30,.9)'; brStar(ctx, x, y, r + 2); ctx.fillStyle = '#ffe14a'; brStar(ctx, x, y, r); } // the star on a shiny one's picture
 function brStar(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -1.5708 + i * 0.6283, rr = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
 function brDrawLoot(B, x0, y0, x1, y1, put) { if (!B.vr) egNests(B, x0, y0, x1, y1, put); // item balls (Poke, Great or Ultra Ball by tier) and fallen trainers' bags, flat on the ground; put: the stacked view's camera is turned (each stands up where it lies)
-  for (let i = 0; i < B.loot.length; i++) { const L = B.loot[i]; if (L.x < x0 || L.x > x1 || L.y < y0 || L.y > y1 || (L.room || null) !== B.vr) continue; if (put) put(L.x, L.y); if (egIs(L)) { egLoose(B, L); continue; }
+  for (let i = 0; i < B.loot.length; i++) { const L = B.loot[i]; if (L.x < x0 || L.x > x1 || L.y < y0 || L.y > y1 || (L.room || null) !== B.vr) continue; if (put) put(L.x, L.y); if (egIs(L)) { egLoose(B, L); continue; } if (pwIs(L)) continue; /* (its place is drawn among the things that stand: pwPiece) */
     const bob = throb(B.t * 0.06 + L.ph) * 1.2 - (GS.length ? gsLift(L.x, L.y) * 1.6 : 0) - (L.sup !== undefined && B.t - L.sup < 45 ? Math.pow(45 - (B.t - L.sup), 2) * 0.12 : 0); // (a ground shock passing bounces it; a supply ball falls in from the sky)
     ctx.globalAlpha = 0.3; pxEll(ctx, L.x, L.y + 1, L.drop ? 13 : 9, 3.5, '#121a36'); ctx.globalAlpha = 1;
     if (L.drop) { const ids = Object.keys(L.items || {}).slice(0, 3), a = 0.4 + throb(B.t * 0.1 + L.ph) * 0.2;

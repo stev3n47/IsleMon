@@ -22,11 +22,11 @@ function brRaidDmg(w) { return BR_LGD[w.dex] || BR_MGD[w.dex]; } // how hard a r
 function brFlies(P) { return (P.m.base || P.m).ty.indexOf(2) >= 0; }
 function brNm0(P) { return (P.m.base || P.m).name; } // its ordinary name, for the small cards: the sign says the rest
 function brVo(P) { const d = P.m.dex; if (d === P.dex || cries[d]) return d; cryLoad(d); return P.dex; } // whose cry it gives: its Mega form's, once that is in
-function brForm(P, on) { const h = P.hp, H = P.mhp, G = on ? MEGA[P.dex] : null; P.m = G || BYDEX[P.dex]; brLevel(P, P.lv); P.hp = h; P.mhp = H; P.an = ''; } // into its Mega form, or out of it (its HP stays as it is, a raid's three and a half times as much too)
+function brForm(P, on) { const h = P.hp, H = P.mhp, G = on ? MEGA[P.dex] : null; P.m = G || BYDEX[P.dex]; if (P.te) P.te = 0; brLevel(P, P.lv); P.hp = h; P.mhp = H; P.an = ''; } // into its Mega form, or out of it (its HP stays as it is, a raid's three and a half times as much too)
 function brMgFetch(d, urgent) { scGet(MGA + d, urgent); cryLoad(MGA + d); megaSnd(); }
 function brMgWhy(t, P) { // why a Key Stone would do nothing for P ('' if it would work)
   if (!P) return 'Send out a Pokémon first'; if (!MEGA[P.dex]) return P.m.name + " can’t Mega Evolve"; if (P !== t.poke || (t.ride && t.ride.W)) return 'Only for the Pokémon that is out';
-  return P.hp <= 0 ? P.m.name + ' has fainted' : P.m.base ? P.m.name + ' has Mega Evolved already' : P.evo ? P.m.name + ' is evolving' : t.ride ? 'Not while it carries you' : ''; }
+  return P.hp <= 0 ? P.m.name + ' has fainted' : P.te ? P.m.name + ' has Terastallized: only one of the two' : P.dmT > 0 ? P.m.name + ' is a giant just now' : P.m.base ? P.m.name + ' has Mega Evolved already' : P.evo ? P.m.name + ' is evolving' : t.ride ? 'Not while it carries you' : ''; }
 function brMgSome(B, n) { // n kinds that can Mega Evolve and can be had on this island, wild or one step on from a wild one: the likeliest first, and in another order in each match (since 2.48.0)
   const H = brMix || BR_HAB, W = {}; for (const h in H) H[h].forEach(function (e) { [[e[0]]].concat(BR_EVO[e[0]] || []).forEach(function (q) { if (MEGA[q[0]]) W[q[0]] = (W[q[0]] || 0) + e[1]; }); });
   return Object.keys(W).map(Number).sort(function (a, b) { return W[b] * (1 + (b * 7 + B.seed) % 5) - W[a] * (1 + (a * 7 + B.seed) % 5) || a - b; }).slice(0, n).map(function (d) { return BYDEX[d].name; }); }

@@ -80,7 +80,7 @@ function brMon(dex, L, x, y) {
   const P = { dex: m.dex, m: m, mv: brMovesAt(m, L), own: [0, 0, 0, 0], lv: L, xp: L * L * L, x: x, y: y, z: 0, fx: 0, fy: 1, row: 0, hit: 0, hurtT: 0, faintT: 0, moving: false, cds: [0, 0, 0, 0], cast: null, act: null, st: null, guard: 0, haste: 0, power: 0, aimT: 0, fireT: 0, fireK: '', an: 'Idle', at0: 0, hp: 0, mhp: 0, gcd: 0, hpx: BR_HPX };
   brLevel(P, L); P.hp = P.mhp; return P;
 }
-function brLevel(P, L) { const s = P.m.st, old = P.mhp, V = P.vit, f = function (i) { return V ? 1 + 0.1 * V[i] : 1; }; P.lv = L; P.mhp = Math.round(brHpOf(s[0], L) * f(0)); P.atk = Math.round(brSt(s[1], L) * f(1)); P.def = Math.round(brSt(s[2], L) * f(2)); P.spa = Math.round(brSt(s[3], L) * f(3)); P.sdf = Math.round(brSt(s[4], L) * f(4)); P.spe = brSt(s[5], L); /* (vitamins: +10% a dose) */ if (old && P.hp > 0) P.hp = Math.min(P.mhp, P.hp + P.mhp - old); }
+function brLevel(P, L) { const s = P.m.st, old = P.mhp, V = P.vit, f = function (i) { return V ? 1 + 0.1 * V[i] : 1; }; P.lv = L; P.mhp = Math.round(brHpOf(s[0], L) * f(0) * (P.dmT > 0 ? PW_HP : 1)); P.atk = Math.round(brSt(s[1], L) * f(1)); P.def = Math.round(brSt(s[2], L) * f(2)); P.spa = Math.round(brSt(s[3], L) * f(3)); P.sdf = Math.round(brSt(s[4], L) * f(4)); P.spe = brSt(s[5], L); /* (vitamins: +10% a dose) */ if (old && P.hp > 0) P.hp = Math.min(P.mhp, P.hp + P.mhp - old); }
 function brMvN(P, i) { return P.mv[i] === P.m.mv[i] ? mvName(P.m, i) : BRM[P.mv[i]].n; } // what move slot i is called on screen
 function brPref(P) { // the range a bot likes to fight at, from the moves it has
   let close = 0, far = 0; for (let i = 0; i < 4; i++) { const id = P.mv[i]; if (id === undefined || !brAtk(BRM[id])) continue; const k = BRM[id].k; if (k === 'melee' || k === 'flurry' || k === 'dash' || k === 'nova' || k === 'cone' || k === 'leap' || k === 'hold' || k === 'rage' || k === 'roll') close++; else far++; }
@@ -166,8 +166,8 @@ function brPadSnap(B, t, pt) { // aim help for a thumb: the rival nearest the st
   return best; }
 function brDmg(A, mv, frac, D) { // the main-series damage formula; D null is a trainer with no Pokemon in front of them
   const sp = mv.sp === undefined ? (A.spa > A.atk ? 1 : 0) : mv.sp, at = (sp ? A.spa : A.atk) * (A.power > 0 ? 1.3 : 1) * (!sp && A.st && A.st.k === 4 ? 0.75 : 1);
-  const df = D ? (abK(A) === 'load' ? Math.min(D.def, D.sdf) : sp ? D.sdf : D.def) : brSt(70, A.lv), e = D ? typeMul(mv.t, D.m) * abE(mv, D, A) : 1, stab = A.m.ty.indexOf(mv.t) >= 0 ? 1.3 : 1, L = D ? A.lv : Math.min(A.lv, 25); // a trainer's 100 HP does not grow, so blows on one stop growing at Lv 25
-  return { v: ((2 * L / 5 + 2) * Math.max(10, brPw(mv, A, D)) * at / df / 50 + 2) * stab * (A.held === 'hb' + mv.t ? 1.2 : 1) * qlHit(A, D) * e * wxMul(mv, A) * abMul(A, mv, D, sp, stab, e) * frac * (0.85 + Math.random() * 0.15) * (D ? 1 : BR_EXPOSE) * (D && D.cast && D.cast.mv.tuck ? 0.6 : 1) * (fnNow(D) ? 0.5 : 1) * (D ? bdMul(A, D) : 1) * BR_DMGX, e: e };
+  const df = D ? (abK(A) === 'load' ? Math.min(D.def, D.sdf) : sp ? D.sdf : D.def) : brSt(70, A.lv), e = D ? typeMul(mv.t, D.m) * abE(mv, D, A) : 1, stab = A.te ? pwStab(A, mv.t) : A.m.ty.indexOf(mv.t) >= 0 ? 1.3 : 1, L = D ? A.lv : Math.min(A.lv, 25); // a trainer's 100 HP does not grow, so blows on one stop growing at Lv 25
+  return { v: ((2 * L / 5 + 2) * Math.max(10, brPw(mv, A, D)) * at / df / 50 + 2) * stab * (A.held === 'hb' + mv.t ? 1.2 : 1) * qlHit(A, D) * e * wxMul(mv, A) * abMul(A, mv, D, sp, stab, e) * frac * (0.85 + Math.random() * 0.15) * (D ? 1 : BR_EXPOSE) * (D && D.cast && D.cast.mv.tuck ? 0.6 : 1) * (fnNow(D) ? 0.5 : 1) * (D ? bdMul(A, D) : 1) * (A.dmT > 0 ? PW_HIT : 1) * BR_DMGX, e: e };
 }
 function brBack(x, y, fx, fy, ax, ay) { const dx = x - ax, dy = y - ay; return dx * fx + dy * fy > 0.45 * Math.hypot(dx, dy); } // struck from behind: the blow travels the way the target faces
 // One hit from src's Pokemon on tgt, landing on its Pokemon (mon) or on the trainer; (ax, ay) is where it came from.
@@ -190,7 +190,7 @@ function brHitFx(B, A, mv, tgt, mon, v, e, back, ax, ay) { // what a hit looks a
   brDmgTxt(B, o, A, mv, 40, v, 1, '#ff7070', back); brHitSnd(B, o, mv, 'hit', 8); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 18, Math.atan2(o.y - ay, o.x - ax), false, o, beam ? 10 : 0); if (back && !on) brTxt(B, o.x, o.y - 58, 'BACK HIT!', '#ff9a5a', false, o.y);
 }
 function brKnock(tgt, D, A, mv, frac, ax, ay) { // (since 1.113.0) a hit knocks it back, harder for a stronger move; it runs back to its trainer's side. Not a raid boss, nor one in the middle of a move that carries it (since 1.122.0 a light one flies further than a heavy one)
-  if (tgt.raid || D.act || (D.cast && (D.cast.lx || D.cast.ly)) || abD(D, A) === 'focus') return; const kx = D.x - ax, ky = D.y - ay, kl = Math.hypot(kx, ky), kb = Math.min(18, 5 + brPw(mv, A, D) * 0.1) * Math.min(frac, 1.6) * (mv.k === 'flurry' ? 0.7 : mv.k === 'hold' ? 0 : 1) * clamp(Math.pow(60 / brKg(D), 0.25), 0.6, 1.4); if (kl > 1) { D.kx = (D.kx || 0) + kx / kl * kb; D.ky = (D.ky || 0) + ky / kl * kb; D.kT = 10; }
+  if (tgt.raid || D.dmT > 0 || D.act || (D.cast && (D.cast.lx || D.cast.ly)) || abD(D, A) === 'focus') return; const kx = D.x - ax, ky = D.y - ay, kl = Math.hypot(kx, ky), kb = Math.min(18, 5 + brPw(mv, A, D) * 0.1) * Math.min(frac, 1.6) * (mv.k === 'flurry' ? 0.7 : mv.k === 'hold' ? 0 : 1) * clamp(Math.pow(60 / brKg(D), 0.25), 0.6, 1.4); if (kl > 1) { D.kx = (D.kx || 0) + kx / kl * kb; D.ky = (D.ky || 0) + ky / kl * kb; D.kT = 10; }
 }
 function brDrain(A, mv, n) { // what a hit that took n HP gives back to the one that made it
   if (mv.drain && A.hp > 0) A.hp = Math.min(A.mhp, A.hp + Math.round(n * 0.5)); // half of what it really took

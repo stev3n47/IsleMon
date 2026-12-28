@@ -12,7 +12,7 @@ const FN_T = [ // by type: its name, and whether it is a circle or a lane
 const FN_ID = BRM.length; FN_T.forEach(function (q, i) { BRM.push({ n: q[0], t: i, k: 'finish', p: FN_P, fin: 1, lab: 'Finisher', q: { cd: 60, wind: FN_W, r: FN_R } }); }); // (as moves they have a number of their own, for the hits that travel online and for a match that is kept)
 function fnTy(P) { const L = P.m.ty; return L[0] === 0 && L.length > 1 ? L[1] : L[0]; } // the type it shows: its first (of a Normal and something else, the other)
 function fnMv(P) { return BRM[FN_ID + fnTy(P)]; }
-function fnMay(P) { return P.lv >= FN_LV && bdOf(P) > 2; } // is it one that has a finisher?
+function fnMay(P) { return P.fnz > 0 || (P.lv >= FN_LV && bdOf(P) > 2); } // is it one that has a finisher?
 function fnUp(P) { return !!P && P.fn >= 1 && P.hp > 0; } // is it charged?
 function fnNow(P) { return !!(P && P.act && P.act.k === 'fn'); } // is it making one?
 function fnGain(B, P, k) { // it dealt or took k of a whole health bar
@@ -35,9 +35,9 @@ function fnCast(B, t, ax, ay) { // here it goes: at (ax, ay) on the ground
 function fnGo(B, t, ty, x, y, ax, ay) { // the wind-up begins, here or on another machine
   const P = t.poke, dx = ax - x, dy = ay - y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, a = Math.atan2(uy, ux), r = Math.min(d, FN_FAR), o = FN_T[ty][1] === 'o';
   const m = o ? { k: 'o', x: Math.round(clamp(x + ux * r, 40, ISL_W - 40)), y: Math.round(clamp(y + uy * r, 40, ISL_W - 40)), r: FN_R, t: FN_W, T: FN_W, n: 0 } : { k: 'l', x: x, y: y, ux: ux, uy: uy, a: a, L: FN_L, W: FN_LW, t: FN_W, T: FN_W, d: 0, v: FN_V, n: 0 };
-  P.fn = 0; P.cast = null; P.x = x; P.y = y; P.z = 0; P.fx = ux; P.fy = uy; P.act = { k: 'fn', t: 0, T: FN_W + (o ? 14 : 26) }; P.aimT = P.act.T; P.gcd = P.gcd0 = P.act.T + 26; t.showT = B.t + BR_SM_SHOW; t.shieldT = 0;
-  const F = { own: t, P: P, ty: ty, a: a, m: m, mk: [m], t: 0, T: P.act.T, s: (x * 7 + y * 13 + ty) % 997, hit: new Set() }; B.fns.push(F); fnSay(B, F); return F; }
-function fnOff(B, F, i) { B.fns.splice(i, 1); if (fnNow(F.P)) F.P.act = null; if (!F.own.net && F.P.hp > 0) F.P.fn = 0.5; } // called off in the wind-up: half of the charge is left
+  const z = P.fnz ? 1 : 0; P.fn = 0; if (z) P.fnz = 0; P.cast = null; P.x = x; P.y = y; P.z = 0; P.fx = ux; P.fy = uy; P.act = { k: 'fn', t: 0, T: FN_W + (o ? 14 : 26) }; P.aimT = P.act.T; P.gcd = P.gcd0 = P.act.T + 26; t.showT = B.t + BR_SM_SHOW; t.shieldT = 0;
+  const F = { own: t, P: P, ty: ty, a: a, m: m, mk: [m], t: 0, T: P.act.T, s: (x * 7 + y * 13 + ty) % 997, hit: new Set() }; if (z) F.z = 1; /* (since 2.67.0: a Z-Move) */ B.fns.push(F); fnSay(B, F); return F; }
+function fnOff(B, F, i) { B.fns.splice(i, 1); if (fnNow(F.P)) F.P.act = null; if (!F.own.net && F.P.hp > 0) { F.P.fn = F.z ? 1 : 0.5; if (F.z) F.P.fnz = 1; } } // called off in the wind-up: half of the charge is left
 function fnTick(B) { // all that are under way, once a step
   const L = B.fns; for (let i = L.length - 1; i >= 0; i--) { const F = L[i], P = F.P, t = F.own, m = F.m; F.t++;
     if (F.t <= FN_W && (!t.alive || P.hp <= 0 || t.poke !== P || !fnNow(P))) { fnOff(B, F, i); continue; }

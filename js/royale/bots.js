@@ -58,6 +58,7 @@ function brBotItems(B, t) { // a bot evolves what it can, eats its candy, and pa
   if (P && P.hp > 0 && P.hp < P.mhp * 0.3 && t.swapCd <= 0 && !brBoomPlan(B, t)) { let j = -1, bf = 0.5; for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; if (p !== P && p.hp > bf * p.mhp && !p.evo) { bf = p.hp / p.mhp; j = k; } } if (j >= 0 && brSwap(B, t, j)) return; } // nothing to heal with: a fresh Pokemon from the bench
   const fight = P && P.hp > 0 && brFoeNear(B, t, 420); if (sqTurn(B, t)) return;
   if (fight && brHas(t, 'key') && !brMgWhy(t, P) && P.hp > P.mhp * 0.4 && brFoeNear(B, t, 420, true)) { brUse(B, t, 'key'); return; } // (since 1.127.0)
+  if (fight && brFoeNear(B, t, 420, true) && pwBot(B, t, P)) return; // (since 2.67.0)
   if (fight && brHas(t, 'xatk') && !(P.power > 0)) { brUse(B, t, 'xatk'); return; }
   if (fight && brHas(t, 'xspd') && !(P.haste > 0)) { brUse(B, t, 'xspd'); return; }
   for (let i = 0; i < BR_EVOIT.length; i++) { const id = BR_EVOIT[i]; if (brHas(t, id) && t.party.some(function (p) { return brEvoItem(p, id); })) { brUse(B, t, id); return; } }

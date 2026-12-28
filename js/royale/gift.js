@@ -12,7 +12,7 @@ function gfNear(a, b, r) { return (a.room || null) === (b.room || null) && Math.
 function gfRoom(t, P, id, c) { return P ? t.party.length < BR_PARTY || (t.self || t.hum || rnKept(t) ? (t.pen || []).length < BR_PEN : !!brReplaced(t, P.lv)) : (t.bag[id] || 0) + (c || 1) <= (BR_CAP[id] || 5); } // has t room for it?
 function gfWhy(B, P, id) { // why you cannot give P, or one of item id, just now ('' if you can)
   const s = B.self, m = gfMate(B); if (!m) return 'Your partner is out of the match'; if (s.sky || m.sky) return 'Wait until you have both landed'; if (!gfNear(s, m, GF_R)) return brName(m) + ' is too far away: go closer';
-  if (P) { if (P.m.base) return P.m.name + ' is a Mega: it stays with you'; const w = brRelWhy(s, P); if (w) return w; } else if (!brHas(s, id)) return 'You have none left'; if (m.net && !(RN && RN.host)) return ''; /* (only the host knows what another player has: they will say) */
+  if (P) { if (pwHas(P)) return P.m.name + (mgIs(P) ? ' is a Mega' : P.te ? ' has Terastallized' : ' is a giant') + ': it stays with you'; const w = brRelWhy(s, P); if (w) return w; } else if (!brHas(s, id)) return 'You have none left'; if (m.net && !(RN && RN.host)) return ''; /* (only the host knows what another player has: they will say) */
   return gfRoom(m, P, id) ? '' : P && !(m.hum || rnKept(m)) ? brName(m) + ' would rather keep the three they have' : brName(m) + ' has no room for ' + (P ? 'another Pokémon' : 'more of those'); }
 function gfNm(id, c) { const n = BR_IT[id][0]; return c > 1 ? c + ' ' + n + 's' : GF_BARE.test(n) ? n : (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n; }
 function gfPack(s, m, P) { // P as it arrives at m's side
