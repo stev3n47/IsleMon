@@ -117,7 +117,7 @@ function brRender(B) {
     ctx.globalAlpha = elimF * (t.sneak && t.alive ? 0.6 : 1);
     const wash = !t.alive ? 'rgba(255,60,60,.8)' : t.hit > 6 ? 'rgba(255,255,255,1)' : t.hit > 0 ? 'rgba(255,90,90,.6)' : t.stagT > 0 && (B.t >> 1) % 2 ? 'rgba(255,240,180,.55)' : roll ? 'rgba(200,235,255,.35)' : null;
     const trAnim = set.an.Idle || set.an.Walk, trSc = pxSc(trAnim && trAnim.fw >= 32 ? 1.25 : 2), trPhase = t.dex * 0.6;
-    const hopY = !t.alive ? 0 : fm ? sink ? 0 : -fmHop(B, 0) : roll ? -Math.sin((1 - t.rollT / BR_ROLL_T) * Math.PI) * 8 : moving ? -Math.abs(Math.sin(B.t * 0.35 + trPhase)) * 2.2 : Math.sin(B.t * 0.08 + trPhase) * 0.6;
+    const hopY = !t.alive ? 0 : fm ? sink ? 0 : -fmHop(B, 0) : roll ? -Math.sin((1 - t.rollT / BR_ROLL_T) * Math.PI) * 8 : moving ? -Math.abs(Math.sin(B.t * 0.35 + trPhase)) * 2.2 : B.camp && t.wv !== undefined ? -viHop(B, t) : Math.sin(B.t * 0.08 + trPhase) * 0.6;
     let tx = t.x, tyD = t.y + hopY + sy, tr0 = tdir; if (lift) { const D = brDrawRide(B, t, set, turned ? SA : 0, trSc, wash, elimF); tx = D.x; tyD = D.y; tr0 = D.row; const h = t.y - tyD; t.rdH = t.rdH === undefined || Math.abs(t.rdH - h) > 60 ? h : t.rdH + (h - t.rdH) * 0.2; } /* its ride, and it in the saddle */ else {
     const clip = !!sink; if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(t.x - 120, t.y - 400, 240, 400); ctx.clip(); }
     if (t.fi) fiRod(B, t, tyD - t.y, turned, true); feelDraw(ctx, t, set, moving ? 'Walk' : 'Idle', roll ? B.t * 3 : B.t, tdir, t.x, tyD, trSc, wash); if (t.fi) fiRod(B, t, tyD - t.y, turned, false);

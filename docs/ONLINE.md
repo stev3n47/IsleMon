@@ -142,6 +142,17 @@ Every knockout is worth one point more. In teams of two both get the points of t
 - **In the room** everybody's points stand beside their name. The host can end a cup that is under way with a second press on *Single matches*.
 - Whoever wins one gets the medal *Cup winner*, unless the room plays with changed rules.
 
+## A camp together
+
+Since 2.69.0 (`js/royale/visit.js`). It belongs to the room, not to a match, and needs no `RN`.
+
+- **Who is where.** Every page has a mark of its own (`ROOM.vi`) and says with its name and card at whose camp it is, whether it is out of sight, and what there is to know of its own camp (`viOut`: who lives there with their points, how many wins, by what clock it goes, the presents). The host tells everybody (`room`), so nobody has to ask when they set off, and a friend's camp can be visited while they are elsewhere.
+- **One page runs what the Pokémon do** (`viBoss`): the owner's if they are there and their page is in sight, otherwise that of the first in the list. Ten times a second it says how things stand (`viHow`: everyone's place and what they are at, the ball, the berries) and what has happened since (a hop, a cry, hearts, a berry eaten). The other pages glide them to where they are.
+- **Every page moves its own trainer** and says what its player does: where they stand and whom they pet, a berry or the ball thrown, a wave. The page that runs the camp decides what comes of it.
+- **It all goes by the host** (`vi`, `viPass`), who hands it on to whoever is at the same camp, even from the middle of a match.
+- **When the page that runs it goes,** it sends a last word on how things stand, and the next takes over from there. If it falls silent, each page goes on by itself after two and a half seconds (`VI_LONE`) until it is heard again.
+- **Presents** (`vig`) go by the host to the one they are for, and into that save.
+
 ## The room
 
 A room is separate from its matches (`ROOM`, functions `rm…` in `js/royale/room.js`). Its messages are objects, a match's are lists, on the same line.
@@ -151,7 +162,7 @@ A room is separate from its matches (`ROOM`, functions `rm…` in `js/royale/roo
 | guest | `hi` | version, name, trainer, trainer card (`c`, since 2.34.0), and the pass of a seat if it has one |
 | guest | `on` / `out` | in the match that began / back in the room |
 | guest | `watch` | let me see the match that is on (since 2.26.0) |
-| guest | `name`, `gone`, `bye`, `ping` | a new name, trainer or card; the page is closing or reloading; leaving for good; still here |
+| guest | `name`, `gone`, `bye`, `ping` | a new name, trainer, card or camp; the page is closing or reloading; leaving for good; still here |
 | host | `no` | `full`, `version` (both must run the same), or `moved` (another tab has the seat) |
 | host | `room` | who is there, their cards and what they are doing, the rules (with them where to, since 2.37.0), whether a match is on and can be watched |
 | host | `go` | a match begins (or you are let back in, or in to watch: `wa`): its number, rules, names, trainers. A surprise has been decided by then: `map` in the rules names the region, and every page builds it from that and the number |

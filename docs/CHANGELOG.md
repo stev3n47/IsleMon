@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.69.0: Visit a friend’s camp
+- **Go and see each other.** In a room with friends, everyone in the list has a Camp button. Press it to go to theirs, or to your own. Whoever goes to the same one is there together, also while you wait for the match to start.
+- **Pet each other’s winners.** You all see the same Pokémon and the same ball. Pet them, throw them a berry, let them race for the ball. You also learn which berry they love.
+- **Bring someone along.** The Pokémon that is fondest of you comes with you, and plays with the others.
+- **Leave a present.** Put a berry on the picnic blanket. It lies there with a bow and your name until your friend gives it to one of their Pokémon, and that counts more than any other berry.
+- **Wave.** A new button, for as long as a friend is in the room with you. The Pokémon near you hop for joy.
+- When the host starts the match, everyone at a camp is fetched. If the room closes, you can stay as long as you like.
+- Hearts stay between a Pokémon and its own trainer: what you do at a friend’s camp makes them happy and counts for nobody.
+
 ## 2.68.0: Raid night: all of you against one legendary
 - **Same side, for once.** Two to four of you, or more, take on one legendary together. It takes about eight minutes. It’s on the Friends page.
 - **Get ready, then hold on.** You begin in a town at Lv 30 with three Pokémon each, and have two and a half minutes to train, catch and shop. Then the storm closes round a shining sign, and it comes down there, huge. You have five minutes to beat it.

@@ -146,10 +146,10 @@ function brZoneCenter(M, Z, nr) { // a land spot for the next circle, chosen so 
   return { x: Z.cx, y: Z.cy };
 }
 function brQuit() {
-  if (!BR) return; if (RN) { if (!rmStay()) rmBack(); return; } brAimReset(); // (an online match: back to the room)
+  if (!BR) return; if (RN) { if (!rmStay()) rmBack(); return; } const V = viOf(BR); brAimReset(); // (an online match: back to the room)
   mvHold.length = 0; brCurW = ''; cv.style.cursor = '';
   cancelAnimationFrame(raf); BR = null; brForgot(); paused = false; efkStop(); pfxStop(); matchHide(); // drop entity refs so eliminated trainers can be GC'd
-  $('battle').classList.remove('br', 'brsky', 'brout', 'brnostk', 'brmgr', 'brcamp', 'brlg'); if ($('basic').dataset.was !== undefined) $('basic').innerHTML = $('basic').dataset.was; brgoSub();
+  $('battle').classList.remove('br', 'brsky', 'brout', 'brnostk', 'brmgr', 'brcamp', 'brlg'); if ($('basic').dataset.was !== undefined) $('basic').innerHTML = $('basic').dataset.was; brgoSub(); if (V) viBack(V); /* (from a camp you were at with friends: back to the room) */
 }
 function brSpd(t) { const P = t.poke; if (t.ride) return (t.ride.W ? t.ride.sp * (BR && islTerAt(BR.map, t.x, t.y) === TT.SHAL ? 0.75 : 1) : BR_RIDE_SP[t.ride.k]) * (t.stagT > 0 ? 0.45 : 1); return (t.stagT > 0 ? 0.45 : 1) * (BR && islTerAt(BR.map, t.x, t.y) === TT.SHAL ? BR_WADE_SP : 1) * (P && P.haste > 0 ? 1.3 : 1) * (BR ? abRun(t) : 1) * (P && P.hp > 0 && P.st && P.st.k === 1 ? 0.75 : 1) * (BR && t.gzT >= BR.t - 1 ? t.gzS : 1); } // stagger, Agility, paralysis, and since 1.122.0 sand or a whirlpool underfoot
 function brCenterFor(B, t, zx, zy, zr) { // the nearest Pokemon Center inside the circle the bot keeps to, if one is close enough to walk to

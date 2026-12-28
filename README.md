@@ -37,7 +37,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **A legend on the run.** Raikou, Entei or Suicune races across the island. Follow its tracks on the map, sneak up, cut it off, run it out of breath, and catch it.
 - **A Champion lands.** Late in the match a Champion flies in over your head and waits in a ring. Each of the nine regions has its own. Win four fights, and the crown is yours until the match ends.
 - **The last trader.** When the island gets small, Quill floats down in a balloon. Put what you don't need on the scales and take one great thing for it.
-- **A camp of your own.** The Pokémon you have won with live on a small island. Pet them, find out which berry they love, throw them a ball, or just watch them nap by the fire.
+- **A camp of your own.** The Pokémon you have won with live on a small island. Pet them, find out which berry they love, throw them a ball, or just watch them nap by the fire. Go and see your friends' camps too, pet their winners and leave a berry on the blanket.
 - **A journey through nine regions.** Every badge you win is yours for good. Collect eight of a region, over as many matches as you like, and face its Champion in a final match at the League. Win, and the region is yours.
 - **Money and real Poké Marts.** Every trainer you beat pays you. Spend it at the counter on balls, medicine, TMs and the stone your Eevee is waiting for.
 - **A ladder that grows with you.** Each win takes you a step up, from Poké Ball 1 to Champion, and the others get better with every step.

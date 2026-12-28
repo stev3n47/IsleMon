@@ -917,7 +917,19 @@ A small island where the Pokémon live that you have won with (since 2.59.0, `ca
 - **Hearts,** at 3, 8, 15, 25 and 40 points. Petting is worth 1 point three times a day, a berry 1 or its favourite 3 twice a day, and the ball 1 three times a day. From two hearts on it may follow you after being petted, from three it comes by itself.
 - **What wins bring:** a hammock with 3, lanterns with 5, a sandcastle with 8, a golden cup with 12 (`CP_GET`). The card says what comes next.
 - **The hour** is your own clock's (`cpHour`): dusk from half past four till eight, night from half past seven to half past six in the morning.
-- **The save** (`st.br.cp`): points and known berries by the youngest of each line, what counted today, how often you have been there.
+- **The save** (`st.br.cp`): points and known berries by the youngest of each line, what counted today, how often you have been there, and the presents that wait for you (`g`).
+
+### With friends
+
+Since 2.69.0 (`visit.js`, drawn by `visitkit.js`). In a room every row of the list has a button *Camp*, with how many are there. It takes you to theirs or to your own, also while the host is in a match without you. Whoever goes to the same one is there together. ROOM (where LEAVE is otherwise) takes you back; the start of a match fetches everybody.
+
+- **Whose it is:** the friend's winners, what their wins have brought, and the hour of their clock. They needn't be there.
+- **Whom you bring** (`viPal`): the one of yours that is fondest of you. It plays with the others, and what you do for it counts as at home.
+- **What you do there** makes them happy and counts for nobody, as hearts are between a Pokémon and its own trainer. Which berry they love is yours to remember.
+- **Waving:** WAVE (T; Y on a controller). You hop, a hand shows over your head, and up to four Pokémon within 130 px hop too.
+- **A present** (`viLay`): near the blanket PET turns into GIVE and lays a berry on it, with a bow. One for each friend and room, one from each friend at a time, eight at most. BERRY gives the presents first; each is worth 5 points, whatever has counted that day. The start screen says when one is waiting.
+- **Your pause card** does not stop the camp while you have company. (AWAY) stands by the name of a friend whose page is out of sight.
+- **If the room closes** you can stay, on your own.
 
 ## Your journey
 
