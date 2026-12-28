@@ -137,13 +137,13 @@ function islBld(p) { // a Pokemon Center, Mart, Gym, house or a town's landmark 
   g.textBaseline = 'alphabetic';
   return (islBldC[key] = { c: c, P: P, H: H, wh: wh, rd: rd, wall: wall, key: key, flat: flat });
 }
-function islPropH(p) { if (p.k === 'bld') return p.gone ? 14 : islBld(p).H; /* (rubble is low, and has no model to measure: until 2.46.3 a town's house you had wrecked could not be drawn once you stood behind it, and the screen lost its buttons) */ if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') { const S = STK.model(p); return S ? S.H * 2 + (p.big ? p.bd * 0.7 : 6) : 30; } const q = ATL[p.k]; return q ? q[3] * (p.s || (p.k.charAt(0) === 's' ? 2 : 1)) : 30; }
+function islPropH(p) { if (p.k === 'bld') return p.gone ? 14 : islBld(p).H; if (p.gone) return 12; /* (rubble is low, and has no model to measure: until 2.46.3 a town's house you had wrecked could not be drawn once you stood behind it, and the screen lost its buttons) */ if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') { const S = STK.model(p); return S ? S.H * 2 + (p.big ? p.bd * 0.7 : 6) : 30; } const q = ATL[p.k]; return q ? q[3] * (p.s || (p.k.charAt(0) === 's' ? 2 : 1)) : 30; }
 function islPropW(p) { if (p.k === 'bld') return p.w; if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') { const S = STK.model(p); return S ? S.W * 2 : 30; } const q = ATL[p.k]; return q ? q[2] * (p.s || (p.k.charAt(0) === 's' ? 2 : 1)) : 30; }
 // ----- wind and cloud (since 1.32.0) -----
 // Trees and bushes lean in the wind, more at the top: drawn in bands, each shifted by whole pixels. Cloud shadows drift
 // over the ground and water: value noise, worked out on a 16 px lattice into 256 px tiles of 2 px cells (solid inside a
 // cloud, half as dark along its edge) that are kept and slid along with the wind.
-function islSwayAmp(p) { return p.big ? (p.big === 4 ? 1.8 : 0) : p.tall ? 1.6 : /bush|tuft|g\d/.test(p.k) ? 0.7 : 0; } // (how far its top leans)
+function islSwayAmp(p) { return p.gone ? 0 : p.big ? (p.big === 4 ? 1.8 : 0) : p.tall ? 1.6 : /bush|tuft|g\d/.test(p.k) ? 0.7 : 0; } // (how far its top leans)
 function islDrawProp(g, p, t, fade) {
   if (p.k.charAt(0) === 't' && p.k.charAt(1) === 'w' && (p.hk || !ATL[p.k])) return rgDrawFlat(g, p, fade); // (since 2.39.0 a town kit's lamps and small things have a model only: townkit.js)
   g.globalAlpha = fade ? 0.42 : 1;
@@ -151,7 +151,7 @@ function islDrawProp(g, p, t, fade) {
     const b = islBld(p); g.drawImage(b.c, Math.round(p.x - p.w / 2 - b.P), Math.round(p.y - b.H - b.P)); if (p.sty && !fade && HS_LM[p.sty] && g === ctx) { g.save(); g.translate(Math.round(p.x), Math.round(p.y - p.d / 2)); hsMove(p, STK.model(p), 1, 0); g.restore(); }
     if (p.stg > 0) { g.strokeStyle = 'rgba(28,20,14,' + (0.22 + p.stg * 0.14).toFixed(2) + ')'; g.lineWidth = 1.6; for (let k = 0; k < p.stg + 1; k++) { const sx = p.x - p.w / 2 + Math.abs((p.y * 7 + k * 41) % 53) / 53 * p.w, sy = p.y - p.d * (0.15 + k * 0.22); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 10 - k * 5, sy + 14); g.lineTo(sx - 4 + k * 3, sy + 27); g.stroke(); } }
     g.globalAlpha = 1; return; }
-  if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') { rgDrawFlat(g, p, fade); return; }
+  if (p.gone || (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g')) { rgDrawFlat(g, p, fade); return; }
   const big = p.tall, w = islPropW(p), hop = GS.length ? Math.round(gsLift(p.x, p.y)) : 0; // (hop: a ground shock passing under it)
   g.fillStyle = 'rgba(0,0,0,.24)'; g.beginPath(); g.ellipse(p.x + 3, p.y - 2, Math.max(8, w * (big ? 0.34 : 0.4)), big ? 7 : 4, 0, 0, 6.2832); g.fill();
   const lq = ltTop(p), lh = lq ? islPropH(p) : 0; if (lq) { g.save(); g.transform(1, 0, -lq / lh, 1, lq / lh * p.y, 0); } // (shaken: light.js)

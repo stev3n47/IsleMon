@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.56.0: The last clearing
+- **The storm tears the woods down for the final fight.** As the last circle is marked, gusts go through its trees: they shake, crack, come crashing down or are torn out and carried off. What is left is a wrecked clearing where you can see everyone. Before, in one match of four the last fight was half hidden under trees.
+- Rocks and houses stay, so there is still something to take cover behind. Stumps and trunks are low: you walk right over them.
+- Every region’s wood falls in its own way, from snowy pines to cherry trees.
+
 ## 2.55.1: Always the newest
 - **PLAY AGAIN gets you the newest version.** A phone can keep a page open for days, and then you went on playing an old version with faults that had long been fixed. Now the game looks for a new one as a match ends. If there is one, PLAY AGAIN or PLAY loads it first, and the match you chose begins by itself.
 - A match you are in is never touched, and SAME MATCH stays in the version it began in.

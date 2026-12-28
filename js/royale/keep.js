@@ -42,7 +42,7 @@ function kpOpen(j, M) { // and back
 }
 // ----- the island -----
 function kpMap(B) { // what the match has changed of it
-  const M = B.map; return { p: M.props.reduce(function (L, p, i) { if (p.stg || p.gone || p.wear !== undefined) L.push([i, p.stg || 0, p.gone ? 1 : 0, p.wear === undefined ? null : p.wear, p.wear0 || 0]); return L; }, []),
+  const M = B.map; return { p: M.props.reduce(function (L, p, i) { if (p.k === 'bld' && (p.stg || p.gone || p.wear !== undefined)) L.push([i, p.stg || 0, p.gone ? 1 : 0, p.wear === undefined ? null : p.wear, p.wear0 || 0]); return L; }, []),
     f: M.rooms.reduce(function (L, R, i) { (R.furn || []).forEach(function (f, j) { if (f.st || (f.hp0 && f.hp < f.hp0)) L.push([i, j, f.hp, f.st]); }); return L; }, []),
     l: M.rooms.reduce(function (L, R, i) { (R.lamps || []).forEach(function (l, j) { if (l.on) L.push([i, j, l.on]); }); return L; }, []) };
 }

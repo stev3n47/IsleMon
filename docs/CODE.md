@@ -55,6 +55,7 @@ The second line of every file says what it is for. The game:
 | `meadow.js` | Long grass and flowers, drawn blade by blade: wind, whoever walks through, burnt, cut and frozen patches |
 | `feel.js` | Weight: squash and stretch, held frames, the camera's kick, footprints, dust, cast shadows |
 | `smooth.js` | Running smoothly: the levels of looks, how sharp the canvas is, which pictures are drawn, ground painted ahead, the speed read-out, and what the hottest loops share |
+| `felled.js` | The storm tears down the woods round the last circle: which trees and when (from the match's number and clock alone), how they fall or fly, and what is left of them |
 | `light.js` | The storm's wall and rain, the time of day, lamps, trees that shake, smoke, sparrows, butterflies and fireflies |
 | `places.js` | Building interiors, walls and doors, walking, finding a way for the rivals, and ground kept ready in chunks |
 | `caves.js` | The caves: where their mouths are, their shape, light and dark, lamps, who lives there, and how rivals go about in one |
