@@ -19,7 +19,7 @@ function fwStep(B) { // with the storm, each step
   const Z = B.zone, n = B.clk.st.length; if (FWM.B !== B) FWM = { B: B, f0: B.prac ? Infinity : brClkAt(B.clk, n - 1) * 60 * B.sk - FW_LEAD, L: null, i: 0 };
   const F = FWM, c = brClock(B); if (c < F.f0 || B.won || Z.state === 'off' || Z.phase < n - (F.L ? 0 : 1) || (F.L && F.i >= F.L.length)) return; // (sudden death before that: the storm closes in somewhere else)
   const L = F.L || (F.L = fwPlan(B)); while (F.i < L.length && L[F.i].t <= c) { const e = L[F.i++], M = B.map, p = e.p; if (p.gone) continue; p.gone = true; p.fw = e; e.c.forEach(function (k) { if (M.sol[k] === 2) M.sol[k] = 0; });
-    if (e.t < c - 90) { p._s = undefined; STK.forget(M, p.x, p.y); } else fwGo(B, e); } } // (long due: a match that was kept, or somebody who came back)
+    if (e.t < c - 90) { if (p._s) p._s = undefined; STK.forget(M, p.x, p.y); } else fwGo(B, e); } } // (long due: a match that was kept, or somebody who came back)
 // ----- what is seen of it (looks only: stepped by feelTick, with random numbers of its own) -----
 const FW = { B: null, f: [], q: [], M: new Map(), g: -1, gt: 0, cr: 0, dirty: [] }, FW_FALL = 30, FW_FLY = 58; // f: the trees on their way; q: models still to be made; g, gt: the gust that blows and for how long yet; cr: when the next crack may be heard; dirty: whose shadows are to go
 function fwGo(B, e) { if (FW.B !== B) fwReset(B); FW.f.push({ e: e, t: 0 }); }
