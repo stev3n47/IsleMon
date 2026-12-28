@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.58.0: The last trader
+- **Quill floats down in a balloon.** About 18 minutes into a full match, 10 into the shorter one, a patchwork balloon drifts in and lands in the open. A rug rolls out, lamps are lit, and Quill the trader puts out the goods. A little balloon marks the place on both maps.
+- **Swap what you don’t need for one great thing.** Step onto the rug and the scales come out: on one side what you want, on the other what you give. Quill picks out what you will miss least, so one tap is enough. Or lay it on the scales yourself, piece by piece.
+- **Four of these six in each match:** Sacred Ash (your whole team is back with all its HP), Life Orb (moves hit 25% harder, each one costs 2% of its HP), Assault Vest (20% less damage), Focus Sash (once, it stays up instead of fainting), Exp. Candy XL (five levels at once) and a Key Stone.
+- **One swap for each trainer,** rivals too: they walk over with their own bags, so keep an eye on who is on the rug. Quill packs up when the storm gets near.
+- Your goals tell you when you have enough for something.
+
 ## 2.57.0: Finishers
 - **One huge move for a Pokémon you have raised.** From Lv 40, with all three hearts, it charges up as it fights: by what it deals and by what it takes. Once it is full it can let go of a finisher. There are eighteen, one for each type: a sun that comes down, a mountain that falls, a wave down a lane, a flower that closes round whoever stands in it.
 - **How to use it.** Press 5, press both sticks of a controller together, or tap the golden button on a phone. It comes down where you aim.

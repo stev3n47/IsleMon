@@ -15,7 +15,7 @@ function bdBoss(w) { w.poke.bd = w.gym && w.gym.cm ? 3 : 1; } // whoever waits f
 function bdMul(A, D) { return (1 + BD_X * bdOf(A)) * (1 - BD_X * bdOf(D)); } // what the two bonds make of a blow from A to D
 function bdWorth(P) { return P.lv + 2 * bdOf(P) + (P.fp ? 2 : 0) + (P.vit ? 2 * P.vit.reduce(function (a, v) { return a + v; }, 0) : 0); } // what it is worth to its trainer, in levels (a vitamin counts as two)
 function bdHang(B, t, D, hp0) { // it would faint: with three hearts it hangs on, once a minute, and for a moment nothing can knock it out
-  if (D.bsT > B.t) { D.hp = 1; return; } if (bdOf(D) < 3 || hp0 < 2 || D.bhT > B.t) return; D.hp = 1; D.bhT = B.t + BD_HANG; D.bsT = B.t + BD_SAFE;
+  if (D.bsT > B.t) { D.hp = 1; return; } if (bdOf(D) < 3 || hp0 < 2 || D.bhT > B.t) { qlSash(B, t, D, hp0); return; } D.hp = 1; D.bhT = B.t + BD_HANG; D.bsT = B.t + BD_SAFE;
   if (brNear(B, D.x, D.y)) { brTxt(B, D.x, D.y - 126, t.self ? 'HUNG ON FOR YOU!' : 'HUNG ON!', '#ff9abc', true, D.y); sfx('ult'); cry(brVo(D), 1.15, 0.35); }
   if (t.self) { feelHold(110, 300); brBuzz(160, 0.7, 0.5); B.feed.push({ msg: D.m.name + ' hung on so you wouldn\u2019t be sad!', col: '#ffb0c8', life: 260, dex: t.dex }); }
 }

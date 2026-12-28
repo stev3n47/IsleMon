@@ -52,7 +52,7 @@ function brBotRoom(B, t) { // inside: take the item ball, then head back out (so
 }
 function brBotItems(B, t) { // a bot evolves what it can, eats its candy, and patches its Pokemon up
   if (!t.alive || t.sky) return; if (!(t.hT > B.t)) { t.hT = B.t + 120; for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; if (p.held || p.evo) continue; const id = brHeldPick(t, p); if (id) brHold(B, t, p, id); } } // free hands take an item (no cooldown: it is not an item used)
-  if (t.itemCd > 0) return; const P = t.poke;
+  if (t.itemCd > 0) return; const P = t.poke; if (qlBotAsh(B, t)) return;
   { const dr = brDrinkFor(t); if (dr && t.hp < t.mhp * 0.75 && (t.hp < t.mhp * 0.5 || !brFoeNear(B, t, 420)) && brUse(B, t, dr)) return; } // a drink once a rival has worn it down (at half HP in a fight, three quarters out of one)
   if (P && P.hp > 0 && (P.hp < P.mhp * 0.4 || (P.st && brHas(t, 'fullheal'))) && brHealSmart(B, t)) return;
   if (P && P.hp > 0 && P.hp < P.mhp * 0.3 && t.swapCd <= 0 && !brBoomPlan(B, t)) { let j = -1, bf = 0.5; for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; if (p !== P && p.hp > bf * p.mhp && !p.evo) { bf = p.hp / p.mhp; j = k; } } if (j >= 0 && brSwap(B, t, j)) return; } // nothing to heal with: a fresh Pokemon from the bench
@@ -61,7 +61,7 @@ function brBotItems(B, t) { // a bot evolves what it can, eats its candy, and pa
   if (fight && brHas(t, 'xatk') && !(P.power > 0)) { brUse(B, t, 'xatk'); return; }
   if (fight && brHas(t, 'xspd') && !(P.haste > 0)) { brUse(B, t, 'xspd'); return; }
   for (let i = 0; i < BR_EVOIT.length; i++) { const id = BR_EVOIT[i]; if (brHas(t, id) && t.party.some(function (p) { return brEvoItem(p, id); })) { brUse(B, t, id); return; } }
-  if (brHas(t, 'candy') && P && P.hp > 0 && P.lv < BR_LVMAX && !P.evo && !P.cast) { brUse(B, t, 'candy'); return; }
+  if (brHas(t, 'candy') && P && P.hp > 0 && P.lv < BR_LVMAX && !P.evo && !P.cast) { brUse(B, t, 'candy'); return; } if (brHas(t, 'xl') && P && P.hp > 0 && P.lv < BR_LVMAX && !P.evo && !P.cast) { brUse(B, t, 'xl'); return; }
   if (!fight) { const id = brVitFor(t); if (id) { brUse(B, t, id); return; } }
   if (P && P.hp <= 0 && !t.party.some(function (p) { return p.hp > 0; })) { brHealSmart(B, t); return; }
   if (!(t.tmT > B.t) && !fight) { t.tmT = B.t + 120;

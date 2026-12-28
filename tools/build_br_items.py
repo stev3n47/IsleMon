@@ -36,6 +36,8 @@ NAMES = [
     'key-stone',
     # more evolution stones (cells 56-58, since 2.5.0)
     'sun-stone', 'ice-stone', 'shiny-stone',
+    # what the last trader has (cells 59-63, since 2.58.0): drawn for this game, tools/trader/trader.py
+    'sacred-ash', 'life-orb', 'focus-sash', 'assault-vest', 'exp-candy-xl',
 ]
 
 

@@ -104,6 +104,9 @@ The second line of every file says what it is for. The game:
 | `practicekit.js` | How it looks: the lesson's card with its keys, the pointing hand, the speech bubbles, and the last card |
 | `marts.js` | Money, what the Poké Marts sell, buying and selling, and rivals who shop |
 | `martkit.js` | How money and the Marts look: the clerks, the mat, the coins, the marks on the maps and the shop's page |
+| `trader.js` | The last trader: when and where they land, what goes on the scales, what the six things do, and rivals who trade |
+| `traderkit.js` | How it looks: the balloon, the stall, Quill, the news and the marks on the maps |
+| `traderui.js` | The card with the four things, your bag and the scales |
 | `gyms.js` | The Gym Leaders: who is where, the challenge, the prize and the badges, and how their Gyms look |
 | `fame.js` | The scene after a win, the Hall of Fame, and the picture of a match to share |
 | `eggs.js` | Eggs: where the nests are, the egg you carry and how it warms, what hatches, and how nests, eggs and young ones look |

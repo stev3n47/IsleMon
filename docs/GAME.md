@@ -108,6 +108,7 @@ A card under your party shows one goal: the thing that would help you most just 
 | **Throw Team Rocket out** (since 2.29.0) | they are here, the way is safe, you have two healthy Pokémon, and their boss is no more than three levels above you |
 | **Catch Raikou, Entei or Suicune** (since 2.30.0) | the one that runs is about, you carry three balls or more and two healthy Pokémon, and it is no more than four levels above you. It says where it was last seen and, close by, what to do |
 | **Beat the Champion** (since 2.32.0) | they are in their ring or about to land, nobody else is at it, the way is safe, you have two healthy Pokémon, and theirs are no more than five levels above yours. In the ring it says how many are left |
+| **Swap what you don't need** (since 2.58.0) | Quill is there or about to land, you have not swapped yet, the way is safe and what you carry is worth one of the four things |
 | **Beat a rival** | one close by that you are clearly stronger than: by level, number of Pokémon and how hurt it is. The later in the match, the bolder. With three left, whoever is there |
 | **Keep away** from a rival or the raid | a rival near you is four levels or more above you; the raid is right beside you and you can't win it yet |
 | **Be first in the middle** | late in the match |
@@ -376,7 +377,7 @@ In tests before this, two trainers in five still had their first partner after t
 
 **TMs and HMs.** There are 40 kinds. About 14 lie in an island's item balls, most often in Marts. Picking one up offers it to whoever in your party can learn it, by the FireRed/LeafGreen lists. It is used up only when a move is learned.
 
-**Held items.** Leftovers, Shell Bell, Quick Claw, Focus Band, Lucky Egg, Sitrus and Lum Berries, and the 18 type boosters. A Pokémon holds one at a time, and releasing it gives the item back.
+**Held items.** Leftovers, Shell Bell, Quick Claw, Focus Band, Lucky Egg, Sitrus and Lum Berries, and the 18 type boosters. Life Orb, Focus Sash and Assault Vest (since 2.58.0) only come from [the last trader](#the-last-trader). A Pokémon holds one at a time, and releasing it gives the item back.
 
 **Resting.** A Pokémon in its ball, in the party or the pen, heals all the time: 1% of its HP a second while you fight another trainer, 4% once no trainer has fought you for five seconds. A fainted one comes round at 15% after 45 seconds with no trainer fighting you (sooner and with more for each heart of its bond), or with a Revive or at a Center. Wild fights don't count.
 
@@ -773,6 +774,27 @@ Once a match, in the full and the fifteen-minute one, a Champion lands on the is
 - **Rivals** want it too, one at a time: a good one with two healthy Pokémon who is near enough. It sets out 50 seconds after the landing, and not while somebody stands at the ring. One that only walks across does not begin a challenge, and neither does your partner.
 - **They leave** when the fourth circle has closed or when the storm reaches the ring. A challenge that is on may be finished first, as long as the ring is dry. In a match without a storm they stay until somebody has beaten them.
 
+## The last trader
+
+Quill comes down in a balloon once a match, in the full and the fifteen-minute one and in those that start with the landing or half way (since 2.58.0, `trader.js`, drawn by `traderkit.js`, the card in `traderui.js`): 25 seconds after the third circle has closed, so 18:10 in, 10:15 in the shorter match. Not in quick matches, late starts or practice. The last trainers standing used to carry 26 to 45 things they never got to use, when hardly a Poké Mart was clear of the storm any more.
+
+- **Where:** on open ground inside the fifth circle, rather not in the middle of the sixth and not by the Champion's ring. Trees that stood there are not there from the start on, so the stall has a small clearing. It follows from the match's number, and so do the four things Quill has with them.
+- **What it costs** is counted in what the Marts pay for a thing (half its price). In the shorter match it is 60% of this:
+
+| Thing | Takes | What it does |
+|---|---|---|
+| Sacred Ash | ₽5,500 | your whole team, party and pen, has all its HP again, whoever had fainted too, and is cured |
+| Life Orb | ₽5,000 | held: moves hit 25% harder, and each one that does damage costs its user 2% of its HP |
+| Assault Vest | ₽4,500 | held: 20% less damage from moves |
+| Exp. Candy XL | ₽4,500 | five levels at once |
+| Key Stone | ₽4,000 | [Mega Evolves](#fighting) one that can |
+| Focus Sash | ₽3,500 | held: once, instead of fainting it stays up with a third of its HP, and nothing hurts it for ¾ of a second |
+
+- **The scales.** Stand on the rug for a quarter of a second, or press F (tap SWAP) beside it. What would help you most is chosen, and the pile is laid out: things nobody on your team can use first (stones, TMs, spare held items), then what you have plenty of, Revives last (`qlNeed`). A tap puts one more of a thing on the pan, or takes them all off again. Nothing comes back for what weighs too much. Quill takes none of their own things and no Master Ball.
+- **One swap for each trainer.** Not within 1.7 seconds of a blow from another trainer.
+- **Rivals** walk over when they have enough for something and nobody is right beside them. In six whole matches two to six of them traded, at 10 to 11 minutes or 18 to 20.
+- **They leave** as the storm comes near, about four minutes later: they pack up and lift off.
+
 ## Rivals
 
 **They stand by their own** (since 2.44.0). A rival keeps the ones it has raised: it lets one go only for a catch that is worth more, and each heart of the [bond](#your-pokémon) counts as two levels, and so does being its first partner. It sends out the one worth most, and calls that one back once it has rested. If its whole team is down it waits when one comes round within 15 seconds, and any catch it makes then stays.
@@ -922,6 +944,8 @@ A link to a match has its number in `seed=`. The rest are optional: `map=` and a
 **The legendary that runs** (`roamkit.js`). The news is a band across the screen that it runs right through: the words come up in its wake, it stops at the far end, looks round and is off. In flight three shadows of itself follow it, the grass parts and trees shake as it passes. Sparks leap from Raikou's coat to the ground. Entei's prints burn and cool from yellow to dark. Suicune's ribbons are drawn along the way it came, and its steps push the water itself (`wvPush`). With less motion asked for, the band only fades in and out, and there are no shadows, ribbons or sparks.
 
 **A Champion** (`champkit.js`). The news is a band that the Pokémon they ride flies across, wiping in the words. Then they really come: low over your head, with the shadow of the wings on the ground, grass and trees bending and the water chopped up beneath, once round the ring and down. The ground shakes, the ring spreads out from its middle, and four banners drop onto its rim with a thud each. The banners wave in the wind, and each turns to gold as one of the four is beaten; a light runs round the ring while somebody is in it. Afterwards the Champion walks over to you and bows, and the crown comes down on your head with rays of light. With less motion asked for, the ring and the banners are simply there, and nothing waves or drops.
+
+**The last trader** (`traderkit.js`, pictures from `tools/trader/trader.py`). The news is a band with the balloon drifting across. Then it comes down over the trees: its shadow grows, the burner roars and lights the cloth from below, and the grass is pressed flat before it touches down. The cloth is drawn in 13 slices that lean the more the higher up they are, so it sways in whole pixels, and it turns see-through while you are behind it. The rug rolls out from its middle, crates, lamps, a sign and a line of flags drop in one by one. Quill breathes, waves when they speak to you, bends over a crate when nobody is about, and ducks into the basket while somebody fights beside them. The scales are drawn dot by dot and shown twice as big; the beam is a spring that every thing landing on the pan sets swinging. What you got flies from Quill to you.
 
 **Fishing** (`fishkit.js`). A shadow is drawn texel by texel in 16 headings with four beats of the tail, under the waves (`fiUnder`), so the swell goes over it. Small and middling ones leap once every 43 seconds and show their real picture. The rod bends with the pull (`fiLean`), the line hangs slack or stands taut, and the float dips, bobs and is dragged about; every pull and every leap pushes the water itself (`wvPush`). The ring closes round the float exactly in the time you have.
 

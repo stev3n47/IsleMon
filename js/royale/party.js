@@ -175,6 +175,8 @@ function brUse(B, t, id, on) { // one item from the bag, on whichever Pokemon it
   else if (K === 'rev') { tgt = on ? (on.hp <= 0 ? on : null) : P && P.hp <= 0 ? P : t.party.find(function (p) { return p.hp <= 0; }) || null;
     if (tgt) { tgt.hp = Math.max(1, Math.round(tgt.mhp * v)); tgt.faintT = 0; tgt.st = null; tgt.conf = 0; tgt.cast = tgt.act = null; if (tgt === P) { P.x = t.x + 18; P.y = t.y + 4; t.sendT = 0; } msg = 'REVIVED'; } }
   else if (K === 'candy') { if (Q && Q.hp > 0 && Q.lv < BR_LVMAX && !Q.evo) { tgt = Q; brGain(B, t, Q, (Q.lv + 1) * (Q.lv + 1) * (Q.lv + 1) - Q.xp); } }
+  else if (K === 'ash') { const n = qlAshGo(B, t); if (n) { tgt = P && P.hp > 0 ? P : t; msg = 'EVERYBODY IS WELL AGAIN'; } }
+  else if (K === 'xl') { const X = Q && Q.hp > 0 && Q.lv < BR_LVMAX && !Q.evo ? Q : null; if (X) { const L = Math.min(BR_LVMAX, X.lv + v); tgt = X; brGain(B, t, X, L * L * L - X.xp); msg = '+' + v + ' LEVELS'; } }
   else if (K === 'evo') { tgt = on ? (brEvoItem(on, id) ? on : null) : P && P.hp > 0 && brEvoItem(P, id) ? P : t.party.find(function (p) { return brEvoItem(p, id); }) || null; if (tgt) brEvolve(B, t, tgt, brEvoItem(tgt, id), tgt !== P || P.hp <= 0); }
   else if (K === 'x') { if (Q === P && P && P.hp > 0 && !(t.ride && t.ride.W) && !((id === 'xatk' ? P.power : P.haste) > 0)) { tgt = P; if (id === 'xatk') { P.power = 900; msg = 'ATTACK UP'; } else { P.haste = 900; msg = 'SPEED UP'; } } } // not while the boost is still running (and only for the Pokemon out: a boost ends in the ball)
   else if (K === 'mega') { const why = brMgWhy(t, Q); if (why) { if (t.self && !on) brTxt(B, t.x, t.y - 62, why, '#c5cde4', false, t.y); return false; } tgt = Q; brMegaGo(B, t, Q); }
@@ -182,8 +184,8 @@ function brUse(B, t, id, on) { // one item from the bag, on whichever Pokemon it
   t.bag[id]--; t.itemCd = BR_ITEM_CD;
   const out = tgt === P && P.hp > 0, x = out ? P.x : t.x, y = out ? P.y : t.y;
   if (msg) brTxt(B, x, y - 46, msg, K === 'x' ? '#ff9a5a' : K === 'vit' ? '#ffd23f' : K === 'drink' ? '#9fe0ff' : '#6ae08a', true, y);
-  if (brNear(B, x, y)) { sfx('use'); if (K === 'heal' || K === 'rev' || K === 'cure' || K === 'drink') { if (!pfxPlay('holy/heal', x, y, { f: function () { return { x: out ? P.x : t.x, y: out ? P.y - P.z : t.y }; } })) emit('magic', x, y, 4, 22, { spd: 0.8, up: 1.6, life: 28, s: 4, jx: 24, jy: 12, ty: 17 }); } }
-  if (t.self && K !== 'evo' && K !== 'mega') B.feed.push({ msg: K === 'drink' ? 'You drank the ' + BR_IT[id][0] + ': ' + msg : 'Used ' + BR_IT[id][0] + (tgt !== P ? ' on ' + tgt.m.name : '') + (on && msg && msg !== 'REVIVED' ? ': ' + msg : ''), col: '#b8f0c8', life: 140, dex: t.dex });
+  if (brNear(B, x, y)) { sfx('use'); if (K === 'heal' || K === 'rev' || K === 'cure' || K === 'drink' || K === 'ash') { if (!pfxPlay('holy/heal', x, y, { f: function () { return { x: out ? P.x : t.x, y: out ? P.y - P.z : t.y }; } })) emit('magic', x, y, 4, 22, { spd: 0.8, up: 1.6, life: 28, s: 4, jx: 24, jy: 12, ty: 17 }); } }
+  if (t.self && K !== 'evo' && K !== 'mega') B.feed.push({ msg: K === 'drink' ? 'You drank the ' + BR_IT[id][0] + ': ' + msg : K === 'ash' ? 'The Sacred Ash brought your whole team back, with all their HP' : 'Used ' + BR_IT[id][0] + (tgt !== P ? ' on ' + tgt.m.name : '') + (on && msg && msg !== 'REVIVED' ? ': ' + msg : ''), col: '#b8f0c8', life: 140, dex: t.dex });
   if (on && B.mgr) B.mgr.last = { id: id, P: tgt, msg: msg };
   return true;
 }
@@ -195,7 +197,7 @@ function brHealPick(B, t) { // what R would use: a Revive if the Pokemon out has
   const P = t.poke, pick = function (ids) { for (let i = 0; i < ids.length; i++) if (brHas(t, ids[i])) return ids[i]; return null; }; let id = null;
   const dr = brDrinkFor(t), Z = B.zone, zx = islX(t) - Z.cx, zy = islY(t) - Z.cy;
   if (dr && t.hp <= t.mhp * 0.4 && Z.phase > 0 && zx * zx + zy * zy > Z.r * Z.r) return dr; // the storm hurts you whatever your Pokemon does: a drink first there. (Out of it a standing Pokemon takes every hit for you, so it comes first: since 1.50.0; from 1.47.0 a drink always came first at 40%)
-  if (P && P.hp <= 0) id = pick(['revive', 'maxrev']);
+  if (P && P.hp <= 0) id = pick(['revive', 'maxrev', 'ash']);
   if (!id && P && P.hp > 0 && P.st) id = pick(P.hp < P.mhp * 0.5 ? ['full', 'fullheal'] : ['fullheal', 'full']);
   if (!id && P && P.hp > 0 && P.hp < P.mhp && !(dr && P.mhp - P.hp < P.mhp * 0.1 && t.mhp - t.hp >= 10)) { const miss = (P.mhp - P.hp) / P.mhp; /* (since 1.64.0 not a Potion for a scratch while a drink would heal you: R had spent a Potion on 1 HP and left you at 12) */ id = miss > 0.7 ? pick(['maxpot', 'hyper', 'full', 'super', 'potion']) : miss > 0.45 ? pick(['hyper', 'super', 'maxpot', 'potion', 'full']) : miss > 0.25 ? pick(['super', 'potion', 'hyper', 'maxpot', 'full']) : pick(['potion', 'super', 'hyper', 'maxpot', 'full']); }
   if (!id && P && P.hp > 0 && (P.conf > 0 || P.seed)) id = pick(['fullheal']); // confusion passes soon: never a Full Restore for it
@@ -212,13 +214,13 @@ function brHealNudge(B) { const s = B.self, P = s.poke; // (since 1.49.0) when R
   const id = brHealPick(B, s), K = id ? BR_IT[id][2] : ''; if (!id) return '';
   if (K === 'drink') return s.hp < s.mhp * 0.3 ? 'HEAL YOURSELF' : '';
   if (!P) return '';
-  if (P.hp <= 0) return K === 'rev' ? 'REVIVE ' + P.m.name.toUpperCase() : '';
+  if (P.hp <= 0) return K === 'rev' || K === 'ash' ? 'REVIVE ' + P.m.name.toUpperCase() : '';
   return P.hp < P.mhp * 0.25 && (K === 'heal' || K === 'cure') ? 'HEAL ' + P.m.name.toUpperCase() : ''; }
 function brUseSmart(B, t) { // X: an evolution item that works, else a Rare Candy, else an X item (in a fight the X item comes first, and against a trainer or the raid a Key Stone before that)
   if (brHas(t, 'key') && !brMgWhy(t, t.poke) && brFoeNear(B, t, 420, true)) return brUse(B, t, 'key');
   if (t.poke && t.poke.hp > 0 && brFoeNear(B, t, 420)) { if (brHas(t, 'xatk') && !(t.poke.power > 0)) return brUse(B, t, 'xatk'); if (brHas(t, 'xspd') && !(t.poke.haste > 0)) return brUse(B, t, 'xspd'); }
   let stone = null; for (let i = 0; i < BR_EVOIT.length; i++) { const id = BR_EVOIT[i]; if (brHas(t, id) && t.party.some(function (p) { return brEvoItem(p, id); })) { if (!t.self) return brUse(B, t, id); stone = stone || id; } } // (since 1.64.0 your stones wait for you to choose, in the bag: X had turned an Eevee on the bench into whatever the first stone made)
-  if (brHas(t, 'candy') && t.poke && t.poke.hp > 0 && t.poke.lv < BR_LVMAX) return brUse(B, t, 'candy');
+  if (brHas(t, 'candy') && t.poke && t.poke.hp > 0 && t.poke.lv < BR_LVMAX) return brUse(B, t, 'candy'); if (brHas(t, 'xl') && t.poke && t.poke.hp > 0 && t.poke.lv < BR_LVMAX && !t.poke.evo) return brUse(B, t, 'xl');
   { const id = brVitFor(t); if (id) return brUse(B, t, id); } // a vitamin for the Pokemon out
   if (brHas(t, 'xatk') && t.poke && !(t.poke.power > 0)) return brUse(B, t, 'xatk');
   if (brHas(t, 'xspd') && t.poke && !(t.poke.haste > 0)) return brUse(B, t, 'xspd');

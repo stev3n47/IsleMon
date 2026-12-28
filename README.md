@@ -36,6 +36,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Team Rocket.** Once a match they take over a hall or a cave with a stolen Pokémon in a cage. Beat the grunts and their boss, and it comes with you. Other regions have other villains.
 - **A legend on the run.** Raikou, Entei or Suicune races across the island. Follow its tracks on the map, sneak up, cut it off, run it out of breath, and catch it.
 - **A Champion lands.** Late in the match a Champion flies in over your head and waits in a ring. Each of the nine regions has its own. Win four fights, and the crown is yours until the match ends.
+- **The last trader.** When the island gets small, Quill floats down in a balloon. Put what you don't need on the scales and take one great thing for it.
 - **Money and real Poké Marts.** Every trainer you beat pays you. Spend it at the counter on balls, medicine, TMs and the stone your Eevee is waiting for.
 - **A ladder that grows with you.** Each win takes you a step up, from Poké Ball 1 to Champion, and the others get better with every step.
 - **A rival of your own.** One trainer is in every match, with a partner that beats yours and a memory of who won last time.

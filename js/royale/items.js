@@ -11,7 +11,7 @@ const BR_CATCHX = 1.5, BR_HOLD_T = 45, BR_DAZE_T = 54, BR_HOME = 3; // catching 
 const BR_PEN = 3; // your pen (since 1.36.0): up to 3 catches wait there while your party of 3 is full, and join it once you release one
 const BR_MERCY_T = 300, BR_TWARN = 36; // (since 1.69.0) 5 s of mercy after a rival beats your Pokémon; a rival shows a red '!' 0.6 s before it first fires at you
 const BR_PARTY = 3, BR_SWAP_CD = 90, BR_SEND_T = 50, BR_ITEM_CD = 40, BR_BALL_CD = 36, BR_BALL_R = 340, BR_PICK_T = 600, BR_SHIP_T = 2100, BR_FALL_T = 230, BR_SHIP_Z = 230, BR_GLIDE = 4.2; // since 1.42.0 the airship takes 35 s over the island, not 16 (it was 4.2 times walking pace, about 15 s to choose a spot), and the glide reaches about 960 px, not 650
-const BR_IT_V = '?v=6', BR_IT_URL = ART_BASE + 'br_items.png' + BR_IT_V; // item sprites from PokeAPI/sprites, one 32 px cell each
+const BR_IT_V = '?v=7', BR_IT_URL = ART_BASE + 'br_items.png' + BR_IT_V; // item sprites from PokeAPI/sprites, one 32 px cell each
 ART_TAG['br_items.png'] = BR_IT_V;
 const BR_IT = { // id: [name, cell in br_items.png, kind, value]
   poke: ['Poké Ball', 0, 'ball', 1], great: ['Great Ball', 1, 'ball', 1.5], ultra: ['Ultra Ball', 2, 'ball', 2], master: ['Master Ball', 3, 'ball', 255],
@@ -24,7 +24,7 @@ const BR_IT = { // id: [name, cell in br_items.png, kind, value]
 const BR_VITS = ['hpup', 'protein', 'iron', 'calcium', 'zinc', 'carbos'], BR_VITMSG = ['MAX HP +10%', 'ATTACK +10%', 'DEFENSE +10%', 'SP. ATK +10%', 'SP. DEF +10%', 'RECHARGE +6%'];
 function brItDesc(id) { // a line on what an item does, for the bag's tooltip
   const I = BR_IT[id], K = I[2], v = I[3];
-  return K === 'ball' ? (v > 100 ? 'Catches any wild Pokémon' : 'Throw at a wild Pokémon (G)' + (v > 1 ? ', catches more often' : '')) : K === 'heal' ? (v >= 1 ? 'Heals all HP' : 'Heals ' + Math.round(v * 100) + '% of HP') + (id === 'full' ? ', status and confusion' : '') : K === 'cure' ? 'Cures a status or confusion' : K === 'drink' ? 'Heals you, the trainer, ' + v + ' HP' : K === 'rev' ? 'Revives a fainted Pokémon with ' + (v >= 1 ? 'all' : 'half') + ' its HP' : K === 'candy' ? 'One level up' : K === 'evo' ? 'Evolves a Pokémon that can use it' : K === 'x' ? (id === 'xatk' ? 'More damage' : 'Faster') + ' for 15 s' : K === 'mega' ? 'Mega Evolves the Pokémon that is out, until it faints' : K === 'vit' ? BR_VITMSG[v] + ', three doses at most' : '';
+  return K === 'ball' ? (v > 100 ? 'Catches any wild Pokémon' : 'Throw at a wild Pokémon (G)' + (v > 1 ? ', catches more often' : '')) : K === 'heal' ? (v >= 1 ? 'Heals all HP' : 'Heals ' + Math.round(v * 100) + '% of HP') + (id === 'full' ? ', status and confusion' : '') : K === 'cure' ? 'Cures a status or confusion' : K === 'drink' ? 'Heals you, the trainer, ' + v + ' HP' : K === 'rev' ? 'Revives a fainted Pokémon with ' + (v >= 1 ? 'all' : 'half') + ' its HP' : K === 'candy' ? 'One level up' : K === 'ash' ? 'Brings your whole team back with all its HP, whoever has fainted too' : K === 'xl' ? 'Five levels up at once' : K === 'evo' ? 'Evolves a Pokémon that can use it' : K === 'x' ? (id === 'xatk' ? 'More damage' : 'Faster') + ' for 15 s' : K === 'mega' ? 'Mega Evolves the Pokémon that is out, until it faints' : K === 'vit' ? BR_VITMSG[v] + ', three doses at most' : '';
 }
 const BR_NBS = 40; // a narrow phone's item bar: two rows of tiles this big over the stick (36 before 1.64.0: too small a target)
 const BR_BAG = ['poke', 'great', 'ultra', 'master', 'potion', 'super', 'hyper', 'maxpot', 'full', 'revive', 'maxrev', 'fullheal', 'fresh', 'soda', 'lemon', 'candy', 'xatk', 'xspd', 'hpup', 'protein', 'iron', 'calcium', 'zinc', 'carbos', 'fire', 'water', 'thunder', 'leaf', 'moon', 'sun', 'ice', 'shiny', 'cable', 'key'];
@@ -64,7 +64,7 @@ function brHeldNext(t) { // the held item in the bag after the one the Pokemon o
   for (let i = 0; i < ids.length; i++) if (BR_BAG.indexOf(ids[i]) > at) return ids[i]; return ids[0]; }
 function brHeldPick(t, P) { // a bot's choice: a booster for the type it hits hardest with, else the best general item it has
   let best = null, bs = 0; for (let i = 0; i < P.mv.length; i++) { const m = BRM[P.mv[i]]; if (!(m.p > 0) || !brHas(t, 'hb' + m.t)) continue; const s = m.p * (P.m.ty.indexOf(m.t) >= 0 ? 1.3 : 1); if (s > bs) { bs = s; best = 'hb' + m.t; } }
-  if (best) return best; const L = ['left', 'bell', 'sitrus', 'band', 'lum', 'claw', 'egg']; for (let i = 0; i < L.length; i++) if (brHas(t, L[i])) return L[i]; return null; }
+  if (best) return best; const L = ['orb', 'vest', 'sash', 'left', 'bell', 'sitrus', 'band', 'lum', 'claw', 'egg']; for (let i = 0; i < L.length; i++) if (brHas(t, L[i])) return L[i]; return null; }
 function brBerry(B, t, P, msg) { const nm = BR_HELD[P.held][0]; P.held = null; if (brNear(B, P.x, P.y)) { brTxt(B, P.x, P.y - 46, msg, '#6ae08a', true, P.y); sfx('pick'); } if (t.self) B.feed.push({ msg: P.m.name + ' ate its ' + nm + '!', col: '#b8f0c8', life: 160, dex: t.dex }); }
 function brHeldTick(B, t, P) { // Leftovers and the berries; the rest act where their moment comes (damage, a move, Exp.)
   const h = P.held;
