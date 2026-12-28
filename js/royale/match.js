@@ -317,7 +317,7 @@ function pfMon(B, t) { // timers, then its move, or trotting along beside its tr
   if (t.stagT > 0) t.stagT--; if (t.rideCd > 0) t.rideCd--; if (t.rollCd > 0) t.rollCd--; if (t.pcCd > 0) t.pcCd--; if (t.swapCd > 0) t.swapCd--; if (t.itemCd > 0) t.itemCd--; if (t.ballCd > 0) t.ballCd--;
   if (t.ride && t.ride.W) { if (t.room) brDismount(B, t, 2); else { brMntTick(B, t); return; } } // (since 1.121.0) on one of the island's rides: your own Pokemon rests in its ball till you get down
   if (!(t.sendT > 0) && t.poke && t.poke.hp <= 0 && (t.party.some(function (p) { return p.hp > 0; }) || brPenBest(t))) t.sendT = BR_SEND_T; // (since 1.109.0) nothing out that can fight while one in the party or the pen can (a Revive on one in its ball, TO PEN or a release on the Pokemon screen): it comes out after the usual moment, as after a faint
-  if (t.sendT > 0 && --t.sendT === 0) { const j = bdNext(t); if (j >= 0) brSwap(B, t, j, true); else brPenIn(B, t); }
+  if (t.sendT > 0 && --t.sendT === 0) { const j = t.hum ? bdNext(t) : sqPick(t, (sqFoe(B, t) || t).poke); if (j >= 0) brSwap(B, t, j, true); else brPenIn(B, t); }
   const P = t.poke; if (!P) return;
   if (t.ride && (t.ride.P !== P || P.hp <= 0 || P.evo || t.room)) brDismount(B, t, P.hp <= 0 ? 1 : 2); // it fainted, or something took its place: off you come
   brMonTick(B, t); brTrot(B, t, P);

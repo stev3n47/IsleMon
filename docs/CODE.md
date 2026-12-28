@@ -95,6 +95,7 @@ The second line of every file says what it is for. The game:
 | `roomfx.js` | The light in a room, its windows, and furniture that shakes, spills and falls apart |
 | `score.js` | Which music plays when, and the island's own sounds: wind, waves, birds |
 | `party.js` | Your party and pen: swapping, riding, releasing; and using what is in the bag |
+| `squad.js` | A rival's whole team: which one it trains and when, which one it sends out against yours, and what a benched one learns |
 | `bond.js` | The bond: the hearts a Pokémon has at its trainer's side, what they do, what a rival keeps and sends out because of them, and how they look |
 | `catching.js` | Throwing a ball, and what happens next |
 | `wilds.js` | Wild Pokémon: who lives where, how they behave, and the raid |

@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.64.0: Rivals raise their whole team
+- **The last fights are real ones now.** Rivals used to have one strong Pokémon and two weak ones. Now they train all three, so whoever is left at the end has a full team.
+- **They pick the right one.** When you come near, a good trainer sends out whichever is strong against yours, and changes again when you do. Look out for “Go, Vaporeon!”
+- **It goes by their rank.** Rookies still lean on one Pokémon. Veterans and Leaders don’t.
+- **Your bench learns faster too.** A Pokémon that has fallen behind gets up to all of the experience instead of half, so it’s easier to bring a new catch up to the others.
+
 ## 2.63.0: A tidy start screen
 - **Four tabs, one tap away.** The start screen was one very long page, and Royale with friends was nine screens down. Now there is a bar at the bottom: Play, Friends, Pokémon and You.
 - **Play** has what decides your next match: where to, today’s match, your rank and your rivals. When a Champion is waiting for you, that’s here too.
