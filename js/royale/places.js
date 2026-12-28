@@ -113,7 +113,7 @@ function islPaint(M, X0, Y0, B) { // B x B texels of ground from (X0, Y0), paint
   const warpTer = function (bx, by) { return islTexTer(M, bx, by); };
   const fs = GRD.fs, sx = new Float32Array(W), sy = new Float32Array(W); for (let i = 0; i < W; i++) { sx[i] = 1.7 * Math.sin(((bx0 + i - P) * 2 + 1) * 0.043); sy[i] = 1.3 * Math.sin(((by0 + i - P) * 2 + 1) * 0.051); } // (the warp's inner waves, once a row and column)
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const wx = (bx0 + x - P) * 2 + 1, wy = (by0 + y - P) * 2 + 1, cx = Math.floor((wx + 3.5 * fs(wy * 0.11 + sx[x])) / 8), cy = Math.floor((wy + 3.5 * fs(wx * 0.13 + sy[y])) / 8);
-    const i = cy * N + cx; tq[y * W + x] = cx < 0 || cy < 0 || cx >= N || cy >= N ? islTerOut(M, cx, cy) : M.reg[i] ? rgTexCode(M, i, bx0 + x - P, by0 + y - P) : M.ter[i]; }
+    const i = cy * N + cx; tq[y * W + x] = cx < 0 || cy < 0 || cx >= N || cy >= N ? islTerOut(M, cx, cy) : M.reg[i] || M.se !== 1 ? rgTexCode(M, i, bx0 + x - P, by0 + y - P) : M.ter[i]; }
   const ter = function (bx, by) { const x = bx - bx0, y = by - by0; return x >= -P && y >= -P && x < B + P && y < B + P ? tq[(y + P) * W + x + P] : warpTer(bx, by); };
   const G = B / 8 + 1, mg = new Float32Array(G * G); // slow noise every 16 world px, smoothed between
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) mg[j * G + i] = M.mot((X0 + i * 16) / 80, (Y0 + j * 16) / 80, 2);

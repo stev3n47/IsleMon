@@ -87,7 +87,7 @@ const GRD = (function () {
   // 6 x 4 texels, odd ones mirrored: 0 to 5), then the lawn's stamps (from GROW on, in ST's order)
   // Since 2.19.0 a stamp's number has 128 times its region added (32 until 2.38.0). The snow's, the dry grass's and the marsh's lawns have only tufts (LAWN: how often), and some of the marsh's and the desert's tall
   // clumps are others: cattails, and grass gone to seed (TC2, numbered on from the lawn's last)
-  const GROW = TC.length * 2, LAWN = [1, 0.3, 0.75, 0, 0.8, 0, 0, 0.8, 1.1, 1.7, 1], TC2 = [['..l...', '..l...', '..4..l', '4.4..l', '.434.4', '.334.4', '43343.', '33334.', '32332.', '.2112.'], ['...l.', '...l.', '.l.4.', '.l.44', '.4.4.', '443.4', '33434', '33333', '.2212'], ['..q..q', '.q4.4.', '.4.434', '434334', '333333', '.2112.']], GR2 = GROW + ST[G].length;
+  const GROW = TC.length * 2, LAWN = [1, 0.3, 0.75, 0, 0.8, 0, 0, 0.8, 1.1, 1.7, 1, 1.4, 0.75, 0.5], TC2 = [['..l...', '..l...', '..4..l', '4.4..l', '.434.4', '.334.4', '43343.', '33334.', '32332.', '.2112.'], ['...l.', '...l.', '.l.4.', '.l.44', '.4.4.', '443.4', '33434', '33333', '.2212'], ['..q..q', '.q4.4.', '.4.434', '434334', '333333', '.2112.']], GR2 = GROW + ST[G].length;
   // (since 2.38.0) the newer countries' own: TALLS, what stands in their tall growth (bracken and plumes; broad leaves; tulips by colour, then lavender; ferns with lights at their tips), numbered on from TC2, and LAWNS, what stands on their lawns
   const tulip = function (a, b) { return [['..' + b + '..' + a + '.', '.' + b + a + '.' + b + a + '.', '.' + a + a + '.' + a + a + '.', '..4...4', '4.4.4.4', '.43.434', '3.33333', '3332332', '.21221.'], ['.' + b + '....', b + a + '..' + b + '.', a + a + '.' + b + a + a, '.4..' + a + a, '.4.4.4', '434.43', '333333', '233232', '.2112.']]; };
   const TALLS = { 7: [['4.....4', '.44.44.', '4.343.4', '.44344.', '..333..', '4.323.4', '.43334.', '..222..'], ['..4..4.', '.43.434', '4.343.4', '.33433.', '3.323.3', '.33233.', '..212..'], ['..H....', '.HE..H.', '.HE.HE.', '..4.HE.', '..4..4.', '.4.4.4.', '.434.4.', '4334343', '3323332', '.21122.']],
@@ -109,8 +109,8 @@ const GRD = (function () {
       if (rx < bx0 || rx >= bx1 || ry < by0 || ry >= by1) continue; const q = ter(rx, ry), z = q / 10 | 0; if (BT[q] !== TL) continue; if (z > 6 && T0[z]) { const i = tallOf(z, cx, cy, rx, ry, H); if (i >= 0) out.push(ax, ry + 1 - MORE[i - GR2 - TC2.length].length, i + z * 128); continue; } const h2 = z > 1 ? H(cx, cy, 16) : 1; if (z === 4 && h2 < 0.17) out.push(ax, ay - 3, GR2 + (h2 < 0.09 ? 0 : 1) + 512); else if (z === 2 && h2 < 0.3) out.push(ax, ay, GR2 + 2 + 256); else out.push(ax, ay, k * 2 + (H(cx, cy, 15) < 0.5 ? 0 : 1) + z * 128); } // (rooted in the tall grass)
     const pk = PICK[G]; for (let cy = Math.floor((by0 - 8) / C); cy <= Math.floor(by1 / C); cy++) for (let cx = Math.floor((bx0 - 8) / C); cx <= Math.floor(bx1 / C); cx++) {
       const ax = cx * C + Math.floor(H(cx, cy, 32) * (C - 2)), ay = cy * C + Math.floor(H(cx, cy, 33) * (C - 2)); if (ax < bx0 || ax >= bx1 || ay < by0 || ay >= by1 || H(cx, cy, 31) > 0.95) continue; const t = ter(ax, ay), z = t / 10 | 0; if (BT[t] !== G || sol(ax, ay) || H(cx, cy, 31) > STP[G] * LAWN[z]) continue;
-      if (z > 6) { const pn = PICK[t], i = pickOf(pn, z === 9 ? clamp(0.5 + 0.27 * drift(ax, ay, 0.021, 0.017) + (H(cx, cy, 34) - 0.5) * 0.3, 0, 0.999) : H(cx, cy, 34)), rows = pn.a[i][1]; if (clear(ter, t, ax, ay, rows[0].length, rows.length)) out.push(ax, ay, L0[z] + i + z * 128); continue; }
-      const i = z ? Math.floor(H(cx, cy, 34) * 4) : pickOf(pk, H(cx, cy, 34)), rows = pk.a[i][1]; if (clear(ter, t, ax, ay, rows[0].length, rows.length)) out.push(ax, ay, GROW + i + z * 128); }
+      if (z > 6 && z < 11) { const pn = PICK[t], i = pickOf(pn, z === 9 ? clamp(0.5 + 0.27 * drift(ax, ay, 0.021, 0.017) + (H(cx, cy, 34) - 0.5) * 0.3, 0, 0.999) : H(cx, cy, 34)), rows = pn.a[i][1]; if (clear(ter, t, ax, ay, rows[0].length, rows.length)) out.push(ax, ay, L0[z] + i + z * 128); continue; }
+      const i = z && z !== 11 ? Math.floor(H(cx, cy, 34) * 4) : pickOf(pk, z ? 0.42 + 0.579 * H(cx, cy, 34) : H(cx, cy, 34)), rows = pk.a[i][1]; /* (11: in spring there are flowers in every second tuft) */ if (clear(ter, t, ax, ay, rows[0].length, rows.length)) out.push(ax, ay, GROW + i + z * 128); }
     return out;
   }
   // ----- the regions' own grounds (since 2.19.0): the tone of texel (bx, by) of code t; m the slow noise there. A colour of its own goes into gC -----
@@ -140,8 +140,8 @@ const GRD = (function () {
   const LSH = [[1, 2, 0, 0, 0, 0], [1, 0, 0, 0, 2, 0], [1, 1, 0, 2, 0, 0], [0, 1, 0, 0, 2, 2], [0, 0, 1, 0, 2, 0], [1, 2, 0, 0, 2, 0]]; // (leaves, three texels by two: 1 lit, 2 in the shade)
   function leafy(bx, by, q, g, H) { // fallen leaves, one to three texels by two: q how thick they lie, g which colours lie here
     const ry = by >> 1, X = bx + (H(ry, 3, 81) * 3 | 0), cx = Math.floor(X / 3), h = H(cx, ry, 82); if (h > q) return false; const v = LSH[H(cx, ry, 86) * 6 | 0][X - cx * 3 + (by & 1) * 3]; if (!v) return false; const e = H(cx, ry, 83) + g * 0.22, k = e < 0.3 ? 0 : e < 0.62 ? 1 : e < 0.98 ? 2 : 3; gC = LEAF[k][v - 1]; return true; }
-  function carpet(bx, by, H) { // small flowers in drifts, each patch of its own colour, white where two of them meet
-    const d = drift(bx, by, 0.021, 0.017), e = drift(bx + 400, by - 90, 0.03, 0.021), f = Math.abs(d); if (f < 0.62) return false; const k = d > 0 ? (e > 0.1 ? 1 : 3) : e > 0.1 ? 2 : 0, cx = Math.floor((bx + (by >> 1 & 1)) / 2), cy = by >> 1, h = H(cx, cy, 84); if (h > (f - 0.55) * 0.75) return false; const x = (bx + (by >> 1 & 1)) & 1, y = by & 1; if (x && y) return false; gC = CARP[k][!x && !y ? (H(cx, cy, 85) < 0.3 ? 2 : 0) : y ? 1 : 0]; return true; }
+  function carpet(bx, by, H, lo) { // small flowers in drifts, each patch of its own colour, white where two of them meet
+    const d = drift(bx, by, 0.021, 0.017), e = drift(bx + 400, by - 90, 0.03, 0.021), f = Math.abs(d) - (lo || 0); if (f < 0.62) return false; const k = d > 0 ? (e > 0.1 ? 1 : 3) : e > 0.1 ? 2 : 0, cx = Math.floor((bx + (by >> 1 & 1)) / 2), cy = by >> 1, h = H(cx, cy, 84); if (h > (f - 0.55) * 0.75) return false; const x = (bx + (by >> 1 & 1)) & 1, y = by & 1; if (x && y) return false; gC = CARP[k][!x && !y ? (H(cx, cy, 85) < 0.3 ? 2 : 0) : y ? 1 : 0]; return true; }
   function land(t, bx, by, m, H) {
     const h = H(bx, by, 9); switch (t) {
       case 73: { const d = drift(bx, by, 0.019, 0.015); if (leafy(bx, by, 0.07 + 0.26 * Math.max(0, d) + 0.4 * Math.max(0, m - 0.48), d * 0.8, H)) return 3; break; }
@@ -152,6 +152,10 @@ const GRD = (function () {
       case 85: { const r = Math.abs(fs(bx * 0.05 + 2.4 * fs(by * 0.036)) + fs(by * 0.062 + 2.2 * fs(bx * 0.047))); if (r < 0.055) { gC = RQ[87][r < 0.026 ? 5 : 3]; return 2; } if (r < 0.1) return 1.5; const o = H(by >> 1, 3, 86) < 0.5 ? 1 : 0, l = H((bx + o * 2) >> 2, by >> 1, 87); if (l < 0.06) { gC = RQ[87][(by & 1) ? 4 : 7]; return 3; } return l > 0.9 ? 4 : h < 0.1 ? 1.5 : m > 0.56 ? 3 : 2.5; } // (roots over the ground, big brown leaves)
       case 93: if (carpet(bx, by, H)) return 3; break;
       case 95: { const o = H(bx >> 1, by, 88); if (o < 0.05 + Math.max(0, m - 0.46) * 0.6) { gC = PETAL[H(bx, by, 89) * 3.99 | 0]; return 4; } break; } // (petals under the trees)
+      case 113: if (carpet(bx, by, H, 0.5)) return 3; break; /* (since 2.66.0: spring at home, */
+      case 115: { const o = H(bx >> 1, by, 88); if (o < 0.015 + Math.max(0, m - 0.5) * 0.45) { gC = PETAL[H(bx, by, 89) * 3.99 | 0]; return 4; } break; }
+      case 123: { const d = drift(bx, by, 0.023, 0.018); if (leafy(bx, by, 0.02 + 0.2 * Math.max(0, d - 0.35), d * 0.8, H)) return 3; break; } /* autumn) */
+      case 125: { const d = drift(bx, by, 0.023, 0.018); if (leafy(bx, by, 0.44 + 0.14 * d, d * 0.8, H)) return 3; return h < 0.1 ? 2 : m > 0.56 ? 3 : 2.5; }
       case 97: if (H(bx >> 1, by, 88) < Math.max(0, m - 0.6) * 0.4) { gC = PETAL[bx & 1]; return 4; } return h < 0.03 ? 2 : m > 0.62 ? 3.5 : m < 0.36 ? 2.5 : 3;
       case 103: if (h > 0.9965) { gC = MYC[2]; return 4; } break;
       case 105: { const r = Math.abs(drift(bx, by, 0.047, 0.036)); if (r < 0.05) { gC = MYC[r < 0.02 && m > 0.5 ? 1 : 0]; return 3; } if (h > 0.997) { gC = MYC[2]; return 4; } return h < 0.1 ? 1.5 : h > 0.93 ? 4 : m > 0.56 ? 3 : 2.5; } // (threads of light in the soil)
@@ -257,7 +261,7 @@ const GRD = (function () {
 const ISL_PAL = []; for (let c = 0; c < RG_CODES; c++) { const t = c % 10, r = GRD.ramp(c), b = t === TT.DEEP ? 2 : t === TT.FOREST ? 5 : 6; ISL_PAL.push([r[b], r[b - 2], r[b + 2]]); } // each terrain's colours (base, dark, light), for the minimap; since 2.19.0 each region's too
 function islBuild(seed, id) { return islRun(islBuildBy(seed, id)); } // id: the map (maps.js)
 function* islBuildBy(seed, id) { // (in steps, as islMakeBy)
-  const M = id === 'camp' ? cpMake(seed) : id.slice(0, 3) === 'jn:' ? jnMake(seed, id.slice(3)) : yield* islMakeBy(seed, id), N = M.N; yield; yield* islRoomsBy(M); yield; M.wet = islWetDepth(M); yield; M.fbins = islFloats(M); yield;
+  const M = id === 'camp' ? cpMake(seed) : id.slice(0, 3) === 'jn:' ? jnMake(seed, id.slice(3)) : yield* islMakeBy(seed, id), N = M.N; M.se = seNow(); seMade(M, M.towns); yield; yield* islRoomsBy(M); yield; M.wet = islWetDepth(M); yield; M.fbins = islFloats(M); yield;
   M.chunks = {}; M.bins = []; for (let i = 0; i < ISL_NCH * ISL_NCH; i++) M.bins.push([]);
   M.props.forEach(function (p) { const ci = clamp(Math.floor(p.x / ISL_CH), 0, ISL_NCH - 1), cj = clamp(Math.floor(p.y / ISL_CH), 0, ISL_NCH - 1); M.bins[cj * ISL_NCH + ci].push(p); p.ph = islHash(p.x | 0, p.y | 0, 3) * 6.28; });
   M.mot = islNoise(seed + 99);
@@ -265,7 +269,7 @@ function* islBuildBy(seed, id) { // (in steps, as islMakeBy)
   const T0 = M.towns[0]; M.reach = T0 ? islFlow(M, T0.x, T0.y) : null; // spots cut off from the main island (islets, walled-in pockets) are never used
   yield; islNavBuild(M); yield;
   const mc = document.createElement('canvas'); mc.width = mc.height = N / 2; const mg = mc.getContext('2d'), mi = mg.createImageData(N / 2, N / 2), md = mi.data;
-  for (let y = 0; y < N / 2; y++) for (let x = 0; x < N / 2; x++) { const i = (y * 2) * N + x * 2, t = M.ter[i], q = M.reg[i], c = M.sol[i] === 2 && t !== TT.FOREST ? (q === 1 ? [92, 106, 132] : [70, 60, 56]) : ISL_PAL[q * 10 + t][t === TT.FOREST && rgGreen(q) ? 1 : 0], o = (y * (N / 2) + x) * 4; md[o] = c[0]; md[o + 1] = c[1]; md[o + 2] = c[2]; md[o + 3] = 255; }
+  for (let y = 0; y < N / 2; y++) for (let x = 0; x < N / 2; x++) { const i = (y * 2) * N + x * 2, t = M.ter[i], q = M.reg[i], c = M.sol[i] === 2 && t !== TT.FOREST ? (q === 1 ? [92, 106, 132] : [70, 60, 56]) : ISL_PAL[seMini(M, i)][t === TT.FOREST && rgGreen(q) ? 1 : 0], o = (y * (N / 2) + x) * 4; md[o] = c[0]; md[o + 1] = c[1]; md[o + 2] = c[2]; md[o + 3] = 255; }
   mg.putImageData(mi, 0, 0); yield;
   rgMini(mg, M); yield;
   M.props.forEach(function (p) { if (p.k === 'bld') { mg.fillStyle = p.roof; mg.fillRect(Math.round((p.x - p.w / 2) / 16), Math.round((p.y - p.d) / 16), Math.max(2, Math.round(p.w / 16)), Math.max(2, Math.round(p.d / 16))); } });

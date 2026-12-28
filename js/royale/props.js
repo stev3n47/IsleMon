@@ -146,6 +146,7 @@ function islPropW(p) { if (p.k === 'bld') return p.w; if (p.k.charAt(0) === 'r' 
 function islSwayAmp(p) { return p.gone ? 0 : p.big ? (p.big === 4 ? 1.8 : 0) : p.tall ? 1.6 : /bush|tuft|g\d/.test(p.k) ? 0.7 : 0; } // (how far its top leans)
 function islDrawProp(g, p, t, fade) {
   if (p.k.charAt(0) === 't' && p.k.charAt(1) === 'w' && (p.hk || !ATL[p.k])) return rgDrawFlat(g, p, fade); // (since 2.39.0 a town kit's lamps and small things have a model only: townkit.js)
+  if (p.se && SE.n !== 1 && !p.gone && (p.k.charAt(0) === 'h' || p.k === 'sv_bush')) { STK.model(p); if (p._s) return rgDrawFlat(g, p, fade); } // (since 2.66.0 a tree in its season: season.js)
   g.globalAlpha = fade ? 0.42 : 1;
   if (p.k === 'bld') { if (p.gone) { g.fillStyle = 'rgba(72,56,44,.95)'; g.beginPath(); g.ellipse(p.x, p.y - 6, p.w * 0.42, 13, 0, 0, 6.2832); g.fill(); g.fillStyle = p.roof || '#8a7460'; const h1 = Math.abs((p.x * 73 + p.y * 31) | 0); for (let k = 0; k < 6; k++) { const rx = p.x - p.w * 0.35 + ((h1 * (k + 3) * 37) % 60) / 60 * p.w * 0.7, ry = p.y - 13 - ((h1 * (k + 1) * 53) % 14); g.fillRect(rx, ry, 8 + (k % 3) * 5, 5 + (k % 2) * 3); } g.globalAlpha = 1; return; }
     const b = islBld(p); g.drawImage(b.c, Math.round(p.x - p.w / 2 - b.P), Math.round(p.y - b.H - b.P)); if (p.sty && !fade && HS_LM[p.sty] && g === ctx) { g.save(); g.translate(Math.round(p.x), Math.round(p.y - p.d / 2)); hsMove(p, STK.model(p), 1, 0); g.restore(); }

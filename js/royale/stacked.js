@@ -43,14 +43,14 @@ const STK = (function () {
   Vox.prototype.disk = function (cx, cy, z, r, m, fn) { for (let y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) for (let x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, rr = fn ? fn(Math.atan2(dy, dx), r) : r; if (dx * dx + dy * dy <= rr * rr) this.set(x, y, z, m); } };
   // ---- the light, baked: each voxel gets a step of its material's ramp from the faces it shows ----
   let SNW = false; // (since 2.19.0: what is being built stands in the snow)
-  function cap(M, seed, cover, name, rmp) { // lays snow (moss, sand) on whatever of a model has nothing above it: cover of it, in patches, a second layer where it lies thickest, none on water, glass or a lamp
-    const W = M.W, D = M.D, m = M.mat(name, rmp, { noise: 0.05 }) + 1, rnd = hash(seed + 71), a = rnd() * 6, b = rnd() * 6; for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) { let z = M.H - 1; while (z >= 0 && !M.a[M.i(x, y, z)]) z--; if (z < 0) continue; const i = M.i(x, y, z), v = M.a[i]; if (M.mats[v - 1].flat >= 0.5) continue;
-      const n = 0.5 + 0.25 * Math.sin(x * 0.52 + a + 1.7 * Math.sin(y * 0.31 + b)) + 0.25 * Math.sin(y * 0.6 + b + 1.5 * Math.sin(x * 0.27 + a)) + (rnd() - 0.5) * 0.12; if (n > cover) continue; M.a[i] = m; M.tint[i] = 0; if (n < cover - 0.3 && z > 1 && M.a[i - W * D]) { M.a[i - W * D] = m; M.tint[i - W * D] = 0; } } }
+  function cap(M, seed, cover, name, rmp, f) { // lays snow (moss, sand) on whatever of a model has nothing above it: cover of it, in patches, a second layer where it lies thickest, none on water, glass or a lamp. f: how closely the patches lie (a roof has a few wide ones)
+    const W = M.W, D = M.D, m = M.mat(name, rmp, { noise: 0.05 }) + 1, rnd = hash(seed + 71), a = rnd() * 6, b = rnd() * 6, q = f || 1; for (let y = 0; y < D; y++) for (let x = 0; x < W; x++) { let z = M.H - 1; while (z >= 0 && !M.a[M.i(x, y, z)]) z--; if (z < 0) continue; const i = M.i(x, y, z), v = M.a[i]; if (M.mats[v - 1].flat >= 0.5) continue;
+      const n = 0.5 + 0.25 * Math.sin(x * 0.52 * q + a + 1.7 * Math.sin(y * 0.31 * q + b)) + 0.25 * Math.sin(y * 0.6 * q + b + 1.5 * Math.sin(x * 0.27 * q + a)) + (rnd() - 0.5) * 0.12; if (n > cover) continue; M.a[i] = m; M.tint[i] = 0; if (n < cover - 0.3 && z > 1 && M.a[i - W * D]) { M.a[i - W * D] = m; M.tint[i - W * D] = 0; } } }
   // (since 2.36.0 every cell and the ones round it are looked up in one padded copy, PA: solid below the ground, empty beside and above. Asking Vox.get for each of the ninety neighbours took twenty times as long, and a model baked in the middle of a match was a freeze)
   function sheet(L) { // a model's layers side by side on one canvas, each with its edge once more round it, as a turned one may be read a hair outside of itself (since 2.46.15; a canvas for each made eight thousand of them a match, all kept, and a phone pays for every one)
     let ar = 0, mw = 0, x = 0, y = 0, rh = 0; L.forEach(function (s) { if (s) { ar += (s.w + 2) * (s.h + 2); mw = Math.max(mw, s.w + 2); } }); if (!ar) return; const SW = Math.max(mw, Math.ceil(Math.sqrt(ar)) + 6), c = document.createElement('canvas');
     L.forEach(function (s) { if (!s) return; if (x + s.w + 2 > SW) { x = 0; y += rh; rh = 0; } s.sx = x + 1; s.sy = y + 1; s.c = c; x += s.w + 2; rh = Math.max(rh, s.h + 2); }); c.width = SW; c.height = y + rh; const g = c.getContext('2d'); L.forEach(function (s) { if (s) { g.putImageData(s.im, s.sx - 1, s.sy - 1); s.im = null; } }); }
-  function bake(M, seed, L) { if (SNW) cap(M, seed || 1, 0.74, 'snow', RGK.R.snow); // (L: where the sun is in the model's own frame, when that is not the world's: the airship)
+  function bake(M, seed, L) { if (SNW) cap(M, seed || 1, M.W > 34 ? 0.8 : 0.74, 'snow', RGK.R.snow, M.W > 34 ? 0.4 : 1); // (L: where the sun is in the model's own frame, when that is not the world's: the airship)
     const W = M.W, D = M.D, H = M.H, rnd = hash(seed || 1), slices = [], SU = L || SUN, id = new ImageData(W, D), px = id.data; // (one image reused for every layer, each kept cropped to what it holds)
     const pw = W + 2, pl = pw * (D + 2), PA = new Uint8Array(pl * (H + 4)), OV = []; PA.fill(255, 0, pl); for (let z = 0, i = 0; z < H; z++) for (let y = 0; y < D; y++, i += W) PA.set(M.a.subarray(i, i + W), (z + 1) * pl + (y + 1) * pw + 1);
     for (let dz = 1; dz <= 3; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) OV.push(dz * pl + dy * pw + dx);
@@ -180,7 +180,7 @@ const STK = (function () {
       if (p.kind === 'center') { const wt = M.mat('white', R.white, { flat: 0.6 }), rd = M.mat('red', R.red, { flat: 0.6 }), bk = M.mat('black', R.black, { flat: 1 }), z = wh + roofH - 1, cx = MW / 2, cy = MD / 2, r = Math.min(6.5, (MD - roofH * 2) / 2 + 1.5);
         for (let y = 0; y < MD; y++) for (let x = 0; x < MW; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d > r) continue; M.set(x, y, z + 1, d > r - 1.1 || Math.abs(dy) < 0.8 ? bk : d < 1.8 ? wt : dy < 0 ? rd : wt); } }
     }
-    return bake(M, W * 31 + D);
+    { const S = bake(M, W * 31 + D); S.ev = wh; return S; } // (ev: how high its eaves are)
   }
   // ---- the airship (since 1.43.0): a voxel model like the trees, painted from sprite-gen's drawing of it (BR_SHIP_GRID, a view from above
   // and one from the side), the paint picked by which of the two sees that bit of the ship. Its heading holds for the whole flight, so it is baked
@@ -251,7 +251,7 @@ const STK = (function () {
   const MODELS = {};
   function model(p) {
     if (p.gone) return p.k === 'bld' ? null : fwOf(p); // (a fallen building: rubble, drawn the 2D way; a tree the storm has torn down: felled.js)
-    if (p._s !== undefined) return p._s; let S = null; const sn = p.sn ? 's' : ''; SNW = !!p.sn;
+    if (p._s !== undefined) return p._s; let S = null; const wn = p.se && SE.n === 3 && p.k.slice(0, 3) !== 'hg_', sn = p.sn || wn ? 's' : ''; if (p.se && SE.n !== 1) { S = seModel(p); if (S) return (p._s = S); } SNW = !!sn; // (since 2.66.0 by the season: season.js)
     if (p.k.charAt(0) === 'r' && p.k.charAt(1) === 'g') S = rgModel(p); // (since 2.19.0 a region's own: regionkit.js)
     else if (p.k === 'bld') { const key = 'b' + sn + ':' + p.kind + p.w + 'x' + p.d + p.roof + (p.sty || '') + (p.fl || 1) + (p.wall || '') + (p.sign || '') + (p.hk ? p.hk + p.hv + (p.flc || '') : ''); S = MODELS[key] || (MODELS[key] = HS_LM[p.sty] ? hsModel(p) : hsHouse(p) ? HS_TOWN.house(p) : mkBld(p)); } // (since 2.39.0: landmarks.js, townkit.js)
     else if (p.k === 'hg_tree' || /tree/.test(p.k)) { const big = (p.s || 1) >= 2, v = ((p.x * 7 + p.y * 13) >>> 3) & 3, key = 't' + big + v; S = MODELS[key] || (MODELS[key] = mkTree(101 + v * 17 + (big ? 5 : 0), big)); }

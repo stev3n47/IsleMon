@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.66.0: The seasons come to the island
+- **The island follows the calendar.** Blossom and flowers in spring, golden leaves in autumn, snow in winter, and summer as you know it. South of the equator it’s the other way round.
+- **Winter has lights.** Coloured bulbs along the eaves in the green country’s towns, one lit tree for each town, snow on the roofs, and snowmen here and there. They’re at their best when dusk comes.
+- **Things feel different under your feet.** Snow takes your footprints, leaves fly up, and shaken trees let go of petals, gold or snow. In winter the rain comes down as snow.
+- **You choose.** Settings has a new row, Season: as it is now, or always your favourite.
+- It only changes how things look. Desert, volcano, swamp and the other wild country keep the climate they have, and nothing is faster, slower or harder to see through.
+
 ## 2.65.0: Your winning clip has sound
 - **Hear your win again.** The clip of your winning moment now has the music, the hits and the cries in it, just as you heard them.
 - **Press “Hear it”** on the clip to listen before you save or send it. The clip is as loud as it should be even if you play with the sound turned down.

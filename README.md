@@ -50,6 +50,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Learn it by playing.** Professor Oak takes new players round a quiet training island: ten short lessons, about five minutes, from the first step to the first battle.
 - **Goals that help you win.** One card always shows what would help you most right now, points the way, and pays in what you are short of. In your first match it shows you how to play.
 - **Weather that matters.** Rain makes Water moves stronger and puts out fires, strong sun helps Fire, and each brings out other Pokémon. The rain comes in sheets and splashes where it lands, and after it a rainbow runs across the sky.
+- **Four seasons.** The island follows the real calendar: blossom in spring, golden woods in autumn, snow and coloured lights in winter.
 - **An island in slices.** Trees, houses and the airship are little voxel models, cut into slices and stacked up off the ground. Turn the camera and they turn with it.
 - **Water that answers.** Wade, swim, surf or shoot across it, and it makes waves.
 - **A meadow that answers too.** Every blade of grass bends out of your way and springs back. Fire burns it, slashing moves mow it, ice freezes it, and it grows again.

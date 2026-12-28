@@ -508,6 +508,20 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 - **Who comes out.** While it lasts, up to five wild Pokémon that like it are kept near everyone who plays.
 - **Three raids bring their own** for as long as they stand: Kyogre rain, Groudon strong sun, and Rayquaza a clear sky.
 
+### The seasons
+
+Since 2.66.0 the green country looks as the calendar says: spring from March, summer from June, autumn from September, winter from December, and south of the equator the other way round (it goes by your device's time zone). SEASON in Settings holds on to one. An island has the season it was made in, to the end of the match.
+
+| | What you see |
+|---|---|
+| **Spring** | flowers in drifts, pink and white blossom trees among fresh green ones, petals on the wind |
+| **Summer** | the island as it always was |
+| **Autumn** | red, orange and golden trees, straw-coloured grass, fallen leaves, pumpkins beside the houses |
+| **Winter** | snow with patches of grass, snow on trees and roofs, snowmen, coloured lights along the eaves and in one tree of each town, rain that falls as snow |
+
+- **Looks only.** The same grass hides you, the same trees stand in the way, and Rain is Rain for every move, even when it falls as snow. Two friends in one match can each see their own season.
+- **The other country keeps its climate:** snow, desert, volcano, swamp, and the woods and meadows of the newer regions.
+
 ## The storm, supply drops and the raid
 
 **The storm** closes in six circles. The white ring on the map is where the next one will be. Outside the circle the storm takes HP from you, in the saddle and indoors too, and from the Pokémon you have out, except while you ride. Times are from take-off:
@@ -981,6 +995,8 @@ Each tab keeps how far down you were; a tap on the one you are on goes to its to
 **Weight.** Trainers and Pokémon squash and stretch as they start, stop, land and are hit, cast their own shadow in the stacked view, leave prints on sand, snow, ash and mud and kick up what they walk on. A strong hit holds the picture for a few hundredths of a second and kicks the camera along the blow; in an online match only the camera moves, because the match cannot wait.
 
 **The regions** each have a light and an air of their own (`regionfx.js`). What falls or rises belongs to a spot on the island, so the snow stops where the snow on the ground does, and rain turns to thick snow there. Over the sand, rows of the ground are laid down again a pixel to one side, in waves that climb: that is the heat. A pine that is hit sheds its snow and stands bare for about a minute. Lava breathes, swells and pops, lights what is round it at dusk, and the volcano's smoke leans with the wind. All of it is for the eye: nothing here slows, hurts or hides anyone. With less motion there is no shimmer and no tumbleweed, and the rest goes slowly; on a device that can't keep up most of it goes.
+
+**The seasons** (`season.js`) change the green country and nothing else: the colours its ground is painted in, the models of its trees, bushes and rocks, what is in the air, what a foot leaves behind and the small map. The lights in winter blink one by one, and shine once the hour's colour is on; with less motion they keep still. On the start screen a few petals, leaves or flakes drift past the island.
 
 **Berry trees** (`berrykit.js`) are built like the other trees, a voxel at a time, with every fruit rounded by itself, in three stages: bare, green, ripe. One that is shaken leans over and swings back, drops leaves, and its berries bounce where they land. Whoever shakes it throws themselves against the trunk.
 
