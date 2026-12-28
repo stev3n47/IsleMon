@@ -109,6 +109,8 @@ The second line of every file says what it is for. The game:
 | `traderui.js` | The card with the four things, your bag and the scales |
 | `camp.js` | Your camp: who lives there, the island, what they do all day, petting, berries and the ball |
 | `campkit.js` | How it looks: tent, fire and lanterns, hearts and sleep, the buttons, and the picture on the start screen |
+| `journey.js` | Your journey: badges over many matches, and each region's final match: its island, your three, the Champion, winning and losing |
+| `journeykit.js` | How it looks: Leaders and banners, the light, words and result card, and the way through the regions on the start screen |
 | `gyms.js` | The Gym Leaders: who is where, the challenge, the prize and the badges, and how their Gyms look |
 | `fame.js` | The scene after a win, the Hall of Fame, and the picture of a match to share |
 | `eggs.js` | Eggs: where the nests are, the egg you carry and how it warms, what hatches, and how nests, eggs and young ones look |
@@ -248,7 +250,7 @@ LOOKS in Settings and on the pause card: AUTO goes down and up by itself, FULL s
 | `release.js` | A release: the version number everywhere it stands |
 | `sync_core.js` | Brings the shared code over from Pokémon Arena |
 | `eslint.config.mjs` | The layer check |
-| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute; with `first` at the end, a region's against those of the First Island), who lives where in each region and how much of it is its own (`homes.js`), how hard each raid, each Gym Leader, Team Rocket and each Champion should hit and how hard the legendary that runs is to catch (`raids.js`, `gyms.js`, `rocket.js`, `champ.js` and `roam.js`, the same; `MAP=johto` for a region's own), whether doing what the goals say helps you win (`goals.js`, ten minutes), a walk past wild Pokémon. Each script says how to start it |
+| `humanbots/` | Plays at a person's pace: catching, a duel with one wild Pokémon, the partners against each other (`partners.js` ranks every candidate, in node, in a minute; with `first` at the end, a region's against those of the First Island), who lives where in each region and how much of it is its own (`homes.js`), how hard each raid, each Gym Leader, Team Rocket and each Champion should hit and how hard the legendary that runs is to catch (`raids.js`, `gyms.js`, `rocket.js`, `champ.js` and `roam.js`, the same; `MAP=johto` for a region's own), whether doing what the goals say helps you win (`goals.js`, ten minutes), how hard each region's final match is (`journey.js`, a minute), a walk past wild Pokémon. Each script says how to start it |
 | `smooth/` | What a picture costs, scene by scene, on a pretend phone, and one version against another (see Running smoothly) |
 | `lobby_pictures.js`, `make_icons.py` | The start screen's pictures and clips, taken from the game itself, and the app icon |
 | `build_br_moves.py`, `build_br_items.py` | The learnsets and TMs, and the item icons |

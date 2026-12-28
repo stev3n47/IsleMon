@@ -13,8 +13,11 @@ const CP_PET = 44, CP_REACH = 150; // how near you stand to pet one, and from ho
 function cpNew() { return { h: {}, l: {}, d: 0, t: {}, v: 0 }; } // h: points, l: the ones whose berry you know, d: the day t counts, t: { line: [petted, fed, fetched] }, v: how often you have been
 function cpRead(v, cnt) { const X = cpNew(), ok = function (d) { return BYDEX[d] && +d < 1026; }, o = function (q) { return q && typeof q === 'object' && !Array.isArray(q) ? q : {}; }, V = o(v), H = o(V.h), L = o(V.l), T = o(V.t);
   Object.keys(H).filter(ok).slice(0, 600).forEach(function (d) { X.h[d] = Math.min(999, cnt(H[d])); }); Object.keys(L).filter(ok).slice(0, 600).forEach(function (d) { X.l[d] = 1; }); Object.keys(T).filter(ok).slice(0, 60).forEach(function (d) { if (Array.isArray(T[d])) X.t[d] = [0, 1, 2].map(function (i) { return cnt(T[d][i]); }); }); X.d = cnt(V.d); X.v = cnt(V.v); return X; }
-function cpWho() { // [{ d: the youngest of its line, f: as what it lives here, lv, sh: shiny, n: with how many wins }], the last to win first
+function cpAll() { // everyone who has won with you: [{ d: the youngest of its line, f: as what it lives here, lv, sh: shiny, n: with how many wins }], the last to win first. After them the young ones a Champion gave you (gift: which region's: journey.js, since 2.60.0)
   const by = {}, L = [], H = st.br.hf; for (let i = H.length - 1; i >= 0; i--) { const seen = {}; H[i].t.forEach(function (e) { const d = wnBaby(e[0]); let o = by[d]; if (!o) L.push(o = by[d] = { d: d, f: e[0], lv: e[1], sh: 0, n: 0 }); if (!seen[d]) { seen[d] = 1; o.n++; } if (e[2]) o.sh = 1; }); }
+  jnGifts().forEach(function (o) { if (!by[o.d]) L.push(by[o.d] = o); }); return L; }
+function cpWho() { // and who of them lives in the camp
+  const L = cpAll(), by = {}; L.forEach(function (o) { by[o.d] = o; });
   if (L.length > CP_MAX) { const old = L.splice(CP_NEW), at = new Map(old.map(function (o, i) { return [o, i]; })); old.sort(function (a, b) { return cpPts(b.d) + b.n * 4 - cpPts(a.d) - a.n * 4 || at.get(a) - at.get(b); }); return L.concat(old.slice(0, CP_MAX - CP_NEW)); }
   if (L.length < CP_MIN) mlFavs().forEach(function (f) { const d = wnBaby(f); if (L.length >= CP_MIN || by[d]) return; L.push(by[d] = { d: d, f: f, lv: 0, sh: 0, n: 0 }); }); return L; } // (not a winner yet: they have come along because you play with them)
 function cpWins() { return st.br.hf.length < FM_MAX ? st.br.hf.length : Math.max(FM_MAX, st.br.w + st.br.q.w + st.br.t.w); }

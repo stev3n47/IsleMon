@@ -21,7 +21,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   if (k === 'tab' || k === 'i' || k === 'b') { if (!e.repeat && !paused) brMgrOpen(B, k === 'b' ? 'bag' : 'mon'); return true; } // Tab or I: your Pokemon; B: your bag (since 1.48.0)
   if (k === 'escape' || k === 'p') { if (!out && B.ph !== 'pick') togglePause(); else if (k === 'escape' && !e.repeat) { if (B.ph === 'pick') brQuit(); else if (B.specOn && !B.won) { if (RN && RN.wa) brQuit(); else B.specOn = false; } else if (brResUp(B)) brQuit(); } return true; }
   if (paused) return false; const BK = { q: 'prev', e: 'next', g: 'ball', r: 'heal', x: 'use', v: 'rel', t: 'teach', n: 'nolearn', shift: 'lock', m: 'ride', f: 'fish', '5': 'fin' }; // F casts your rod; Q/E switch Pokemon, G throws a ball, R heals, X uses an item, V (twice) releases, T then 1-4 / N: a move on offer, Shift locks on, M rides
-  if (k === 'enter' || (k === 'r' && out)) { if (out && brResUp(B) && !e.repeat && !(RN && B.specOn && !B.won)) brRestart(k === 'r'); }
+  if (k === 'enter' || (k === 'r' && out)) { if (out && brResUp(B) && !e.repeat && !(RN && B.specOn && !B.won)) { if (B.lg && B.wonSelf && k === 'enter') brQuit(); /* (a region won: back to the map with it) */ else brRestart(k === 'r'); } }
   else if (k === 'h' && out && !B.specOn) { if (!e.repeat && brResUp(B)) hwOpen(B); }
   else if (k === 'c') held.sneak = 1;
   else if (k === 'n' && !armed) { if (!e.repeat) brMgrOpen(B, 'map'); }

@@ -30,6 +30,7 @@ function cmIn(K, x, y, m) { const u = (x - K.x) / (K.rx + m), v = (y - K.y) / (K
 function cmBusy(B) { return cmOn(B) && B.chp.p.st !== 'idle' && B.chp.p.st !== 'out'; } // is a challenge on?
 function cmDry(B, K) { const Z = B.zone; return Z.state === 'off' || Math.hypot(K.x - Z.cx, K.y - Z.cy) < Z.r - K.rx * 0.5; } // is the ring still clear of the storm?
 function cmLate(B, K) { return B.zone.state !== 'off' && brClock(B) > K.end; } // has the fourth circle closed? (without a storm they stay until somebody has beaten them)
+function cmLv(B, n) { return B.lg ? JN_FOE : clamp(Math.max(n, brMedLv(B) + CM_LV), 10, BR_LVMAX - 3); } // at which level theirs are
 function cmForm(p) { return p.dex[Math.min(p.n, p.dex.length - 1)]; }
 function cmStar(p) { return p.n === p.dex.length - 1; } // the last one, the star of the team
 function cmCan(o) { return !o.wild && o.alive && !o.sky && !o.ride && !o.room && !!o.party && o.party.some(function (P) { return P.hp > 0; }); } // someone who can fight
@@ -38,7 +39,7 @@ function cmStep(B) { // every tick (a guest hears of the rest from the host)
   const K = B.chp; if (!K || K.st === 'gone') return; const T = B.t - K.t;
   if (K.st === 'come' && T >= CM_FLY) { K.st = 'on'; K.t = B.t; K.p.no = B.t + 110; } /* (a breath first, for whoever stands there already) */ if (K.st === 'won' && !K.got && T >= CM_BOW) { K.got = true; K.L.forEach(function (ni) { cmBless(B, B.nt[ni]); }); }
   if (RN && !RN.host) return;
-  if (K.st === 'wait') { if (B.t % 30 || B.ph !== 'play' || brClock(B) < K.at) return; if (!cmDry(B, K) || cmLate(B, K)) { K.st = 'gone'; return; } const lv = clamp(brMedLv(B) + CM_LV, 10, BR_LVMAX - 3); cmCome(B, lv); if (RN) rnEmit(['cm', 0, lv]); return; }
+  if (K.st === 'wait') { if (B.t % 30 || B.ph !== 'play' || brClock(B) < K.at) return; if (!cmDry(B, K) || cmLate(B, K)) { K.st = 'gone'; return; } const lv = cmLv(B, 0); cmCome(B, lv); if (RN) rnEmit(['cm', 0, lv]); return; }
   if (K.st === 'won') return; if (B.t % 20 === 0) cmShoo(B, K); if (!cmDry(B, K) || (!cmBusy(B) && cmLate(B, K))) { cmGone(B); if (RN) rnEmit(['cm', 3]); return; }
   if (K.st === 'on') cmPost(B, K, K.p); }
 function cmCome(B, lv) { const K = B.chp; K.st = 'come'; K.t = K.t0 = B.t; K.lv = K.p.lv = lv; K.p.dex.forEach(function (d) { scGet(d); }); if (K.p.L.mega) brMgFetch(K.p.dex[K.p.dex.length - 1]); scGet(K.p.L.fly); cmCameFx(B, K); } // the news is out, and they are on their way
@@ -47,9 +48,9 @@ function cmShoo(B, K) { // wild ones keep out of the ring: those in it run off
 function cmPost(B, K, p) {
   const I = p.st, T = B.t - p.t; if (I === 'out') return;
   if (I === 'idle') { if (B.t % 6 || p.no > B.t) return; let who = null, bd = 1e12; for (let k = 0; k < B.tr.length; k++) { const o = B.tr[k]; if (!cmCan(o) || !(o.hum || o.cmG) || !cmIn(K, o.x, o.y, -8) || o.shieldT > B.t) continue; /* (a rival, or your partner, who only walks across does not mean it) */ const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < bd) { bd = d; who = o; } }
-    if (who) { p.by = who; p.seen = B.t; p.n = 0; p.pot = 1; p.hurt = {}; p.lv = K.lv = clamp(Math.max(K.lv, brMedLv(B) + CM_LV), 10, BR_LVMAX - 3); cmSet(B, p, 'spot'); } return; }
+    if (who) { p.by = who; p.seen = B.t; if (!B.lg) { p.n = 0; p.pot = 1; } /* (since 2.60.0: in a region's final match it goes on where you broke off) */ p.hurt = {}; p.lv = K.lv = cmLv(B, K.lv); cmSet(B, p, 'spot'); } return; }
   let left = false; for (let k = 0; k < B.tr.length; k++) { const o = B.tr[k]; if (!brOwn(o, p.by) || !o.alive || !cmIn(K, o.x, o.y, 16)) continue; if (cmCan(o)) p.seen = B.t; else left = true; }
-  if (B.t - p.seen > (left ? 70 : CM_LOSE)) { gyGone(B, p); p.n = 0; p.no = B.t + (left ? 420 : 200); cmSet(B, p, 'idle', left ? 2 : 1); return; } /* out of the ring for three seconds, or nobody left who can fight */
+  if (B.t - p.seen > (left ? 70 : CM_LOSE)) { if (left && B.lg) { jnLost(B); return; } /* (since 2.60.0: a region's final match) */ gyGone(B, p); if (!B.lg) p.n = 0; p.no = B.t + (left ? 420 : 200); cmSet(B, p, 'idle', left ? 2 : 1); return; } /* out of the ring for three seconds, or nobody left who can fight */
   if (I === 'spot') { if (T >= CM_HI) cmSet(B, p, 'send'); } else if (I === 'send') { if (T >= GY_SEND) { cmOut(B, p); cmSet(B, p, 'fight'); } }
   else if (!p.w || !p.w.alive) { if (++p.down > 54) { p.w = null; p.n++; if (p.n >= p.dex.length) cmBeat(B, K, p); else cmSet(B, p, 'send'); } } }
 function cmSet(B, p, st, f) { // from here on it is so, here and on every other machine. f, going back to waiting: 1 they left the ring, 2 they have nobody left to fight with
@@ -61,7 +62,7 @@ function cmPity(B, p) { // a Champion leaves nobody helpless: one of your Pokém
 function cmFit(P, k) { P.hp = Math.max(P.hp, Math.round(P.mhp * k)); P.faintT = 0; P.st = null; P.conf = 0; P.cast = P.act = null; P.z = 0; P.seed = P.grip = null; } // well again
 function cmOut(B, p) { // a ball opens. The star has more to it than the others
   const star = cmStar(p), w = brWild(B, cmForm(p), clamp(p.lv + (star ? 2 : 0), 5, BR_LVMAX), p.hx, p.hy, false, false, true), P = w.poke; B.wilds.splice(B.wilds.indexOf(w), 1); if (RN) { w.wid = ++RN.wn; RN.W.set(w.wid, w); }
-  w.gym = p; bdBoss(w); w.tier = star ? 3 : 2; w.shy = w.agg = false; w.think = 24; w.pref = clamp(w.pref, 80, 165); w.sT = 0; w.sD = 1; P.nap = 0; cmMv(P); const h = (star ? CM_HP[1] : CM_HP[0]) * clamp(500 / P.m.bst, 0.8, 1.3); P.hpx *= h; P.mhp = P.hp = Math.round(P.mhp * h); P.big = star ? 1.25 : 1.1; p.w = w; gyOutFx(B, p, w); if (star) cmStarFx(B, p, P); return w; }
+  w.gym = p; bdBoss(w); w.tier = star ? 3 : 2; w.shy = w.agg = false; w.think = 24; w.pref = clamp(w.pref, 80, 165); w.sT = 0; w.sD = 1; P.nap = 0; cmMv(P); const h = (star ? CM_HP[1] : CM_HP[0]) * clamp(500 / P.m.bst, 0.8, 1.3) * (B.lg ? JN_HARD[B.lg.id] || 1 : 1); P.hpx *= h; P.mhp = P.hp = Math.round(P.mhp * h); P.big = star ? 1.25 : 1.1; p.w = w; gyOutFx(B, p, w); if (star) cmStarFx(B, p, P); return w; }
 function cmMv(P) { const m = P.mv.filter(function (id) { return BRM[id].k !== 'heal'; }); if (m.length) P.mv = m; } // none that heal itself: the star has a Full Restore for that, and a fight must come to an end
 const CM_HP = [1.2, 1.55], CM_MG = 70; // how much health they have, of a trainer's own: the three, and the star; ticks from the star's coming out until it Mega Evolves
 function cmFoe(B, K, p, w) { // whose Pokémon it goes for: only those of whoever took the challenge, the nearest first
@@ -81,7 +82,7 @@ function cmDown(B, w, src) { // one of theirs fainted
   const p = w.gym, D = w.poke; D.hp = 0; D.faintT = 30; D.st = null; D.cast = D.act = null; D.z = 0; D.seed = D.grip = null; w.alive = false; w.gone = -2; brWildDownFx(B, w); abOut(B, w, D, src); p.down = 0; for (const k in w.dmg) p.hurt[k] = (p.hurt[k] || 0) + w.dmg[k];
   if (src && !src.wild && src.poke) { const n = Math.round(brXpFor(D.lv, src.poke.lv) * CM_XP); brXp(B, src, n); brTeamXp(B, src, n); } }
 function cmBeat(B, K, p) { // the star is down too: whoever took the challenge has won it, and their partner with them
-  let t = p.by; if (!t || !t.alive) t = B.tr.find(function (o) { return o.alive && brOwn(o, p.by); }) || null; if (!t) { p.n = 0; p.no = B.t + 200; cmSet(B, p, 'idle', 1); return; } const L = B.tr.filter(function (o) { return o.alive && brOwn(o, t); }).map(function (o) { return o.ni; }); p.by = t; cmSet(B, p, 'out'); L.forEach(function (ni) { mtPay(B, B.nt[ni], CM_PAY * p.lv, -80 - K.who); });
+  let t = p.by; if (!t || !t.alive) t = B.tr.find(function (o) { return o.alive && brOwn(o, p.by); }) || null; if (!t) { p.n = 0; p.no = B.t + 200; cmSet(B, p, 'idle', 1); return; } const L = B.tr.filter(function (o) { return o.alive && brOwn(o, t); }).map(function (o) { return o.ni; }); p.by = t; cmSet(B, p, 'out'); if (B.lg) { cmWon(B, t.ni, L); return; } L.forEach(function (ni) { mtPay(B, B.nt[ni], CM_PAY * p.lv, -80 - K.who); });
   const it = { maxrev: 1, full: 2 }; it[p.L.gift] = 1; brDrop(B, { x: p.hx, y: p.hy - 14, tier: 2, kind: 'drop', items: it, drop: true, ph: 0, res: t, resT: B.t + 1200 }); cmWon(B, t.ni, L); if (RN) rnEmit(['cm', 2, t.ni, L]); }
 function cmWon(B, ni, L) { const K = B.chp, p = K.p; K.st = 'won'; K.t = B.t; K.to = B.nt[ni] || null; K.L = L.filter(function (i) { return !!B.nt[i]; }); K.off = B.t + CM_OFF; p.st = 'out'; p.t = B.t; p.w = null; K.L.forEach(function (i) { B.nt[i].champ = K.who + 1; }); cmWonFx(B, K); }
 function cmGone(B) { const K = B.chp, p = K.p, up = K.st === 'come'; if (K.st === 'won' || K.st === 'gone' || K.st === 'wait') return; if (!p.w || !p.w.net) gyGone(B, p); p.w = null; p.st = 'out'; p.t = B.t; p.by = null; K.st = 'gone'; K.t = B.t; K.off = up ? -1e9 : B.t + 50; if (!up) { rkSay(B, p, p.L.off, 150); cmGoneFx(B, K); } }

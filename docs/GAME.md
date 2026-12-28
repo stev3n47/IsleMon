@@ -17,6 +17,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 - [The end, and your record](#the-end-and-your-record)
 - [Medals and your trainer card](#medals-and-your-trainer-card)
 - [Your camp](#your-camp)
+- [Your journey](#your-journey): badges over many matches, and the final match of each region
 - [Royale your way, and links](#royale-your-way-and-links)
 - [Controls and screens](#controls-and-screens)
 - [How it looks and sounds](#how-it-looks-and-sounds)
@@ -593,7 +594,7 @@ Since 2.12.0 most towns' Gyms have their Leader in (`gyms.js`, `GY_LEAD`): eleve
 - **How hard each hits** was set so that a stand-in player with three Pokémon at the middle level and no items wins about six times in ten (`tools/humanbots/gyms.js`). A fight takes about a minute.
 - **They evolve** with their level, as the villains' do (since 2.40.0), but never into one that stands in the same team already: Milo's Gossifleur stays a Gossifleur beside his Eldegoss.
 - **The prize:** the Gym's item ball, the Leader's TM, two Rare Candies, a Revive, two Hyper Potions and two Ultra Balls. It is kept 15 seconds for whoever did the most damage. Each Pokémon beaten is worth half as much experience again as a wild one.
-- **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. Whoever had no connection at that moment gets it when they are back, once (since 2.46.2). It stays in your browser, with how often you have beaten each Leader. The start screen shows them region by region, beginning with the map you are about to play on. A match with changed rules gives none.
+- **The badge** goes to everyone who did at least a tenth of the damage, and to a partner. Whoever had no connection at that moment gets it when they are back, once (since 2.46.2). It stays in your browser, with how often you have beaten each Leader. The start screen shows them region by region, beginning with a Champion who waits for you, or else with the map you are about to play on. Eight of one region open its final match: see [Your journey](#your-journey). A match with changed rules gives none.
 - **Rivals** of the better kinds take one on when they pass near with two healthy Pokémon at about its level. In four matches they won four Gyms in the first three minutes.
 
 ### Johto and Hoenn: who is there
@@ -850,7 +851,7 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Medals and your trainer card
 
-Since 2.34.0 there are 43 medals in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 122 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
+Since 2.34.0 there are medals, now 44 in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 126 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
 
 - **What counts** is what counts for your record: the whole match on either clock, quick matches, teams of two, today's match, and rooms with the usual rules. A match with changed rules, practice and watching add nothing.
 - **In a room** each player's own page counts for them. What everyone does together, like beating Team Rocket's boss, counts for all who helped, and for those too whose line was down just then (since 2.46.3).
@@ -879,6 +880,21 @@ A small island where the Pokémon live that you have won with (since 2.59.0, `ca
 - **What wins bring:** a hammock with 3, lanterns with 5, a sandcastle with 8, a golden cup with 12 (`CP_GET`). The card says what comes next.
 - **The hour** is your own clock's (`cpHour`): dusk from half past four till eight, night from half past seven to half past six in the morning.
 - **The save** (`st.br.cp`): points and known berries by the youngest of each line, what counted today, how often you have been there.
+
+## Your journey
+
+The long way through the nine regions (since 2.60.0, `journey.js`, drawn by `journeykit.js`). Badges are kept for good, so a region fills up over many matches. With eight different ones of a region (`JN_NEED`; Kanto has eleven to choose from) its Champion waits for you, and *Challenge* on the start screen takes you to a final match.
+
+- **The card** is the one with the badges. Its picture shows nine islands and a boat between them (`jnScene`): a bar on each fills up with its badges, a crown floats over one whose Champion waits, a flag stands on one that is yours, and you stand where your way has got to (`jnNow`). Click an island or its name to look at it.
+- **Your three.** You choose them on a sheet from everybody who has won with you, and from those a Champion gave you (`jnWho`). With fewer than three, those you play with most come along. They come grown up as far as Lv 40 takes them (`JN_LV`), with all three hearts and full HP. The sheet remembers whom you brought last.
+- **The Champion** is the region's own (`CM_WHO`), with all five Pokémon at Lv 44 (`JN_FOE`) and the star at Lv 46, last. The other four come in another order each time. How much health they have is set for each region (`JN_HARD`), so that all nine are about as hard: a stand-in player wins about every second try (`tools/humanbots/journey.js`).
+- **The island** (`jnMake`) is an engine island like the camp's: the region's League in the middle of its own kind of country (`JN_LAND`), a paved square with the ring, and a jetty. The rule is on no sheet and in no link (`at: 'league'`): no storm, no weather, no rivals, nothing wild, no maps.
+- **What is different from a Champion's ring in a match.** Whoever faints stays down, on both sides, until you use a Revive. Yours don't recover in the open, and in their balls only as usual. Nobody can knock you out yourself. Step out of the ring and the fight pauses: it goes on with the same number of theirs down.
+- **In your bag:** two Hyper Potions, a Full Restore, a Full Heal and a Revive (`JN_BAG`). For every lost try since your last win the Leaders add a Hyper Potion, up to three (`JN_MORE`).
+- **Who watches.** The first eight Leaders whose badges you have, each with a banner, and up to six of your other winners. They hop when one of the Champion's goes down, and one of them says something. The light goes from noon to dusk with each one (`jnHour`).
+- **Won:** the region is yours, with the day and your best time. The first time, the Champion gives you a young Pokémon (`JN_GIFT`: Eevee, Dratini, Beldum, Gible, Larvesta, Ralts, Litten, Charmander, Glimmet). It lives in your camp and is among the first partners you can bring back. *Once more* is always there, for a better time.
+- **Nothing in it counts elsewhere:** not for your record, rank, rival, Hall of Fame, Pokédex or the medals, but for the one it has itself. A match you left waits meanwhile.
+- **The save** (`st.br.jn`): for each region how often tried and won, the day of the first win, the best time and the tries lost since; and the three you brought last.
 
 ## Going on later
 
@@ -964,6 +980,8 @@ A link to a match has its number in `seed=`. The rest are optional: `map=` and a
 **The last trader** (`traderkit.js`, pictures from `tools/trader/trader.py`). The news is a band with the balloon drifting across. Then it comes down over the trees: its shadow grows, the burner roars and lights the cloth from below, and the grass is pressed flat before it touches down. The cloth is drawn in 13 slices that lean the more the higher up they are, so it sways in whole pixels, and it turns see-through while you are behind it. The rug rolls out from its middle, crates, lamps, a sign and a line of flags drop in one by one. Quill breathes, waves when they speak to you, bends over a crate when nobody is about, and ducks into the basket while somebody fights beside them. The scales are drawn dot by dot and shown twice as big; the beam is a spring that every thing landing on the pan sets swinging. What you got flies from Quill to you.
 
 **Your camp** (`campkit.js`, pictures from `tools/camp/camp.py`). The fire throws sparks and smoke and lights the evening in rings of warm light, and lanterns sway on their string between two posts. Whoever is petted is squashed a little by each stroke, hearts rise, and a new heart sends out a ring and makes the others hop. No grass comes up through the blanket. The picture on the start screen (`cpScene`) is drawn in its own pixels, twelve times a second, with the same friends and the same hour.
+
+**A final match** (`journeykit.js`). The camera starts at the League's door and glides down to you on the jetty. The Leaders' banners carry their badges and stir in the wind, and lamps along the square light up as it gets dark. The ring has the Champion's own colours, as in a match. When the last one falls the crown is set on your head, and the words say whose region it is now. The picture on the start screen is drawn in its own pixels, twelve times a second; each island has the ground and the woods of its region.
 
 **Fishing** (`fishkit.js`). A shadow is drawn texel by texel in 16 headings with four beats of the tail, under the waves (`fiUnder`), so the swell goes over it. Small and middling ones leap once every 43 seconds and show their real picture. The rod bends with the pull (`fiLean`), the line hangs slack or stands taut, and the float dips, bobs and is dragged about; every pull and every leap pushes the water itself (`wvPush`). The ring closes round the float exactly in the time you have.
 

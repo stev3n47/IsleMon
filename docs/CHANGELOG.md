@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.60.0: Your journey
+- **A long way through all nine regions.** The badges on the start screen are now a journey: nine islands in a row, and you travel from one to the next. Collect badges in your matches, a few at a time. They stay yours for good, as before, and all the ones you already have count.
+- **Eight badges, and the region’s Champion asks for you.** Press Challenge and you sail to the League for a final match, in the region’s own country: snow in Sinnoh, a volcano in Alola, sand in Paldea. No storm, no rivals, only you and the Champion.
+- **Bring three Pokémon that have won with you.** They come grown up, with all their hearts. The Champion brings five, one after another, the strongest last. Whoever faints stays down, so think about whom to send out.
+- **The Leaders you have beaten stand round the ring and cheer you on,** and your other winners sit by the way in and watch. The sun goes down as the Champion’s Pokémon do.
+- **Win, and the region is yours.** The first time, the Champion gives you a young Pokémon: Lance a Dratini, Cynthia a Gible, Geeta a Glimmet. It moves into your camp, and you can start a match with it from then on.
+- **Not this time?** Try again as often as you like. For each lost try the Leaders put one more Hyper Potion into your bag, up to three.
+- A new medal, The long way round: 1, 3, 6 and all 9 Champions. A final match doesn’t count for your record, your rank or your Hall of Fame.
+
 ## 2.59.0: Your camp
 - **Your winners have a home.** Every Pokémon that has won with you now lives on a small island of your own, up to 12 of them. You find it on the start screen, below your Hall of Fame. Press Visit, step off the boat, and they come running to meet you.
 - **Pet them.** Tap one and you walk up to it, or stand close and press PET. Keep holding and it goes on for as long as you like.
