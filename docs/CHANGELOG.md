@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.61.0: Photo mode, and a button for problems
+- **Photo mode.** Pause and press Photo mode: the buttons go, the match stands still, and the camera is yours. Move it, turn it and go right up close, then press the big button and save your picture or share it.
+- **Set the scene.** Pick the hour, from a late sun to a night with every lamp lit. Pick the colours, from golden to a four-green screen of long ago. Or make the island look like a tiny model with Miniature.
+- **A photo of your team.** Pose lines your Pokémon up beside you, all looking at the camera. Frame puts the picture on a card with the place, your trainer and the date.
+- It works in your camp, in caves and houses, and in the final match of a region. Not in a room with friends, where the match waits for nobody. When you’re done, everything is just as you left it.
+- **Report a problem.** Did the trees disappear? Is something stuck? Pause and press Report a problem. It makes one picture of your screen with the version and what was going on, and you can add a few words. Nothing is sent by itself and your name isn’t in it: you save it or share it with whoever you like.
+
 ## 2.60.0: Your journey
 - **A long way through all nine regions.** The badges on the start screen are now a journey: nine islands in a row, and you travel from one to the next. Collect badges in your matches, a few at a time. They stay yours for good, as before, and all the ones you already have count.
 - **Eight badges, and the region’s Champion asks for you.** Press Challenge and you sail to the League for a final match, in the region’s own country: snow in Sinnoh, a volcano in Alola, sand in Paldea. No storm, no rivals, only you and the Champion.

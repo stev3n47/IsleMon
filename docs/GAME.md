@@ -21,6 +21,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 - [Royale your way, and links](#royale-your-way-and-links)
 - [Controls and screens](#controls-and-screens)
 - [How it looks and sounds](#how-it-looks-and-sounds)
+- [Photo mode, and reporting a problem](#photo-mode-and-reporting-a-problem)
 
 Playing with friends has a page of its own: [ONLINE.md](ONLINE.md).
 
@@ -82,7 +83,7 @@ All of them were measured by letting them fight: every first stage with a good l
 
 **Old friends** (since 2.49.0, `winners.js`). Whoever has a win in the Hall of Fame sees more on that card than the six: the Pokémon they have won with, as the young ones they once were, the newest win first. A Charizard from a won match comes as Charmander. It is worth no more than another partner: the same level, the same one heart. One that was shiny is shiny again.
 
-- **Who can come:** every kind that grows up, if its youngest form has base stats of 355 or less. Above that they beat the partners on offer too often: Munchlax won 89 of 100 fights. So Snorlax, Lapras and the legendaries stay in the Hall. Weak ones may come: a Magikarp, if you like.
+- **Who can come:** every kind that grows up, if its youngest form has base stats of 360 or less. Above that they beat the partners on offer too often: Munchlax won 89 of 100 fights. So Snorlax, Lapras and the legendaries stay in the Hall. Weak ones may come: a Magikarp, if you like.
 - **How they show:** five at a time beside the six, four in a row below them on an upright phone; *More* goes on to the next. Keys 7, 8 and 9 take the first three. The line at the foot says how often each has won with you, and as what.
 - **Where not:** in today's match, which is the same for everybody, and on the training island. With friends each sees their own, and the others see what was chosen.
 
@@ -1024,3 +1025,26 @@ It changes only what you see; nobody else in the match notices.
 **Music** (`score.js`, since 2.18.0) follows what happens to you, or to the one you watch: calm (`town`), in the air and in a fight with a trainer (`battle1` and `battle2` in turn, on Hard `decisive1` and `decisive2`), near the raid while it fights (`decisive`), in a Gym, and for the last circle or the last three (`final`). A fight's music goes on for 13 seconds after the last blow. Nothing changes before a blow has landed, so the music never tells of a rival you have not seen. The next track is fetched while the old one still plays. The calm one plays through once (97 seconds) and rests for 35. A filter makes it softer indoors, duller in the storm and at 25 HP or less.
 
 **The island's own sounds** lie under it, at a sixth of its loudness or less: wind and waves from one long hiss through two filters, and calls made of a few notes each: small birds by day (others in the woods), gulls by the sea, crickets and an owl at dusk, frogs in the rain. They stop during a fight and mean nothing.
+
+## Photo mode, and reporting a problem
+
+Both are buttons on the pause card (since 2.61.0).
+
+**Photo mode** (`photo.js`, the picture itself `photokit.js`). The buttons go, the match stands still, and only the wind, the water and the lights go on. A drag, the arrow keys or the left stick move the camera, up to 320 px from you (460 in your camp, and to the walls indoors): it is a camera, not a scout. Two fingers, the wheel, + and - or the right stick zoom, from a little further out to three times as close. [ and ], LB and RB or the two round buttons turn it. The big button, Enter or A takes the picture; DONE, Esc or B goes back to the pause card, and everything is as it was before.
+
+| | It can be |
+|---|---|
+| **Light** | As it is, Day, Late sun, Sunset, Dusk, Night. Not in a cave, which has no sun. Matches themselves are never at night: this is only for the picture |
+| **Colours** | Natural, Bright, Golden, Cool, Old film, Ink, 4 greens |
+| **Focus** | All sharp, Miniature (only a band across the middle is sharp, as on a photo of a model), Close-up (only what is round the middle) |
+| **Frame** | None, Square, Wide, Card: on paper, with the place, your trainer and the date |
+| **Pose** | As it is, Look here (you and the Pokémon beside you turn to the camera), Team (all of them line up where there is room and no tree or house hides them) |
+| **Names** | Off, On: the names over trainers and Pokémon |
+
+- **Colours, Focus and Frame** stay for the next picture until the page is loaded again. The light, the pose and the names start afresh each time.
+- **The picture** is a PNG, enlarged by a whole number so that every pixel stays square. On a phone Share hands it to the phone's own share sheet; Save works everywhere.
+- **Where:** in any match on your own once you have a partner, also on the airship and in the saddle (without the poses), in houses and caves, in a region's final match, in the camp and on Professor Oak's island. Not in a room with friends, where the match goes on while your pause card is open.
+
+**Report a problem** (`report.js`) makes one picture out of the screen as it was when the pause card opened and what we would ask you first: the version, the device, the match's number and time, where you were and how the camera stood, your team, the last messages, the settings that matter for the picture, how smoothly it ran, and the faults the page noticed (the last eight, each with its file and line). You can add a few words of your own.
+
+- **Nothing is sent by itself.** Save the picture, share it, or copy the words. Your nickname is not in it. In a room it leaves out the messages, which have names in them; the names over your friends' heads are on the picture as they were on your screen, and the sheet says so.

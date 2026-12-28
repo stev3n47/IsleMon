@@ -111,6 +111,9 @@ The second line of every file says what it is for. The game:
 | `campkit.js` | How it looks: tent, fire and lanterns, hearts and sleep, the buttons, and the picture on the start screen |
 | `journey.js` | Your journey: badges over many matches, and each region's final match: its island, your three, the Champion, winning and losing |
 | `journeykit.js` | How it looks: Leaders and banners, the light, words and result card, and the way through the regions on the start screen |
+| `photo.js` | Photo mode: the camera, the light, the poses, its buttons and keys, and everything back as it was |
+| `photokit.js` | The picture: its colours, focus and frame, the card, the file, and saving or sharing it |
+| `report.js` | Report a problem: the faults the page notices, what was going on, and the picture of it |
 | `gyms.js` | The Gym Leaders: who is where, the challenge, the prize and the badges, and how their Gyms look |
 | `fame.js` | The scene after a win, the Hall of Fame, and the picture of a match to share |
 | `eggs.js` | Eggs: where the nests are, the egg you carry and how it warms, what hatches, and how nests, eggs and young ones look |

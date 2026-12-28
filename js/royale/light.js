@@ -1,12 +1,12 @@
 'use strict';
 // Royale: the storm's wall and its rain, the light of the day, lamps at dusk, trees that shake, chimney smoke, and the small life that keeps out of your way.
 // ===== THE ISLAND ALIVE (since 2.2.0; looks only: like feel.js it only watches a match, and is stepped by feelTick) =====
-const LT = { B: null, d: 0, L: pxLayer(), T: null, tr: new Map(), cr: [], nb: [], bd: 0 };
-function ltReset(B) { LT.B = B; LT.d = ltHour(B); LT.tr.clear(); LT.cr.length = 0; LT.bd = B.t + 120; }
+const LT = { B: null, d: 0, n: 0, L: pxLayer(), T: null, tr: new Map(), cr: [], nb: [], bd: 0 };
+function ltReset(B) { LT.B = B; LT.n = 0; LT.d = ltHour(B); LT.tr.clear(); LT.cr.length = 0; LT.bd = B.t + 120; }
 // ----- the hour: a match begins in the morning and ends at dusk, and it is the storm that brings it on -----
 const LT_SKY = [[0, 255, 255, 255], [0.25, 255, 255, 255], [0.52, 255, 232, 196], [0.76, 236, 190, 192], [1, 178, 166, 224]]; // (what the colours are multiplied by; never so dark that anyone is hard to see)
 function ltHour(B) { if (B.camp) return cpSky(); /* (your camp goes by your own clock) */ if (B.lg) return jnHour(B); /* (the sun goes down as the Champion's five do) */ const Z = B.zone; if (Z.state === 'off') return clamp(brClock(B) / (B.clk.over * 46), 0, 1); return Z.phase < 1 ? 0 : clamp((Z.phase - 1 + (Z.state === 'wait' ? 0.5 * (1 - Z.left / Math.max(1, Z.len)) : 0.5 + (Z.state === 'shrink' ? 0.5 * (1 - Z.left / Math.max(1, Z.len)) : 0.5))) / Z.maxPhase, 0, 1); }
-function ltTint() { const d = LT.d; let i = 1; while (i < LT_SKY.length - 1 && d > LT_SKY[i][0]) i++; const a = LT_SKY[i - 1], b = LT_SKY[i], f = clamp((d - a[0]) / (b[0] - a[0]), 0, 1), n = LT.B && LT.B.camp ? cpNight() : 0, m = function (k) { return Math.round((a[k] + (b[k] - a[k]) * f) * (1 - n * (k === 3 ? 0.12 : 0.34))); }; return rgTint(wxTint([m(1), m(2), m(3)])); }
+function ltTint() { const d = LT.d; let i = 1; while (i < LT_SKY.length - 1 && d > LT_SKY[i][0]) i++; const a = LT_SKY[i - 1], b = LT_SKY[i], f = clamp((d - a[0]) / (b[0] - a[0]), 0, 1), n = LT.B && LT.B.camp ? cpNight() : LT.n, /* (LT.n: later than dusk, only ever in a photo) */ m = function (k) { return Math.round((a[k] + (b[k] - a[k]) * f) * (1 - n * (k === 3 ? 0.12 : 0.34))); }; return rgTint(wxTint([m(1), m(2), m(3)])); }
 function ltDusk() { return clamp((LT.d - 0.55) / 0.3, 0, 1); }
 // ----- trees and bushes: a blow beside one shakes it, and leaves come down -----
 function ltShake(B, x, y, r, dx, dy, f, low) { // everything that sways within r of (x, y), pushed along (dx, dy) (0, 0: away from there); low: only the bushes someone brushes past (it is called inside a step too: no random numbers here)

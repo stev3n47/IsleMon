@@ -48,7 +48,7 @@ function brRender(B) {
   brDrawLoot(B, x0, y0, x1, y1, turned ? up : null);
   });
   if (turned) body();
-  if (me.alive && !me.sky && !me.ride && mp && mp.hp > 0 && useMouse && mouseAim && !B.won) { const a = brAimPt(B, me), dx = a.x - mp.x, dy = a.y - (mp.y - 12), d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, ex = mp.x + ux * 62, ey = mp.y + uy * 62;
+  if (me.alive && !me.sky && !me.ride && mp && mp.hp > 0 && useMouse && mouseAim && !B.won && !PH) { const a = brAimPt(B, me), dx = a.x - mp.x, dy = a.y - (mp.y - 12), d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, ex = mp.x + ux * 62, ey = mp.y + uy * 62;
     ctx.globalAlpha = 0.75; pxDots(ctx, mp.x, mp.y, ux, uy, 16, 60, RMQ.matches ? 0 : B.t * 0.25); pxArrow(ctx, ex + ux * 4, ey + uy * 4, Math.atan2(uy, ux) + (turned ? SA : 0), '#ffffff'); ctx.globalAlpha = 1; }
   // one y-sorted list of scenery, trainers and Pokemon, so you can walk behind a tree or a house. Eliminated trainers stay for elimT frames so the fade can play.
   const ents = brEnts; ents.length = 0; const gather = function () { // (since 2.36.0 this function is cut into parts, each a function in here: as a whole it was past the size a browser is willing to compile, so every picture was drawn the slow way)
@@ -65,7 +65,7 @@ function brRender(B) {
   if (!VR) for (let i = 0; i < B.mnts.length; i++) { const W = B.mnts[i]; if (!W.who && !W.away && Math.abs(W.x - cx) < halfW && Math.abs(W.y - cy) < halfH) ents.push({ e: 2, y: W.y, t: W }); } // the rides nobody is on
   if (!VR) for (let i = 0; i < B.gyms.length; i++) { const F = B.gyms[i].fl; if (!F.G.R.dead && Math.abs(F.x - cx) < halfW && Math.abs(F.y - cy) < halfH) ents.push({ e: 3, y: F.y, t: F, gy: 2 }); } // the banner beside a Gym's door
   if (VR && VR.gy && VR.gy.st !== 'shut') ents.push({ e: 3, y: VR.gy.y, t: VR.gy, gy: 1 }); if (VR && VR.mt) ents.push({ e: 3, y: VR.mt.cy, t: { x: VR.mt.cx, y: VR.mt.cy, S: VR.mt }, mt: 1 }); // (since 2.12.0) the Gym's Leader
-  if (!VR) rgfEnts(ents, x0, y0, x1, y1); else if (VR.cave) cvEnts(ents, B, VR, x0, y0, x1, y1); else fuEnts(ents, B, VR); if (!VR || VR.cave) fiEnts(ents, B, VR, x0, y0, x1, y1); egEnts(ents, B, VR, x0, y0, x1, y1); if (!VR) beEnts(ents, B, x0, y0, x1, y1); rkEnts(ents, B, VR, x0, y0, x1, y1); if (!VR) { cmEnts(ents, B, x0, y0, x1, y1); qlEnts(ents, B, x0, y0, x1, y1); } if (B.pr) prEnts(ents, B, VR); if (B.camp) cpEnts(ents, B); if (B.lg) jnEnts(ents, B, x0, y0, x1, y1); if (B.fm) fmEnts(B, ents, VR); // (since 2.13.0) you have won: your team, round you
+  if (!VR) rgfEnts(ents, x0, y0, x1, y1); else if (VR.cave) cvEnts(ents, B, VR, x0, y0, x1, y1); else fuEnts(ents, B, VR); if (!VR || VR.cave) fiEnts(ents, B, VR, x0, y0, x1, y1); egEnts(ents, B, VR, x0, y0, x1, y1); if (!VR) beEnts(ents, B, x0, y0, x1, y1); rkEnts(ents, B, VR, x0, y0, x1, y1); if (!VR) { cmEnts(ents, B, x0, y0, x1, y1); qlEnts(ents, B, x0, y0, x1, y1); } if (B.pr) prEnts(ents, B, VR); if (B.camp) cpEnts(ents, B); if (PH) phEnts(ents); if (B.lg) jnEnts(ents, B, x0, y0, x1, y1); if (B.fm) fmEnts(B, ents, VR); // (since 2.13.0) you have won: your team, round you
   if (B.gz.length) { if (turned) ground(); brDrawGz(B, VR, cx, cy, halfW, halfH, ents); } // the patches: their ground here, their flames and puffs in the list
   if (!VR && B.raid && B.raid.alive && (sgNow(B.raid) || B.raid.sgE) && Math.abs(B.raid.poke.x - cx) < halfW + 400 && Math.abs(B.raid.poke.y - cy) < halfH + 400) { if (turned) ground(); sgDraw(B, B.raid, ents); } // (since 2.9.0) a raid's own attack: its marks, and what comes of them
   if (!VR && B.fns.length) { if (turned) ground(); fnEnts(B, ents, cx, cy, halfW, halfH); } // (since 2.57.0) the finishers under way
@@ -105,15 +105,15 @@ function brRender(B) {
       else if (peek.length && (e.tall || e.k === 'bld' || B.fm)) { const w = islPropW(e), h = islPropH(e); for (let j = 0; j < peek.length; j++) { const q = peek[j]; if (q.y < e.y - 2 && q.y > e.y - h + 12 && Math.abs(q.x - e.x) < w * 0.5 + 12) { fade = true; q.n++; } } }
       islDrawProp(ctx, e, B.t, fade); continue;
     }
-    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.fm) fmMon(B, e.t); else if (e.eg) egPiece(e, B); else if (e.rk) rkPiece(e, B); else if (e.pr) prPiece(e, B); else if (e.cm) cmPiece(e, B); else if (e.ql) qlPiece(e, B); else if (e.cp) cpPiece(e, B); else if (e.jn) jnPiece(e, B); else if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.mt) mtClerk(B, e.t.S); else if (e.rg) rgfPiece(e); else if (e.cv) cvPiece(e, B); else if (e.fu) fuPiece(e, B); else if (e.fi) fiPiece(e, B); else if (e.be) bePiece(e, B); else if (e.sg) sgPiece(e); else if (e.fn) fnPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
+    if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.fm) fmMon(B, e.t); else if (e.eg) egPiece(e, B); else if (e.rk) rkPiece(e, B); else if (e.pr) prPiece(e, B); else if (e.cm) cmPiece(e, B); else if (e.ql) qlPiece(e, B); else if (e.cp) cpPiece(e, B); else if (e.ph) cpMon(B, e.t, 0); else if (e.jn) jnPiece(e, B); else if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.mt) mtClerk(B, e.t.S); else if (e.rg) rgfPiece(e); else if (e.cv) cvPiece(e, B); else if (e.fu) fuPiece(e, B); else if (e.fi) fiPiece(e, B); else if (e.be) bePiece(e, B); else if (e.sg) sgPiece(e); else if (e.fn) fnPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
     if (e.e === 2) { const P = e.t.poke; if (turned) up(P.x, P.y); if (B.mntN && B.mntN === e.t) brMntRing(B, P);
       monRow(P, function () { if (e.t.cap) brDrawCap(B, e.t); else { const g = P && P.grip ? brGripped(P) : null; if (g) brGripFx(B, P, g, true); brDrawMon(B, e.t); if (g) brGripFx(B, P, g, false); if (P && P.hp > 0) { if (P.seed) brSeedFx(B, P); if (P.conf > 0) brConfFx(P, B.t); } } }); continue; }
     const t = e.t, set = scGet(t.dex); if (!set) continue; if (turned) up(t.x, t.y); const tdir = B.fm && t === B.fm.T ? 0 : turned ? STK.rowFor(t.dir || 0, SA) : t.dir;
     const elimF = !t.alive && t.elimT > 0 ? t.elimT / 45 : 1, lift = brRideLift(t);
     const sink = !t.alive || lift ? 0 : islSinkPx(M, t.x, t.y, 8), sy = sink; // wading: down to the waterline (a rider: see brDrawRide)
     if (!sink && !lift) { ctx.globalAlpha = 0.34 * elimF; pxEll(ctx, t.x, t.y, 10, 4, '#121a36'); ctx.globalAlpha = 1; }
-    const fm = !!B.fm && t === B.fm.T; if (e.self && t.alive && !fm && !B.camp) pxRing(ctx, t.x, t.y + 1, lift ? 25 : 17, lift ? 9 : 6, '#ffd23f', RMQ.matches ? undefined : B.t / 5);
-    const moving = !lift && Math.abs(t.vx) + Math.abs(t.vy) > 0.02, roll = t.rollT > 0;
+    const fm = !!B.fm && t === B.fm.T; if (e.self && t.alive && !fm && !B.camp && !PH) pxRing(ctx, t.x, t.y + 1, lift ? 25 : 17, lift ? 9 : 6, '#ffd23f', RMQ.matches ? undefined : B.t / 5);
+    const moving = !lift && Math.abs(t.vx) + Math.abs(t.vy) > 0.02 && !(e.self && PH && PH.o.pose), roll = t.rollT > 0;
     ctx.globalAlpha = elimF * (t.sneak && t.alive ? 0.6 : 1);
     const wash = !t.alive ? 'rgba(255,60,60,.8)' : t.hit > 6 ? 'rgba(255,255,255,1)' : t.hit > 0 ? 'rgba(255,90,90,.6)' : t.stagT > 0 && (B.t >> 1) % 2 ? 'rgba(255,240,180,.55)' : roll ? 'rgba(200,235,255,.35)' : null;
     const trAnim = set.an.Idle || set.an.Walk, trSc = pxSc(trAnim && trAnim.fw >= 32 ? 1.25 : 2), trPhase = t.dex * 0.6;
@@ -131,7 +131,7 @@ function brRender(B) {
   }; safe(bodies);
   if (turned) body();
   safe(function () { // your aim, whoever stands behind something, and the light
-  { const LK = me.alive && !me.sky ? brLockOk(B, me) : null; if (LK) { const p = brTgtPt(LK); if (turned) up(p.x, p.y, 12); pxLock(ctx, p.x, p.y, 18 + Math.round(throb(B.t * 0.2) * 1.5), '#ffd23f'); if (turned) body(); } } // locked on: four corners round it, breathing
+  { const LK = me.alive && !me.sky && !PH ? brLockOk(B, me) : null; if (LK) { const p = brTgtPt(LK); if (turned) up(p.x, p.y, 12); pxLock(ctx, p.x, p.y, 18 + Math.round(throb(B.t * 0.2) * 1.5), '#ffd23f'); if (turned) body(); } } // locked on: four corners round it, breathing
   { const D = held.drag, P = me.poke; if (D && D.on && me.alive && !me.ride && Math.hypot(D.dx, D.dy) >= 22 && P && P.hp > 0 && P.mv[D.i] !== undefined) { const mv = BRM[P.mv[D.i]], q = mv.q, l = Math.hypot(D.dx, D.dy) || 1, ux = (cs * D.dx + sn * D.dy) / l, uy = (cs * D.dy - sn * D.dx) / l, f = clamp((l - 22) / 60, 0.2, 1), k = mv.k; /* (back on the button: cancelled, no arrow) */
       const len = k === 'leap' || k === 'air' || k === 'burrow' || k === 'zone' ? brAimLen(mv, f) : k === 'rage' ? (mv.ring ? 0 : BR_RAGE_GO + 62) : k === 'shot' || k === 'hex' || k === 'multi' ? Math.min(360, q.spd * q.life) : k === 'beam' ? q.len : k === 'cone' ? q.range : k === 'dash' || k === 'roll' ? q.t * q.spd : k === 'melee' || k === 'flurry' || k === 'hold' ? q.range + 20 : 0;
       const x0 = P.x, y0 = P.y - 12, x1 = x0 + ux * len, y1 = y0 + uy * len, col = TCOL[mv.t]; ctx.globalAlpha = 0.55; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 6; ctx.lineCap = 'round';
@@ -216,8 +216,8 @@ function brRender(B) {
     hpBar(ctx, t, t.x - BW / 2, barY, BW, 4, exposed ? (hpf > 0.35 ? '#ff7a5a' : '#f05040') : cbHp(hpf));
     if (e.self && t.pcT > 0) { lab(t.x, t.y, t.x, t.y); ctx.strokeStyle = '#ff8ab0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(t.x, t.y - 16, 22, -1.5708, -1.5708 + 6.2832 * t.pcT / BR_PC_T); ctx.stroke(); }
   }
-  }; safe(plates);
-  safe(function () { // words over the people in charge, doorways, tags, damage numbers
+  }; if (!PH || PH.o.names) safe(plates);
+  if (!PH) safe(function () { // words over the people in charge, doorways, tags, damage numbers
   if (VR && VR.gy && VR.gy.st !== 'shut') gyWords(B, VR.gy, lab); rkWords(B, VR, lab); cmWords(B, lab); if (B.pr) prWords(B, VR, lab); if (B.camp) cpWords(B, lab); if (B.lg) jnWords(B, lab); if (VR && VR.mt) mtWords(B, VR.mt, lab); else { B.mtTag = null; if (!VR) qlWords(B, lab); } if (B.badge) { lab(me.x, me.y, me.x, me.y - 84); gyPop(B); } if (B.rvW) rvWords(B, lab); lvWords(B, lab);
   if (turned && B.self && B.self.alive && !B.self.room && !B.self.sky && B.map.rooms) { const s0 = B.self, RS = B.map.rooms; // the camera is turned, so a building can stand in front of its own door: mark each doorway near you, with an arrow the way in
     for (let i = 0; i < RS.length; i++) { const R = cvDoor(RS[i], s0.x, s0.y); if (R.dead || (R.dx - s0.x) * (R.dx - s0.x) + (R.dy - s0.y) * (R.dy - s0.y) > 150 * 150) continue;
@@ -230,8 +230,10 @@ function brRender(B) {
   ctx.textAlign = 'center';
   for (let i = 0; i < B.txt.length; i++) { const f = B.txt[i], yy = f.y - 12; if (turned) up(f.x, f.y, f.h); else ctx.setTransform(zd, 0, 0, zd, ox, oy); if (!/^\d+[▲▼]?$/.test(f.s)) { const o = brTxtOff(B, f, (pxWide(ctx, f.s, f.big ? 15 : 12.5) / 2 + 2) * lk * z); if (o.x || o.y) ctx.translate(o.x / z, o.y / z); } /* (a number stays on whoever was hit) */ if (lk !== 1) { ctx.translate(f.x, yy); ctx.scale(lk, lk); ctx.translate(-f.x, -yy); } (f.ab ? abPop : pxPop)(ctx, f); }
   ctx.globalAlpha = 1; ctx.textAlign = 'left'; if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy);
+  }); safe(function () { if (!turned) ctx.setTransform(zd, 0, 0, zd, ox, oy);
   if (VR) { ctx.fillStyle = '#07090f'; ctx.beginPath(); ctx.rect(x0 - 100, y0 - 100, x1 - x0 + 200, y1 - y0 + 200); ctx.rect(VR.x - 28, VR.y - 40, VR.w + 56, VR.h + 56); ctx.fill('evenodd'); }
   });
+  if (PH) { phFront(B); return; } // (since 2.61.0: a photo has the world, and what the photo adds to it)
   if (!fmOn(B)) vcGrab(B); // (since 2.53.0: a clip of your win has the world, not the buttons)
   // ===== HUD, screen space =====
   { const K = brHudK(); if (K !== brDomK) { brDomK = K; $('battle').style.setProperty('--hk', String(K)); } const I = fmOn(B) ? [0, 0, 0, 0] : brInset(); if (K !== 1 || I[0] + I[1] + I[2] + I[3] > 0) { brKs = [vw, vh, dpr, mouseAim]; brK = K; brEx = Math.round(I[0] * dpr); brEy = Math.round(I[2] * dpr); brOx = brEx / dpr; brOy = brEy / dpr; vw = (vw - brOx - I[1]) / K; vh = (vh - brOy - I[3]) / K; dpr *= K; if (mouseAim) mouseAim = { x: (mouseAim.x - brOx) / K, y: (mouseAim.y - brOy) / K }; } } // (since 1.51.0) the HUD size: the rest is drawn on a screen K times smaller, K times bigger (since 2.46.10: and inside the part of it that no notch covers; the winner's scene fills it all)
