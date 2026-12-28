@@ -350,7 +350,7 @@ Walking off or throwing a ball reels the line in; a hit, a fall or a ride ends i
 
 F or a tap shakes the tree you stand beside; so does a roll into it, and any shot that hits it. The berries come down on your side and lie there for a minute and a half. Whoever walks over one eats it if it helps: the Pokémon that is out first, else the one of the party that is worst off; a Pokémon that walks over one itself takes it too. Whoever is well leaves it. The tree is ripe again after three minutes and shows green berries after half of that. In one tree in five sat a wild Pokémon (`BR_HAB.tree`), a level or two below your best at most; it jumps down beside you and needs a second and a half to find its feet. A rival whose Pokémon is below 62% walks to a berry within 260 px or a tree within 520, when nobody is near.
 
-**The Pokédex** (on the start screen) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 908 (526 before 2.40.0), in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 759 newer ones. A card says where its kind lives, and in which region if it is only one: "Only in Johto: long grass". Raids and the legends on the run are among them, with the regions they come to. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
+**The Pokédex** (on the start screen, under *Pokémon*) keeps every kind you have had: caught, chosen as a partner once you have landed with it, or evolved into. It counts to 908 (526 before 2.40.0), in nine regions, each with its own count and filter: 149 of the first 151 (the shared list has no Ditto, and Mew never appears) and 759 newer ones. A card says where its kind lives, and in which region if it is only one: "Only in Johto: long grass". Raids and the legends on the run are among them, with the regions they come to. NEW beside your chance to catch a wild one says that its kind is missing. Matches with changed rules add nothing.
 
 **Your trainer.** Eight of the 26 are there from the start; each of the others comes at a number of kinds in your Pokédex: 5, 10, 15, 20, 30, 40, 50, 65, 80, 100, 120, 145, 170, 200, 240, 290, 340 and all of them. Which comes when is `BR_WHO_AT` in `who.js`. It is only a look. A match number gives the same rivals with the same Pokémon whoever you are: if one of them looked like you, they take the face you would have had. *Anyone* is the trainer the match gives you, and that can be one you have not unlocked.
 
@@ -564,7 +564,7 @@ Rain and strong sun come and go. The match number decides when: the first 100 to
 Since 2.13.0 a win has a scene of its own (`fame.js`), for 6½ seconds or until you tap. It starts in `brWin` and changes nothing that counts.
 - **The storm's circle runs outwards** as soon as the match is decided, whoever won.
 - **Your team** (party and pen, six at most) stands around you: who fought last at your side, the biggest behind you. In a team of two it is around the one of you still standing. The camera comes a little closer. The result card waits until it is over.
-- **The Hall of Fame** (`st.br.hf`, on the start screen) keeps the last 60 wins: the day, your trainer, the team with levels and shinies, KOs, catches, time and the kind of match. Practice matches don't count.
+- **The Hall of Fame** (`st.br.hf`, on the start screen under *You*) keeps the last 60 wins: the day, your trainer, the team with levels and shinies, KOs, catches, time and the kind of match. Practice matches don't count.
 - **The picture to share** is drawn by the same painter as the podium (`fmPaint`), 1200 by 630. A win is a podium at sunrise, any other place a meadow by day. Phones get it through their own share sheet. Where that takes no pictures, only the words and the link are sent.
 - **The clip of your winning moment** (since 2.53.0, `clip.js`) is an MP4 of about 15 seconds: the last five before the win, the scene after it, and a card with your team. It has the shape of your screen, the world without the buttons, and no sound.
   - The game films from the moment three trainers (or teams) are left, and keeps only the last five seconds until somebody wins. Whoever is out has none.
@@ -861,7 +861,7 @@ Since 2.34.0 there are medals, now 44 in five groups (`ML` in `medals.js`): the 
 - **A few need explaining.** Badges count from every region (since 2.46.9): three, seven and eleven different ones. The back of the card shows the badges of the region where you have the most. To dodge a raid's attack you must be within 260 px of it for at least 60% of the attack, with no hit on your Pokémon. A win "without a Pokémon Center" or "without once being hurt" must be seen from its first minute on, so one from a room whose page was loaded again gives neither. Three in a row better than your rival means lasting longer than they did, as in their own count.
 - **In a match** a medal drops in on its ribbon, turns, catches the light and leaves after about 4 seconds. It waits until you have not fought for 4 seconds (6 after a trainer's hit) and no other news is on the screen, and goes when a fight begins. Three at most in a match, 15 seconds apart.
 - **On the result** they come one after another into a row above the buttons, the three finest held up large first. A tap skips that. Tap one in the row to read what it was for.
-- **On the start screen** the case shows the newest, and what you are closest to. All medals has every one, by group or newest first, with how far you are. The light on the metal follows the pointer, or a phone as you tilt it, where its browser tells the page.
+- **On the start screen**, under *You*, the case shows the newest, and what you are closest to. All medals has every one, by group or newest first, with how far you are. The light on the metal follows the pointer, or a phone as you tilt it, where its browser tells the page.
 
 **The trainer card** has two sides. In front are your name, trainer, best rank, favourite Pokémon and three medals: the ones you chose, or else your finest. On the back are matches, wins, wins in a row, KOs, catches, Pokédex, shinies and badges. Your favourite is the one you have had with you most often at the end of a match, or one you pick, from the list under the card or from its page in a match. From Ultra Ball 1 up the card is foil, and it grows richer with the rank. It can be shared or saved as a picture, 1200 by 630. In a room everyone can look at everyone's card.
 
@@ -869,7 +869,7 @@ All of it is kept in `st.br.ml` and goes along in the save code.
 
 ## Your camp
 
-A small island where the Pokémon live that you have won with (since 2.59.0, `camp.js`, drawn by `campkit.js`). It has a card on the start screen, below the Hall of Fame, which is away until you have played once. *Visit* takes you there. It is the real engine on an island of its own (`cpMake`: 110 by 76 cells in the middle of the sea, with its number `CP_SEED`), by a rule that is on no sheet and in no link (`at: 'camp'`): no storm, no weather, no rivals, nothing wild and nothing to win. Nothing there counts in a match, and the match you left waits meanwhile.
+A small island where the Pokémon live that you have won with (since 2.59.0, `camp.js`, drawn by `campkit.js`). It is the scene at the top of the tab *Pokémon* on the start screen, once you have played. *Visit* takes you there. It is the real engine on an island of its own (`cpMake`: 110 by 76 cells in the middle of the sea, with its number `CP_SEED`), by a rule that is on no sheet and in no link (`at: 'camp'`): no storm, no weather, no rivals, nothing wild and nothing to win. Nothing there counts in a match, and the match you left waits meanwhile.
 
 - **Who lives there** (`cpWho`). Every Pokémon from the Hall of Fame, one for each line, as it was in your last win with it, and shiny if it ever was. Twelve at most: the last six to win, and of the others the six with the most hearts and wins. With fewer than three winners, those you play with most (`mlFavs`) come along.
 - **You** are the trainer you chose, or else the one you last won as.
@@ -925,6 +925,15 @@ Change the rules for everyone in the match: teams (everyone alone, or teams of t
 A link to a match has its number in `seed=`. The rest are optional: `map=` and a region in small letters, as in `map=hoenn` (without it: the First Island), `start=land`, `half`, `final` or `quick`, `team=2`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `sky=rain`, `sun` or `off`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
 
 ## Controls and screens
+
+**The start screen** (since 2.63.0, `js/home.js`) has four tabs, and a bar at its foot goes from one to the other:
+
+- **Play:** a match you can go on with, the lessons for whoever is new, where to, today's match, your rank and rivals, *Royale your way* and the training island. A Champion who waits for you is here too, in one line.
+- **Friends:** a room with one tap, a friend's code, and what you can play together. The scene is a fire on the beach, with you and three other trainers.
+- **Pokémon:** your camp and the Pokédex. What has come since you last looked stands on top of it.
+- **You:** your trainer, your record, the journey with its badges, medals and the Hall of Fame.
+
+Each tab keeps how far down you were; a tap on the one you are on goes to its top. The phone's Back button leads to Play first. A small red number says how much is new under *Pokémon* or *You*, until you have looked. On a phone held upright the button PLAY is on the first tab only; where there is room it is always there. A controller goes from tab to tab with LB and RB.
 
 **Phone.** The stick moves, a light push sneaks. Tap a move to use it on the nearest target, or drag from it to aim, and back onto it to cancel; two fingers can drag two moves. DODGE, HEAL and RIDE do what they say. Tap the party to switch, hold the one that is out to release it.
 

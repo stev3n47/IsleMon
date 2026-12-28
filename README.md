@@ -84,7 +84,7 @@ To put it online, switch on GitHub Pages for the `main` branch (Settings → Pag
 
 | | |
 |---|---|
-| `index.html`, `js/page.js`, `css/page.css` | the page and its start screen |
+| `index.html`, `js/home.js`, `js/page.js`, `css/page.css` | the page and its start screen |
 | `js/royale/`, `css/royale.css` | the game |
 | `js/core/`, `css/core.css` | code shared with [Pokémon Arena](https://github.com/stev3n47/pokemon-arena), where it is kept up |
 | `assets/`, `trainers/` | pictures, music and sounds |

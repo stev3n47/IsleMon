@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.63.0: A tidy start screen
+- **Four tabs, one tap away.** The start screen was one very long page, and Royale with friends was nine screens down. Now there is a bar at the bottom: Play, Friends, Pokémon and You.
+- **Play** has what decides your next match: where to, today’s match, your rank and your rivals. When a Champion is waiting for you, that’s here too.
+- **Friends** opens a room with one tap: everyone alone, teams of two or a cup of three. Has a friend sent you a code? Type it in right there.
+- **Pokémon** has your camp and the Pokédex. The kinds you caught since you last looked are on top.
+- **You** has your trainer, your record, your journey, your medals and the Hall of Fame.
+- **Every tab has its own little scene.** You and three other trainers sit round a fire on the beach, your camp is awake, and your trainer is out for a walk.
+- A small red number tells you when there’s something new. Your phone’s Back button takes you back to Play.
+
 ## 2.62.0: PLAY without the wait
 - **Press PLAY and you’re there.** The game now builds your next island quietly while you look at the start screen. On a slow phone a match used to take about seven seconds to appear. Give it a few seconds on the start screen and it is there in about one. Press sooner and it does the rest, so you never wait longer than before.
 - **PLAY AGAIN too.** Behind the results of a match you won, the next island is already on its way.
