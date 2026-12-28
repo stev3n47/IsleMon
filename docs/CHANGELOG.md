@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.55.1: Always the newest
+- **PLAY AGAIN gets you the newest version.** A phone can keep a page open for days, and then you went on playing an old version with faults that had long been fixed. Now the game looks for a new one as a match ends. If there is one, PLAY AGAIN or PLAY loads it first, and the match you chose begins by itself.
+- A match you are in is never touched, and SAME MATCH stays in the version it began in.
+
 ## 2.55.0: A light from the ball
 - **Your Fire Pokémon lights up caves without being out.** Any Fire or Electric Pokémon in your party does it now, from its ball, just as far as at your side. The ball glows at your belt.
 - **Old lamps wake for it too.** And remember that others see your light from afar, as you see theirs.

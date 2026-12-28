@@ -837,6 +837,7 @@ A match on your own is kept in the browser as you play (`keep.js`, since 2.25.0)
 
 - It is there from your landing until you are out or have won, and QUIT ends it. One is kept at a time.
 - A new version of the game can't go on with a match from an older one. The start screen says so once, and the match is gone; nothing of it had counted yet.
+- **The newest version** (`fresh.js`, since 2.55.1). As a match ends, the game asks whether there is a newer one, and so it does when you come back after half an hour. PLAY and PLAY AGAIN then load it first and go on to the match by themselves. Not in a room, not for a match that waits for you, and not for SAME MATCH, because a number is only sure to give the same island in the same version.
 - It takes 100 to 400 KB of the browser's storage. If there is no room, nothing is kept. The save code doesn't hold it.
 - Not kept: hints still waiting to be shown, and scorch marks on the ground.
 

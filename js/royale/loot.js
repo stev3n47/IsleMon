@@ -45,6 +45,7 @@ function brPickup(B, t) { // walk over an item ball, or a fallen trainer's bag, 
   }
 }
 function brRecord(B) { // your Royale record, kept in this browser: played, wins, best place, KOs, catches
+  if (B.place) nvEnd(); /* (is there a newer version for the next match?) */
   if (!B.place || brRuleAny(B.rule)) return; /* (since 1.120.0 not a match with changed rules) */ const me = B.self, R = me.tm ? st.br.t : brQuick(B) ? st.br.q : st.br; // (since 2.6.0 quick matches have a record of their own, since 2.7.0 teams of two as well)
   if (RN && ROOM && !B.rec && ROOM.rec && ROOM.rec[0] === ROOM.got) B.rec = ROOM.rec[1]; // (since 1.123.0: your page was loaded again after this match had been counted)
   const u = !RN && mlOk(B) ? mlOf(B).u : 0; if (u && !B.rec && st.br.lc.indexOf(u) >= 0) B.rec = { place: B.place }; // (since 2.46.25: another tab went on with this match, and it has been counted there)

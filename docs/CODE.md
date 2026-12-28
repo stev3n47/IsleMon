@@ -124,6 +124,7 @@ The second line of every file says what it is for. The game:
 | `watch.js` | Watching a match you are not in: the host's place for a watcher, and what stands in for a trainer on their machine |
 | `calm.js` | A calm screen: whose turn it is among news cards, banners and tips, the feed's lines, room for every word over the island, the camera making room on a phone, and what the small map leaves out |
 | `hud.js` | Tips, buttons, the item bar, the party, choosing a partner, results and spectating; the part of the screen no notch covers (`brInset`: while the display is drawn, `vw` and `vh` are its size and `hudT()` sets its units; `hudAll` and `brUiAll` reach over the whole screen all the same) |
+| `fresh.js` | A newer version is looked for as a match ends, and the next one loads it first and begins by itself |
 | `keep.js` | A match on your own is kept as you play and goes on later: everything in `BR` as JSON (`kpOut`), and put in the place of a fresh one of the same number (`kpIn`). Also what PLAY starts: how long, or CONTINUE |
 | `awake.js` | Keeps the screen on while you wait in a room or a match is on (a wake lock), for as long as somebody still touches it now and then |
 | `keys.js` | Every keyboard: a key counts by where it lies when its letter is not a Latin one, and on a French keyboard for walking and switching; the hints name the keys as that keyboard has them (`kbT`) |
