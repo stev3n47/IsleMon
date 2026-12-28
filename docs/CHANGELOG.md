@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.65.0: Your winning clip has sound
+- **Hear your win again.** The clip of your winning moment now has the music, the hits and the cries in it, just as you heard them.
+- **Press “Hear it”** on the clip to listen before you save or send it. The clip is as loud as it should be even if you play with the sound turned down.
+- With sound and music both switched off, the clip stays silent. Some older browsers can’t add sound to a clip; there it is silent as before.
+
 ## 2.64.0: Rivals raise their whole team
 - **The last fights are real ones now.** Rivals used to have one strong Pokémon and two weak ones. Now they train all three, so whoever is left at the end has a full team.
 - **They pick the right one.** When you come near, a good trainer sends out whichever is strong against yours, and changes again when you do. Look out for “Go, Vaporeon!”

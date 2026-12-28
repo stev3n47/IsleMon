@@ -121,6 +121,7 @@ The second line of every file says what it is for. The game:
 | `eggs.js` | Eggs: where the nests are, the egg you carry and how it warms, what hatches, and how nests, eggs and young ones look |
 | `cup.js` | A cup with friends: three matches of a room, the points, the table after each and the podium at the end |
 | `clip.js` | A clip of the winning moment: the last seconds before the win, the scene and a card, through the browser's video encoder into an MP4 made here |
+| `clipsnd.js` | The clip's sound: what the game plays, kept beside the pictures, evened out and packed as the MP4's second track, and the button to hear it |
 | `gift.js` | Giving your partner a Pokémon or an item: what can be given, how it gets there and back online, the rival who gives you things, the two GIVE buttons |
 | `twists.js` | The day's twist of today's match: which day has which, its words and picture, who lives on the island and who you can start with on such a day |
 | `winners.js` | Old friends: the Pokémon you have won with, on offer as a partner again |
