@@ -107,6 +107,8 @@ The second line of every file says what it is for. The game:
 | `trader.js` | The last trader: when and where they land, what goes on the scales, what the six things do, and rivals who trade |
 | `traderkit.js` | How it looks: the balloon, the stall, Quill, the news and the marks on the maps |
 | `traderui.js` | The card with the four things, your bag and the scales |
+| `camp.js` | Your camp: who lives there, the island, what they do all day, petting, berries and the ball |
+| `campkit.js` | How it looks: tent, fire and lanterns, hearts and sleep, the buttons, and the picture on the start screen |
 | `gyms.js` | The Gym Leaders: who is where, the challenge, the prize and the badges, and how their Gyms look |
 | `fame.js` | The scene after a win, the Hall of Fame, and the picture of a match to share |
 | `eggs.js` | Eggs: where the nests are, the egg you carry and how it warms, what hatches, and how nests, eggs and young ones look |

@@ -2,6 +2,16 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.59.0: Your camp
+- **Your winners have a home.** Every Pokémon that has won with you now lives on a small island of your own, up to 12 of them. You find it on the start screen, below your Hall of Fame. Press Visit, step off the boat, and they come running to meet you.
+- **Pet them.** Tap one and you walk up to it, or stand close and press PET. Keep holding and it goes on for as long as you like.
+- **Feed them.** Each one has a kind of berry it loves most. Find out which, and you will throw that kind from then on.
+- **Play ball.** Throw it, and the two nearest race for it. The one that gets it brings it back to you.
+- **They have a life there.** They play tag, splash in the pond, sit by the fire and nap in the hammock. The more often you come, the more hearts you see, up to five. A good friend follows you around.
+- **It goes by your own clock.** Come in the evening and the lanterns are lit. Come at night and most of them are asleep, with fireflies all around.
+- **It grows with your wins:** a hammock after 3, lanterns after 5, a sandcastle after 8 and a golden cup after 12.
+- No win yet? Then those you play with most keep the fire going. The camp is only for fun: nothing there changes a match.
+
 ## 2.58.0: The last trader
 - **Quill floats down in a balloon.** About 18 minutes into a full match, 10 into the shorter one, a patchwork balloon drifts in and lands in the open. A rug rolls out, lamps are lit, and Quill the trader puts out the goods. A little balloon marks the place on both maps.
 - **Swap what you don’t need for one great thing.** Step onto the rug and the scales come out: on one side what you want, on the other what you give. Quill picks out what you will miss least, so one tap is enough. Or lay it on the scales yourself, piece by piece.

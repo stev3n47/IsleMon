@@ -12,7 +12,7 @@ function mvHoldBtns(bs) { for (let j = mvHold.length - 1; j >= 0; j--) { const m
 function brDrags() { return held.drags || (held.drags = {}); } // the move buttons being dragged, one per finger
 function brAimReset() { held.drag = null; held.drags = {}; held.aimDir = null; held.lockAt = null; } // drop any aim in progress (pause, quit, a switch)
 function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
-  const B = BR, o = B.learn && B.learn[0], armed = !!o && o.arm > B.t, out = !B.self.alive || B.won; if (e.target.tagName === 'INPUT') return false; // (o: a move on offer; armed: its card waits for 1-4 or N)
+  const B = BR, o = B.learn && B.learn[0], armed = !!o && o.arm > B.t, out = !B.self.alive || B.won; if (e.target.tagName === 'INPUT') return false; if (B.camp) return cpKey(B, e, k); // (o: a move on offer; armed: its card waits for 1-4 or N)
   if (RN && RN.over && !out) { if ((k === 'enter' || k === 'escape' || k === ' ') && !e.repeat) brQuit(); return true; } // (an online match that has ended without a winner)
   if (!e.repeat && prKey(k)) return true; if (pauseKey(e, k)) return false;
   if (fmOn(B)) { if ((k === 'enter' || k === 'escape' || k === ' ') && !e.repeat) fmSkip(B); return true; } // (since 2.13.0) the scene after a win
@@ -33,13 +33,13 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   else if (k in MV_KEYS || k === 'h') { if (!e.repeat) { const i = k in MV_KEYS ? MV_KEYS[k] : 0; press(i, k in MV_KEYS && held.rpt); if (e.isTrusted) mvHoldSet('k' + k, i); } }
   else if (k === ' ') { if (B.self.fi) held.rod = 1; else if (!e.repeat) held.rod = 0; if (!e.repeat || !held.rod) held.dodgeT = 12; /* (held down on a line, it pulls once: not again and again until the line breaks, nor a roll once the catch is out) */ } else return false;
   return true; }
-function brKeyUp(e, k) { mvHoldOff('k' + k); if (k === ' ') held.basic = false; else if (k === 'c') held.sneak = 0; }
+function brKeyUp(e, k) { if (BR && BR.camp) { cpKeyUp(k); return; } mvHoldOff('k' + k); if (k === ' ') held.basic = false; else if (k === 'c') held.sneak = 0; }
 const PAD_MV = ['RT', 'LT', 'X', 'Y']; // the controller: left stick moves, right stick aims, RT / LT / X / Y the four moves (held, they fire again as soon as they can), A rolls (and jumps
 // from the airship), B heals, LB / RB switch Pokemon, d-pad up a ball, down an item, left ride, right the map, View the Pokemon screen,
 // L3 (held) sneaks, R3 locks on, Menu pauses. On a screen: d-pad or left stick choose, A picks, B goes back, LB / RB change tab.
 function brPad(p) {
   const B = BR, s = B.self, o = B.learn && B.learn[0], armed = !!o && o.arm > B.t, b = p.b, tap = p.tap, rel = p.rel, rep = p.rep, ls = p.ls, rs = p.rs, up = p.up, dn = p.dn, lf = p.lf, rt = p.rt;
-  if (paused) { padPause(p); return; }
+  if (paused) { padPause(p); return; } if (B.camp) { cpPad(B, p); return; }
   if (RN && RN.over && s.alive && !B.won) { if (tap(0) || tap(1) || tap(9)) brQuit(); return; }
   if (fmOn(B)) { if (tap(0) || tap(1) || tap(9)) fmSkip(B); return; } if (prEndUp(B)) { if (tap(0)) prPlay(); else if (tap(1)) brQuit(); return; }
   if (B.ph === 'pick') { if (!(B.pickSel >= 0)) B.pickSel = 0;
@@ -71,10 +71,11 @@ function brMoved(e) { const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e
 function brDown(e) { // the mouse or a finger on the canvas
   const mouse = e.pointerType === 'mouse', s = BR.self;
   if (!paused && brUiHit(e.clientX, e.clientY, e.pointerId, mouse, e.button)) { e.preventDefault(); audio(); if (mouse) mouseAt(e); return; } // the buttons drawn there: party, bag, starters, results
+  if (BR.camp) { e.preventDefault(); audio(); if (mouse) mouseAt(e); cpDown(BR, e); return; }
   if (!paused && s.alive && s.sky === 2 && (!mouse || e.button === 0)) { e.preventDefault(); audio(); BR.dropTgt = brS2W(BR, e.clientX, e.clientY); BR.dropHold = { pid: e.pointerId, x: e.clientX, y: e.clientY, t0: performance.now() }; if (mouse) mouseAt(e); return; } // on the way down: click (or tap) where to land; held down, the spot keeps moving on ahead (since 1.65.0: only what was on screen could be reached)
   const on = BR.ph === 'play' && !paused && !s.sky; if (!mouse) { if (on && s.alive) { held.lockAt = brS2W(BR, e.clientX, e.clientY); held.brCmd = 'lock'; } return; } // touch: tap a rival or a wild Pokemon to lock on, tap it again to let go
   e.preventDefault(); audio(); mouseAt(e); if (!on) return; if (e.button === 1) held.brCmd = 'ball'; else { const i = e.button === 2 ? 1 : 0; press(i); mvHoldSet('m' + e.button, i); } }
-function brUp(e) { const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) BR.dropHold = null; if (U && U.pid === e.pointerId) BR.uiHold = null; if (e.type === 'pointerup' && e.pointerType === 'mouse') mvHoldBtns(e.buttons); }
+function brUp(e) { if (BR.camp) cpUp(); const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) BR.dropHold = null; if (U && U.pid === e.pointerId) BR.uiHold = null; if (e.type === 'pointerup' && e.pointerType === 'mouse') mvHoldBtns(e.buttons); }
 function brBind() {
   hwBind();
   for (let i = 0; i < 4; i++) { // a move goes on release: tap to aim by itself, or drag to aim
@@ -114,7 +115,7 @@ const brGame = addGame({
   bind: brBind, sets: brHudPills, mon: brMonPage, key: brKeyDn, keyUp: brKeyUp, pad: brPad, padKeys: { basic: 'B' }, down: brDown, moved: brMoved, held: mvHoldBtns, up: brUp,
   stick: function (u) { return u < 0.4 ? u * 1.25 : Math.min(1, 0.5 + (u - 0.4) * 2); }, // (since 1.69.0) full speed from two thirds of the way out, half speed (sneaking) up to 40%: a thumb at 70% walked slower than the bots, and 0 of 24 got away
   letGo: function () { mvHold.length = 0; held.sneak = 0; brAimReset(); },
-  pausing: function () { if (RN && RN.over) return false; brHudPills(); quitArm = 0; held.brCmd = null; brAimReset(); $('pzshare').classList.toggle('hid', !!RN || !!BR.prac); $('laterow').classList.toggle('hid', !kpMay(BR)); $('prskip').classList.toggle('hid', !BR.prac || BR.ph !== 'play'); return true; },
+  pausing: function () { if (RN && RN.over) return false; brHudPills(); quitArm = 0; held.brCmd = null; brAimReset(); $('pzshare').classList.toggle('hid', !!RN || !!BR.prac); $('laterow').classList.toggle('hid', !kpMay(BR)); $('prskip').classList.toggle('hid', !BR.pr || BR.ph !== 'play'); return true; },
   away: function () { return !RN && BR.ph !== 'pick' && BR.self.alive && !BR.won; }, quit: brQuitAsk,
   back: function () { if (BR.mgr) brMgrClose(BR); else if (BR.ph === 'pick' || !BR.self.alive || BR.won || (RN && RN.over)) brQuit(); else togglePause(); },
   saved: function (v) { return !!v.br && typeof v.br === 'object'; }, sum: function (v) { const r = v.br || {}; return plur(cnt(r.n), 'Royale match', 'Royale matches') + ' (' + plur(cnt(r.w), 'win') + ')' + (Array.isArray(r.dx) && r.dx.length ? ', ' + r.dx.length + ' in the Pokédex' : ''); }
@@ -122,7 +123,7 @@ const brGame = addGame({
 ROOMS.royale = { open: function (v) { rmOpen(); $('rmcode').value = rmCodeIn(v); rmJoin(v); }, due: function () { return !!rmDue(); }, forget: rmForget };
 SHEET.rmset = { hold: rmHold }; SHEET.brset = { shut: rmRulesOff }; SHEET.whoset = { shut: function () { PAGE.shiny(); } };
 function brMark(B) { // before a step: where everything that moves stands
-  if (B.pr) [B.pr.o, B.pr.k].forEach(function (o) { if (o) { o._px = o.x; o._py = o.y; } });
+  if (B.pr) [B.pr.o, B.pr.k].forEach(function (o) { if (o) { o._px = o.x; o._py = o.y; } }); if (B.camp) cpMoving(B, function (o) { o._px = o.x; o._py = o.y; o._pz = o.z; });
   B._pcx = B.camX; B._pcy = B.camY; const A = B.all, P = B.proj, L = B.balls;
   for (let i = 0; i < A.length; i++) { const o = A[i], q = o.poke; o._px = o.x; o._py = o.y; if (q) { q._px = q.x; q._py = q.y; } }
   for (let i = 0; i < P.length; i++) { P[i]._px = P[i].x; P[i]._py = P[i].y; }
@@ -139,7 +140,7 @@ function brLerp(B, a) { // draw everything that moves a part a (0 to 1) of the w
   for (let i = 0; i < A.length; i++) { lerp1(A[i], a); lerp1(A[i].poke, a); }
   for (let i = 0; i < P.length; i++) lerp1(P[i], a);
   for (let i = 0; i < L.length; i++) lerp1(L[i], a);
-  lerp1(B.ship, a); if (B.pr) { lerp1(B.pr.o, a); lerp1(B.pr.k, a); }
+  lerp1(B.ship, a); if (B.pr) { lerp1(B.pr.o, a); lerp1(B.pr.k, a); } if (B.camp) cpMoving(B, function (o) { lerp1(o, a); if (o._pz !== undefined && Math.abs(o.z - o._pz) < 40) { brLZ.push(o, o.z); o.z = o._pz + (o.z - o._pz) * a; } });
   for (let i = 0; i < B.birds.length; i++) { const b = B.birds[i]; lerp1(b, a); if (b._pz !== undefined) { brLZ.push(b, b.z); b.z = b._pz + (b.z - b._pz) * a; } }
   for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (!(t.sky > 1)) continue; lerp1(t, a); if (t._pz !== undefined && t.z !== t._pz && Math.abs(t.z - t._pz) < 64) { brLZ.push(t, t.z); t.z = t._pz + (t.z - t._pz) * a; } } // the drop, smooth on a fast screen: until 1.99.0 the camera slid between steps and a falling trainer didn't, so it shook on screen at 90 Hz and up
 }

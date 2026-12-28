@@ -56,7 +56,7 @@ function mdGrow(n) { MD.cap = n; const A = function (T) { return new T(n); }; MD
 function mdDraw(g, B, M, x0, y0, x1, y1, now) { // every stamp in view, the ones further up the screen first
   if (MD.M !== M) mdReset(M); const L = pxFit(MD.L), W = L.W, H = L.H, cs = PV.cs, sn = PV.sn, still = RMQ.matches, S = MD.S, fs = GRD.fs, t = now, bt = B.t; if (!MD.cap) mdGrow(6000);
   if (!MD.head || MD.head.length !== H + 24) MD.head = new Int32Array(H + 24); MD.head.fill(-1); let m = 0;
-  const Z = B.zone, edge = Z.phase > 0 ? Math.hypot(B.camX - Z.cx, B.camY - Z.cy) - Z.r : -1e9; MD.gust += (Math.max(edge > -300 ? 1.7 : 1, 1 + 0.6 * WX.c) - MD.gust) * 0.02; const G = MD.gust, rug = qlRugAt(B); // (it blows harder by the storm)
+  const Z = B.zone, edge = Z.phase > 0 ? Math.hypot(B.camX - Z.cx, B.camY - Z.cy) - Z.r : -1e9; MD.gust += (Math.max(edge > -300 ? 1.7 : 1, 1 + 0.6 * WX.c) - MD.gust) * 0.02; const G = MD.gust, rug = qlRugAt(B) || cpRugAt(B); // (it blows harder by the storm)
   for (let cj = Math.max(0, Math.floor(y0 / ISL_CH)); cj <= Math.min(ISL_NCH - 1, Math.floor((y1 + 16) / ISL_CH)); cj++) for (let ci = Math.max(0, Math.floor(x0 / ISL_CH)); ci <= Math.min(ISL_NCH - 1, Math.floor(x1 / ISL_CH)); ci++) {
     const ch = M.chunks[cj * ISL_NCH + ci]; if (!ch) continue; const gr = ch.gr || (ch.gr = mdGrows(M, ci, cj));
     for (let k = 0; k < gr.length; k += 3) { const s = S[gr[k + 2] & 127], wx = gr[k] * 2 + s.W, wy = (gr[k + 1] + s.H) * 2 - 1; if (wx < x0 || wx > x1 || wy < y0 || wy > y1 + 16 || (rug && wx > rug[0] && wx < rug[2] && wy > rug[1] && wy < rug[3])) continue;

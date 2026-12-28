@@ -16,6 +16,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 - [Rivals](#rivals)
 - [The end, and your record](#the-end-and-your-record)
 - [Medals and your trainer card](#medals-and-your-trainer-card)
+- [Your camp](#your-camp)
 - [Royale your way, and links](#royale-your-way-and-links)
 - [Controls and screens](#controls-and-screens)
 - [How it looks and sounds](#how-it-looks-and-sounds)
@@ -864,6 +865,21 @@ Since 2.34.0 there are 43 medals in five groups (`ML` in `medals.js`): the way u
 
 All of it is kept in `st.br.ml` and goes along in the save code.
 
+## Your camp
+
+A small island where the Pokémon live that you have won with (since 2.59.0, `camp.js`, drawn by `campkit.js`). It has a card on the start screen, below the Hall of Fame, which is away until you have played once. *Visit* takes you there. It is the real engine on an island of its own (`cpMake`: 110 by 76 cells in the middle of the sea, with its number `CP_SEED`), by a rule that is on no sheet and in no link (`at: 'camp'`): no storm, no weather, no rivals, nothing wild and nothing to win. Nothing there counts in a match, and the match you left waits meanwhile.
+
+- **Who lives there** (`cpWho`). Every Pokémon from the Hall of Fame, one for each line, as it was in your last win with it, and shiny if it ever was. Twelve at most: the last six to win, and of the others the six with the most hearts and wins. With fewer than three winners, those you play with most (`mlFavs`) come along.
+- **You** are the trainer you chose, or else the one you last won as.
+- **What they do** (`cpPlan`). They stroll, play tag, sit by the fire (Fire types gladly, everybody in the evening), splash about in the pond or the sea (Water types), nap on the grass, by the tent or, if they are small, in the hammock. When you arrive they run to the jetty; at night only three get up, and most of the others sleep on.
+- **Petting:** tap or click one and you walk up to it, or press PET (F, Space; A on a controller) for the nearest within 150 px. It lasts 1.4 seconds, and longer while you hold.
+- **Berries:** BERRY (R; B on a controller) throws one to the nearest. Each Pokémon loves one of the five kinds (`cpBerry`, from its number). Once you have found out which, it is the one you throw. After three it is full for a minute.
+- **The ball:** BALL (G; X on a controller; right click) throws it, on a computer to where the mouse points. The two nearest race for it, and whoever gets it brings it back.
+- **Hearts,** at 3, 8, 15, 25 and 40 points. Petting is worth 1 point three times a day, a berry 1 or its favourite 3 twice a day, and the ball 1 three times a day. From two hearts on it may follow you after being petted, from three it comes by itself.
+- **What wins bring:** a hammock with 3, lanterns with 5, a sandcastle with 8, a golden cup with 12 (`CP_GET`). The card says what comes next.
+- **The hour** is your own clock's (`cpHour`): dusk from half past four till eight, night from half past seven to half past six in the morning.
+- **The save** (`st.br.cp`): points and known berries by the youngest of each line, what counted today, how often you have been there.
+
 ## Going on later
 
 A match on your own is kept in the browser as you play (`keep.js`, since 2.25.0): about once a minute when nobody is fighting you, and whenever the page goes out of sight or is closed. The start screen then has a card with your trainer and team walking, how long the match has gone on and who is left, and PLAY turns into CONTINUE. It comes back paused, exactly as it was: the same dice would roll the same match on. New next to CONTINUE, today's match or Royale your way start another one; the last two ask first. A room neither uses nor replaces the kept match.
@@ -946,6 +962,8 @@ A link to a match has its number in `seed=`. The rest are optional: `map=` and a
 **A Champion** (`champkit.js`). The news is a band that the Pokémon they ride flies across, wiping in the words. Then they really come: low over your head, with the shadow of the wings on the ground, grass and trees bending and the water chopped up beneath, once round the ring and down. The ground shakes, the ring spreads out from its middle, and four banners drop onto its rim with a thud each. The banners wave in the wind, and each turns to gold as one of the four is beaten; a light runs round the ring while somebody is in it. Afterwards the Champion walks over to you and bows, and the crown comes down on your head with rays of light. With less motion asked for, the ring and the banners are simply there, and nothing waves or drops.
 
 **The last trader** (`traderkit.js`, pictures from `tools/trader/trader.py`). The news is a band with the balloon drifting across. Then it comes down over the trees: its shadow grows, the burner roars and lights the cloth from below, and the grass is pressed flat before it touches down. The cloth is drawn in 13 slices that lean the more the higher up they are, so it sways in whole pixels, and it turns see-through while you are behind it. The rug rolls out from its middle, crates, lamps, a sign and a line of flags drop in one by one. Quill breathes, waves when they speak to you, bends over a crate when nobody is about, and ducks into the basket while somebody fights beside them. The scales are drawn dot by dot and shown twice as big; the beam is a spring that every thing landing on the pan sets swinging. What you got flies from Quill to you.
+
+**Your camp** (`campkit.js`, pictures from `tools/camp/camp.py`). The fire throws sparks and smoke and lights the evening in rings of warm light, and lanterns sway on their string between two posts. Whoever is petted is squashed a little by each stroke, hearts rise, and a new heart sends out a ring and makes the others hop. No grass comes up through the blanket. The picture on the start screen (`cpScene`) is drawn in its own pixels, twelve times a second, with the same friends and the same hour.
 
 **Fishing** (`fishkit.js`). A shadow is drawn texel by texel in 16 headings with four beats of the tail, under the waves (`fiUnder`), so the swell goes over it. Small and middling ones leap once every 43 seconds and show their real picture. The rod bends with the pull (`fiLean`), the line hangs slack or stands taut, and the float dips, bobs and is dragged about; every pull and every leap pushes the water itself (`wvPush`). The ring closes round the float exactly in the time you have.
 

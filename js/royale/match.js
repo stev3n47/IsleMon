@@ -30,12 +30,12 @@ function brLaunch(f, to) { // (since 1.75.0) building the island takes about a s
 function brStart() {
   if (BR) return; // guard against double-enter from a stuck click
   const seed = brSeedQ > 0 ? brSeedQ % 2147483647 || 1 : Math.floor(Math.random() * 2147483646) + 1, rule = mpAim(brRuleQ || {}, seed), P = mpOf(rule.map), day = RN ? 0 : brDayOf(seed, rule), tw = day ? twOf(day) : ''; brSeedQ = 0; brRuleQ = null; // one number decides the match (see brRng); rule: what is not as usual
-  const AT = BR_AT[rule.at || ''], late = AT[0], lv0 = brRuleV(rule, 'lv'), nf = brRuleV(rule, 'foes'), clk = brClk(rule), sk = rule.storm === 'fast' ? 0.5 : rule.at === 'quick' ? BR_QUICK : 1, offer = (prIs(rule) ? PR_OFFER : twPartners(seed, P.id, tw)).map(function (d) { return brWildForm(d, lv0); }); // (at a higher level the partners on offer are what they have become by then)
-  brAimReset(); if (!RN && !prIs(rule)) kpNewGo(); /* (a match you left waits while you are on the training island) */
+  const AT = BR_AT[rule.at || ''], late = AT[0], lv0 = brRuleV(rule, 'lv'), nf = brRuleV(rule, 'foes'), clk = brClk(rule), sk = rule.storm === 'fast' ? 0.5 : rule.at === 'quick' ? BR_QUICK : 1, camp = cpIs(rule), offer = (camp || prIs(rule) ? PR_OFFER : twPartners(seed, P.id, tw)).map(function (d) { return brWildForm(d, lv0); }); // (at a higher level the partners on offer are what they have become by then)
+  brAimReset(); if (!RN && !prIs(rule) && !camp) kpNewGo(); /* (a match you left waits while you are on the training island) */
   matchOn(brGame);
-  efkLoad(); efkStop(); pfxLoad(); pfxStop(); artImg(BR_IT_URL); artImg(gyUrl({ mp: P.id })); for (let i = 0; i < offer.length; i++) { scGet(offer[i], true); brOw(offer[i]); }
-  brMix = twMix(brMixOf(seed, P), seed, tw); offer.forEach(function (d) { cryLoad(d); }); // the first cries a match needs: the pick card, and below the raid's (since 1.74.0 asked after the cards' sprites, which come first)
-  const M = islBuild(seed, P.id), pool = TRAINER_IDS.slice(), others = [], nt = [], dif = brRuleV(rule, 'diff'), tMix = ldMix(dif); let self = null;
+  efkLoad(); efkStop(); pfxLoad(); pfxStop(); artImg(BR_IT_URL); artImg(gyUrl({ mp: P.id })); if (!camp) for (let i = 0; i < offer.length; i++) { scGet(offer[i], true); brOw(offer[i]); }
+  brMix = twMix(brMixOf(seed, P), seed, tw); if (!camp) offer.forEach(function (d) { cryLoad(d); }); // the first cries a match needs: the pick card, and below the raid's (since 1.74.0 asked after the cards' sprites, which come first)
+  const M = islBuild(seed, camp ? 'camp' : P.id), pool = TRAINER_IDS.slice(), others = [], nt = [], dif = brRuleV(rule, 'diff'), tMix = ldMix(dif); let self = null;
   brWith(brRng(seed, 1), function () { for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
   const H = RN ? RN.H : 1, me = RN ? RN.me : 0; // (online the first H seats are people's, and yours is number me)
   // everyone boards the airship; you choose your partner first (the bots bring their own), then jump when you like
@@ -47,7 +47,7 @@ function brStart() {
   const bag0 = BR_BAGS[rule.bag] || (tw === 'bag' ? BR_BAGS.full : late ? BR_BAGS.late : null); if (bag0) [self].concat(others).forEach(function (t) { t.bag = Object.assign({}, bag0); });
   // The storm: calm for 45 s, then six phases. Each picks a smaller circle inside the current one (centred on land), shows it while it
   // waits, then slides the storm in to it.
-  const zc = islLand(M, brRng(seed, 4), ISL_W / 2, ISL_W / 2, 840) || { x: ISL_W / 2, y: ISL_W / 2 }, plan = brPlan(M, seed, zc, rule); if (plan.raid) cryLoad(plan.raid.d);
+  const zc = islLand(M, brRng(seed, 4), ISL_W / 2, ISL_W / 2, 840) || { x: ISL_W / 2, y: ISL_W / 2 }, plan = camp ? { z: [], raid: null } : brPlan(M, seed, zc, rule); if (plan.raid) cryLoad(plan.raid.d);
   const zone = { cx: zc.x, cy: zc.y, r: 6000, targetR: 6000, tcx: zc.x, tcy: zc.y, sr: 6000, scx: zc.x, scy: zc.y, phase: 0, maxPhase: clk.st.length, state: 'calm', left: clk.calm * 60 * sk, len: clk.calm * 60 * sk, closing: false, flow: null };
   let clock0 = 0; if (late) clock0 = Math.round(brClkAt(clk, late) * 60 * sk); plan.wx = wxPlan(seed, tw === 'rain' || tw === 'sun' ? Object.assign({}, rule, { sky: tw }) : rule, clock0); /* (the weather: since 2.10.0) */ // how long the match has been going
   if (rule.storm === 'off') { zone.state = 'off'; zone.left = zone.len = 1e9; } else if (late) { const C = plan.z[late - 1]; zone.cx = zone.tcx = zone.scx = C.x; zone.cy = zone.tcy = zone.scy = C.y; zone.r = zone.sr = zone.targetR = C.r; zone.phase = late; zone.state = 'shrink'; zone.closing = true; zone.left = zone.len = 1; zone.flow = islFlow(M, C.x, C.y); } // (a circle has just closed: the next one is marked on the first tick)
@@ -57,11 +57,11 @@ function brStart() {
   const ccIn = (M.rooms || []).filter(function (R) { return R.heal; }).map(function (R) { return { x: R.heal.x, y: R.heal.y, room: R }; }); // and the mat by the counter inside
   BR = { day: day, tw: tw, any: mpAny, rank: ldFor(rule), dif: dif, fix: ldFix, rv: rv, rvMet: 0, rvTo: false, trIn: nt.length, t: 0, t0: -clock0, ph: 'pick', pickT: BR_PICK_T, seed: seed, rule: rule, plan: plan, lv0: lv0, sk: sk, clk: clk, wk: rule.wild === 'none' ? 0 : rule.wild === 'many' ? 1.5 : 1, clock0: clock0, mates: mates, offer: offer, map: M, self: self, others: others, tr: [self].concat(others), nt: nt, hum: nt.filter(function (t) { return t.hum; }), all: [], wilds: [], balls: [], loot: [], gyms: [], ui: [], hab: brHabitats(M), camX: ISL_W / 2, camY: ISL_W / 2, zoom: 1, zk: 0.62, proj: [], feed: [], txt: [], fx: [], shake: 0, won: false, wonSelf: false, wonT: 0, winnerDex: null, intro: { until: 0 }, zone: zone, town: -1, banner: null, centers: centers, ccIn: ccIn,
     raid: null, gz: [], fns: [], place: 0, outT: 0, spec: null, specOn: false, specMx: 0, mnts: [], birds: [], mntN: null, ldX: 0, ldY: 0, touch: !matchMedia('(pointer:fine)').matches };
-  ldFix = false; mpAny = false; { const B = BR; brWith(brRng(seed, 2), function () { brShipInit(B); }); brWith(brRng(seed, 3), function () { brLootInit(B); }); brWith(brRng(seed, 23), function () { egInit(B); }); brWith(brRng(seed, 13), function () { gyInit(B); }); brWith(brRng(seed, 16), function () { mtInit(B); }); brWith(brRng(seed, 9), function () { brMntInit(B); }); if (rule.at) { brWith(brRng(seed, 8), function () { brSpots(B); }); B.ship.t = B.ship.T + 400; } // (each from its own stream: see brRng)
+  ldFix = false; mpAny = false; if (camp) { cpInit(BR); } else { const B = BR; brWith(brRng(seed, 2), function () { brShipInit(B); }); brWith(brRng(seed, 3), function () { brLootInit(B); }); brWith(brRng(seed, 23), function () { egInit(B); }); brWith(brRng(seed, 13), function () { gyInit(B); }); brWith(brRng(seed, 16), function () { mtInit(B); }); brWith(brRng(seed, 9), function () { brMntInit(B); }); if (rule.at) { brWith(brRng(seed, 8), function () { brSpots(B); }); B.ship.t = B.ship.T + 400; } // (each from its own stream: see brRng)
     const n = RN && !RN.host ? 0 : Math.min(120, brWildWant(B)); for (let k = 0; k < n; k++) brWith(brRng(seed, 1000 + k), function () { brWildSpawn(B, false); }); if (n) brWith(brRng(seed, 1500), function () { cvWildInit(B); }); fiInit(B); beInit(B); brWith(brRng(seed, 18), function () { rkInit(B); }); brWith(brRng(seed, 19), function () { roInit(B); }); if (prIs(rule)) brWith(brRng(seed, 21), function () { prInit(B); }); brWith(brRng(seed, 20), function () { cmInit(B); }); brWith(brRng(seed, 27), function () { qlInit(B); }); if (tw) brWith(brRng(seed, 24), function () { twFoes(B); }); // (and those in the caves, the shadows in the water, and the berry trees)
     if (rule.at) { B.camX = self.dropX; B.camY = self.dropY; B.zk = 1; } else { B.camX = B.ship.x; B.camY = B.ship.y - BR_SHIP_Z * brShipCamK(B); } }
-  wnInit(BR); vfx = []; parts = []; lights = []; if (RN && RN.wa) waStart(BR); lightsNext = []; delete hc.brMon; held.move = -1; held.moveT = 0; held.dodgeT = 0; mvHold.length = 0;
-  matchShow(); $('battle').classList.add('br', 'brsky'); $('battle').classList.remove('brout', 'brmgr');
+  if (camp) BR.old = []; else wnInit(BR); vfx = []; parts = []; lights = []; if (RN && RN.wa) waStart(BR); lightsNext = []; delete hc.brMon; held.move = -1; held.moveT = 0; held.dodgeT = 0; mvHold.length = 0;
+  matchShow(); $('battle').classList.add('br', camp ? 'brcamp' : 'brsky'); $('battle').classList.remove('brout', 'brmgr', camp ? 'brsky' : 'brcamp');
   audio(); bgmStart(BR); paused = false; held.up = held.dn = held.lf = held.rt = 0; held.sx = held.sy = 0; held.sneak = 0; held.brCmd = null; held.basicT = 0;
   { const b = $('basic'); if (b.dataset.was === undefined) b.dataset.was = b.innerHTML; } $('basic').innerHTML = '<b>HEAL</b><span>best item</span><i class="key">R</i>'; // on touch: the Royale's R key
   resize(); BR.zoom = brZoom(BR.zk); last = performance.now(); acc = 0; GS.length = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(brFrame);
@@ -149,7 +149,7 @@ function brQuit() {
   if (!BR) return; if (RN) { if (!rmStay()) rmBack(); return; } brAimReset(); // (an online match: back to the room)
   mvHold.length = 0; brCurW = ''; cv.style.cursor = '';
   cancelAnimationFrame(raf); BR = null; brForgot(); paused = false; efkStop(); pfxStop(); matchHide(); // drop entity refs so eliminated trainers can be GC'd
-  $('battle').classList.remove('br', 'brsky', 'brout', 'brnostk', 'brmgr'); if ($('basic').dataset.was !== undefined) $('basic').innerHTML = $('basic').dataset.was; brgoSub();
+  $('battle').classList.remove('br', 'brsky', 'brout', 'brnostk', 'brmgr', 'brcamp'); if ($('basic').dataset.was !== undefined) $('basic').innerHTML = $('basic').dataset.was; brgoSub();
 }
 function brSpd(t) { const P = t.poke; if (t.ride) return (t.ride.W ? t.ride.sp * (BR && islTerAt(BR.map, t.x, t.y) === TT.SHAL ? 0.75 : 1) : BR_RIDE_SP[t.ride.k]) * (t.stagT > 0 ? 0.45 : 1); return (t.stagT > 0 ? 0.45 : 1) * (BR && islTerAt(BR.map, t.x, t.y) === TT.SHAL ? BR_WADE_SP : 1) * (P && P.haste > 0 ? 1.3 : 1) * (BR ? abRun(t) : 1) * (P && P.hp > 0 && P.st && P.st.k === 1 ? 0.75 : 1) * (BR && t.gzT >= BR.t - 1 ? t.gzS : 1); } // stagger, Agility, paralysis, and since 1.122.0 sand or a whirlpool underfoot
 function brCenterFor(B, t, zx, zy, zr) { // the nearest Pokemon Center inside the circle the bot keeps to, if one is close enough to walk to
@@ -179,7 +179,7 @@ function brTrot(B, t, P) { // a trainer's Pokemon runs along beside it, unless a
 }
 function brTry(f, a, b, c) { try { return f(a, b, c); } catch (x) { brOops(x); } } // (since 2.46.21) one part of a step, one trainer's, one Pokémon's: should it ever break, everyone else still gets their turn, and the storm still comes
 function brStep(B, inp) {
-  B.t++; B.navN = 0;
+  B.t++; B.navN = 0; if (B.camp) { cpTick(B, inp); return; }
   if (B.ph === 'pick') { if (inp.move >= 0 && inp.move < B.offer.length) brPickStarter(B, inp.move); held.moveT = 0; held.dodgeT = 0; if (RN) rnPickStep(B); return; } // the world waits until you choose
   const s = B.self, all = B.all; if (RN) agStep(B);
   if (s.sky === 3) brTry(brHopStep, B, inp); if (s.sky === 1 || s.sky === 2 || (B.ship && B.ship.t < B.ship.T + 300) || (RN && B.tr.some(function (t) { return (t.sky === 2 || t.sky === 1) && !t.net; }))) brTry(brSkyStep, B, inp); /* (sky 3: on a taxi. A jump off one glides down as off the airship. Since 1.123.0 the airship, and whoever is still on it or on the way down, goes on while you are on one: they had hung there till you got off) */ brMntStep(B); if (RN) rnPups(B); if (s.fi) fiIn(B, s, inp);
@@ -412,7 +412,9 @@ function pfRest(B, all) { // the rest of a step
     if (ti !== B.town) { B.town = ti; if (ti >= 0) { B.banner = { name: M.towns[ti].name, t: B.t, ti: ti }; gyHint(B, ti); } }
     const rk = rgAt(M, s.x, s.y); if (rk && rk !== B.rgn && M.rgd[Math.floor(s.y / 8) * ISL_N + Math.floor(s.x / 8)] > 8 && ti < 0 && !(B.banner && B.t - B.banner.t < 200)) { B.rgn = rk; B.banner = { name: mpName(M, rk, s.x, s.y), t: B.t, col: RG_C[rk], pl: 1 }; } else if (!rk && B.rgn && B.t % 600 < 15) B.rgn = 0; // (since 2.19.0) and so does a region
   }
-  let fx = s.x, fy = s.y, high = 0; const sa = B.sa || 0, sn = Math.sin(sa), cs = Math.cos(sa); // the camera: the airship, you on the way down, you, or whoever you are watching (high: how far up the screen from there it looks)
+  pfCam(B); }
+function pfCam(B) { // where the camera looks (a part of its own since 2.59.0: your camp uses it too)
+  const s = B.self; let fx = s.x, fy = s.y, high = 0; const sa = B.sa || 0, sn = Math.sin(sa), cs = Math.cos(sa); // the camera: the airship, you on the way down, you, or whoever you are watching (high: how far up the screen from there it looks)
   const pull = !s.alive && !B.specOn && !B.won && B.outT > 0; // just knocked out: the camera pulls back over the island, between you and whoever did it, and the result comes up over it
   if (agWait(B)) high = 0; /* (knocked out, and the airship on its way: where you fell, a little closer) */ else if (s.sky === 1) { fx = B.ship.x; fy = B.ship.y; high = BR_SHIP_Z * brShipCamK(B); } else if (s.sky) high = s.z * (B.touch ? 0.82 : 0.6); else if (pull) { const ow = function (t) { return t.room ? { x: t.room.outX, y: t.room.outY } : t; }, a = ow(s), b = B.spec ? ow(B.spec) : a; fx = (a.x + b.x) / 2; fy = (a.y + b.y) / 2; // out indoors: the pull-back starts at the door, on the island (since 1.55.0)
     if (!B.pullAt) { B.pullAt = 1; if (s.room || (B.spec && B.spec.room)) { B.camX = a.x; B.camY = a.y; } } } else if (!s.alive && B.spec) { fx = B.spec.x; fy = B.spec.y; }

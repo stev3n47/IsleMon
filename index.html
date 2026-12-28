@@ -31,9 +31,9 @@ addEventListener('error', function (e) {
   if (document.body) say(); else addEventListener('DOMContentLoaded', say);
 }, true);
 </script>
-<link rel="stylesheet" href="css/core.css?v=2.58.0">
-<link rel="stylesheet" href="css/royale.css?v=2.58.0">
-<link rel="stylesheet" href="css/page.css?v=2.58.0">
+<link rel="stylesheet" href="css/core.css?v=2.59.0">
+<link rel="stylesheet" href="css/royale.css?v=2.59.0">
+<link rel="stylesheet" href="css/page.css?v=2.59.0">
 </head>
 <body class="boot">
 <main id="menu" aria-busy="true">
@@ -102,6 +102,11 @@ addEventListener('error', function (e) {
       <p id="hofs"></p>
       <div id="hofl" class="scroller"></div>
     </section>
+    <section id="camp" aria-labelledby="camph">
+      <h2 id="camph">Your camp <b id="campn"></b></h2>
+      <canvas id="campc" width="96" height="86" aria-hidden="true"></canvas>
+      <div id="campr"><p id="camps"></p><button id="campgo" class="btn" type="button">Visit</button></div>
+    </section>
     <div id="modes"><button id="rmb" class="mode" type="button"><b>Royale with friends</b><span>Up to 8 of you on one island: alone, in teams of two, or three matches for a cup.</span></button><button id="brsb" class="mode" type="button"><b>Royale your way</b><span>Start late, change the rules, or play a match by its number.</span></button><button id="learnb" class="mode" type="button"><b>Training island</b><span id="learns">Ten short lessons with Professor Oak.</span></button></div>
     <section id="guide" aria-labelledby="guideh">
       <h2 id="guideh">Pokédex</h2>
@@ -115,7 +120,7 @@ addEventListener('error', function (e) {
   </div>
 </main>
 <div id="toast" class="hid" role="status"><span id="toastt"></span><button id="toastb" type="button">OK</button></div>
-<div id="bar" role="region" aria-label="Start a match"><div id="brlen" class="seg" role="group" aria-label="How long a match takes"><button type="button" data-l="">25 min</button><button type="button" data-l="mid">15 min</button><button type="button" data-l="quick">Quick</button></div><button id="brgo" type="button" data-n="139"><b>PLAY</b><span>Loading…</span></button><button id="brnew" class="hid" type="button">New</button></div>
+<div id="bar" role="region" aria-label="Start a match"><div id="brlen" class="seg" role="group" aria-label="How long a match takes"><button type="button" data-l="">25 min</button><button type="button" data-l="mid">15 min</button><button type="button" data-l="quick">Quick</button></div><button id="brgo" type="button" data-n="141"><b>PLAY</b><span>Loading…</span></button><button id="brnew" class="hid" type="button">New</button></div>
 <div id="detail" class="sheet hid" role="dialog" aria-modal="true" aria-label="Pokémon"><div id="dbox"></div></div>
 <div id="settings" class="sheet hid" role="dialog" aria-modal="true" aria-label="Settings"><div><div class="grab"></div><h2 style="margin:0">Settings</h2><button class="btn" id="howb" type="button">How to play</button><div id="setrow" class="col"></div><button class="btn" id="newsb" type="button">What’s new</button><button class="btn hid" id="homeb" type="button">Put it on your Home Screen</button><button class="btn" id="saveb" type="button">Save code</button><button class="btn" id="credb" type="button">Credits</button><button class="btn primary" id="setx" type="button">Done</button><div class="ver"><span id="verl"></span><span id="vers"></span></div></div></div>
 <div id="how" class="sheet hid" role="dialog" aria-modal="true" aria-label="How to play"><div><div class="grab"></div>
@@ -211,6 +216,10 @@ addEventListener('error', function (e) {
     <p><b>Moves that charge.</b> Solar Beam, Skull Bash and Sky Attack charge for up to a second while you turn them, and then hit much harder. A rival’s is marked in red on the ground: step aside. Hyper Beam, Giga Impact and Rock Wrecker hit hardest of all, but your Pokémon has to rest for a moment afterwards.</p>
     <p><b>Moves that build up.</b> Rollout rolls up to five times, each roll harder, until one misses. Fury Cutter gets harder with each hit in a row. Thrash, Outrage and Petal Dance are four blows that you steer, and then your Pokémon is confused.</p>
     <p><b>Moves that blow up.</b> Self-Destruct and Explosion hit everything in a wide ring very hard, and your Pokémon faints. Use the move again before it goes off to stop it. A wild Koffing, Voltorb or Geodude that is nearly beaten may do it too: leave the red ring, or throw a ball to stop it.</p></section>
+  <section id="h-camp"><h3>Your camp</h3>
+    <p>Every Pokémon that has won with you lives on a small island of your own, up to 12 of them. Press Visit on the start screen and they come running to the jetty.</p>
+    <ul><li><b>Pet them.</b> Tap one, or stand near it and press PET. Keep your finger down to go on.</li><li><b>Feed them.</b> BERRY throws one to the nearest. Each has one kind it loves most: find out which, and you will throw that kind from then on.</li><li><b>Play.</b> BALL throws a ball. The two nearest race for it, and the winner brings it back.</li><li><b>Hearts.</b> Up to five for each Pokémon. They grow a little every day you look after it. Hearts are only for the camp: they change nothing in a match.</li><li><b>More with every win.</b> A hammock after 3 wins, lanterns after 5, a sandcastle after 8 and a golden cup after 12.</li></ul>
+    <p>The camp goes by your own clock: come in the evening and the fire is lit, come at night and most of them are asleep.</p></section>
   <section id="h-more"><h3>With friends, and your way</h3>
     <p><b>Royale with friends.</b> Up to 8 of you share one island, with rivals in the other places. One of you makes a room, sends the code or the link, chooses the rules and starts each match. If that player leaves, someone else’s page carries on with the match and the room; the code stays the same. The match waits for nobody: with your bag, the map or the pause card open you stand where you are. If your connection drops or your page loads again, a rival plays on for you until you are back. <b>A cup of three</b> makes three matches one contest: 10 points for a win, fewer the earlier you’re out, and 1 for every knockout. Whoever has the most points after the third match wins the cup.</p>
     <p><b>A second chance.</b> In a room the airship comes back for you once if you are knocked out before the third circle is marked. Your strongest Pokémon stays with you, and there is a small bag on board. The host can turn this off under Rules.</p>
@@ -355,7 +364,7 @@ addEventListener('error', function (e) {
 // ===== THE PAGE =====
 // The version shown in Settings. "node tools/release.js 2.1.0" sets it with every release, with its date and the ?v= of every file
 // below. Settings fetches the live page and compares, so a player can see whether the copy they are playing is the newest one.
-const VERSION = '2.58.0', VDATE = '28 December 2026';
+const VERSION = '2.59.0', VDATE = '28 December 2026';
 const SITE = { id: 'im', name: 'IsleMon', save: 'islemon-v1', cache: 'islemon-assets-v1', room: 'islemon-v1-' }; // this page's own names: what it keeps in the browser, and its rooms, go by them, so another game at the same address stays out of its way
 // The Royale first lived beside another game on one page, at this same address. Whoever played it there keeps their record, shiny
 // collection, name and settings: they are copied once, the first time this page opens. That page's own save is left as it is.
@@ -366,143 +375,145 @@ try {
 } catch (e) { }
 </script>
 <!-- core: the shared code -->
-<script src="js/core/base.js?v=2.58.0"></script>
-<script src="js/core/data.js?v=2.58.0"></script>
-<script src="js/core/mega.js?v=2.58.0"></script>
-<script src="js/core/assets.js?v=2.58.0"></script>
-<script src="js/core/sprites.js?v=2.58.0"></script>
-<script src="js/core/save.js?v=2.58.0"></script>
-<script src="js/core/ui.js?v=2.58.0"></script>
-<script src="js/core/sound.js?v=2.58.0"></script>
-<script src="js/core/screen.js?v=2.58.0"></script>
-<script src="js/core/fx.js?v=2.58.0"></script>
-<script src="js/core/pixelfx.js?v=2.58.0"></script>
-<script src="js/core/efk.js?v=2.58.0"></script>
-<script src="js/core/movefx.js?v=2.58.0"></script>
-<script src="js/core/net.js?v=2.58.0"></script>
-<script src="js/core/input.js?v=2.58.0"></script>
+<script src="js/core/base.js?v=2.59.0"></script>
+<script src="js/core/data.js?v=2.59.0"></script>
+<script src="js/core/mega.js?v=2.59.0"></script>
+<script src="js/core/assets.js?v=2.59.0"></script>
+<script src="js/core/sprites.js?v=2.59.0"></script>
+<script src="js/core/save.js?v=2.59.0"></script>
+<script src="js/core/ui.js?v=2.59.0"></script>
+<script src="js/core/sound.js?v=2.59.0"></script>
+<script src="js/core/screen.js?v=2.59.0"></script>
+<script src="js/core/fx.js?v=2.59.0"></script>
+<script src="js/core/pixelfx.js?v=2.59.0"></script>
+<script src="js/core/efk.js?v=2.59.0"></script>
+<script src="js/core/movefx.js?v=2.59.0"></script>
+<script src="js/core/net.js?v=2.59.0"></script>
+<script src="js/core/input.js?v=2.59.0"></script>
 <!-- the Royale -->
-<script src="js/royale/rules.js?v=2.58.0"></script>
-<script src="js/royale/trainers.js?v=2.58.0"></script>
-<script src="js/royale/regions.js?v=2.58.0"></script>
-<script src="js/royale/bridges.js?v=2.58.0"></script>
-<script src="js/royale/island.js?v=2.58.0"></script>
-<script src="js/royale/maps.js?v=2.58.0"></script>
-<script src="js/royale/map_kanto.js?v=2.58.0"></script>
-<script src="js/royale/map_johto.js?v=2.58.0"></script>
-<script src="js/royale/map_hoenn.js?v=2.58.0"></script>
-<script src="js/royale/map_sinnoh.js?v=2.58.0"></script>
-<script src="js/royale/map_unova.js?v=2.58.0"></script>
-<script src="js/royale/map_kalos.js?v=2.58.0"></script>
-<script src="js/royale/map_alola.js?v=2.58.0"></script>
-<script src="js/royale/map_galar.js?v=2.58.0"></script>
-<script src="js/royale/map_paldea.js?v=2.58.0"></script>
-<script src="js/royale/where.js?v=2.58.0"></script>
-<script src="js/royale/ground.js?v=2.58.0"></script>
-<script src="js/royale/places.js?v=2.58.0"></script>
-<script src="js/royale/caves.js?v=2.58.0"></script>
-<script src="js/royale/furnish.js?v=2.58.0"></script>
-<script src="js/royale/sea.js?v=2.58.0"></script>
-<script src="js/royale/props.js?v=2.58.0"></script>
-<script src="js/royale/pixel.js?v=2.58.0"></script>
-<script src="js/royale/shapes.js?v=2.58.0"></script>
-<script src="js/royale/meadow.js?v=2.58.0"></script>
-<script src="js/royale/feel.js?v=2.58.0"></script>
-<script src="js/royale/smooth.js?v=2.58.0"></script>
-<script src="js/royale/felled.js?v=2.58.0"></script>
-<script src="js/royale/light.js?v=2.58.0"></script>
-<script src="js/royale/combat.js?v=2.58.0"></script>
-<script src="js/royale/moves.js?v=2.58.0"></script>
-<script src="js/royale/items.js?v=2.58.0"></script>
-<script src="js/royale/rides.js?v=2.58.0"></script>
-<script src="js/royale/growth.js?v=2.58.0"></script>
-<script src="js/royale/story.js?v=2.58.0"></script>
-<script src="js/royale/ladder.js?v=2.58.0"></script>
-<script src="js/royale/plan.js?v=2.58.0"></script>
-<script src="js/royale/mega.js?v=2.58.0"></script>
-<script src="js/royale/raid.js?v=2.58.0"></script>
-<script src="js/royale/legends.js?v=2.58.0"></script>
-<script src="js/royale/finish.js?v=2.58.0"></script>
-<script src="js/royale/finishfx.js?v=2.58.0"></script>
-<script src="js/royale/weather.js?v=2.58.0"></script>
-<script src="js/royale/ability.js?v=2.58.0"></script>
-<script src="js/royale/rain.js?v=2.58.0"></script>
-<script src="js/royale/regionfx.js?v=2.58.0"></script>
-<script src="js/royale/landfx.js?v=2.58.0"></script>
-<script src="js/royale/cavefx.js?v=2.58.0"></script>
-<script src="js/royale/roomfx.js?v=2.58.0"></script>
-<script src="js/royale/score.js?v=2.58.0"></script>
-<script src="js/royale/party.js?v=2.58.0"></script>
-<script src="js/royale/bond.js?v=2.58.0"></script>
-<script src="js/royale/catching.js?v=2.58.0"></script>
-<script src="js/royale/wilds.js?v=2.58.0"></script>
-<script src="js/royale/life.js?v=2.58.0"></script>
-<script src="js/royale/fish.js?v=2.58.0"></script>
-<script src="js/royale/berry.js?v=2.58.0"></script>
-<script src="js/royale/eggs.js?v=2.58.0"></script>
-<script src="js/royale/twists.js?v=2.58.0"></script>
-<script src="js/royale/cup.js?v=2.58.0"></script>
-<script src="js/royale/clip.js?v=2.58.0"></script>
-<script src="js/royale/gift.js?v=2.58.0"></script>
-<script src="js/royale/loot.js?v=2.58.0"></script>
-<script src="js/royale/goals.js?v=2.58.0"></script>
-<script src="js/royale/practice.js?v=2.58.0"></script>
-<script src="js/royale/practicekit.js?v=2.58.0"></script>
-<script src="js/royale/gyms.js?v=2.58.0"></script>
-<script src="js/royale/rocket.js?v=2.58.0"></script>
-<script src="js/royale/rocketkit.js?v=2.58.0"></script>
-<script src="js/royale/roam.js?v=2.58.0"></script>
-<script src="js/royale/roamkit.js?v=2.58.0"></script>
-<script src="js/royale/champ.js?v=2.58.0"></script>
-<script src="js/royale/champkit.js?v=2.58.0"></script>
-<script src="js/royale/trader.js?v=2.58.0"></script>
-<script src="js/royale/marts.js?v=2.58.0"></script>
-<script src="js/royale/fame.js?v=2.58.0"></script>
-<script src="js/royale/winners.js?v=2.58.0"></script>
-<script src="js/royale/rival.js?v=2.58.0"></script>
-<script src="js/royale/medals.js?v=2.58.0"></script>
-<script src="js/royale/medalart.js?v=2.58.0"></script>
-<script src="js/royale/medalkit.js?v=2.58.0"></script>
-<script src="js/royale/medalcard.js?v=2.58.0"></script>
-<script src="js/royale/bots.js?v=2.58.0"></script>
-<script src="js/royale/team.js?v=2.58.0"></script>
-<script src="js/royale/match.js?v=2.58.0"></script>
-<script src="js/royale/keep.js?v=2.58.0"></script>
-<script src="js/royale/fresh.js?v=2.58.0"></script>
-<script src="js/royale/awake.js?v=2.58.0"></script>
-<script src="js/royale/keys.js?v=2.58.0"></script>
-<script src="js/royale/wide.js?v=2.58.0"></script>
-<script src="js/royale/again.js?v=2.58.0"></script>
-<script src="js/royale/watch.js?v=2.58.0"></script>
-<script src="js/royale/hand.js?v=2.58.0"></script>
-<script src="js/royale/online.js?v=2.58.0"></script>
-<script src="js/royale/calm.js?v=2.58.0"></script>
-<script src="js/royale/hud.js?v=2.58.0"></script>
-<script src="js/royale/draw.js?v=2.58.0"></script>
-<script src="js/royale/pokemon.js?v=2.58.0"></script>
-<script src="js/royale/bag.js?v=2.58.0"></script>
-<script src="js/royale/map.js?v=2.58.0"></script>
-<script src="js/royale/stacked.js?v=2.58.0"></script>
-<script src="js/royale/regionkit.js?v=2.58.0"></script>
-<script src="js/royale/landkit.js?v=2.58.0"></script>
-<script src="js/royale/landmarks.js?v=2.58.0"></script>
-<script src="js/royale/fame_a.js?v=2.58.0"></script>
-<script src="js/royale/townkit.js?v=2.58.0"></script>
-<script src="js/royale/fame_b.js?v=2.58.0"></script>
-<script src="js/royale/cavekit.js?v=2.58.0"></script>
-<script src="js/royale/roomkit.js?v=2.58.0"></script>
-<script src="js/royale/fishkit.js?v=2.58.0"></script>
-<script src="js/royale/berrykit.js?v=2.58.0"></script>
-<script src="js/royale/martkit.js?v=2.58.0"></script>
-<script src="js/royale/traderkit.js?v=2.58.0"></script>
-<script src="js/royale/traderui.js?v=2.58.0"></script>
-<script src="js/royale/render.js?v=2.58.0"></script>
-<script src="js/royale/who.js?v=2.58.0"></script>
-<script src="js/royale/room.js?v=2.58.0"></script>
-<script src="js/royale/tabs.js?v=2.58.0"></script>
-<script src="js/royale/lobby.js?v=2.58.0"></script>
-<script src="js/royale/game.js?v=2.58.0"></script>
+<script src="js/royale/rules.js?v=2.59.0"></script>
+<script src="js/royale/trainers.js?v=2.59.0"></script>
+<script src="js/royale/regions.js?v=2.59.0"></script>
+<script src="js/royale/bridges.js?v=2.59.0"></script>
+<script src="js/royale/island.js?v=2.59.0"></script>
+<script src="js/royale/maps.js?v=2.59.0"></script>
+<script src="js/royale/map_kanto.js?v=2.59.0"></script>
+<script src="js/royale/map_johto.js?v=2.59.0"></script>
+<script src="js/royale/map_hoenn.js?v=2.59.0"></script>
+<script src="js/royale/map_sinnoh.js?v=2.59.0"></script>
+<script src="js/royale/map_unova.js?v=2.59.0"></script>
+<script src="js/royale/map_kalos.js?v=2.59.0"></script>
+<script src="js/royale/map_alola.js?v=2.59.0"></script>
+<script src="js/royale/map_galar.js?v=2.59.0"></script>
+<script src="js/royale/map_paldea.js?v=2.59.0"></script>
+<script src="js/royale/where.js?v=2.59.0"></script>
+<script src="js/royale/ground.js?v=2.59.0"></script>
+<script src="js/royale/places.js?v=2.59.0"></script>
+<script src="js/royale/caves.js?v=2.59.0"></script>
+<script src="js/royale/furnish.js?v=2.59.0"></script>
+<script src="js/royale/sea.js?v=2.59.0"></script>
+<script src="js/royale/props.js?v=2.59.0"></script>
+<script src="js/royale/pixel.js?v=2.59.0"></script>
+<script src="js/royale/shapes.js?v=2.59.0"></script>
+<script src="js/royale/meadow.js?v=2.59.0"></script>
+<script src="js/royale/feel.js?v=2.59.0"></script>
+<script src="js/royale/smooth.js?v=2.59.0"></script>
+<script src="js/royale/felled.js?v=2.59.0"></script>
+<script src="js/royale/light.js?v=2.59.0"></script>
+<script src="js/royale/combat.js?v=2.59.0"></script>
+<script src="js/royale/moves.js?v=2.59.0"></script>
+<script src="js/royale/items.js?v=2.59.0"></script>
+<script src="js/royale/rides.js?v=2.59.0"></script>
+<script src="js/royale/growth.js?v=2.59.0"></script>
+<script src="js/royale/story.js?v=2.59.0"></script>
+<script src="js/royale/ladder.js?v=2.59.0"></script>
+<script src="js/royale/plan.js?v=2.59.0"></script>
+<script src="js/royale/mega.js?v=2.59.0"></script>
+<script src="js/royale/raid.js?v=2.59.0"></script>
+<script src="js/royale/legends.js?v=2.59.0"></script>
+<script src="js/royale/finish.js?v=2.59.0"></script>
+<script src="js/royale/finishfx.js?v=2.59.0"></script>
+<script src="js/royale/weather.js?v=2.59.0"></script>
+<script src="js/royale/ability.js?v=2.59.0"></script>
+<script src="js/royale/rain.js?v=2.59.0"></script>
+<script src="js/royale/regionfx.js?v=2.59.0"></script>
+<script src="js/royale/landfx.js?v=2.59.0"></script>
+<script src="js/royale/cavefx.js?v=2.59.0"></script>
+<script src="js/royale/roomfx.js?v=2.59.0"></script>
+<script src="js/royale/score.js?v=2.59.0"></script>
+<script src="js/royale/party.js?v=2.59.0"></script>
+<script src="js/royale/bond.js?v=2.59.0"></script>
+<script src="js/royale/catching.js?v=2.59.0"></script>
+<script src="js/royale/wilds.js?v=2.59.0"></script>
+<script src="js/royale/life.js?v=2.59.0"></script>
+<script src="js/royale/fish.js?v=2.59.0"></script>
+<script src="js/royale/berry.js?v=2.59.0"></script>
+<script src="js/royale/eggs.js?v=2.59.0"></script>
+<script src="js/royale/twists.js?v=2.59.0"></script>
+<script src="js/royale/cup.js?v=2.59.0"></script>
+<script src="js/royale/clip.js?v=2.59.0"></script>
+<script src="js/royale/gift.js?v=2.59.0"></script>
+<script src="js/royale/loot.js?v=2.59.0"></script>
+<script src="js/royale/goals.js?v=2.59.0"></script>
+<script src="js/royale/practice.js?v=2.59.0"></script>
+<script src="js/royale/practicekit.js?v=2.59.0"></script>
+<script src="js/royale/gyms.js?v=2.59.0"></script>
+<script src="js/royale/rocket.js?v=2.59.0"></script>
+<script src="js/royale/rocketkit.js?v=2.59.0"></script>
+<script src="js/royale/roam.js?v=2.59.0"></script>
+<script src="js/royale/roamkit.js?v=2.59.0"></script>
+<script src="js/royale/champ.js?v=2.59.0"></script>
+<script src="js/royale/champkit.js?v=2.59.0"></script>
+<script src="js/royale/trader.js?v=2.59.0"></script>
+<script src="js/royale/marts.js?v=2.59.0"></script>
+<script src="js/royale/fame.js?v=2.59.0"></script>
+<script src="js/royale/winners.js?v=2.59.0"></script>
+<script src="js/royale/rival.js?v=2.59.0"></script>
+<script src="js/royale/medals.js?v=2.59.0"></script>
+<script src="js/royale/medalart.js?v=2.59.0"></script>
+<script src="js/royale/medalkit.js?v=2.59.0"></script>
+<script src="js/royale/medalcard.js?v=2.59.0"></script>
+<script src="js/royale/bots.js?v=2.59.0"></script>
+<script src="js/royale/team.js?v=2.59.0"></script>
+<script src="js/royale/match.js?v=2.59.0"></script>
+<script src="js/royale/keep.js?v=2.59.0"></script>
+<script src="js/royale/fresh.js?v=2.59.0"></script>
+<script src="js/royale/awake.js?v=2.59.0"></script>
+<script src="js/royale/keys.js?v=2.59.0"></script>
+<script src="js/royale/wide.js?v=2.59.0"></script>
+<script src="js/royale/again.js?v=2.59.0"></script>
+<script src="js/royale/watch.js?v=2.59.0"></script>
+<script src="js/royale/hand.js?v=2.59.0"></script>
+<script src="js/royale/online.js?v=2.59.0"></script>
+<script src="js/royale/calm.js?v=2.59.0"></script>
+<script src="js/royale/hud.js?v=2.59.0"></script>
+<script src="js/royale/draw.js?v=2.59.0"></script>
+<script src="js/royale/pokemon.js?v=2.59.0"></script>
+<script src="js/royale/bag.js?v=2.59.0"></script>
+<script src="js/royale/map.js?v=2.59.0"></script>
+<script src="js/royale/stacked.js?v=2.59.0"></script>
+<script src="js/royale/regionkit.js?v=2.59.0"></script>
+<script src="js/royale/landkit.js?v=2.59.0"></script>
+<script src="js/royale/landmarks.js?v=2.59.0"></script>
+<script src="js/royale/fame_a.js?v=2.59.0"></script>
+<script src="js/royale/townkit.js?v=2.59.0"></script>
+<script src="js/royale/fame_b.js?v=2.59.0"></script>
+<script src="js/royale/cavekit.js?v=2.59.0"></script>
+<script src="js/royale/roomkit.js?v=2.59.0"></script>
+<script src="js/royale/fishkit.js?v=2.59.0"></script>
+<script src="js/royale/berrykit.js?v=2.59.0"></script>
+<script src="js/royale/martkit.js?v=2.59.0"></script>
+<script src="js/royale/traderkit.js?v=2.59.0"></script>
+<script src="js/royale/traderui.js?v=2.59.0"></script>
+<script src="js/royale/camp.js?v=2.59.0"></script>
+<script src="js/royale/campkit.js?v=2.59.0"></script>
+<script src="js/royale/render.js?v=2.59.0"></script>
+<script src="js/royale/who.js?v=2.59.0"></script>
+<script src="js/royale/room.js?v=2.59.0"></script>
+<script src="js/royale/tabs.js?v=2.59.0"></script>
+<script src="js/royale/lobby.js?v=2.59.0"></script>
+<script src="js/royale/game.js?v=2.59.0"></script>
 <!-- this page -->
-<script src="js/page.js?v=2.58.0"></script>
+<script src="js/page.js?v=2.59.0"></script>
 </body>
 </html>
