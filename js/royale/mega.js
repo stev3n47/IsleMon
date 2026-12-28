@@ -18,7 +18,7 @@ const BR_LEG_MV = {}; (function (o) { for (const d in o) BR_LEG_MV[d] = o[d].map
 function brRaidMv(B, P) { return BR_LEG_MV[P.dex] ? BR_LEG_MV[P.dex].slice() : B.plan.raid && B.plan.raid.d === MGA + P.dex ? BR_MEGA[P.dex].slice() : brMovesAt(BYDEX[P.dex], Math.max(P.lv + 10, 50)); } // what a raid fights with
 const BR_RHP = { 249: 2.7, 250: 3, 382: 3.2, 383: 3.2, 487: 2.3 }; // a raid has 3.5 times its HP, those that are all HP and armour less, so that no fight drags on
 const BR_LGD = { 144: 0.29, 145: 0.19, 146: 0.2, 243: 0.37, 244: 0.22, 245: 0.23, 249: 0.23, 250: 0.13, 382: 0.14, 383: 0.18, 445: 0.15, 487: 0.18 }; // and how hard each of the others hits: like the numbers of BR_MGD found by letting a stand-in that dodges two of three marks fight each some 130 times (it beats these 3 times of 4, one that Mega Evolved 6 of 10). It is little, move for move: what hurts is the attack that is its own (raid.js)
-function brRaidDmg(w) { return BR_LGD[w.dex] || BR_MGD[w.dex]; } // how hard a raid hits: what its attacks are multiplied by
+function brRaidDmg(w) { return (BR_LGD[w.dex] || BR_MGD[w.dex]) * (BR && BR.nr ? NR_HIT[BR.nr.ph] * (NR_SOFT[w.dex] || [1, 1])[1] : 1); } // how hard a raid hits: what its attacks are multiplied by
 function brFlies(P) { return (P.m.base || P.m).ty.indexOf(2) >= 0; }
 function brNm0(P) { return (P.m.base || P.m).name; } // its ordinary name, for the small cards: the sign says the rest
 function brVo(P) { const d = P.m.dex; if (d === P.dex || cries[d]) return d; cryLoad(d); return P.dex; } // whose cry it gives: its Mega form's, once that is in

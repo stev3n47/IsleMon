@@ -28,7 +28,7 @@ function mtInit(B) { // as a match is set up: everyone's purse, and which Mart h
 function mtKeyAt(B, S) { return !!S && !!S.key && mtOpen(B, S) && !mtGone(S, B.self, 'key'); } // is there one for you in this Mart? (for the clerk, and the marks on the maps)
 function mtOpen(B, S) { const Z = B.zone, R = S.R; return !R.dead && Math.hypot(R.dx - Z.cx, R.dy - Z.cy) <= Z.r + 60; } // (the storm is at the door, or the house has come down: nobody is in)
 function mtName(B, S) { const T = B.map.towns[S.R.b.town]; return S.dept ? 'Department Store' : T ? T.name.replace(/ (City|Town|Island)$/, '') + ' Poké Mart' : 'Poké Mart'; }
-function mtTier(B, t) { const Z = B.zone, by = Z.state === 'off' ? Math.floor(brClock(B) / (B.clk.over * B.sk) * 5) : Z.phase - 1; return clamp(Math.max(by, t.badges || 0), 0, MT_STOCK.length - 1); }
+function mtTier(B, t) { if (B.nr) return NR_TIER; const Z = B.zone, by = Z.state === 'off' ? Math.floor(brClock(B) / (B.clk.over * B.sk) * 5) : Z.phase - 1; return clamp(Math.max(by, t.badges || 0), 0, MT_STOCK.length - 1); }
 function mtStock(B, S, t) { const T = mtTier(B, t), L = []; for (let i = 0; i <= T; i++) L.push.apply(L, MT_STOCK[i]); L.sort(function (a, b) { return BR_BAG.indexOf(a) - BR_BAG.indexOf(b); }); return L.concat(S.sp.filter(function (id) { return L.indexOf(id) < 0; })); } // what t can buy here now, its own things last
 function mtSells(t) { return BR_BAG.filter(function (id) { return t.bag[id] > 0 && mtPrice(id) > 0; }); } // what it could sell
 function mtGone(S, t, id) { return S.sp.indexOf(id) >= 0 && !!(t.mtGot && t.mtGot[S.i + id]); } // one of each to a customer

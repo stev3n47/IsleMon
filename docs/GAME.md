@@ -18,6 +18,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 - [Medals and your trainer card](#medals-and-your-trainer-card)
 - [Your camp](#your-camp)
 - [Your journey](#your-journey): badges over many matches, and the final match of each region
+- [Raid night](#raid-night): all of you against one legendary
 - [Royale your way, and links](#royale-your-way-and-links)
 - [Controls and screens](#controls-and-screens)
 - [How it looks and sounds](#how-it-looks-and-sounds)
@@ -933,6 +934,20 @@ The long way through the nine regions (since 2.60.0, `journey.js`, drawn by `jou
 - **Nothing in it counts elsewhere:** not for your record, rank, rival, Hall of Fame, Pokédex or the medals, but for the one it has itself. A match you left waits meanwhile.
 - **The save** (`st.br.jn`): for each region how often tried and won, the day of the first win, the best time and the tries lost since; and the three you brought last.
 
+## Raid night
+
+All of you on one side against one legendary (since 2.68.0, `nraid.js`, drawn by `nraidkit.js`). It is a match with a clock of its own (`BR_CLK.raid`) and rules of its own (`at: 'raid'`), on the island of the region the legendary lives in. It is on the Friends page, under *Royale your way* and among a room's rules. Whoever is missing to four is a trainer who helps; a room of more than four plays with as many as it has.
+
+- **Whom you meet:** any of the 38 there are (`nrAll`): the raids of the nine regions, then the First Island's, Megas among them. Tonight's goes by the day and is the same for everyone (`nrNight`).
+- **Getting ready** (`NR_PREP`, 150 s). You stand before a Pokémon Center with a partner of Lv 30 and two more of about that level, a full bag and 1500 in cash. Wild Pokémon are Lv 26 to 34, half of the experience one of you wins goes to those close by as well, and the Marts sell what they do in the second half of a match. No Gyms, no Team Rocket, no other events.
+- **The ring** (`nrPlan`): the most open ground not far from that town, 560 px round. A sign shines there from the start. The storm closes round it in 35 s (`NR_SHUT`), and the wild ones run.
+- **The legendary** comes down at Lv 42, 2.4 times as large as usual (`NR_BIG`). Its health goes by how many you are: 2.6, and 3.3 for each person and 2.2 for each helper, times what it has as a raid (`NR_HP`). It fights as it does as a raid, but its attacks hit 2.1, 2.5 and 2.9 times as hard as there, in its first, second and last third (`NR_HIT`), and its big attack comes sooner each time (`NR_PACE`). Every few seconds it turns to somebody else.
+- **The barrier.** As its health falls to two thirds, and again at one third, it puts one up. A fifth of every hit gets through (`NR_BAR`). What cracks it is how often you hit, not how hard: 26 hits for four of you (`NR_BAR_N`), and the same trainer counts again after two thirds of a second. Broken, it lies open for a good four seconds and takes more. After 25 s the barrier falls by itself, and nothing is won.
+- **Down, not out.** With nothing left that can fight, or knocked out yourself, you are off the island for 8 s (`NR_DOWN`) and watch the fight. Then you drop in beside it, with everybody at 70% of their HP or more. Each time costs all of you 15 s of the five minutes (`NR_COST`); before it has come, nothing.
+- **The end.** Won: you all come together where it fell, and the card shows how much of the damage each of you did and who was down how often. Lost: when the time is up it leaves, and the card says how much health it had left.
+- **How hard it is.** With one stand-in player and three helpers about 85 of 100 raids are won, in 5 to 8 minutes. The helpers do about 70% of the damage then, so a person who plays well makes a difference.
+- **What is kept** (`st.br.nr`): how many you have tried, and for each one you have beaten how often, your best time and the day of the first. The legendary goes into your Pokédex. Nothing else counts: no record, rank, rival, medals, Hall of Fame, clip or story of the match. It isn't kept to go on with later either.
+
 ## Going on later
 
 A match on your own is kept in the browser as you play (`keep.js`, since 2.25.0): about once a minute when nobody is fighting you, and whenever the page goes out of sight or is closed. The start screen then has a card with your trainer and team walking, how long the match has gone on and who is left, and PLAY turns into CONTINUE. It comes back paused, exactly as it was: the same dice would roll the same match on. New next to CONTINUE, today's match or Royale your way start another one; the last two ask first. A room neither uses nor replaces the kept match.
@@ -958,7 +973,7 @@ Since 2.16.0 (`story.js`). While you play, the game notes your trail (a step eve
 
 Change the rules for everyone in the match: teams (everyone alone, or teams of two), the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, 15 min, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none), the weather (changing, always rain, always sun, always fair) and the difficulty. The 15 min storm is the shorter clock, and a fast one halves every time of it and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty and the 15 min storm alone don't count as a change, and teams have a record of their own.
 
-A link to a match has its number in `seed=`. The rest are optional: `map=` and a region in small letters, as in `map=hoenn` (without it: the First Island), `start=land`, `half`, `final` or `quick`, `team=2`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `sky=rain`, `sun` or `off`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
+A link to a match has its number in `seed=`. The rest are optional: `map=` and a region in small letters, as in `map=hoenn` (without it: the First Island), `start=land`, `half`, `final`, `quick` or `raid` (with `boss=` and the legendary's number in the Pokédex, and 40000 more for a Mega), `team=2`, `foes=` 1 to 23, `lv=` 5 to 50, `storm=fast` or `off`, `bag=full` or `none`, `wilds=many` or `none`, `sky=rain`, `sun` or `off`, `diff=easy`, `normal` or `hard`. For example `?seed=7919&start=final&diff=hard`.
 
 ## Controls and screens
 

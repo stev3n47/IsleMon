@@ -28,7 +28,8 @@ function brRng(seed, k) { return islRng((seed ^ Math.imul(k, 0x9e3779b1)) >>> 0)
 function brWith(R, f) { const M = Math.random; Math.random = R; try { return f(); } finally { Math.random = M; } } // f throws R's dice: for setting up, which runs in one go with nothing in between
 const BR_RULE = { // what can be changed: [its name in a link, its row on the sheet, the choices]
   map: ['map', 'Where to', [['any', 'Surprise me'], ['first', MP[0].n]].concat(MP.slice(1).map(function (P) { return [P.id, P.n]; }))], // (since 2.37.0; without it: the first island. where.js)
-  at: ['start', 'Start', [['', 'Airship'], ['quick', 'Quick match'], ['land', 'On foot'], ['half', 'Halfway'], ['final', 'Final circle']]],
+  at: ['start', 'Start', [['', 'Airship'], ['quick', 'Quick match'], ['land', 'On foot'], ['half', 'Halfway'], ['final', 'Final circle'], ['raid', 'Raid night']]],
+  leg: ['boss', 'Against', []], // (since 2.68.0: which legendary a raid night is against, by its number: nraid.js. The sheet shows them as cards)
   team: ['team', 'Teams', [['', 'Everyone alone'], ['2', 'Teams of two']]], // (since 2.7.0)
   back: ['back', 'Second chance', [['', 'On'], ['no', 'Off']]], // (since 2.26.0; only for a room: again.js)
   foes: ['foes', 'Rivals', [[1, '1'], [5, '5'], [11, '11'], [19, '19'], [23, '23']]],
@@ -39,19 +40,19 @@ const BR_RULE = { // what can be changed: [its name in a link, its row on the sh
   wild: ['wilds', 'Wild ones', [['', 'Normal'], ['many', 'Many'], ['none', 'None']]],
   diff: ['diff', 'Difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']]] };
 const BR_AT = { // for each start: how many circles have closed, and by then the usual level, number of rivals and Pokemon each (as measured in matches between bots)
-  '': [0, BR_LV0, BR_ROSTER - 1, 1], land: [0, BR_LV0, BR_ROSTER - 1, 1], quick: [1, 12, 11, 2], half: [2, 20, 19, 3], final: [5, 40, 5, 3],
+  '': [0, BR_LV0, BR_ROSTER - 1, 1], land: [0, BR_LV0, BR_ROSTER - 1, 1], quick: [1, 12, 11, 2], half: [2, 20, 19, 3], final: [5, 40, 5, 3], raid: [1, 30, 3, 3],
   learn: [0, BR_LV0, 1, 1], camp: [0, BR_LV0, 0, 0], league: [0, 40, 0, 0] }; // (since 2.33.0: the training island, practice.js: it is on no sheet and no link can ask for it. Nor for camp, your camp: camp.js, since 2.59.0; nor for league, a region's final match: journey.js, since 2.60.0)
 const BR_BAGS = { full: { great: 8, ultra: 4, super: 4, hyper: 3, revive: 3, fullheal: 2, soda: 2, xatk: 2, xspd: 2 }, none: {}, late: { poke: 4, great: 4, super: 3, hyper: 1, revive: 1, fullheal: 1, soda: 1 } }; // (late: the usual bag of a match that starts halfway or later)
 function brRuleV(r, k) { const A = BR_AT[r.at || '']; return k === 'lv' ? r.lv || A[1] : k === 'foes' ? r.foes || A[2] : k === 'diff' ? r.diff || ldDiff() : r[k] || (k === 'map' ? 'first' : ''); } // what a rule comes to: one not set is the usual for that start
-function brRuleSet(r, k, v) { r[k] = v; const A = BR_AT[r.at || '']; if (r.lv === A[1]) r.lv = 0; if (r.foes === A[2]) r.foes = 0; if (r.diff === ldDiff()) r.diff = ''; if (r.storm === 'mid' && A[0]) r.storm = ''; for (const q in r) if (!r[q]) delete r[q]; return r; } // (set to the usual, it is no rule)
+function brRuleSet(r, k, v) { r[k] = v; const A = BR_AT[r.at || '']; if (r.lv === A[1]) r.lv = 0; if (r.foes === A[2]) r.foes = 0; if (r.diff === ldDiff()) r.diff = ''; if (r.storm === 'mid' && A[0]) r.storm = ''; if (r.at !== 'raid') r.leg = 0; else if (typeof nrTidy === 'function') nrTidy(r); /* (a link is read before nraid.js is there: bindBrSheet puts it right) */ for (const q in r) if (!r[q]) delete r[q]; return r; } // (set to the usual, it is no rule)
 const BR_QUICK = 0.6; // (since 2.6.0) a quick match: everyone on the ground inside the first circle, two Pokemon each, and the storm takes this much of its usual time
 function brQuick(B) { return B.rule.at === 'quick'; }
 function brRuleAny(r) { for (const k in r) if (k !== 'diff' && k !== 'team' && k !== 'back' && k !== 'map' && r[k] && r[k] !== 'quick' && r[k] !== 'mid') return true; return false; } // a changed match is practice: it is not in your record (a quick one and one in teams are no practice: they have records of their own; a match counts the same on every map)
 function brRuleRead(q) { const r = {}, num = function (k, a, b) { const v = Math.floor(+q.get(BR_RULE[k][0])); return v >= a && v <= b ? v : 0; }; // the rules in a link, whatever else is in it
   ['map', 'at', 'team', 'back', 'storm', 'sky', 'bag', 'wild', 'diff'].forEach(function (k) { let v = q.get(BR_RULE[k][0]); if (v === '0') v = k === 'storm' || k === 'sky' ? 'off' : 'none'; if (v && (k === 'diff' ? ldIs(v) : BR_RULE[k][2].some(function (o) { return o[0] === v; }))) r[k] = v; }); if (!r.at && q.get('drop') === '0') r.at = 'land';
-  r.foes = num('foes', 1, BR_ROSTER - 1); r.lv = num('lv', BR_LV0, BR_LVMAX); return brRuleSet(r, 'at', r.at || ''); }
+  r.foes = num('foes', 1, BR_ROSTER - 1); r.lv = num('lv', BR_LV0, BR_LVMAX); r.leg = num('leg', 1, 99999); return brRuleSet(r, 'at', r.at || ''); }
 function brRuleTxt(r) { const A = BR_AT[r.at || ''], L = [], f = brRuleV(r, 'foes'), nm = function (k, a, b) { if (r[k]) L.push(r[k] === 'fast' || r[k] === 'full' || r[k] === 'many' ? a : b); }; // 'Hoenn · Final circle · 5 rivals · Lv 40'
-  if (prIs(r)) return 'Training island'; if (cpIs(r)) return 'Your camp'; if (jnIs(r)) return 'The final match' + mpSay(r.map); if (r.map && r.map !== 'first') L.push(mpNm(r.map));
+  if (prIs(r)) return 'Training island'; if (cpIs(r)) return 'Your camp'; if (jnIs(r)) return 'The final match' + mpSay(r.map); if (nrIs(r)) return 'Raid night: ' + nrNm(r.leg) + mpSay(r.map); if (r.map && r.map !== 'first') L.push(mpNm(r.map));
   if (r.at) L.push(BR_RULE.at[2].find(function (o) { return o[0] === r.at; })[1]); const q = r.at === 'quick'; if (r.foes || (A[0] && !q)) L.push(f + (f === 1 ? ' rival' : ' rivals')); if (r.lv || (A[0] && !q)) L.push('Lv ' + brRuleV(r, 'lv'));
   if (r.team) L.push('teams of two'); if (r.back) L.push('no second chance'); if (r.storm === 'mid') L.push('15 minutes'); else nm('storm', 'fast storm', 'no storm'); if (r.sky) L.push(r.sky === 'rain' ? 'always rain' : r.sky === 'sun' ? 'always sun' : 'fair weather'); nm('bag', 'full bags', 'empty bags'); nm('wild', 'many wild Pokémon', 'no wild Pokémon'); if (r.diff) L.push(ldOf(r.diff) < 0 ? r.diff : ldSay(r.diff)); return L.length ? cap(L.join(' · ')) : ''; }
 function brRuleQs(r) { const q = []; for (const k in BR_RULE) if (r[k]) q.push(BR_RULE[k][0] + '=' + r[k]); return q.join('&'); }
@@ -63,6 +64,7 @@ function brTeamAt(d, L, n, not) { // a team as it stands at level L: d, or what 
   return T; }
 function brRaidPick(R, L) { const N = L.filter(function (d) { return d > 245; }); L = L.concat(N); return L[Math.floor(R() * L.length)]; } // (since 2.9.0) the newer ones come twice as often as the first thirteen: about every second raid is one of the eight
 function brPlan(M, seed, z0, rule) { // the storm's six circles, each inside the one before, and the raid (its number: a Mega's from MGA up) with its landing spot in the second (in a match that starts halfway, the third)
+  if (nrIs(rule)) return nrPlan(M, seed, rule);
   const C = [], Z = { cx: z0.x, cy: z0.y, r: 6000 };
   brWith(brRng(seed, 5), function () { const S = brClk(rule).st; for (let i = 0; i < S.length; i++) { const r = S[i][2] * ISL_W, c = brZoneCenter(M, Z, r); C.push({ x: c.x, y: c.y, r: r }); Z.cx = c.x; Z.cy = c.y; Z.r = r; } });
   const n = BR_AT[rule.at || ''][0], N = C[Math.max(1, n)], R = brRng(seed, 6), own = mpOf(M.mp).raids, d = brRaidPick(R, own || BR_LEGEND), q = N && islLand(M, R, N.x, N.y, Math.max(60, N.r * 0.6), 120) || N, mg = !own && R() < 0.5 ? MGA + brRaidPick(R, Object.keys(BR_MEGA).map(Number)) : 0; // (since 1.127.0 in about half the matches it is one that Mega Evolves; it lands where the legendary would have. A map with raids of its own has them all in one list)
@@ -77,5 +79,6 @@ function brSpots(B) { // a match without the airship: where everyone stands as i
   brTeamSpots(B); }
 function brSetDown(B) { // and as you choose your partner, there you all are (later in a match nobody is new to the ground: the rivals fight as they do by then. But everyone is safe for three seconds first, you for five or until you attack)
   const s = B.self, late = BR_AT[B.rule.at][0]; for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; t.x = t.dropX; t.y = t.dropY; t.z = 0; brLand(B, t); if (late) { t.landT = B.t - (t.hum ? BR_FRESH - 300 : B.clk.quiet * 60); t.shieldT = B.t + (t.hum ? 300 : 180); } } B.ph = 'play'; B.camX = s.x; B.camY = s.y; B.zk = 1;
+  if (B.nr) { nrBegin(B); return; }
   if (s.tm) B.feed.push({ msg: 'Your partner: ' + brName(brMate(B, s)), col: '#8ff0b0', life: 300, dex: brMate(B, s).dex });
   if (late) { B.banner = { name: brQuick(B) ? 'Quick match' : late > 3 ? 'Final circle' : 'Halfway', t: B.t }; B.feed.push({ msg: s.tm ? B.tr.length / 2 + ' teams of two' : B.tr.length + (brQuick(B) ? ' trainers' : ' trainers left'), col: '#ffd23f', life: 240 }, { msg: 'Safe for 5 seconds, or until you attack', col: '#ff8ab0', life: 300 }); } }

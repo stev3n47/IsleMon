@@ -62,7 +62,7 @@ function hwTips(B, V, win) { // all that fit, [how much it matters, its name, th
 function hwCap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function hwTip(B) { // the one that matters most, but not the same as after your last match if there is another good one
   const H = B.hw; if (!H || !H.v) return ''; if (H.tip) return H.tip; const L = hwTips(B, H.v, !!H.won), l = st.br.tp; L.sort(function (a, b) { return b[0] - (b[1] === l ? 25 : 0) - a[0] + (a[1] === l ? 25 : 0); }); H.tid = L[0][1]; H.tip = L[0][2]; st.br.tp = H.tid; save(); return H.tip; }
-function hwOn(B) { return !(RN && RN.wa) && !!B.hw && B.hw.p.length > 2 && !!B.hw.v; }
+function hwOn(B) { return !(RN && RN.wa) && !B.nr && !!B.hw && B.hw.p.length > 2 && !!B.hw.v; }
 // ----- the pictures on the map -----
 const HW_C = { r: '#f0483e', w: '#ffffff', k: '#1b2340', s: '#b9c4dc', y: '#ffd23f', o: '#a86a2c', p: '#c77dff', c: '#5fe0d0', d: '#2a9fa0', b: '#58a8ff', m: '#ff7a4a', g: '#7be06a' };
 const HW_ART = { egg: ['...www...', '..wwwww..', '.wwggwww.', '.wwggwwws', 'wwwwwwwws', 'wwwwwggws', 'wgwwwggws', '.wwwwwws.', '..wwsss..'], catch: ['..rrrrr..', '.rwrrrrr.', 'rwrrrrrrr', 'rrrkkkrrr', 'kkkkwkkkk', 'wwwkkkwww', 'wwwwwwwww', '.wwwwwsw.', '..wwwss..'], fight: ['w.......w', 'sw.....ws', '.sw...ws.', '..sw.ws..', '...sws...', 'y..wsw..y', '.yw...wy.', '.oy...yo.', 'o..y.y..o'], ko: ['....y....', '....y....', '.y.yyy.y.', '..yywyy..', 'yyywwwyyy', '..yywyy..', '.y.yyy.y.', '....y....', '....y....'],

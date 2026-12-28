@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.68.0: Raid night: all of you against one legendary
+- **Same side, for once.** Two to four of you, or more, take on one legendary together. It takes about eight minutes. It’s on the Friends page.
+- **Get ready, then hold on.** You begin in a town at Lv 30 with three Pokémon each, and have two and a half minutes to train, catch and shop. Then the storm closes round a shining sign, and it comes down there, huge. You have five minutes to beat it.
+- **Break its barrier.** At two thirds and at one third of its health hardly anything gets through. Every hit cracks it, big or small, so hit it together and often. When it breaks, the legendary lies open: that’s your moment.
+- **Nobody is ever out.** If you’re knocked out you’re back after eight seconds with your whole team on its feet, but it costs all of you fifteen seconds.
+- **38 to beat.** Every region’s legendaries and the First Island’s Megas, each fought where it lives and with its own way of fighting. The sheet keeps a star and your best time for each. One of them is tonight’s, the same for everyone.
+- **Fewer than four?** Trainers who know what they’re doing fill the places, so you can play it on your own too.
+- Raid night doesn’t count for your record, rank or medals. The legendary goes into your Pokédex.
+
 ## 2.67.0: Alola, Galar and Paldea have a power of their own
 - **Alola: Z-Moves.** A Z-Pendant charges the Pokémon that is out at once for one huge move of its type, at any level and with any bond.
 - **Galar: Dynamax.** A Giant’s Ring makes a giant of it for 45 seconds: twice as tall, half as much health again, harder hits, and nothing knocks it back.

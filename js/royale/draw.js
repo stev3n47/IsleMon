@@ -180,6 +180,7 @@ function brWildHide(B, ents, lk, cs, sn) { // wild Pokemon standing close togeth
 }
 function brWildTag(B, w, L, bare) { // a wild Pokemon's level under its feet; its health once it is hurt; Zzz while it naps; a raid boss gets a big bar. L(ax, ay) sets the label transform about an anchor. bare: another's label is in the way, so only the '!' and the Zzz
   const P = w.poke, by = P.y + 6; L = L || function () {}; if (w.gym) { gyTag(w, L); return; }
+  if (w.raid && B.nr) { nrTag(B, w, L); return; }
   if (w.raid) { const W = 96, x = P.x - W / 2, y = P.y - brRaidH(P), f = P.hp / P.mhp; L(P.x, y);
     const nm = P.m.name.toUpperCase(), op = w.openT > B.t && !w.downed, SA = sgNow(w), sb = SA ? sgName(SA.S).toUpperCase() + '!' : 'RAID · Lv ' + P.lv + (w.downed ? ' · CATCH IT!' : op ? ' · HIT IT NOW!' : ''), T = vw < 500 ? [sb, nm] : [nm + ' · ' + sb], n = T.reduce(function (a, q) { return Math.max(a, pxWide(ctx, q, 10)); }, W) + 6; syKeep(B, P.x - n / 2, y - 3 - T.length * 11, n, 12 + T.length * 11, w, 1, 300); // (since 1.127.0 in two lines on an upright phone; since 2.31.0 all of it finds room together)
     for (let i = 0; i < T.length; i++) pxSay(ctx, T[i], SA ? '#ff9a7c' : op ? '#a8f58c' : '#ffd23f', P.x, y - 4 - i * 11, 1, 10); // (its own attack by name, in red, while it is about it)

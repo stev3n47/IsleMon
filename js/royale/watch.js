@@ -11,12 +11,12 @@ function waSeat(p) { p.wt = { ni: p.ni, alive: false, eye: null }; waHold(p); re
 function waHold(p) { p.away = 1; p.cut = true; p.ev = []; } // it hears nothing until it has asked for the match as it stands
 function waWho(B) { const s = B.self, up = function (t) { return t && t.alive; }; return up(s) ? s : B.hum.find(up) || (up(B.spec) ? B.spec : null) || B.nt.find(up) || s; } // whom they see first: someone from the room, if any is still in it
 function waGive(B, p) { // here is everything as it stands now
-  const t = waWho(B); p.wt.eye = [Math.round(t.x), Math.round(t.y)]; p.cut = false; p.away = 0; p.hold = true; p.ev = []; p.T.clear(); p.W.clear(); rnTo(p.ni, ['bk', { g: B.t - RN.sk, W: rnSetup(B)[1], o: RN.went, u: rnPlays(B), dp: RN.dep, w: B.won ? (B.winner ? B.winner.ni : -1) : -2, s: t.ni, e: p.wt.eye }]); }
+  const t = waWho(B); p.wt.eye = [Math.round(t.x), Math.round(t.y)]; p.cut = false; p.away = 0; p.hold = true; p.ev = []; p.T.clear(); p.W.clear(); rnTo(p.ni, ['bk', { g: B.t - RN.sk, W: rnSetup(B)[1], o: RN.went, u: rnPlays(B), dp: RN.dep, w: B.won ? (B.winner ? B.winner.ni : -1) : -2, s: t.ni, e: p.wt.eye, nr: nrOut(B) }]); }
 // -- the one who watches --
 function waSelf() { const t = brTrainer(st.br.me || TRAINER_IDS[0], ISL_W / 2, ISL_W / 2); t.ni = RN.me; t.tm = 0; t.self = true; t.alive = false; t.hp = 0; t.poke = null; t.party = []; t.bag = {}; t.outAt = -1; t.dropX = t.dropY = ISL_W / 2; return t; }
 function waStart(B) { B.ph = 'play'; B.specOn = true; B.spec = null; B.zk = 1; $('battle').classList.remove('brsky'); } // nothing to choose, and no flight of your own: until the host's word is in, a line says so (rnDrawNote)
 function waBack(B, D) { // and there it is
-  if (!RN.went) rnGo(B, D.o); rnAnew(B, D); B.specOn = true; const t = B.nt[D.s]; if (!B.spec || !B.spec.alive) B.spec = t || null; if (Array.isArray(D.e)) { B.camX = rnN(D.e[0], 0, 1e5); B.camY = rnN(D.e[1], 0, 1e5); if (t) { t.x = B.camX; t.y = B.camY; } } if (D.w > -2 && !B.won) brWin(B, B.nt[D.w] || null); }
+  if (!RN.went) rnGo(B, D.o); rnAnew(B, D); B.specOn = true; const t = B.nt[D.s]; if (!B.spec || !B.spec.alive) B.spec = t || null; if (Array.isArray(D.e)) { B.camX = rnN(D.e[0], 0, 1e5); B.camY = rnN(D.e[1], 0, 1e5); if (t) { t.x = B.camX; t.y = B.camY; } } if (B.nr) nrCome(B, D.nr); else if (D.w > -2 && !B.won) brWin(B, B.nt[D.w] || null); }
 function waCard(B) { // it is decided, or over: whose it was, and the way back to the room
   ctx.fillStyle = 'rgba(8,12,24,.55)'; hudAll(); brUiAll(B, function () {}); const w = B.won ? B.winner : null, tr = w ? TRAINER[w.dex] || {} : {}, P = w && w.poke, set = P && brPk(P), W = Math.min(360, vw - 24), H = w ? 246 : 168, X = (vw - W) / 2, Y = Math.max(8, (vh - H) / 2), cx = X + W / 2;
   hudRound(ctx, X, Y, W, H, 18); ctx.fillStyle = 'rgba(14,20,40,.97)'; ctx.fill(); hudRound(ctx, X, Y, W, 8, 18); ctx.fillStyle = w ? '#ffd23f' : '#9fe0ff'; ctx.fill();

@@ -139,6 +139,7 @@ function brWildAgg(B, dex) { return B.zone.phase < 4 && (BR_AGG.has(dex) || (!BR
 const BR_LEGEND = [144, 145, 146, 243, 244, 245, 249, 250, 382, 383, 445, 487]; // those that come as a raid as they are: the birds, since 2.5.0 Raikou, Entei and Suicune, since 2.9.0 Lugia, Ho-Oh, Kyogre, Groudon, Garchomp and Giratina (the others are the ones that Mega Evolve: BR_MEGA)
 const BR_HABW = [['tall', 0.45], ['forest', 0.13], ['rock', 0.11], ['shore', 0.13], ['water', 0.14], ['grass', 0.04]];
 function brWildBand(B) { // every wild Pokemon levels with the match clock — about L2-6 at the drop rising to L39-50 by 9:40, not by storm steps
+  if (B.nr) return NR_WILD;
   const t = Math.max(B.lv0 - 1, Math.round(4 + 44 * Math.min(1, brClock(B) / 60 / (480 * brClkK(B))))), n = Math.max(2, Math.round(t * 0.2));
   return [Math.max(BR_LV0, t - n), Math.min(50, t + n)];
 }

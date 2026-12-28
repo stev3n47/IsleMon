@@ -7,7 +7,7 @@
 // All three, the count (gfN), what came (gfR) and the notes, travel with a trainer's bag and party (rnPack).
 // A rival who is your partner gives you things too (gfKind): it is on your side.
 const GF_R = 700, GF_T = 42, GF_REST = 2700, GF_KEPT = 600, GF_LAST = 6, GF_BARE = /^(TM|Leftovers|Black Glasses|Never-Melt|Silver Powder|Soft Sand)/; // how close partners have to be; how long a gift is in the air; how long a rival waits between two; how long the note of a gift is kept, and how many gifts are remembered; what takes no "a"
-function gfMate(B) { const s = B.self; if (!(s.tm > 0) || !s.alive || B.won || B.ph !== 'play') return null; const m = brMate(B, s); return m && m.alive ? m : null; } // whom you could give something to
+function gfMate(B) { const s = B.self; if (!(s.tm > 0) || B.nr || !s.alive || B.won || B.ph !== 'play') return null; const m = brMate(B, s); return m && m.alive ? m : null; } // whom you could give something to
 function gfNear(a, b, r) { return (a.room || null) === (b.room || null) && Math.abs(a.x - b.x) < r && Math.abs(a.y - b.y) < r; }
 function gfRoom(t, P, id, c) { return P ? t.party.length < BR_PARTY || (t.self || t.hum || rnKept(t) ? (t.pen || []).length < BR_PEN : !!brReplaced(t, P.lv)) : (t.bag[id] || 0) + (c || 1) <= (BR_CAP[id] || 5); } // has t room for it?
 function gfWhy(B, P, id) { // why you cannot give P, or one of item id, just now ('' if you can)
@@ -57,7 +57,7 @@ function gfHeld(B, t) { const Q = t._gfq; t._gfq = null; if (Q) Q.forEach(functi
 function gfAgain(B, t) { // the match is on another page now: did all that t gave lately get there?
   const m = brMate(B, t); t._gf = gfNotes(B, t); if (m) t._gf.forEach(function (G) { const a = G.a; if (!RN.host) { rnTo(0, a); return; } if (m.net) { (m._gfq = m._gfq || []).push(a); rnTo(m.ni, a); } else gfTell(B, t, a, gfIn(B, t, m, a[3], a[4], a[2])); }); }
 function gfSettle(B) { // (the new host, as the match goes on) whoever it has only the copy of may have given something just before the old one went
-  B.nt.forEach(function (t) { if (t.net || !(t.tm > 0) || !t.alive) return; const m = brMate(B, t); if (m && !t.self) (m.gfR || []).forEach(function (q) { if (q[1]) gfLess(t, q[0], q[2], q[3], q[4], 0); }); gfAgain(B, t); }); }
+  B.nt.forEach(function (t) { if (t.net || !(t.tm > 0) || B.nr || !t.alive) return; const m = brMate(B, t); if (m && !t.self) (m.gfR || []).forEach(function (q) { if (q[1]) gfLess(t, q[0], q[2], q[3], q[4], 0); }); gfAgain(B, t); }); }
 function gfQueue(B, p) { const Q = B.nt[p.ni]._gfq; if (Q) Q.forEach(function (a) { rnTo(p.ni, a); }); } // (the new host) someone is back whose partner was back before them
 function gfOut(t) { const L = (t._gf || []).slice(-GF_LAST); return t.gfN || t.gfR ? [t.gfN || 0, t.gfR || [], L.map(function (G) { return [G.a, G.t, G.ok]; })] : 0; } // for rnPack
 function gfRead(t, a) { // and back

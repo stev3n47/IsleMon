@@ -8,7 +8,7 @@ const WX_UP = 1.3, WX_DN = 0.7, WX_SOON = 900, WX_RAID = { 382: 1, 383: 2, 384: 
 const WX_OUT = [[], [T_WATER, T_ELEC, 6], [T_FIRE, T_GRASS, T_GROUND]], WX_OUT_K = 2.5; // the wild ones each brings out, and how much likelier they are
 const WX_C = ['#e4e8ff', '#8fc4ff', '#ffc46a'], WX_N = ['Fair', 'Rain', 'Strong sun'];
 function wxPlan(seed, rule, c0) { // [from, to, which] by the match's clock; c0: what the clock stands at when it begins
-  if (rule.sky) return rule.sky === 'off' ? [] : [[-1e9, 1e9, rule.sky === 'rain' ? 1 : 2]];
+  if (nrIs(rule)) return []; /* (since 2.68.0: a clear evening, unless the legendary brings its own) */ if (rule.sky) return rule.sky === 'off' ? [] : [[-1e9, 1e9, rule.sky === 'rain' ? 1 : 2]];
   const R = brRng(seed, 12), L = [], q = rule.at === 'quick' ? 0.7 : 1; let t = c0 + (rule.at ? 25 + R() * 35 : 100 + R() * 70) * 60, k = R() < 0.5 ? 1 : 2; // (a little over a minute after most have landed)
   for (let i = 0; i < 14; i++) { const n = (75 + R() * 45) * 60 * q; L.push([Math.round(t), Math.round(t + n), k]); t += n + (55 + R() * 65) * 60 * q; if (R() < 0.75) k = 3 - k; } return L; }
 function wxSpell(B, c) { const L = B.plan.wx || []; for (let i = 0; i < L.length; i++) if (c >= L[i][0] && c < L[i][1]) return L[i]; return null; }
