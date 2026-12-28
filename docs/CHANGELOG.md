@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.57.0: Finishers
+- **One huge move for a Pokémon you have raised.** From Lv 40, with all three hearts, it charges up as it fights: by what it deals and by what it takes. Once it is full it can let go of a finisher. There are eighteen, one for each type: a sun that comes down, a mountain that falls, a wave down a lane, a flower that closes round whoever stands in it.
+- **How to use it.** Press 5, press both sticks of a controller together, or tap the golden button on a phone. It comes down where you aim.
+- **Everyone sees where it lands a second before it does.** So use it on someone who is busy. When one is coming at you, walk out of the mark or roll just as it lands. Rivals do both, and charge finishers of their own.
+- It never knocks out a Pokémon with nearly full health, but it always takes a good part of it.
+
 ## 2.56.0: The last clearing
 - **The storm tears the woods down for the final fight.** As the last circle is marked, gusts go through its trees: they shake, crack, come crashing down or are torn out and carried off. What is left is a wrecked clearing where you can see everyone. Before, in one match of four the last fight was half hidden under trees.
 - Rocks and houses stay, so there is still something to take cover behind. Stumps and trunks are low: you walk right over them.

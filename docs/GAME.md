@@ -363,6 +363,7 @@ F or a tap shakes the tree you stand beside; so does a roll into it, and any sho
 - **A new catch has none**, whatever its level. So one you have raised to Lv 30 beats a wild one of Lv 30, and is a match for one a few levels above it.
 - **Your first partner** sets out with one heart. In a match that starts late it has two or three, and the others in your party one fewer.
 - **You see them** on every card, under a Pokémon on the island (rivals' too), and on the Pokémon screen, where a tap on the big picture says when the next one comes. A heart that isn't full yet fills from the bottom.
+- **At Lv 40 all three open its [finisher](#fighting).**
 - **Whoever waits for you has raised theirs too.** The Pokémon of a Gym Leader and of a villain team have one heart, and so has a raid. A Champion's have all three.
 
 In tests before this, two trainers in five still had their first partner after ten minutes, and in the last three nobody fought with it. Now nine in ten have it with them after twenty minutes.
@@ -416,6 +417,14 @@ Since 2.27.0 (`marts.js`, drawn by `martkit.js`). Everyone starts with ₽500, a
 ## Fighting
 
 **Your Pokémon shields you.** While it stands, or the next one is on its way out, a hit on you only staggers you. With none left you can still run, and catch another.
+
+**Finishers** (`finish.js`, `finishfx.js`, since 2.57.0). A Pokémon of Lv 40 or more with all three hearts of the [bond](#your-pokémon) has one huge move, by its type: *Rising Sun* for Fire, *High Tide* for Water, *Mountainfall* for Rock, eighteen in all (`FN_T`).
+
+- **Charging.** It fills by fighting: a whole health bar dealt or taken fills 32% of it (`FN_GAIN`), half as much against wild ones. So it takes about one hard fight with another trainer. The charge stays while it rests in its ball. A finisher doesn't charge the next one.
+- **Letting go.** 5 on the keyboard, both sticks together on a controller, a golden button on a phone. Fourteen come down in a circle 224 px across, up to 320 px off; four run down a lane 430 px long. The mark is on the ground 1.1 seconds before (`FN_W`). In that time its maker stands still and takes half damage. If it faints in that time, or is called back, nothing comes down. Called back, it keeps half the charge.
+- **What it does.** Power 330, and against another trainer's Pokémon at least 45% of its health (22% if it resists). As with every move, nothing goes down in one hit from nearly full health. It breaks houses too.
+- **Getting out of it.** Walk out of the mark, or roll as it lands. A roll saves your Pokémon as well as you.
+- **Rivals** charge theirs too, and wait for a moment when you are busy. When one is coming at them, the better ones walk out or roll: about half get away.
 
 **Aiming.** The mouse, the right stick, or a drag from the move's button. A tap on the button aims by itself. Shift (or a tap on a trainer or wild Pokémon) locks moves and balls onto that target until it falls, goes off screen or you press again.
 
@@ -864,9 +873,9 @@ A link to a match has its number in `seed=`. The rest are optional: `map=` and a
 
 **Phone.** The stick moves, a light push sneaks. Tap a move to use it on the nearest target, or drag from it to aim, and back onto it to cancel; two fingers can drag two moves. DODGE, HEAL and RIDE do what they say. Tap the party to switch, hold the one that is out to release it.
 
-**Computer.** WASD, mouse, left and right click or 1 to 4 for moves (hold to repeat), Space rolls, C sneaks, Q and E switch, G throws, R heals, X uses the best item, M rides, Shift locks on, V twice releases, T teaches or takes a move on offer. Tab or I, B and N open the three tabs, Esc pauses, [ and ] turn the camera, the wheel or − and = move it closer and further out. Where a key's letter is not a Latin one (Russian, Greek, Arabic, Korean), or an input method names none (Japanese, Chinese), it counts by where it lies; on a French keyboard Z Q S D walk and A and E switch, and the hints say so (since 2.46.13, `keys.js`).
+**Computer.** WASD, mouse, left and right click or 1 to 4 for moves (hold to repeat), Space rolls, C sneaks, Q and E switch, G throws, R heals, X uses the best item, M rides, Shift locks on, 5 lets go of a finisher, V twice releases, T teaches or takes a move on offer. Tab or I, B and N open the three tabs, Esc pauses, [ and ] turn the camera, the wheel or − and = move it closer and further out. Where a key's letter is not a Latin one (Russian, Greek, Arabic, Korean), or an input method names none (Japanese, Chinese), it counts by where it lies; on a French keyboard Z Q S D walk and A and E switch, and the hints say so (since 2.46.13, `keys.js`).
 
-**Controller.** Any button switches the hints to its own. Left stick moves, right stick aims, RT, LT, X and Y are the moves, A rolls and jumps, B heals, LB and RB switch. D-pad: up throws, down uses an item, left rides, right opens the map. View opens your Pokémon, the right stick locks on, the left stick held sneaks, Menu pauses. In the menus the D-pad moves a gold ring from button to button. On the start page it goes down row by row, and B takes it back to PLAY (since 2.46.11). It rumbles when you land, are hit, lose a Pokémon or go out.
+**Controller.** Any button switches the hints to its own. Left stick moves, right stick aims, RT, LT, X and Y are the moves, A rolls and jumps, B heals, LB and RB switch. D-pad: up throws, down uses an item, left rides, right opens the map. View opens your Pokémon, the right stick locks on, the left stick held sneaks, both together let go of a finisher, Menu pauses. In the menus the D-pad moves a gold ring from button to button. On the start page it goes down row by row, and B takes it back to PLAY (since 2.46.11). It rumbles when you land, are hit, lose a Pokémon or go out.
 
 **Your Pokémon (Tab).** Party and pen, each with its HP, condition, held item, moves and what it learns next. Use any item on any of them, send one out, swap between party and pen, or release one: it goes back to the wild and others can catch it. The match waits while a screen is open (not online).
 

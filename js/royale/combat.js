@@ -167,7 +167,7 @@ function brPadSnap(B, t, pt) { // aim help for a thumb: the rival nearest the st
 function brDmg(A, mv, frac, D) { // the main-series damage formula; D null is a trainer with no Pokemon in front of them
   const sp = mv.sp === undefined ? (A.spa > A.atk ? 1 : 0) : mv.sp, at = (sp ? A.spa : A.atk) * (A.power > 0 ? 1.3 : 1) * (!sp && A.st && A.st.k === 4 ? 0.75 : 1);
   const df = D ? (abK(A) === 'load' ? Math.min(D.def, D.sdf) : sp ? D.sdf : D.def) : brSt(70, A.lv), e = D ? typeMul(mv.t, D.m) * abE(mv, D, A) : 1, stab = A.m.ty.indexOf(mv.t) >= 0 ? 1.3 : 1, L = D ? A.lv : Math.min(A.lv, 25); // a trainer's 100 HP does not grow, so blows on one stop growing at Lv 25
-  return { v: ((2 * L / 5 + 2) * Math.max(10, brPw(mv, A, D)) * at / df / 50 + 2) * stab * (A.held === 'hb' + mv.t ? 1.2 : 1) * e * wxMul(mv, A) * abMul(A, mv, D, sp, stab, e) * frac * (0.85 + Math.random() * 0.15) * (D ? 1 : BR_EXPOSE) * (D && D.cast && D.cast.mv.tuck ? 0.6 : 1) * (D ? bdMul(A, D) : 1) * BR_DMGX, e: e };
+  return { v: ((2 * L / 5 + 2) * Math.max(10, brPw(mv, A, D)) * at / df / 50 + 2) * stab * (A.held === 'hb' + mv.t ? 1.2 : 1) * e * wxMul(mv, A) * abMul(A, mv, D, sp, stab, e) * frac * (0.85 + Math.random() * 0.15) * (D ? 1 : BR_EXPOSE) * (D && D.cast && D.cast.mv.tuck ? 0.6 : 1) * (fnNow(D) ? 0.5 : 1) * (D ? bdMul(A, D) : 1) * BR_DMGX, e: e };
 }
 function brBack(x, y, fx, fy, ax, ay) { const dx = x - ax, dy = y - ay; return dx * fx + dy * fy > 0.45 * Math.hypot(dx, dy); } // struck from behind: the blow travels the way the target faces
 // One hit from src's Pokemon on tgt, landing on its Pokemon (mon) or on the trainer; (ax, ay) is where it came from.
@@ -217,8 +217,8 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     if (D.guard > 0 && !(tgt.raid && lgBehind(tgt, src, H))) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); if (tgt.raid) sgBack(B, tgt, src); return true; }
     const r = H || brDmg(A, mv, frac, D); if (r.e === 0) { if (!abSoak(B, tgt, D, mv, frac, A)) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return true; }
     if (abVeil(D, A)) { abVeilHit(B, tgt, D); abMet(B, D, tgt, A, src); return true; } // (since 2.22.0)
-    const back = H ? H.back : !sgNow(src) && brBack(D.x, D.y, D.fx, D.fy, ax, ay); let v = H ? H.v : Math.max(1, Math.round(r.v * (back ? abBack(A, D) : 1) * (src.wild && !tgt.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1) * (B.prac && tgt.self ? PR_SOFT : 1) * sgHurt(tgt))); // a wild Pokemon hits a trainer's a little softer (a raid boss too, since 1.42.0); a raid that is open is hurt more (since 2.9.0)
-    if (!tgt.wild) v = brCapV(B, D, A, mv, v); // since 1.42.0 nothing knocks a trainer's Pokemon out in one hit from (nearly) full HP: a 4x Water Gun or a raid boss's best did
+    const back = H ? H.back : !mv.fin && !sgNow(src) && brBack(D.x, D.y, D.fx, D.fy, ax, ay); let v = H ? H.v : Math.max(1, Math.round(r.v * (back ? abBack(A, D) : 1) * (src.wild && !tgt.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1) * (B.prac && tgt.self ? PR_SOFT : 1) * sgHurt(tgt))); // a wild Pokemon hits a trainer's a little softer (a raid boss too, since 1.42.0); a raid that is open is hurt more (since 2.9.0)
+    if (mv.fin && !H) v = fnLeast(v, D, tgt, r.e); if (!tgt.wild) v = brCapV(B, D, A, mv, v); // since 1.42.0 nothing knocks a trainer's Pokemon out in one hit from (nearly) full HP: a 4x Water Gun or a raid boss's best did
     const hp0 = D.hp; D.hp = Math.max(0, D.hp - v); D.hit = 8; D.hurtT = 14; brKnock(tgt, D, A, mv, frac, ax, ay);
     if (!src.wild) { const si = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); if (tgt.wild) { tgt.dmg = tgt.dmg || {}; tgt.dmg[si] = (tgt.dmg[si] || 0) + v; tgt.dmgAll = (tgt.dmgAll || 0) + v; } else { tgt.hurtBy = tgt.hurtBy || {}; tgt.hurtBy[si] = B.t; } } // who has been hitting whom: raid catch-share and kill assists both read this
     brRaidDown(B, tgt);
@@ -228,7 +228,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     if (D.hp <= 0) abHold(B, tgt, D, A, hp0); if (D.hp <= 0) bdHang(B, tgt, D, hp0); /* (since 2.44.0: three hearts) */ if (D.st && D.st.k === 2 && D.st.t < BR_STT[2] - 60) D.st = null; // a hit wakes a sleeper
     if (D.act && D.act.k === 'hold' && v >= D.mhp * BR_HOLD_OFF) brUnhold(B, D, 'LET GO', true); // (since 1.122.0) a hard enough one makes it let go of whoever it holds
     brHitFx(B, A, mv, tgt, true, v, r.e, back, ax, ay); if (RN) rnHitOut(B, src, A, mv, tgt, true, v, r.e, back, ax, ay);
-    if (!H && !(RN && src.net)) brDrain(A, mv, hp0 - D.hp); // (online its own machine does that: rnClaim, rnHitSeen)
+    if (!H && !(RN && src.net)) { brDrain(A, mv, hp0 - D.hp); if (!src.wild) fnHurt(B, A, mv, tgt, D, hp0 - D.hp); } if (!tgt.wild) fnGain(B, D, (hp0 - D.hp) / D.mhp * (src.wild && !src.raid ? 0.5 : 1)); /* (since 2.57.0: fighting fills its finisher) */ // (online its own machine does that: rnClaim, rnHitSeen)
     const dc = abD(D, A) === 'dust' ? 0 : abK(A) === 'grace' ? 2 : 1; if (mv.ail && dc && D.hp > 0 && Math.random() < mv.ch * dc / 100) brStatus(B, D, mv.ail === 5 && mv.n === 'Toxic' ? 6 : mv.ail, src);
     if (mv.cf && dc && D.hp > 0 && Math.random() * 100 < mv.cf * dc) brConfuse(B, D, src); if (dc !== 1 && (mv.ail || mv.cf)) abNow(B, dc ? src : tgt, dc ? A : D, 600); abStruck(B, src, A, mv, frac, tgt, D, r.e, back, hp0);
     if (tgt.self) { B.shake = Math.min(14, B.shake + 3); brBuzz(70, 0.15, 0.45); if (!src.wild || tgt.room || !brOnScr(B, A.x, A.y, 8)) brUnderAttack(B, A, src); } /* a wild one too when you can't see it (since 1.68.0): an arrow shows where it is */
@@ -258,7 +258,7 @@ function brHex(B, src, mv, o, mon, A, H) { // a status shot landing on o's Pokem
 function brStatus(B, D, k, src, bk) { // bk: it comes back from an ability, so it goes no further
   if (!k || D.st || D.hp <= 0) return; const im = STIMM[k]; if (im && !(k > 4 && src && abK(src.poke) === 'corr') && im.some(function (ty) { return D.m.ty.indexOf(ty) >= 0; })) return; if (abNo(B, D, k, src)) return;
   D.st = { k: k, t: BR_STT[k], src: src }; brTxt(B, D.x, D.y - 56, STAT[k].n, STAT[k].c, true, D.y); if (brNear(B, D.x, D.y)) sfx('st' + k);
-  if (k === 2 || k === 3) { D.cast = null; if (D.act && D.act.k !== 'air' && D.act.k !== 'leap' && D.act.k !== 'burrow' && D.act.k !== 'sg') D.act = null; } // (a raid's own attack: sgAct sees it off) asleep or frozen: a move it was winding up never comes
+  if (k === 2 || k === 3) { D.cast = null; if (D.act && D.act.k !== 'air' && D.act.k !== 'leap' && D.act.k !== 'burrow' && D.act.k !== 'sg' && D.act.k !== 'fn') D.act = null; } // (a raid's own attack: sgAct sees it off) asleep or frozen: a move it was winding up never comes
   if (!bk && src && abK(D) === 'sync') { const o = B.all.find(function (t) { return t.poke === D; }); if (o) abGive(B, o, D, k, src); }
 }
 function brConfuse(B, D, src) { // four seconds of confusion: its aim wanders and a third of its moves hurt itself instead; going back in its ball ends it. Then four seconds it can't be confused again
@@ -386,7 +386,7 @@ function brFire(B, t, C) {
 function brRestSay(B, t, P) { if (brNear(B, P.x, P.y)) brTxt(B, P.x, P.y - 52, 'MUST RECHARGE', '#aeb8d4', !!t.self, P.y); }
 function brAct(B, t) { // a move that plays out over several ticks
   const P = t.poke, A = P.act, M = B.map, near = brNear(B, P.x, P.y);
-  if (A.k === 'sg') { sgAct(B, t, P, A); return; } if (A.k === 'hold') brHoldAct(B, t, P, A); else if (A.k === 'rage') brRageAct(B, t, P, A); else if (A.k === 'roll') brRlAct(B, t, P, A);
+  if (A.k === 'sg') { sgAct(B, t, P, A); return; } if (A.k === 'fn') { A.t++; P.moving = false; return; } /* (finish.js plays it out) */ if (A.k === 'hold') brHoldAct(B, t, P, A); else if (A.k === 'rage') brRageAct(B, t, P, A); else if (A.k === 'roll') brRlAct(B, t, P, A);
   else if (A.k === 'flurry') { if (A.t % A.gap === 0) { brMonMove(M, P, P.fx * 5, P.fy * 5); brStrike(B, t, A.mv, 0.45); if (--A.n <= 0) P.act = null; } A.t++; }
   else if (A.k === 'dash') {
     let stop = false; for (let s = 0; s < 3 && !stop; s++) if (!brMonMove(M, P, A.ux * A.sp / 3, A.uy * A.sp / 3)) stop = true; if (stop && P.x > ISL_W) fuBump(B, P, A.ux, A.uy, A.mv.p * 0.8); if (B.gz.length) brGzDouse(B, t, A.mv.t, P.x, P.y, 14);
@@ -435,7 +435,7 @@ function brMonTick(B, t) { // timers, status, wind-up and moves for one trainer'
   if (P.cast) { const C = P.cast; if (C.mv.chg) brChg(B, t, P, C); if (C.lx || C.ly) brMonMove(M, P, C.lx, C.ly); if (--C.t <= 0) { P.cast = null; brFire(B, t, C); } }
   if (P.act) { t.showT = B.t + BR_SM_SHOW; brAct(B, t); }
 }
-function brHudDom(B) { if (!(B.hudDomT > B.t - 60)) { B.hudDomT = B.t; B.hudDom = []; ['pz', 'stick', 'btns'].forEach(function (id) { const e = $(id), q = e && e.getBoundingClientRect(); if (q && q.width > 0 && q.height > 0) B.hudDom.push(q); }); } return B.hudDom; } // (a phone's stick and buttons, measured once a second)
+function brHudDom(B) { if (!(B.hudDomT > B.t - 60)) { B.hudDomT = B.t; B.hudDom = []; ['pz', 'stick', 'btns', 'fin'].forEach(function (id) { const e = $(id), q = e && e.getBoundingClientRect(); if (q && q.width > 0 && q.height > 0) B.hudDom.push(q); }); } return B.hudDom; } // (a phone's stick and buttons, measured once a second)
 function brTxtOff(B, f, w) { // (since 2.4.0) how far a floating word moves, in screen px, so that it can be read: in from the edge of the screen, and out from behind a phone's stick and buttons and every panel (since 2.31.0 the nearest way, as all words do: calm.js). All words about one body move by the same, so they stay in order (they stand 46 to 108 px over its feet). w: half its width
   const S = brW2S(B, f.x, f.y + f.h), z = B.zoom, y0 = S.y - 46 * z; if (S.x < 0 || S.x > vw || y0 < 0 || y0 - 18 * z > vh) return { x: 0, y: 0 }; const W = B.touch ? Math.max(w, 60) : w, r = sySlip(B, S.x - W, y0 - 62 * z, W * 2, 62 * z, B.touch ? 1e4 : 170); return { x: r[0], y: r[1] }; }
 function brUnderHud(B, x, y) { // (since 1.73.0) is this spot of the island under the HUD on your screen: a panel drawn last frame (B.uiP, the tap targets, and B.covP, the rest) or a touch control
@@ -449,6 +449,7 @@ function brBotFight(B, t, foe) { // pick the best move for the range and fire it
   const P = t.poke; if (!P || P.hp <= 0 || P.cast || P.act || P.gcd > 0 || (P.st && (P.st.k === 2 || P.st.k === 3))) return;
   if (foe.raid && !t.wild && sgHeld(B, t, foe)) return; if (foe.hum && !brSeen(B, foe, P.x, P.y - 12, 4)) return; // nothing, wild or trainer, opens fire on you from off your screen (since 1.68.0: on a phone, 1 hit in 11 had), nor since 1.73.0 from under the HUD, where its wind-up and mark are hidden (2-3% of the casts at you had been); since 1.103.0 indoors too, where a Gym is wider than a phone's view
   if (foe.hum && !t.wild) { if (!(B.t - (t.meT || -1e9) < 180)) t.meW = B.t + BR_TWARN; t.meT = B.t; if (t.meW > B.t) return; } // (since 1.69.0) a rival turning on you shows a red '!' first, as a wild one does: 1 first shot in 7 came within 0.5 s of it coming on screen
+  if (P.fn >= 1 && fnWant(B, t, foe)) return; // (since 2.57.0)
   const tp = brTgtPt(foe), D = foe.poke && foe.poke.hp > 0 ? foe.poke : null, dd = Math.hypot(tp.x - P.x, tp.y - (P.y - 12));
   let best = -1, bs = 0, los = -1; const far = !foe.hum && !brScrAny(B, P.x, P.y - 12, -40); // (since 1.103.0) off your screen, so not drawn, with no mark and a short wind-up
   const seen = function () { if (los < 0) los = brLos(B.map, P.x, P.y - 12, tp.x, tp.y) ? 1 : 0; return los === 1; };

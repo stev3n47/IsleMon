@@ -7,7 +7,7 @@ function brMonAnim(B, P) { // which SpriteCollab animation a Battle Royale Pokem
   else if (P.evo) an = P.evo.mg ? 'Charge' : 'Idle';
   else if (P.st && P.st.k === 2) an = 'Sleep';
   else if (P.cast) an = P.cast.mv.k === 'melee' || P.cast.mv.k === 'flurry' || P.cast.mv.k === 'hold' ? 'Attack' : 'Charge';
-  else if (P.act) an = P.act.k === 'beam' ? 'Shoot' : P.act.k === 'hold' ? (B.t - P.act.sq < 16 ? 'Attack' : 'Idle') : P.act.k === 'rage' ? (P.act.t % P.act.mv.q.gap < 20 ? 'Attack' : 'Charge') : P.act.k === 'roll' ? (P.act.t < P.act.mv.q.t ? 'Walk' : 'Charge') : P.act.k === 'dash' || P.act.k === 'flurry' ? 'Attack' : 'Hop';
+  else if (P.act) an = P.act.k === 'beam' ? 'Shoot' : P.act.k === 'fn' ? (P.act.t < FN_W ? 'Charge' : 'Attack') : P.act.k === 'hold' ? (B.t - P.act.sq < 16 ? 'Attack' : 'Idle') : P.act.k === 'rage' ? (P.act.t % P.act.mv.q.gap < 20 ? 'Attack' : 'Charge') : P.act.k === 'roll' ? (P.act.t < P.act.mv.q.t ? 'Walk' : 'Charge') : P.act.k === 'dash' || P.act.k === 'flurry' ? 'Attack' : 'Hop';
   else if (P.fireT > 0) an = P.fireK === 'melee' || P.fireK === 'cone' || P.fireK === 'nova' || P.fireK === 'hold' || P.fireK === 'rage' ? 'Attack' : 'Shoot';
   else if (B.t - P.mgB < 36 && !P.moving && !P.mnt && !P.anK) an = 'Shoot'; // (out of the shell it rears up and roars)
   else if (P.moving || (P.anK && P.dex === 95)) an = 'Walk'; // (Onix coils up when it stands: not with someone on its head)

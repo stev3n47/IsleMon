@@ -56,7 +56,7 @@ function brStart() {
   scGet(113, true); brOw(113); // Nurse Chansey, ready for the first Pokemon Center
   const ccIn = (M.rooms || []).filter(function (R) { return R.heal; }).map(function (R) { return { x: R.heal.x, y: R.heal.y, room: R }; }); // and the mat by the counter inside
   BR = { day: day, tw: tw, any: mpAny, rank: ldFor(rule), dif: dif, fix: ldFix, rv: rv, rvMet: 0, rvTo: false, trIn: nt.length, t: 0, t0: -clock0, ph: 'pick', pickT: BR_PICK_T, seed: seed, rule: rule, plan: plan, lv0: lv0, sk: sk, clk: clk, wk: rule.wild === 'none' ? 0 : rule.wild === 'many' ? 1.5 : 1, clock0: clock0, mates: mates, offer: offer, map: M, self: self, others: others, tr: [self].concat(others), nt: nt, hum: nt.filter(function (t) { return t.hum; }), all: [], wilds: [], balls: [], loot: [], gyms: [], ui: [], hab: brHabitats(M), camX: ISL_W / 2, camY: ISL_W / 2, zoom: 1, zk: 0.62, proj: [], feed: [], txt: [], fx: [], shake: 0, won: false, wonSelf: false, wonT: 0, winnerDex: null, intro: { until: 0 }, zone: zone, town: -1, banner: null, centers: centers, ccIn: ccIn,
-    raid: null, gz: [], place: 0, outT: 0, spec: null, specOn: false, specMx: 0, mnts: [], birds: [], mntN: null, ldX: 0, ldY: 0, touch: !matchMedia('(pointer:fine)').matches };
+    raid: null, gz: [], fns: [], place: 0, outT: 0, spec: null, specOn: false, specMx: 0, mnts: [], birds: [], mntN: null, ldX: 0, ldY: 0, touch: !matchMedia('(pointer:fine)').matches };
   ldFix = false; mpAny = false; { const B = BR; brWith(brRng(seed, 2), function () { brShipInit(B); }); brWith(brRng(seed, 3), function () { brLootInit(B); }); brWith(brRng(seed, 23), function () { egInit(B); }); brWith(brRng(seed, 13), function () { gyInit(B); }); brWith(brRng(seed, 16), function () { mtInit(B); }); brWith(brRng(seed, 9), function () { brMntInit(B); }); if (rule.at) { brWith(brRng(seed, 8), function () { brSpots(B); }); B.ship.t = B.ship.T + 400; } // (each from its own stream: see brRng)
     const n = RN && !RN.host ? 0 : Math.min(120, brWildWant(B)); for (let k = 0; k < n; k++) brWith(brRng(seed, 1000 + k), function () { brWildSpawn(B, false); }); if (n) brWith(brRng(seed, 1500), function () { cvWildInit(B); }); fiInit(B); beInit(B); brWith(brRng(seed, 18), function () { rkInit(B); }); brWith(brRng(seed, 19), function () { roInit(B); }); if (prIs(rule)) brWith(brRng(seed, 21), function () { prInit(B); }); brWith(brRng(seed, 20), function () { cmInit(B); }); if (tw) brWith(brRng(seed, 24), function () { twFoes(B); }); // (and those in the caves, the shadows in the water, and the berry trees)
     if (rule.at) { B.camX = self.dropX; B.camY = self.dropY; B.zk = 1; } else { B.camX = B.ship.x; B.camY = B.ship.y - BR_SHIP_Z * brShipCamK(B); } }
@@ -191,8 +191,8 @@ function brStep(B, inp) {
   brTry(brDoors, B, inp); brTry(cvTick, B); pfMons(B, all); for (let i = B.proj.length - 1; i >= 0; i--) brTry(pfShot, B, i, all); pfRest(B, all);
 }
 function pfCmd(B, inp) { // (from brStep) what you have asked for: a ball, a berry, another Pokémon, a move to learn
-  const s = B.self;
-  if (inp.cmd && s.alive && !s.sky && !B.won) { const c = inp.cmd; if (c === 'prev' || c === 'next') brCycle(B, s, c === 'next' ? 1 : -1); else if (c === 'ball') brThrowSmart(B, s, null, true); else if (c === 'heal') brHealSmart(B, s); else if (c === 'use') brUseSmart(B, s); else if (c === 'rel') brRelease(B, s); else if (c === 'lock') { if (!inp.at || !fiTap(B, s, inp.at)) brLock(B, s, inp.at); } else if (c === 'fish') mtAct(B, s) || beAct(B, s) || fiGo(B, s, useMouse && mouseAim ? brMousePt(B) : held.padAim ? fiStick(B, s, held.padAim) : null); else if (c === 'ride') brRide(B, s);
+  const s = B.self; if (s.fnQ && s.alive && !s.sky && !B.won) fnOwn(B, s);
+  if (inp.cmd && s.alive && !s.sky && !B.won) { const c = inp.cmd; if (c === 'fin') fnAsk(B, s); else if (c === 'prev' || c === 'next') brCycle(B, s, c === 'next' ? 1 : -1); else if (c === 'ball') brThrowSmart(B, s, null, true); else if (c === 'heal') brHealSmart(B, s); else if (c === 'use') brUseSmart(B, s); else if (c === 'rel') brRelease(B, s); else if (c === 'lock') { if (!inp.at || !fiTap(B, s, inp.at)) brLock(B, s, inp.at); } else if (c === 'fish') mtAct(B, s) || beAct(B, s) || fiGo(B, s, useMouse && mouseAim ? brMousePt(B) : held.padAim ? fiStick(B, s, held.padAim) : null); else if (c === 'ride') brRide(B, s);
     else if (c === 'teach') { const o = B.learn && B.learn[0]; if (o) o.arm = o.arm > B.t ? 0 : B.t + 300; else { const nx = brTmNext(B, s); if (nx) brUse(B, s, nx); } } /* (no card up: T teaches your next TM) */ else if (c === 'nolearn') brLearnPick(B, s, -1); else if (c.slice(0, 5) === 'learn') brLearnPick(B, s, +c.slice(5)); }
 }
 function pfSelf(B, inp) { // (from brStep) you: watching once you are out, walking, rolling, and the move you press
@@ -247,6 +247,7 @@ function pfBot(B, i, all) { // (from brStep) a bot's step: what it wants, and wh
     if (t.rollT > 0) { t.rollT--; const ox = t.x, oy = t.y, rs = BR_ROLL_SP * (islTerAt(M, t.x, t.y) === TT.SHAL ? 0.8 : 1); islMove(M, t, t.rx * rs, t.ry * rs); t.vx = t.x - ox; t.vy = t.y - oy; t.step++; return; }
     { const g = brGripped(t.poke); if (g && t.rollCd <= 0 && !t.ride && B.t >= g.rt) { brRoll(t, t.x - g.P.x || 1, t.y - g.P.y); return; } } // (since 1.122.0) its Pokemon is held: it rolls, once it has had time to see it
     if (B.gz.length && !t.ride && brGzOut(B, t)) return; // it stands in a patch: out of it first
+    if (B.fns.length && fnAway(B, t)) return; // (since 2.57.0) somebody's finisher is about to come down on it
     if (B.raid && B.raid.alive && sgAway(B, t)) return; // (since 2.9.0) a raid's own attack is coming its way
     if (t.rv && rvBot(B, t)) return; // (since 2.14.0) your rival has seen you, and says so first
     if (B.boomT > B.t - 3 && !t.ride && brBoomOut(B, t)) return; // (since 1.125.0) something close by is about to blow up
@@ -374,6 +375,7 @@ function pfRest(B, all) { // the rest of a step
     else t.pcT = Math.max(0, t.pcT - 6); // stepped off: the heal fades, so hopping on and off still finishes it (and starts the cooldown)
   }
   if (B.t % 4 === 0) for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (t.alive && !t.sky && !t.net) brPickup(B, t); }
+  if (B.fns.length) brTry(fnTick, B); // (since 2.57.0) the finishers under way
   if (B.t % 30 === 0) brWildUpkeep(B);
   for (let i = B.txt.length - 1; i >= 0; i--) if (--B.txt[i].life <= 0) B.txt.splice(i, 1);
   for (let i = B.fx.length - 1; i >= 0; i--) if (--B.fx[i].life <= 0) B.fx.splice(i, 1);
@@ -423,6 +425,7 @@ function pfRest(B, all) { // the rest of a step
       ay = Math.min(ay, Math.max(-90, (vh * 0.5 - (tall ? (B.hudBt || vh * 0.35) + 8 : B.touch ? 16 : 126 * brDomK)) / B.zoom + high - (s.sky ? s.z + 60 : 52 + (s.rdH || 0)))); } // but down it only as far as your name stays clear of what is up there: the place's name on a computer, the buttons under your party on an upright phone (on a tall ride there you sit a little lower)
     B.ldX += (ax * cs + ay * sn - B.ldX) * 0.04; B.ldY += (ay * cs - ax * sn - B.ldY) * 0.04; if (!vr) { fx += B.ldX; fy += B.ldY; } }
   { const q = syCam(B); fx += q.x * cs + q.y * sn; fy += q.y * cs - q.x * sn; } // (since 2.31.0 on a touch screen: a little to one side, slowly, when whom you fight stands behind the buttons)
+  { const q = B.fns.length && s.alive && !s.room ? fnCam(B) : null; if (q) { fx += q.x; fy += q.y; } } // (since 2.57.0)
   B.camX += (fx - B.camX) * 0.14; B.camY += (fy - B.camY) * 0.14;
   const hw = vw / (2 * B.zoom), hh = vh / (2 * B.zoom);
   B.camO = s.sky === 1 && !pull ? ISL_OUT * ISL_CH / 2 : (B.camO || 0) > 1 ? B.camO * 0.93 : 0; // (since 2.46.15) how far past the border it may look: out over the sea with the airship, and gently back once you jump. (It had stood still on the ship while you chose, and sprung over to the island with the first tick of the flight)
