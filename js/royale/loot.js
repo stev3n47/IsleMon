@@ -72,10 +72,12 @@ function brShipWay(M, a, off) { // a straight run over the island from sea to se
   const c = ISL_W / 2, sa = Math.sin(a), ca = Math.cos(a), px = -sa * off, py = ca * off, S = { x0: c - ca * 3800 + px, y0: c - sa * 3800 + py, x1: c + ca * 3800 + px, y1: c + sa * 3800 + py, t: 0, T: BR_SHIP_T, a: a, x: 0, y: 0 }; let run = 0, sea = 0, seen = false;
   for (let k = 0; k <= S.T; k += 15) { const x = S.x0 + (S.x1 - S.x0) * k / S.T, y = S.y0 + (S.y1 - S.y0) * k / S.T; let on = 0; for (let j = -150; j <= 150; j += 150) if (islReach(M, x - sa * j, y + ca * j)) on++; if (on > 1) { /* (more than a bridge) */ sea = Math.max(sea, run - (seen ? 0 : 300)); seen = true; run = 0; } else run += 15; } sea = Math.max(sea, run - 300); /* (out at sea it begins and ends anyway: five seconds of that are nothing unusual) */
   S.x = S.x0; S.y = S.y0; return [S, sea]; }
-function brShipInit(B) { // every bot picks a place to land and jumps when the ship is closest to it
-  const a = Math.random() * 6.2832, c = ISL_W / 2, off = (Math.random() - 0.5) * 1800, M = B.map, R = Math.random; let way = brShipWay(M, a, off);
+function brShipFrom(M) { // the way it comes
+  const a = Math.random() * 6.2832, off = (Math.random() - 0.5) * 1800; let way = brShipWay(M, a, off);
   for (let k = 1; k < 12 && way[1] > BR_SHIP_SEA; k++) { const w = brShipWay(M, a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 12, off * [1, -1, 0.3][k % 3]); if (w[1] < way[1]) way = w; } // (since 2.46.6: over Kanto it was above the open sea for up to 15 s of its 35, with nowhere to jump. Then it comes from another side; the nearest that will do)
-  const S = B.ship = way[0];
+  return way[0]; }
+function brShipInit(B) { // every bot picks a place to land and jumps when the ship is closest to it
+  const c = ISL_W / 2, M = B.map, R = Math.random, S = B.ship = brShipFrom(M);
   const L = Math.hypot(S.x1 - S.x0, S.y1 - S.y0), ux = (S.x1 - S.x0) / L, uy = (S.y1 - S.y0) / L, off2 = function (q) { return Math.abs((q.x - S.x0) * uy - (q.y - S.y0) * ux); }; // how far a spot is from the flight line
   S.jumpBy = S.T; for (let k = S.T; k > 0; k -= 8) { const x = S.x0 + (S.x1 - S.x0) * k / S.T, y = S.y0 + (S.y1 - S.y0) * k / S.T; if (islReach(M, x, y) && !islSol(M, x, y)) { S.jumpBy = Math.max(60, k - 30); break; } } // the last moment the ship is still over the island
   const inTown = M.towns.map(function () { return 0; });

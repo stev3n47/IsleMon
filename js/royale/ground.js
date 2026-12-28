@@ -255,18 +255,19 @@ const GRD = (function () {
   return { R: R, K: K, paint: paint, fs: fs, ramp: function (t) { return RP[t]; }, grows: grows, drift: drift, GROW: GROW, stamps: TC.concat(ST[G].map(function (e) { return e[1]; }), TC2, MORE), tall2: TC.length + ST[G].length, low2: TC.length + LOW - GROW, words: KQ, pk: pk, rp: rp, tones: RQ };
 })();
 const ISL_PAL = []; for (let c = 0; c < RG_CODES; c++) { const t = c % 10, r = GRD.ramp(c), b = t === TT.DEEP ? 2 : t === TT.FOREST ? 5 : 6; ISL_PAL.push([r[b], r[b - 2], r[b + 2]]); } // each terrain's colours (base, dark, light), for the minimap; since 2.19.0 each region's too
-function islBuild(seed, id) { // id: the map (maps.js)
-  const M = id === 'camp' ? cpMake(seed) : id.slice(0, 3) === 'jn:' ? jnMake(seed, id.slice(3)) : islMake(seed, id), N = M.N; islRooms(M); M.wet = islWetDepth(M); M.fbins = islFloats(M);
+function islBuild(seed, id) { return islRun(islBuildBy(seed, id)); } // id: the map (maps.js)
+function* islBuildBy(seed, id) { // (in steps, as islMakeBy)
+  const M = id === 'camp' ? cpMake(seed) : id.slice(0, 3) === 'jn:' ? jnMake(seed, id.slice(3)) : yield* islMakeBy(seed, id), N = M.N; yield; yield* islRoomsBy(M); yield; M.wet = islWetDepth(M); yield; M.fbins = islFloats(M); yield;
   M.chunks = {}; M.bins = []; for (let i = 0; i < ISL_NCH * ISL_NCH; i++) M.bins.push([]);
   M.props.forEach(function (p) { const ci = clamp(Math.floor(p.x / ISL_CH), 0, ISL_NCH - 1), cj = clamp(Math.floor(p.y / ISL_CH), 0, ISL_NCH - 1); M.bins[cj * ISL_NCH + ci].push(p); p.ph = islHash(p.x | 0, p.y | 0, 3) * 6.28; });
   M.mot = islNoise(seed + 99);
-  M.walk = new Uint8Array(N * N); for (let cy = 0; cy < N; cy++) for (let cx = 0; cx < N; cx++) M.walk[cy * N + cx] = islFree(M, cx * 8 + 4, cy * 8 + 4) ? 1 : 0;
+  M.walk = new Uint8Array(N * N); for (let cy = 0; cy < N; cy++) { if (!(cy & 127)) yield; for (let cx = 0; cx < N; cx++) M.walk[cy * N + cx] = islFree(M, cx * 8 + 4, cy * 8 + 4) ? 1 : 0; } yield;
   const T0 = M.towns[0]; M.reach = T0 ? islFlow(M, T0.x, T0.y) : null; // spots cut off from the main island (islets, walled-in pockets) are never used
-  islNavBuild(M);
+  yield; islNavBuild(M); yield;
   const mc = document.createElement('canvas'); mc.width = mc.height = N / 2; const mg = mc.getContext('2d'), mi = mg.createImageData(N / 2, N / 2), md = mi.data;
   for (let y = 0; y < N / 2; y++) for (let x = 0; x < N / 2; x++) { const i = (y * 2) * N + x * 2, t = M.ter[i], q = M.reg[i], c = M.sol[i] === 2 && t !== TT.FOREST ? (q === 1 ? [92, 106, 132] : [70, 60, 56]) : ISL_PAL[q * 10 + t][t === TT.FOREST && rgGreen(q) ? 1 : 0], o = (y * (N / 2) + x) * 4; md[o] = c[0]; md[o + 1] = c[1]; md[o + 2] = c[2]; md[o + 3] = 255; }
-  mg.putImageData(mi, 0, 0);
-  rgMini(mg, M);
+  mg.putImageData(mi, 0, 0); yield;
+  rgMini(mg, M); yield;
   M.props.forEach(function (p) { if (p.k === 'bld') { mg.fillStyle = p.roof; mg.fillRect(Math.round((p.x - p.w / 2) / 16), Math.round((p.y - p.d) / 16), Math.max(2, Math.round(p.w / 16)), Math.max(2, Math.round(p.d / 16))); } });
   M.mini = mc;
   return M;

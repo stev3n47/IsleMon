@@ -8,8 +8,9 @@ function mpDayMap(n) { return n < MP_DAY0 ? '' : MP_DAYS[(n - MP_DAY0) % MP_DAYS
 function mpIs(v) { return v === 'any' || v === 'first' || (typeof v === 'string' && v !== '' && !!MP_BY[v]); } // is it something to choose?
 let mpAny = false; // the region of the match about to begin was drawn (BR.any: another one next time)
 function mpAim(rule, seed) { // the rules with the map they come to. A match by its number gets the region from the number, so whoever has the number gets the same; any other one that you haven't been to lately
-  const r = Object.assign({}, rule); if (r.map === 'any') { if (seed > 0) r.map = MP[1 + Math.floor(islHash(seed, 22, 77) * (MP.length - 1))].id; else { const L = MP.slice(1).filter(function (P) { return st.mpl.indexOf(P.id) < 0; }); r.map = L[Math.floor(Math.random() * L.length)].id; mpAny = true; } }
+  const r = Object.assign({}, rule); if (r.map === 'any') { if (seed > 0) r.map = MP[1 + Math.floor(islHash(seed, 22, 77) * (MP.length - 1))].id; else { const L = mpFar1(); r.map = nxMap() || L[Math.floor(Math.random() * L.length)].id; mpAny = true; } } /* (nxMap: since 2.62.0 it may be on its way already) */
   if (!r.map || r.map === 'first' || !MP_BY[r.map]) delete r.map; else if (!(seed > 0)) { st.mpl = st.mpl.filter(function (q) { return q !== r.map; }).concat([r.map]).slice(-5); save(); } return r; }
+function mpFar1() { return MP.slice(1).filter(function (P) { return st.mpl.indexOf(P.id) < 0; }); } // the regions you haven't been to lately
 function mpNm(v) { return v === 'any' ? 'Surprise me' : mpOf(v).n; }
 function mpSay(id) { return mpOf(id).id ? ' in ' + mpOf(id).n : ''; } // ' in Hoenn'; on the first island nothing
 // ----- the pictures: n by n dots, from the real coast, mountains, woods and countries, the land standing a little out of the sea -----

@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.62.0: PLAY without the wait
+- **Press PLAY and you’re there.** The game now builds your next island quietly while you look at the start screen. On a slow phone a match used to take about seven seconds to appear. Give it a few seconds on the start screen and it is there in about one. Press sooner and it does the rest, so you never wait longer than before.
+- **PLAY AGAIN too.** Behind the results of a match you won, the next island is already on its way.
+- **A lighter start screen.** It asks far less of a phone now, so it scrolls more smoothly and uses less battery.
+
 ## 2.61.0: Photo mode, and a button for problems
 - **Photo mode.** Pause and press Photo mode: the buttons go, the match stands still, and the camera is yours. Move it, turn it and go right up close, then press the big button and save your picture or share it.
 - **Set the scene.** Pick the hour, from a late sun to a night with every lamp lit. Pick the colours, from golden to a four-green screen of long ago. Or make the island look like a tiny model with Miniature.

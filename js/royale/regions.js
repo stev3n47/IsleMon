@@ -13,22 +13,22 @@
 const RG = { SNOW: 1, SAND: 2, FIRE: 3, MARSH: 4, LAVA: 5, ICE: 6, FALL: 7, JUNGLE: 8, BLOOM: 9, GLOW: 10 }, RG_OF = [0, 1, 2, 3, 4, 3, 1, 7, 8, 9, 10], RG_ON = [0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1], RG_CODES = 110; // (which region each kind of cell belongs to)
 const RG_K = ['', 'snow', 'desert', 'volcano', 'swamp', '', '', 'autumn', 'jungle', 'flowers', 'glow'], RG_N = ['', 'Mt. Silver', 'Desert Resort', 'Mt. Ember', 'Great Marsh', '', '', 'Autumn Woods', 'Jungle', 'Flower Fields', 'Glowing Wood'], RG_C = ['', '#bfe4ff', '#ffd98a', '#ff9a6a', '#b8e08a', '', '', '#ffb06a', '#8ae08a', '#ffc4e0', '#c0a8ff']; // (BR_HAB's name for who lives there, or MP_HAB's; the name on the first island's map; the banner's colour)
 const RG_R = 150, RG_HOME = { 'Pewter City': 1, 'Cinnabar Island': 3, 'Fuchsia City': 4 }; // how far a region reaches (cells); the towns that belong in one, when there is room for them there
-function rgLay(seed, N, H, P) { // which cells are whose: a wobbly disc round each centre. H: the height of the land (0.38 is the waterline). P: the map; one of the regions' has its countries where it says
-  if (P && P.id) return mpLands(P, seed, N, H);
+function* rgLayBy(seed, N, H, P) { // (in steps: islMakeBy) which cells are whose: a wobbly disc round each centre. H: the height of the land (0.38 is the waterline). P: the map; one of the regions' has its countries where it says
+  if (P && P.id) return yield* mpLandsBy(P, seed, N, H);
   const reg = new Uint8Array(N * N), dep = new Uint8Array(N * N), R = islRng(seed ^ 0x5265676e), wob = islNoise(seed + 211), C = [], ks = [1, 2, 3, 4]; for (let i = 3; i > 0; i--) { const j = Math.floor(R() * (i + 1)), t = ks[i]; ks[i] = ks[j]; ks[j] = t; }
   const a0 = R() * 6.2832; for (let i = 0; i < 4; i++) { const a = a0 + i * 1.5708 + (R() - 0.5) * 0.3, d = N * (0.262 + R() * 0.03); C.push({ k: ks[i], cx: Math.round(N / 2 + islCos(a) * d), cy: Math.round(N / 2 + islSin(a) * d) }); }
-  for (let q = 0; q < 4; q++) { const c = C[q], m = RG_R + 34; for (let y = Math.max(0, c.cy - m); y < Math.min(N, c.cy + m); y++) for (let x = Math.max(0, c.cx - m); x < Math.min(N, c.cx + m); x++) { const i = y * N + x; if (H[i] < 0.38) continue;
-    const e = RG_R - islHyp(x - c.cx, y - c.cy) + (wob(x / 30, y / 30, 4) - 0.5) * 74; if (e <= 0 || (reg[i] && dep[i] >= e)) continue; reg[i] = c.k; dep[i] = Math.min(255, Math.ceil(e)); } }
+  for (let q = 0; q < 4; q++) { const c = C[q], m = RG_R + 34; for (let y = Math.max(0, c.cy - m); y < Math.min(N, c.cy + m); y++) { if (!(y & 31)) yield; for (let x = Math.max(0, c.cx - m); x < Math.min(N, c.cx + m); x++) { const i = y * N + x; if (H[i] < 0.38) continue;
+    const e = RG_R - islHyp(x - c.cx, y - c.cy) + (wob(x / 30, y / 30, 4) - 0.5) * 74; if (e <= 0 || (reg[i] && dep[i] >= e)) continue; reg[i] = c.k; dep[i] = Math.min(255, Math.ceil(e)); } } }
   return { reg: reg, dep: dep, C: C }; }
 // ----- the ground: what share of each region is what. Quantiles within the region, so every island has its share of all of it -----
 const RG_TER = { // lake: shallows, ice or lava, and how much; rock, wood, tall: shares of what is left
   1: { lake: 0.06, rock: 0.17, wood: 0.27, tall: 0.17 }, 2: { lake: 0.012, rock: 0.11, wood: 0.05, tall: 0.15 }, 3: { lake: 0.055, rock: 0.27, wood: 0.12, tall: 0.17 }, 4: { lake: 0.17, rock: 0.03, wood: 0.26, tall: 0.3 },
   7: { lake: 0.03, rock: 0.05, wood: 0.33, tall: 0.26 }, 8: { lake: 0.07, rock: 0.04, wood: 0.38, tall: 0.3 }, 9: { lake: 0.03, rock: 0.02, wood: 0.1, tall: 0.34 }, 10: { lake: 0.06, rock: 0.06, wood: 0.31, tall: 0.22 } };
-function rgTer(X, ter, H, F, N) { // F: the fields the island's own woods, rocks, grass and lakes come from
-  const mk = new Uint8Array(N * N); for (let k = 1; k <= 10; k++) { const T = RG_TER[k]; if (!T || !X.C.some(function (q) { return q.k === k; })) continue; for (let i = 0; i < N * N; i++) mk[i] = X.reg[i] === k && H[i] >= 0.5 ? 1 : 0; // (not the beach)
+function* rgTerBy(X, ter, H, F, N) { // (in steps: islMakeBy) F: the fields the island's own woods, rocks, grass and lakes come from
+  const mk = new Uint8Array(N * N); for (let k = 1; k <= 10; k++) { const T = RG_TER[k]; if (!T || !X.C.some(function (q) { return q.k === k; })) continue; yield; for (let i = 0; i < N * N; i++) mk[i] = X.reg[i] === k && H[i] >= 0.5 ? 1 : 0; // (not the beach)
     { const c = X.C.find(function (q) { return q.k === k; }); let n = 0, sx = 0, sy = 0; for (let i = 0; i < N * N; i += 3) if (mk[i]) { n++; sx += i % N; sy += Math.floor(i / N); } if (!c.n) { c.x = n ? sx / n * 8 : c.cx * 8; c.y = n ? sy / n * 8 : c.cy * 8; } } // (its middle, for its name on the map)
-    const qL = islQuant(F.L, mk, T.lake), qO = islQuant(F.L, mk, T.lake + T.wood), qR = islQuant(F.R, mk, T.rock), qM = islQuant(F.M, mk, T.wood), qG = islQuant(F.G, mk, T.tall * 1.5);
-    for (let i = 0; i < N * N; i++) { if (!mk[i]) continue; const e = X.dep[i], in2 = e > 7;
+    yield; const qL = islQuant(F.L, mk, T.lake), qO = islQuant(F.L, mk, T.lake + T.wood); yield; const qR = islQuant(F.R, mk, T.rock), qM = islQuant(F.M, mk, T.wood); yield; const qG = islQuant(F.G, mk, T.tall * 1.5); yield;
+    for (let i = 0; i < N * N; i++) { if (!(i & 262143)) yield; if (!mk[i]) continue; const e = X.dep[i], in2 = e > 7;
       if (F.L[i] > qL && e > 14 && H[i] > 0.9) { if (k === 1) { ter[i] = TT.ROCK; X.reg[i] = RG.ICE; } else if (k === 3) { ter[i] = TT.ROCK; X.reg[i] = RG.LAVA; } else ter[i] = TT.SHAL; }
       else if (k === 2) ter[i] = F.L[i] > qO && in2 ? TT.FOREST : F.R[i] > qR && in2 ? TT.ROCK : F.G[i] > qG && F.M[i] < qM + 0.1 ? TT.TALL : e < 6 ? TT.GRASS : TT.SAND; // (its woods are the oases, round its pools; dry grass at its edge)
       else ter[i] = F.R[i] > qR && in2 && H[i] > 0.7 ? TT.ROCK : F.M[i] > qM ? TT.FOREST : F.G[i] > qG ? TT.TALL : TT.GRASS; } } }

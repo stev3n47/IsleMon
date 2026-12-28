@@ -55,31 +55,32 @@ const MP_F = 256, MP_U = ISL_N / 100, MP_TSZ = [[33, 16, 5], [37, 17, 6], [46, 1
 function mpPieces(L, k) { return (L || []).map(function (p) { const s = p.length > 3, dx = s ? (p[2] - p[0]) * k : 0, dy = s ? (p[3] - p[1]) * k : 0; return [p[0] * k, p[1] * k, dx, dy, s ? 1 / Math.max(1e-6, dx * dx + dy * dy) : 0, (s ? p[4] : p[2]) * k]; }); }
 function mpFar(p, x, y) { const u = x - p[0], v = y - p[1], t = p[4] ? Math.max(0, Math.min(1, (u * p[2] + v * p[3]) * p[4])) : 0, a = u - p[2] * t, b = v - p[3] * t; return Math.sqrt(a * a + b * b) - p[5]; } // how far outside a piece (below 0: inside)
 function mpMelt(a, b, k) { const h = Math.max(0, Math.min(1, 0.5 + 0.5 * (b - a) / k)); return b + (a - b) * h - k * h * (1 - h); } // the nearer of the two, the corner between them rounded off
-function mpField(P, n, seed) { // how far inland each point of an n by n grid is, in cells (below 0: out at sea)
+function mpField(P, n, seed) { return islRun(mpFieldBy(P, n, seed)); }
+function* mpFieldBy(P, n, seed) { // (in steps: islMakeBy) how far inland each point of an n by n grid is, in cells (below 0: out at sea)
   const f = new Float32Array(n * n), k = ISL_N / n, land = mpPieces(P.land, MP_U), sea = mpPieces(P.sea, MP_U), isle = mpPieces(P.isle, MP_U), own = islNoise(P.s), now = islNoise((seed ^ 0x6d617073) >>> 0), ra = P.rough === undefined ? 40 : P.rough;
   const pad = P.towns.map(function (T) { const z = MP_TSZ[T.th.sz]; return [T.x * MP_U, T.y * MP_U, z[0] + 5, z[1] + 5]; }).concat(P.spots.map(function (S) { return [S.x * MP_U, S.y * MP_U, 7, 6]; }));
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + 0.5) * k, y = (j + 0.5) * k; let d = 1e4;
+  for (let j = 0; j < n; j++) { if (!(j & 15)) yield; for (let i = 0; i < n; i++) { const x = (i + 0.5) * k, y = (j + 0.5) * k; let d = 1e4;
     for (let q = 0; q < land.length; q++) d = mpMelt(d, mpFar(land[q], x, y), 26); for (let q = 0; q < sea.length; q++) d = -mpMelt(-d, mpFar(sea[q], x, y), 14); for (let q = 0; q < isle.length; q++) d = mpMelt(d, mpFar(isle[q], x, y), 14);
     if (d < 90) { d += (own(x / 38, y / 38, 4) - 0.5) * 2 * ra + (own(x / 97 + 40, y / 97, 2) - 0.5) * 1.3 * ra + (seed ? (now(x / 24, y / 24, 3) - 0.5) * 9 : 0);
       for (let q = 0; q < pad.length; q++) { const p = pad[q], u = Math.max(0, Math.abs(x - p[0]) - p[2]), v = Math.max(0, Math.abs(y - p[1] - (p[2] > 20 ? 3 : 0)) - p[3] - (p[2] > 20 ? 4 : 0)); if (u > 60 || v > 60) continue; d = mpMelt(d, Math.sqrt(u * u + v * v) - 13, 12); } } // (ground under every town and place, however the coast bends)
     d = Math.max(d, 26 - Math.min(x, y, ISL_N - x, ISL_N - y)); // (and always sea along the map's edge)
-    f[j * n + i] = -d; }
+    f[j * n + i] = -d; } }
   return f; }
-function mpHeight(P, seed, N) { // the height of the land, cell by cell, as islMake wants it: 0.5 is where the grass begins, 0.38 the waterline, below 0.22 it is deep
-  const n = MP_F, k = N / n, f = mpField(P, n, seed || 1), H = new Float32Array(N * N), fine = islNoise((seed ^ 0x73686f72) >>> 0);
-  for (let cy = 0; cy < N; cy++) { const v = Math.max(0, Math.min(n - 1.001, (cy + 0.5) / k - 0.5)), j = Math.floor(v), b = v - j; for (let cx = 0; cx < N; cx++) { const u = Math.max(0, Math.min(n - 1.001, (cx + 0.5) / k - 0.5)), i = Math.floor(u), a = u - i, o = j * n + i; let s = (f[o] * (1 - a) + f[o + 1] * a) * (1 - b) + (f[o + n] * (1 - a) + f[o + n + 1] * a) * b;
+function* mpHeightBy(P, seed, N) { // the height of the land, cell by cell, as islMake wants it: 0.5 is where the grass begins, 0.38 the waterline, below 0.22 it is deep
+  const n = MP_F, k = N / n, f = yield* mpFieldBy(P, n, seed || 1), H = new Float32Array(N * N), fine = islNoise((seed ^ 0x73686f72) >>> 0);
+  for (let cy = 0; cy < N; cy++) { if (!(cy & 127)) yield; const v = Math.max(0, Math.min(n - 1.001, (cy + 0.5) / k - 0.5)), j = Math.floor(v), b = v - j; for (let cx = 0; cx < N; cx++) { const u = Math.max(0, Math.min(n - 1.001, (cx + 0.5) / k - 0.5)), i = Math.floor(u), a = u - i, o = j * n + i; let s = (f[o] * (1 - a) + f[o + 1] * a) * (1 - b) + (f[o + n] * (1 - a) + f[o + n + 1] * a) * b;
     if (s > -34 && s < 34) s += (fine(cx / 9, cy / 9, 2) - 0.5) * 9; const t = Math.max(0, Math.min(1, 0.5 - s * (s > 0 ? 0.0095 : 0.0068))); H[cy * N + cx] = 1 - t * t * (3 - 2 * t); } }
   return H; }
 function mpGather(L) { // where the peaks or the woods are: how much, 0 to 1, on the coarse grid (null: none are given)
   if (!L || !L.length) return null; const n = MP_F, f = new Float32Array(n * n), Q = mpPieces(L, MP_U), k = ISL_N / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let v = 0; for (let q = 0; q < Q.length; q++) { const d = mpFar(Q[q], (i + 0.5) * k, (j + 0.5) * k); v = Math.max(v, Math.min(1, 0.5 - d / 26)); } f[j * n + i] = v; } return f; }
 function mpIn(f, cx, cy) { return f ? f[(cy >> 2) * MP_F + (cx >> 2)] : 0; } // (that field at a cell)
 // ----- the countries -----
-function mpLands(P, seed, N, H) { // which cells are whose, as rgLay has it for the first island. Each piece of a country is an entry of C (more: a further piece of one, without a great thing of its own)
+function* mpLandsBy(P, seed, N, H) { // which cells are whose, as rgLay has it for the first island. Each piece of a country is an entry of C (more: a further piece of one, without a great thing of its own)
   const reg = new Uint8Array(N * N), dep = new Uint8Array(N * N), wob = islNoise(P.s + 211), now = islNoise(seed + 211), C = [];
   P.lands.forEach(function (L) { const k = mpLandK(L); if (!k) return; [L].concat(L.also || []).forEach(function (q, i) { const p = mpPieces([q.x2 === undefined ? [q.x, q.y, q.r] : [q.x, q.y, q.x2, q.y2, q.r]], MP_U)[0], at = i ? null : L.at; C.push({ k: k, n: q.n || L.n, cx: Math.round(at ? at[0] * MP_U : p[0] + p[2] / 2), cy: Math.round(at ? at[1] * MP_U : p[1] + p[3] / 2), more: i > 0, big: i ? null : L.big || null, p: p }); }); });
-  C.forEach(function (c) { const p = c.p, m = p[5] + 50, x0 = Math.min(p[0], p[0] + p[2]) - m, x1 = Math.max(p[0], p[0] + p[2]) + m, y0 = Math.min(p[1], p[1] + p[3]) - m, y1 = Math.max(p[1], p[1] + p[3]) + m, amp = Math.min(100, p[5]); let n = 0, sx = 0, sy = 0;
-    for (let y = Math.max(0, Math.floor(y0)); y < Math.min(N, y1); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(N, x1); x++) { const i = y * N + x; if (H[i] < 0.38) continue; const e = -mpFar(p, x, y) + (wob(x / 30, y / 30, 4) - 0.5) * amp + (now(x / 16, y / 16, 2) - 0.5) * 12; if (e <= 0 || (reg[i] && dep[i] >= e)) continue; reg[i] = c.k; dep[i] = Math.min(255, Math.ceil(e)); n++; sx += x; sy += y; }
-    c.x = (n ? sx / n : c.cx) * 8; c.y = (n ? sy / n : c.cy) * 8; delete c.p; });
+  for (const c of C) { const p = c.p, m = p[5] + 50, x0 = Math.min(p[0], p[0] + p[2]) - m, x1 = Math.max(p[0], p[0] + p[2]) + m, y0 = Math.min(p[1], p[1] + p[3]) - m, y1 = Math.max(p[1], p[1] + p[3]) + m, amp = Math.min(100, p[5]); let n = 0, sx = 0, sy = 0;
+    for (let y = Math.max(0, Math.floor(y0)); y < Math.min(N, y1); y++) { if (!(y & 31)) yield; for (let x = Math.max(0, Math.floor(x0)); x < Math.min(N, x1); x++) { const i = y * N + x; if (H[i] < 0.38) continue; const e = -mpFar(p, x, y) + (wob(x / 30, y / 30, 4) - 0.5) * amp + (now(x / 16, y / 16, 2) - 0.5) * 12; if (e <= 0 || (reg[i] && dep[i] >= e)) continue; reg[i] = c.k; dep[i] = Math.min(255, Math.ceil(e)); n++; sx += x; sy += y; } }
+    c.x = (n ? sx / n : c.cx) * 8; c.y = (n ? sy / n : c.cy) * 8; delete c.p; }
   return { reg: reg, dep: dep, C: C }; }
 function mpName(M, k, x, y) { // what the country of that kind is called on this map (at (x, y), where it has several pieces)
   if (!M.mp) return RG_N[k]; let b = '', bd = 1e18; M.rgc.forEach(function (c) { if (c.k !== k) return; const d = x === undefined ? (c.more ? 1 : 0) : (c.x - x) * (c.x - x) + (c.y - y) * (c.y - y); if (d < bd) { bd = d; b = c.n; } }); return b || RG_N[k]; }

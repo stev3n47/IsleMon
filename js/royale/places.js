@@ -4,7 +4,7 @@
 const ISL_RX = ISL_N + 128, ISL_RN = 984, ISL_RH = 624, ISL_RSW = 64, ISL_RSH = 48, ISL_RCOL = 8; // (map cells) where room space starts, its size, and one slot per building, so many to a row (104 slots: since 1.46.0 a town has up to 90 buildings; since 2.20.0 the caves lie east of them: caves.js)
 const ISL_RDIM = { house: [14, 8], center: [18, 9], mart: [16, 8], gym: [22, 12] }; // floor size in room tiles (a tile is 2x2 map cells, 16 px, drawn at the outdoor pixel size)
 const ISL_RNAME = { house: 'House', center: 'Pokémon Center', mart: 'Poké Mart', gym: 'Gym' };
-function islRooms(M) { // the room behind each door: walls, a doorway, furniture (solid where it stands), and the building's item ball moved inside
+function* islRoomsBy(M) { // (in steps: islMakeBy) the room behind each door: walls, a doorway, furniture (solid where it stands), and the building's item ball moved inside
   M.rsol = new Uint8Array(ISL_RN * ISL_RH).fill(1); M.rooms = [];
   const cols = ISL_RCOL, slots = cols * Math.floor(ISL_RH / ISL_RSH);
   for (let i = 0; i < M.props.length && M.rooms.length < slots; i++) { const p = M.props[i]; if (p.k !== 'bld') continue;
@@ -17,9 +17,9 @@ function islRooms(M) { // the room behind each door: walls, a doorway, furniture
     const R = { i: k, kind: p.kind, b: p, W: W, H: H, x: X(0), y: Y(0), w: (W + 2) * 16, h: (H + 4) * 16, fx0: X(1), fy0: Y(3), fx1: X(W + 1), fy1: Y(H + 3),
       ex: X(du) + 8, inX: X(du) + 8, inY: Y(H + 3) - 14, dx: p.x, dy: p.y, outX: p.x, outY: p.y + 12, furn: [], lx: X(du) + 8, ly: Y(6) + 8 };
     fuRoom(M, R, p); // (what stands in it: furnish.js)
-    p.room = k; M.rooms.push(R); }
+    p.room = k; M.rooms.push(R); if (!(k & 7)) yield; }
   for (let i = 0; i < M.loot.length; i++) { const L = M.loot[i]; if (L.bi == null || M.props[L.bi].room == null) continue; const R = M.rooms[M.props[L.bi].room]; L.x = R.lx; L.y = R.ly; L.room = R.i; } // a building's item ball waits inside
-  cvRooms(M);
+  yield* cvRoomsBy(M);
 }
 function islTerAt(M, x, y) { const cx = Math.floor(x / ISL_C), cy = Math.floor(y / ISL_C); if (cx >= ISL_RX && M.rter && cx < ISL_RX + ISL_RN && cy >= 0 && cy < ISL_RH) return M.rter[cy * ISL_RN + cx - ISL_RX]; return cx < 0 || cy < 0 || cx >= ISL_N || cy >= ISL_N ? TT.DEEP : M.ter[cy * ISL_N + cx]; } // (since 2.20.0 a cave has a ground of its own: rock, and pools; a house's floor is still DEEP, which nobody asks about)
 function islFree(M, x, y) { return !islSol(M, x - 6, y) && !islSol(M, x + 6, y) && !islSol(M, x, y - 3) && !islSol(M, x, y + 3); } // the feet are a flat 12x6 oval
