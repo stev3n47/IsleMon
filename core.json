@@ -1,7 +1,7 @@
 {
  "from": "https://github.com/stev3n47/pokemon-arena",
- "commit": "942a069d0e7da8d3406fbcedd3f01222e0302970",
- "version": "1.129.0",
+ "commit": "853c08458b98eb89df89d1700d129218aa3084df",
+ "version": "1.135.0",
  "files": {
   "js/core/assets.js": "0c30f2e204d4",
   "js/core/base.js": "ae1bd5abd95e",
@@ -9,7 +9,7 @@
   "js/core/efk.js": "34be1030989a",
   "js/core/fx.js": "13f6cc52366b",
   "js/core/input.js": "be6f1f4abf26",
-  "js/core/mega.js": "6784d1208aab",
+  "js/core/mega.js": "b9dc8e573d78",
   "js/core/movefx.js": "99dfc233091b",
   "js/core/net.js": "061fd2ca1932",
   "js/core/pixelfx.js": "58ba32f72db5",

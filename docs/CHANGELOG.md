@@ -2,6 +2,9 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.69.1: A sound that isn’t there is no longer looked for
+- **Fixed:** when a Pokémon that can Mega Evolve was about, the game tried to download a sound that doesn’t exist. You heard no difference, but it was a wasted download and an error in the browser’s log.
+
 ## 2.69.0: Visit a friend’s camp
 - **Go and see each other.** In a room with friends, everyone in the list has a Camp button. Press it to go to theirs, or to your own. Whoever goes to the same one is there together, also while you wait for the match to start.
 - **Pet each other’s winners.** You all see the same Pokémon and the same ball. Pet them, throw them a berry, let them race for the ball. You also learn which berry they love.
