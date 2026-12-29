@@ -86,7 +86,7 @@ const GAMES = {
   unheard: { seed: 281, people: 4, rule: { at: 'land' }, secs: 56, down: [[2, 12], [3, 14], [3, 39.2], [2, 39.98]], move: [[40, 'lost', 3, 0, 0, [[1, 2], 1]]] },
   deaf: { seed: 277, people: 5, rule: { at: 'land' }, secs: 80, down: [[3, 12], [2, 14], [3, 39.2], [2, 39.3], [4, 39.3]], fall: [39.4], move: [[40, 'lost', 3, 62, [2, 5], [[1, 3], 1]]] },
   champmove: { seed: 283, people: 4, rule: { at: 'land' }, secs: 80, champ: 9, who: 'other', move: [[5, 'bye', 1]], cmove: [['on', 'lost', 3, 9, 0.5], ['crown', 'shut', 1, 0, 1]] },
-  crownmove: { seed: 293, people: 3, secs: 100, champ: 10, who: 'dep', cmove: [['won', 'lost', 3, 9, 0.5]] },
+  crownmove: { seed: 293, people: 3, secs: 91, champ: 10, who: 'dep', cmove: [['won', 'lost', 3, 9, 0.5]] }, // (the prize is kept for 20 s, till 92 s here: after that a rival may walk off with it)
   starmove: { seed: 307, people: 3, rule: { at: 'land' }, secs: 60, champ: 6, who: 'dep', cmove: [['potion', 'shut', 1, 0, 0.2]] },
   crownmiss: { seed: 311, people: 4, rule: { at: 'land' }, secs: 62, champ: 6, who: 'other', cmove: [['down', 'lost', 3, 8, 1.4, 'dep']] }, // (the prize is kept for who won it for 20 s, till 63 s here: then anybody may take it)
   crownlate: { seed: 313, people: 4, rule: { at: 'land' }, secs: 60, champ: 6, who: 'other', cmove: [['down', 'lost', 3, 0, 3.4, 'who']] },

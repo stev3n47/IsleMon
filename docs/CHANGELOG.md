@@ -2,6 +2,9 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.77.1: One type means one type
+- **On Fire day every wild Pokémon is a Fire type again.** A sleeping Snorlax could lie on the road on days like that, and it doesn’t belong there. On all other days it still does.
+
 ## 2.77.0: A camp of your own
 - **Everything goes where you like.** Press BUILD at your camp and drag the tent, the logs, the hammock or the picnic to where you want them. Trees and grass make room, and grow back when you move on.
 - **Three tasks a week.** Play three matches, win two Gym battles, bring down a raid Pokémon: on Monday there are three new ones. They stand on the card of your camp, under Pokémon.
