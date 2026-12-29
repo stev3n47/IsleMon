@@ -11,7 +11,7 @@ function wnBaby(d) { // the youngest of its line
 function wnOk(d) { return !!BYDEX[d] && d < 1026 && !!BR_EVO[d] && BYDEX[d].bst <= WN_MOST && wnBaby(d) === d; }
 function wnList(H) { // whom the wins H bring back: { d: the young one, f: what it was last, lv: at which level, n: with how many wins, sh: was it shiny }
   const L = [], by = {}; for (let i = H.length - 1; i >= 0; i--) { const seen = {}; H[i].t.forEach(function (e) { const d = wnBaby(e[0]); if (!wnOk(d)) return; let o = by[d]; if (!o) L.push(o = by[d] = { d: d, f: e[0], lv: e[1], n: 0, sh: 0 }); if (!seen[d]) { seen[d] = 1; o.n++; } if (e[2]) o.sh = 1; }); } return L; }
-function wnAll() { const L = wnList(st.br.hf); jnGifts().forEach(function (o) { if (wnOk(o.d) && !L.some(function (q) { return q.d === o.d; })) L.push(o); }); return L; } // (since 2.60.0 also the young ones the regions' Champions gave you)
+function wnAll() { const L = wnList(st.br.hf); jnGifts().concat(btGifts()).forEach(function (o) { if (wnOk(o.d) && !L.some(function (q) { return q.d === o.d; })) L.push(o); }); return L; } // (since 2.60.0 also the young ones the regions' Champions gave you)
 function wnInit(B) { B.old = B.day || B.prac || (RN && RN.wa) ? [] : wnAll(); B.oldP = 0; wnShown(B, WN_N[1]).forEach(function (o) { wnGet(B, o); }); } // as the partners are laid out
 function wnGet(B, o) { const d = brWildForm(o.d, B.lv0); return scGet(o.sh ? d + SHI : d, true); }
 function wnShown(B, n) { return (B.old || []).slice(B.oldP, B.oldP + n); }
@@ -19,8 +19,8 @@ function wnMore(B, n) { B.oldP += n; if (B.oldP >= B.old.length) B.oldP = 0; sfx
 function wnDex(B, i) { return i >= WN_ID ? wnOk(i - WN_ID) && !B.day && !B.prac ? brWildForm(i - WN_ID, B.lv0) : 0 : B.offer[i] || 0; } // the Pokémon a pick means (0: none)
 function wnBack(B, P, i) { // it is chosen, and it knows you
   const o = i >= WN_ID && (B.old || []).find(function (q) { return q.d === i - WN_ID; }); B.old = []; if (!o) return; if (o.sh) { P.shiny = 1; scGet(P.dex + SHI, 2); }
-  B.feed.push({ msg: P.m.name + ' knows you! ' + (o.n > 1 ? 'It has won with you ' + o.n + ' times' : o.n || !o.gift ? 'It has won with you before' : 'It is the one ' + mpOf(o.gift).champ.n + ' gave you'), col: '#ffb8d0', life: 320, dex: B.self.dex }); }
-function wnSay(o) { return BYDEX[o.d].name + ': ' + (!o.n && o.gift ? 'a present from ' + mpOf(o.gift).champ.n + ' of ' + mpOf(o.gift).n : (o.n > 1 ? o.n + ' wins with you, ' : 'a win with you, ') + (o.f === o.d ? 'last at Lv ' + o.lv : 'last as ' + BYDEX[o.f].name + ', Lv ' + o.lv)); }
+  B.feed.push({ msg: P.m.name + ' knows you! ' + (o.n > 1 ? 'It has won with you ' + o.n + ' times' : o.n || !o.gift ? 'It has won with you before' : o.gift === 'tower' ? 'It came down from the Battle Tower with you' : 'It is the one ' + mpOf(o.gift).champ.n + ' gave you'), col: '#ffb8d0', life: 320, dex: B.self.dex }); }
+function wnSay(o) { return BYDEX[o.d].name + ': ' + (!o.n && o.gift ? 'a present from ' + btGiftOf(o.gift) : (o.n > 1 ? o.n + ' wins with you, ' : 'a win with you, ') + (o.f === o.d ? 'last at Lv ' + o.lv : 'last as ' + BYDEX[o.f].name + ', Lv ' + o.lv)); }
 function wnDraw(B, X, Y, W, tall, sc) { // the strip (tall: a row, else a column) with its top left corner at (X, Y). What the pointer is on, to say at the foot of the card
   const n = WN_N[tall ? 0 : 1], L = wnShown(B, n), touch = B.touch, gp = 6, w = tall ? (W - (n - 1) * gp) / n : W, h = tall ? 70 : 56, mx = useMouse && mouseAim ? mouseAim.x / sc : -1, my = useMouse && mouseAim ? mouseAim.y / sc : -1; let tell = null;
   ctx.font = '900 10px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#ffd98a'; ctx.fillText('OLD FRIENDS', X + 2, Y + 11);
@@ -30,7 +30,7 @@ function wnDraw(B, X, Y, W, tall, sc) { // the strip (tall: a row, else a column
     const cx = tall ? x + w / 2 : x + 25, by = tall ? y + 40 : y + 43, k = S ? clamp((tall ? 30 : 32) / S.h, 0.8, 1.7) : 1; ctx.globalAlpha = 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(cx, by, 14, 4, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
     if (S) scDraw(ctx, S, hov ? 'Walk' : 'Idle', B.t + i * 13, 0, cx, by, k); else { ctx.globalAlpha = 0.55; ctx.fillStyle = TCOL[m.ty[0]]; ctx.beginPath(); ctx.ellipse(cx, by - 12, 10, 12, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; } if (o.sh) brStar(ctx, cx + 15, by - 26, 4), ctx.fillStyle = '#ffe14a', ctx.fill();
     const fit = function (s, f, mw, wt) { do { ctx.font = wt + ' ' + f + 'px system-ui,sans-serif'; } while (ctx.measureText(s).width > mw && --f > 7); }, nw = tall ? w - 8 : w - 52; ctx.textAlign = tall ? 'center' : 'left'; const tx = tall ? cx : x + 47; ctx.fillStyle = '#ffffff'; fit(m.name, 11, nw, '800'); ctx.fillText(m.name, tx, tall ? y + 53 : y + 25);
-    ctx.fillStyle = '#ffd98a'; const s2 = o.n > 1 ? o.n + ' wins' : o.n || !o.gift ? '1 win' : 'from ' + mpOf(o.gift).champ.n; fit(s2, 9, nw, '700'); ctx.fillText(s2, tx, tall ? y + 64 : y + 38); ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffd98a'; const s2 = o.n > 1 ? o.n + ' wins' : o.n || !o.gift ? '1 win' : 'from ' + (o.gift === 'tower' ? 'the Tower' : mpOf(o.gift).champ.n); fit(s2, 9, nw, '700'); ctx.fillText(s2, tx, tall ? y + 64 : y + 38); ctx.textAlign = 'left';
     if (!touch && !padOn && i < 3 && !tall) { ctx.font = '900 9px system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#9aa6c8'; ctx.fillText(String(7 + i), x + w - 6, y + 12); ctx.textAlign = 'left'; }
     brUi(B, x * sc, y * sc, w * sc, h * sc, function () { if (BR && BR.t > 20) brPickStarter(BR, WN_ID + o.d); }); }); return tell; }
 function wnKey(B, i) { const o = wnShown(B, 3)[i]; if (o && B.t > 20) brPickStarter(B, WN_ID + o.d); } // keys 7, 8 and 9: the first three

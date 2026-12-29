@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.75.0: The Battle Tower
+- **Fight after fight.** Once you have won a match, the Battle Tower is open. Bring three Pokémon that have won with you and see how many floors you beat. It’s on the start screen, under You.
+- **It grows with you.** With each trainer you beat, the tower rises a floor under your feet, the clouds sink below you and the next one comes down in a balloon. Higher up, the evening comes, then the stars.
+- **Make it last.** Whoever faints stays down, and lost HP stay lost, but for a short rest after each fight. After every fifth floor everybody is well again.
+- **One of three.** After each fight you choose a help: a picnic, a Revive, medicine for your bag, a held item, a Key Stone, or something that makes all of yours hit harder, take less or recharge faster for the rest of the climb.
+- **Who waits up there:** trainers with teams of their own, a Gym Leader on every fifth floor and a Champion on every tenth, from any region. Somebody who has played with you may stand there too.
+- **Leave whenever you like.** Your climb waits for you, in the middle of a fight if need be, and Play has the way back.
+- **Somebody new for your camp.** Beat floors 5, 10, 15, 20 and 30, and each time a young Pokémon comes down with you. There is a new medal as well.
+
 ## 2.74.0: Friends as rivals
 - **Friends on your island.** Whoever has played with you in a room now turns up in the matches you play on your own: as the trainer they are, under their own name, with a small heart on it.
 - **With their winners.** They start with one of the Pokémon that have won with them, still young, and catch the others as the match goes on. The more they have won, the better you will know their team.

@@ -4,7 +4,8 @@ const OOPS = []; function brOops(x) { const m = String(x && x.message); if (OOPS
 function brRender(B) {
   dT0 = dT1; dT1 = B.t; // (tkN: the step count at the last drawn frame and now)
   const outNow = !B.self.alive || !!B.won || !!(RN && RN.over) || prEndUp(B); if (outNow !== !!B.outCls) { B.outCls = outNow; $('battle').classList.toggle('brout', outNow); } // touch controls step aside for the results
-  const noStk = B.ph === 'pick' || B.self.sky === 1; if (noStk !== !!B.stkCls) { B.stkCls = noStk; $('battle').classList.toggle('brnostk', noStk); } // and for the starter card and the airship (a tap anywhere jumps)
+  if (B.bt) { const cv = B.ph === 'play' && (B.bt.st === 'pick' || B.bt.st === 'vs'); if (cv !== $('battle').classList.contains('brcov')) $('battle').classList.toggle('brcov', cv); } // (since 2.75.0) nor while you choose a help up in the tower: only the pause button stays
+  const noStk = B.ph === 'pick' || B.self.sky === 1 || !!(B.bt && B.bt.st === 'vs'); if (noStk !== !!B.stkCls) { B.stkCls = noStk; $('battle').classList.toggle('brnostk', noStk); } // and for the starter card and the airship (a tap anywhere jumps)
   const M = B.map; B.zoom = brZoom(B.zk); fxAr = 1; pfxTick(B.t); B.uiP = B.ui.slice(); B.ui.length = 0; B.covP = B.cov || []; B.cov = []; // (uiP: last frame's tap targets, so the waypoint arrow can keep off buttons drawn after it) the shared effects take the forest's light and dust
   const zt = B.zoom, shk = st.shake && (!paused || RN) && !B.mgr ? B.shake : 0, KC = paused && !RN ? { x: 0, y: 0 } : feelCam(), shkX = shakeX(shk) + KC.x, shkY = shakeY(shk) + KC.y; // SHAKE OFF holds the camera still here too
   const VR = B.vr = !B.self.alive && !B.specOn && !B.won && B.outT > 0 ? null : (!B.self.alive && B.spec ? B.spec : B.self).room || null; // the room on screen, if any (none while the camera pulls back over the island when you are out)
@@ -443,7 +444,7 @@ function brRender(B) {
     ctx.globalAlpha = 1; ctx.textAlign = 'left'; if (tipTop >= 0) tipTop = tipTop ? Math.min(tipTop, by) : by; }
   if (feedLow && fPick && tipTop >= 0 && !solo) { const y = (tipTop || low) - 32; if (y >= mid) { tipTop = y; const pzb = touch && narrow ? brPzBox() : null; let l = 12, r = vw - 12; if (pzb && pzb.t < y + 26 && pzb.b > y - 15) { if (pzb.l > vw / 2) r = pzb.l - 8; else l = pzb.r + 8; } const w = Math.min(fW, r - l); feedRows(Math.round(Math.max(l, Math.min(r - w, (vw - w) / 2))), y + 26 - feedLn(fPick, w).h, [fPick], w); } } // (not with a learn card up, nor where it would reach you)
   if (low) syOf(B).lnH = tipTop > 0 ? low - tipTop : 0;
-  if (B.du) { duThree(B); duFoot(B); } if (B.ph === 'pick') (B.du ? duVs : brDrawPick)(B); if (RN) rnDrawNote(B);
+  if (B.du) { duThree(B); duFoot(B); if (B.bt) btOver(B, touch, narrow); } if (B.ph === 'pick') (B.du ? duVs : brDrawPick)(B); if (RN) rnDrawNote(B);
   // results: when you are out (unless you are spectating) and when the match is decided
   { const aW = B.won ? clamp((B.t - (B.fm ? B.fm.t + B.fm.end : B.wonT + 45)) / 15, 0, 1) : 0, aO = !me.alive && !B.specOn ? RN && RN.over ? 1 : clamp((B.t - B.outT - 75) / 18, 0, 1) : 0, aR = Math.max(aW, aO); // (out: after the camera has pulled back. Whichever fade is further on: before 1.63.0 a rival winning while your card was up faded it out and in again)
     if (aR > 0) { ctx.globalAlpha = aR; if (RN && cuShow(B)) cuDraw(B); else if (B.nr && B.won) nrRes(B); else if (B.du && B.won) duRes(B); else if (RN && RN.wa) waCard(B); else if (B.lg) jnRes(B); else brDrawRes(B); ctx.globalAlpha = 1; } else if (!me.alive && B.specOn && !B.du) brSpecChip(B); }

@@ -65,9 +65,10 @@ function duLamps() { return [24, 66, 114, 156, 204, 246, 294, 336].map(function 
 const DU_SEATS = [[90, 74, 106, 58, 122], [180, 168, 194, 152, 210, 222], [0, 12, -14, 28, -30, -42]]; // in degrees: where people sit (at the foot of the ring), and the Pokémon of whoever is on the left and on the right
 // ----- the match -----
 let duQ = null; // the duel that is about to be built (rmPlay, duAlone): { p, T }
-function duIs(rule) { return !!rule && rule.at === 'duel'; }
+function duIs(rule) { return !!rule && (rule.at === 'duel' || btIs(rule)); } // (since 2.75.0 the Battle Tower is built on it: tower.js. Where the two differ, B.bt says so)
 function duAlone(T, seed) { const n = brSeedQ, r = brRuleQ, a = mpAny; brSeedQ = seed || Math.floor(Math.random() * 2147483646) + 1; brRuleQ = Object.assign({}, DU_RULE); mpAny = false; duQ = { p: [0, 1], T: T }; try { brStart(); } finally { brSeedQ = n; brRuleQ = r; mpAny = a; duQ = null; } } // against the computer, on this page alone
 function duInit(B) { // the island is built, and everybody waits for the others
+  if (btIs(B.rule)) { btInit(B); return; }
   const q = duQ || { p: [0, 1], T: [duTeam(duPicks()), duTeam(duPicks())] }, W = function (ni) { const r = RN && ROOM ? ROOM.names[ni] : null; return r && r[4] ? viKin(r[4]) : RN && ni !== RN.me ? [] : ni === B.self.ni ? cpAll() : []; }; B.loot = []; B.mnts = []; B.mntN = null; B.gyms = []; B.marts = []; B.centers = []; B.chp = B.rkt = B.roam = B.ql = B.ob = null;
   const D = B.du = { p: q.p.slice(), T: q.T, m: q.m || null, dd: null, st: 'see', t: B.t, go: 0, end: 0, sd: 0, n: [DU_TEAM, DU_TEAM], fl: [-999, -999], chT: [-999, -999], F: [], P: [], off: -1, s: 0, won: -1 };
   D.T.forEach(function (T) { T.forEach(function (o) { const f = duForm(o[0]); scGet(o[1] ? f + SHI : f, true); brOw(f); cryLoad(f); }); }); // (their pictures, attacks and cries, before they are needed)
@@ -75,13 +76,13 @@ function duInit(B) { // the island is built, and everybody waits for the others
   [0, 1].forEach(function (k) { const S = DU_SEATS[k + 1], mine = D.T[k].map(function (o) { return wnBaby(o[0]); }); W(D.p[k]).filter(function (o) { return o.n > 0 && mine.indexOf(o.d) < 0; }).slice(0, S.length).forEach(function (o, i) { const p = duRim(S[i], 1.24); scGet(o.sh ? o.f + SHI : o.f); D.F.push({ f: o.f, sh: o.sh ? 1 : 0, k: k, i: i, x: p[0], y: p[1], t: -999 }); }); });
   B.nt.forEach(function (t) { if (D.p.indexOf(t.ni) >= 0) return; const p = duRim(DU_SEATS[0][D.P.length % 5], 1.25); D.P.push({ t: t, x: p[0], y: p[1], c: -999 }); }); B.nt.forEach(function (t) { const k = D.p.indexOf(t.ni), at = DU_AT[Math.max(0, k)]; t.x = t.dropX = DU_X + at[0]; t.y = t.dropY = DU_Y + at[1]; t.sky = 0; t.z = 0; });
   B.camX = DU_X; B.camY = DU_Y; B.zk = 0.8; }
-function duForm(f) { return brWildForm(f, DU_LV); }
+function duForm(f) { return BR && BR.bt ? f : brWildForm(f, DU_LV); } // (up in the tower everybody is named as they stand)
 function duK(B, t) { return B.du.p.indexOf(t.ni); } // which of the two t is; -1: neither
 function duMan(B, k) { return B.nt[B.du.p[k]]; }
 function duUp(t) { let n = 0; for (let i = 0; i < t.party.length; i++) if (t.party[i].hp > 0) n++; return n; }
 function duMon(o, x, y) { const P = brMon(duForm(o[0]), DU_LV, x, y); if (o[1]) P.shiny = 1; bdJoin(P, 3); return P; }
 function duWait(B) { // (from brStep, as long as not everybody is there) your page says by itself that it is ready, once you have seen who faces whom
-  const D = B.du; if (B.t - D.t < DU_SEE || (B.t - D.t < DU_SEE + DU_LOAD && !duSeen(B))) return; if (!RN) { B.t = 1000; duGo(B); } else if (RN.pick < 0 && !RN.wa) rnPick(B, 0); }
+  if (B.bt) { btWait(B); return; } const D = B.du; if (B.t - D.t < DU_SEE || (B.t - D.t < DU_SEE + DU_LOAD && !duSeen(B))) return; if (!RN) { B.t = 1000; duGo(B); } else if (RN.pick < 0 && !RN.wa) rnPick(B, 0); }
 function duSeen(B) { return B.du.T.every(function (T) { return T.every(function (o) { const f = duForm(o[0]); return !!scGet(o[1] ? f + SHI : f, true); }); }) && B.du.p.every(function (ni) { return !!scGet(B.nt[ni].dex, true); }); } // are the pictures of all of them there? (With a slow line it goes on without them after a while)
 function duGo(B) { // everybody is there: into the ring
   const D = B.du; D.st = 'set'; D.t = B.t; D.go = B.t + DU_SET; D.end = D.go + DU_LONG; B.ph = 'play'; B.t0 = D.go;
@@ -89,15 +90,18 @@ function duGo(B) { // everybody is there: into the ring
     const at = DU_AT[k], w = k ? -1 : 1; t.x = DU_X + at[0]; t.y = DU_Y + at[1]; t.dir = k ? 6 : 2; t.fx = w; t.fy = 0; t.hp = t.mhp; t.landT = B.t; t.bag = Object.assign({}, DU_BAG); t.party = D.T[k].map(function (o) { return duMon(o, t.x + w * 24, t.y + 5); }); t.act = 0; t.poke = t.party[0]; t.poke.fx = w; t.poke.fy = 0; t.pref = brPref(t.poke); if (!t.hum) t.tier = 2; if (B.all.indexOf(t) < 0) B.all.push(t); });
   const s = B.self, P = s.poke; B.learn = []; hc.brMon = -1; if (s.alive) { msndWantMv(P.mv); brMfxWant(P.mv); } else { B.specOn = true; B.spec = duMan(B, 0); } $('battle').classList.remove('brsky');
   if (RN && RN.host) D.p.forEach(function (ni) { const p = RN.peers[ni]; if (p && p.off) D.off = ni; }); duGoFx(B); }
-function duHeld(B) { return B.ph === 'play' && B.t < B.du.go; } // nobody may do anything yet
+function duHeld(B) { return B.bt ? btHeld(B) : B.ph === 'play' && B.t < B.du.go; } // nobody may do anything yet
 function duHush(inp) { inp.mx = inp.my = 0; inp.move = -1; inp.roll = false; inp.cmd = null; held.moveT = held.dodgeT = 0; held.brCmd = null; }
 function duTick(B) { // once a tick, after everything else
-  const D = B.du; if (B.ph !== 'play') return; if (B.t >= D.go && D.st === 'set') { D.st = 'on'; } duFx(B); if (B.won) return;
+  if (B.bt) { btTick(B); return; } const D = B.du; if (B.ph !== 'play') return; if (B.t >= D.go && D.st === 'set') { D.st = 'on'; } duFx(B); if (B.won) return;
   if (D.off >= 0) { const t = B.nt[D.off]; D.off = -1; if (t.alive && !t.net) brElim(B, t, null); return; } // (the host) one of the two had left before it began
   for (let k = 0; k < 2; k++) { const t = duMan(B, k), n = t.alive ? duUp(t) : 0; if (n < D.n[k]) { D.n[k] = n; D.fl[k] = B.t; duDownFx(B, k); } if (!t.alive || t.net) continue; if (n) t.duT = 0; else if (!t.duT) t.duT = B.t; else if (B.t - t.duT > DU_FALL) { brElim(B, t, duMan(B, 1 - k)); return; } }
-  if (B.t < D.end) return; if (!D.sd) { D.sd = B.t; duLateFx(B); } if (B.t % 20) return; const f = 0.008 + (B.t - D.sd) / 60 * 0.0004; // it gets serious: a fortieth of its health a second for whoever is out, and more and more
+  duSudden(B); }
+function duSudden(B) {
+  const D = B.du; if (B.t < D.end) return; if (!D.sd) { D.sd = B.t; duLateFx(B); } if (B.t % 20) return; const f = 0.008 + (B.t - D.sd) / 60 * 0.0004; // it gets serious: a fortieth of its health a second for whoever is out, and more and more
   for (let k = 0; k < 2; k++) { const t = duMan(B, k), P = t.poke; if (!t.alive || t.net || !P || P.hp <= 0 || t.sendT > 0) continue; P.hp = Math.max(0, P.hp - Math.max(1, Math.round(P.mhp * f))); if (P.hp <= 0) brFaint(B, t, duMan(B, 1 - k)); } }
 function duEnd(B, last) { // (brWin) it is decided
+  if (B.bt) { btLost(B); return; }
   const D = B.du, me = duK(B, B.self), w = last ? duK(B, last) : -1; D.won = w; D.s = Math.max(0, Math.round((B.t - D.go) / 60)); D.st = 'end'; D.dd = [duGone(B, 0), duGone(B, 1)]; const o = me >= 0 ? duMan(B, 1 - me) : null; if (RN && !RN.wa && o && w >= 0) duNote(B, o.nick, w === me);
   if (last && (last.net || RN)) { const P = last.poke, T = D.T[Math.max(0, w)].map(function (q) { return duMon(q, last.x, last.y); }), i = P ? T.findIndex(function (q) { return q.dex === P.dex; }) : -1; if (i >= 0) T[i] = P; if (last.net) last.party = T; } /* (another page's three are only known by their number here) */ if (last && !B.wonSelf) { if (me < 0) fmGo(B, last); } duEndFx(B); }
 function duNote(B, n, won) { if (st.br.du.l === B.seed) return; st.br.du.l = B.seed; duCount(n, won); } // each duel counts once, also if your page was loaded again after it
@@ -108,7 +112,7 @@ function duBack(B) { // (keep.js, rnBack) your line was down, or the match has c
 function duBot(B, t) {
   const D = B.du, k = duK(B, t), F = k < 0 ? null : duMan(B, 1 - k), P = t.poke; if (!F || !F.alive || B.won || B.t < D.go) { t.vx = t.vy = 0; return; } const Q = F.poke && F.poke.hp > 0 ? F.poke : null, X = Q || F, up = P && P.hp > 0, dx = X.x - t.x, dy = X.y - t.y, d = Math.hypot(dx, dy) || 1, pr = Math.max(80, t.pref || 120);
   if (up && P.hp < P.mhp * 0.34 && !P.act && t.bag.hyper > 0 && !(t.itemCd > 0) && B.t % 40 === 7) brUse(B, t, 'hyper'); if (up && P.st && t.bag.fullheal > 0 && !(t.itemCd > 0) && B.t % 60 === 9) brUse(B, t, 'fullheal');
-  if (up && --t.think <= 0) { t.think = 10 + Math.floor(Math.random() * 16); if (Q) brBotFight(B, t, F); }
+  if (up && --t.think <= 0) { t.think = Math.round((10 + Math.floor(Math.random() * 16)) * (B.bt ? B.bt.H.q : 1)); if (Q) brBotFight(B, t, F); }
   if (!(--t.strT > 0)) { t.strT = 40 + Math.floor(Math.random() * 60); t.strD = Math.random() < 0.5 ? -1 : 1; } let ux = 0, uy = 0, sp = 1.4; const far = d > pr * 1.12 || (F.hum && !brSeen(B, F, P ? P.x : t.x, (P ? P.y : t.y) - 12, 10)); if (!up) { ux = -dx / d; uy = -dy / d; } else if (far) { ux = dx / d; uy = dy / d; } else if (d < pr * 0.55) { ux = -dx / d; uy = -dy / d; } else { ux = -dy / d * t.strD; uy = dx / d * t.strD; sp = 1.15; }
   if (duP(t.x + ux * 22, t.y + uy * 22) > 0.9) { const mx = DU_X - t.x, my = DU_Y - t.y, l = Math.hypot(mx, my) || 1; ux = ux * 0.35 + mx / l; uy = uy * 0.35 + my / l; const h = Math.hypot(ux, uy) || 1; ux /= h; uy /= h; t.strD = -t.strD; t.strT = 40; } // (off the ropes)
   sp *= brSpd(t); const ox = t.x, oy = t.y; if (brTrMove(B.map, t, ux * sp, uy * sp)) t.strD = -t.strD; t.vx = t.x - ox; t.vy = t.y - oy; const v = Math.hypot(t.vx, t.vy); if (v > 0.1) { t.fx = t.vx / v; t.fy = t.vy / v; } t.dir = Math.abs(t.vx) > Math.abs(t.vy) ? t.vx > 0 ? 2 : 6 : t.vy > 0 ? 0 : 4; t.step++; }

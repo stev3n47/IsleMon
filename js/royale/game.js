@@ -16,6 +16,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   if (RN && RN.over && !out) { if ((k === 'enter' || k === 'escape' || k === ' ') && !e.repeat) brQuit(); return true; } // (an online match that has ended without a winner)
   if (!e.repeat && prKey(k)) return true; if (pauseKey(e, k)) return false;
   if (fmOn(B)) { if ((k === 'enter' || k === 'escape' || k === ' ') && !e.repeat) fmSkip(B); return true; } // (since 2.13.0) the scene after a win
+  if (btKey(k, e)) return true; // (since 2.75.0) up in the tower, choosing a help
   if (B.mgr && !paused) { if (o && (k === 't' || ((/^[1-4]$/.test(k) || k === 'n') && armed))) { if (!e.repeat) { if (k === 't') o.arm = armed ? 0 : B.t + 300; else held.brCmd = k === 'n' ? 'nolearn' : 'learn' + (+k - 1); } } else if (!e.repeat || /^arrow|^[wasd]$/.test(k)) brMgrKey(B, k); return true; } // the Pokemon screen is open: it takes every key (a move card over it takes T, then 1-4 or N, as the card says; a bare digit picks a pocket or a Pokemon and a bare N switches tabs, so neither costs a move: since 1.49.0 and 1.50.0)
   if (moveKey(k, 1)) return true;
   if (k === 'tab' || k === 'i' || k === 'b') { if (!e.repeat && !paused) brMgrOpen(B, k === 'b' ? 'bag' : 'mon'); return true; } // Tab or I: your Pokemon; B: your bag (since 1.48.0)
@@ -41,7 +42,7 @@ const PAD_MV = ['RT', 'LT', 'X', 'Y']; // the controller: left stick moves, righ
 // L3 (held) sneaks, R3 locks on, Menu pauses. On a screen: d-pad or left stick choose, A picks, B goes back, LB / RB change tab.
 function brPad(p) {
   const B = BR, s = B.self, o = B.learn && B.learn[0], armed = !!o && o.arm > B.t, b = p.b, tap = p.tap, rel = p.rel, rep = p.rep, ls = p.ls, rs = p.rs, up = p.up, dn = p.dn, lf = p.lf, rt = p.rt;
-  if (PH) { phPad(p); return; } if (paused) { padPause(p); return; } if (B.camp) { cpPad(B, p); return; }
+  if (PH) { phPad(p); return; } if (paused) { padPause(p); return; } if (B.camp) { cpPad(B, p); return; } if (B.bt && B.bt.st === 'pick' && !B.won) { btPad(p); return; }
   if (RN && RN.over && s.alive && !B.won) { if (tap(0) || tap(1) || tap(9)) brQuit(); return; }
   if (fmOn(B)) { if (tap(0) || tap(1) || tap(9)) fmSkip(B); return; } if (prEndUp(B)) { if (tap(0)) prPlay(); else if (tap(1)) brQuit(); return; }
   if (B.ph === 'pick') { if (!(B.pickSel >= 0)) B.pickSel = 0;
@@ -95,7 +96,7 @@ function brBind() {
 let quitArm = 0;
 function brQuitAsk() { // QUIT on the pause card; mid-match it asks first, and leaving counts as being out (since 1.55.0; on the airship and in the fall, before you land, it leaves at once and counts nothing, since 1.96.0)
   if (RN) { const n = rmLeft(BR), t0 = performance.now(); if (n && !(quitArm > t0)) { quitArm = t0 + 3000; $('quit').textContent = n === 2 ? 'LEAVE? ENDS IT FOR ALL' : 'LEAVE? COUNTS AS OUT'; setTimeout(function () { if (!(quitArm > performance.now())) $('quit').textContent = RN ? 'LEAVE' : 'QUIT'; }, 3050); return; } quitArm = 0; rmBack(); return; }
-  const B = BR, mid = B.ph === 'play' && B.self.alive && !B.won && !B.prac, now = performance.now();
+  if (BR.bt) { btLeave(BR); quitArm = 0; brQuit(); return; } /* (since 2.75.0: your climb waits for you as it is) */ const B = BR, mid = B.ph === 'play' && B.self.alive && !B.won && !B.prac, now = performance.now();
   if (mid && !(quitArm > now)) { quitArm = now + 3000; $('quit').textContent = 'LEAVE? COUNTS AS OUT'; setTimeout(function () { if (!(quitArm > performance.now()) && $('quit').textContent !== 'QUIT') $('quit').textContent = 'QUIT'; }, 3050); return; }
   quitArm = 0; if (mid) { B.place = brPlcNow(B); brRecord(B); kpDrop(); }
   brQuit();
