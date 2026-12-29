@@ -61,7 +61,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Friends in the same match.** One of you makes a room and shares its code. Play against each other, or in teams of two. If someone's line drops, a rival plays on for them until they are back. Out early? The airship comes back for you, once. Too late to join? Watch until the next one.
 - **It plays offline** once you have opened it online.
 
-How all of it works, with the numbers: [docs/GAME.md](docs/GAME.md). Playing with friends: [docs/ONLINE.md](docs/ONLINE.md).
+How all of it works, with the numbers: [docs/GAME.md](docs/GAME.md). Playing with friends: [docs/ONLINE.md](docs/ONLINE.md). Ideas on hold: [docs/IDEAS.md](docs/IDEAS.md).
 
 ## Controls
 
