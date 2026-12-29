@@ -45,7 +45,7 @@ function mtPay(B, t, n, by) { // by: who pays, by their place in the match, or -
 function mtPaid(B, p, a) { const t = B.nt[a[1]]; if (!t || !t.alive) return; let n = rnN(a[2], 0, MT_MAX); if (t.net && !RN.host) return; if (!RN.host) { const all = rnN(a[4], 0, 1e9); n = Math.min(MT_MAX, all - (t.mtPd || 0)); t.mtPd = Math.max(t.mtPd || 0, all); } mtPay(B, t, n, clamp(Math.round(rnN(a[3], -79 - CM_WHO.length, 99)), -79 - CM_WHO.length, B.nt.length - 1)); } // (word of it from another machine)
 function mtOwed(t) { const n = (t.due || 0) - (t.mtPd || 0); if (n > 0) { t.cash = Math.min(MT_MAX, (t.cash || 0) + n); t.mtPd = t.due; } } // (the host, as it takes over for someone whose line has dropped)
 function mtKO(B, t, src) { // t is beaten: half of what it has, and what its level is worth, goes to whoever did it (and a partner gets as much)
-  const n = Math.round(MT_KO * t.party.reduce(function (a, p) { return Math.max(a, p.lv); }, t.poke ? t.poke.lv : 5) / 10) * 10 + Math.round((t.cash || 0) / 20) * 10; t.cash = 0; if (!src || src.wild || src === t) return; mtPay(B, src, n, t.ni); const m = brMate(B, src); if (m && m !== t) mtPay(B, m, n, t.ni); }
+  if (B.du) return; const n = Math.round(MT_KO * t.party.reduce(function (a, p) { return Math.max(a, p.lv); }, t.poke ? t.poke.lv : 5) / 10) * 10 + Math.round((t.cash || 0) / 20) * 10; t.cash = 0; if (!src || src.wild || src === t) return; mtPay(B, src, n, t.ni); const m = brMate(B, src); if (m && m !== t) mtPay(B, m, n, t.ni); }
 // ----- the clerk -----
 function mtSay(B, S, s, T) { S.say = s; S.sayT = B.t; S.sayL = T || 150; }
 function mtHot(B, s) { return B.t - (s.pvpT || -1e9) < MT_BUSY; } // in a fight

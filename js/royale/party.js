@@ -80,6 +80,7 @@ function brRelease(B, t) { // V twice: let the Pokemon that is out go
   t.relT = 0; t.relP = null; brLetGo(B, t, P);
 }
 function brRelWhy(t, P) { // why P cannot be released just now ('' if it can). Since 1.42.0 the pen counts too: a fainted one can always go while you keep another,
+  if (BR && BR.du) return 'All three stay with you here';
   if (P.evo) return 'Not while it is evolving!'; // and one that can fight while another (in the party or the pen) still can (before, a party of three fainted with a full pen could never change)
   if (brGripped(P)) return 'Not while it is held!';
   const all = t.party.concat(t.pen || []);
@@ -130,6 +131,7 @@ function brJoin(B, t, P) { // a Pokemon from your pen joins the party, once ther
   return true;
 }
 function brTrade(B, t, A, Q) { // since 1.42.0: party Pokemon A and pen Pokemon Q change places (Q null: A just moves to the pen); '' once done, else why not
+  if (B.du) return 'All three stay with you here';
   const pen = t.pen || (t.pen = []), i = t.party.indexOf(A), k = Q ? pen.indexOf(Q) : -1;
   if (i < 0 || (Q && k < 0)) return 'Not just now';
   if (A.evo) return A.m.name + ' is evolving!';

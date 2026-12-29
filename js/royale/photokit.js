@@ -34,7 +34,7 @@ function phFocus(g, R, k) { // k 1: only a band across the middle is sharp, and 
   if (k === 1) { lay(2, 0.2, 0.36); lay(3, 0, 0.24); phWash(g, R, 'saturation', '#ff2020', 0.12); } else { lay(2, 0, 0.2); lay(3, 0, 0.34); } }
 // ----- where and when -----
 function phPlace(B) { // the place you are at, in words, and the island it is on
-  const s = B.self, M = B.map, on = mpOf(B.lg ? B.lg.id : M.mp).n; if (B.camp) return [viTitle(B), '']; if (B.prac) return ['Practice island', '']; if (B.lg) return ['The League', on]; if (s.sky === 1) return ['On the airship', on]; if (s.room) return [s.room.b && s.room.b.name || ISL_RNAME[s.room.kind] || (s.room.cave ? 'In a cave' : 'Indoors'), on];
+  const s = B.self, M = B.map, on = mpOf(B.lg ? B.lg.id : M.mp).n; if (B.camp) return [viTitle(B), '']; if (B.prac) return ['Practice island', '']; if (B.lg) return ['The League', on]; if (B.du) return ['In the ring', '']; if (s.sky === 1) return ['On the airship', on]; if (s.room) return [s.room.b && s.room.b.name || ISL_RNAME[s.room.kind] || (s.room.cave ? 'In a cave' : 'Indoors'), on];
   const T = M.towns.find(function (q) { return brInTown(q, s.x, s.y); }), k = rgAt(M, s.x, s.y); return [T ? T.name : !islReach(M, s.x, s.y) ? 'Open sea' : k ? mpName(M, k, s.x, s.y) : 'Open country', on]; }
 function phDay() { const l = navigator.language || ''; return new Date().toLocaleDateString(/^en/.test(l) ? l : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' }); }
 // ----- the view, finished -----

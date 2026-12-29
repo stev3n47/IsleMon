@@ -154,6 +154,17 @@ Since 2.69.0 (`js/royale/visit.js`). It belongs to the room, not to a match, and
 - **When the page that runs it goes,** it sends a last word on how things stand, and the next takes over from there. If it falls silent, each page goes on by itself after two and a half seconds (`VI_LONE`) until it is heard again.
 - **Presents** (`vig`) go by the host to the one they are for, and into that save.
 
+## A battle between two
+
+Since 2.72.0 (`js/royale/duel.js`). A match of the room like any other, so a line that drops, a host who leaves, people who come later to watch and a page that is loaded again all work as they do in one.
+
+- **Asking.** Whom you want to battle, and with which three, goes out with what your page says of its camp (`b` in `viOut`: the mark of the other page, and three Pokémon). Every page checks what it hears (`duWish`). As soon as two want each other and no match is on, the host starts it (`duTry`).
+- **The `go` message** has `du`: the two seats, whom each brings, and the marks of their pages. The rule `at: 'duel'` is on no sheet and in no link, and doesn't change what the room plays next.
+- **Everybody is in it.** Those who don't fight are out from the start and watch. Each page builds the same six from that message, so only what happens to them has to travel.
+- **Ready.** Your page says so by itself once it has shown the card and has the pictures (`duWait`). Then the count begins for all at once.
+- **Who has lost** is for each page to say of its own trainer, as in any match, and the host's rule of the last one standing ends it.
+- **Whoever is cut off** is played by the computer (`duBot`) until they are back. Whoever leaves has lost, in both saves (`duLeft`, `duNote`).
+
 ## The room
 
 A room is separate from its matches (`ROOM`, functions `rm…` in `js/royale/room.js`). Its messages are objects, a match's are lists, on the same line.

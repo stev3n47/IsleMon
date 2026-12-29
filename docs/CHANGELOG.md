@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.72.0: Battle a friend
+- **Three against three.** In a room with friends, press Battle beside somebody’s name, or stand beside them at a camp, and choose three Pokémon that have won with you. Once you both want to, you are in the ring together.
+- **A fair fight.** All six are Lv 40, full grown and with three hearts. One is out at a time and you can change whenever you like. Trainers don’t get hurt. Each of you has one Hyper Potion and one Full Heal, and whoever has nobody left has lost.
+- **Everybody comes along.** The others in the room sit by the ring and can cheer you on. The winners you left at home sit on your side and cheer when it goes well.
+- **Who is ahead?** The game keeps the score between you and every friend. Want another go? One button, and as soon as your friend presses it too you are back in the ring.
+- After four minutes it gets serious: whoever is out loses health, faster and faster, until it is decided.
+- It counts for nothing but that score: not for your record, the ladder or the Hall of Fame.
+- **Fixed:** somebody watching a match with only two left, while the host was one of them and left, was never told who had won.
+
 ## 2.71.0: Outbreaks
 - **Lots of one Pokémon, in one place.** Twice in a full match, and once in the fifteen-minute one, the news says that lots of Sandshrew, or whoever it is that time, have been seen somewhere on the island. Both maps show you where.
 - **The best place for a shiny.** About one in 20 is shiny there, and one in 10 once half of them are gone. Elsewhere it’s one in 300.

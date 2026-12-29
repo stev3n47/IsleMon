@@ -47,4 +47,5 @@ function mpShow(box) { const b = box.querySelector('.on'); if (b && box.scrollWi
 function mpPick(v) { st.mp = v; brSeedQ = 0; brRuleQ = null; save(); brgoSub(); } // chosen over PLAY and remembered (in place of a match from a link)
 // ----- on the way -----
 function mpWait(L, id) { // the card while the island is built: where you are going, with its picture
+  if (id === 'duel') { L.innerHTML = '<b>To the ring…</b><i></i>'; return; }
   if (id === 'camp') { const n = ROOM && ROOM.at && ROOM.at !== ROOM.vi ? viName(ROOM, ROOM.at) : ''; L.firstChild.textContent = 'Rowing over to ' + (n ? n + '’s' : 'your') + ' camp…'; return; } const P = mpOf(id); if (!P.id) return; L.textContent = ''; const c = el('canvas'); c.width = c.height = MP_PN; mpPaint(c.getContext('2d'), P.id, 40); L.appendChild(c); L.appendChild(el('b', '', 'Off to ' + P.n + '\u2026')); L.appendChild(el('span', '', P.say)); L.appendChild(el('i')); L.style.setProperty('--c', P.c); }

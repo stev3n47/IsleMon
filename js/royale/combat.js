@@ -172,7 +172,7 @@ function brDmg(A, mv, frac, D) { // the main-series damage formula; D null is a 
 function brBack(x, y, fx, fy, ax, ay) { const dx = x - ax, dy = y - ay; return dx * fx + dy * fy > 0.45 * Math.hypot(dx, dy); } // struck from behind: the blow travels the way the target faces
 // One hit from src's Pokemon on tgt, landing on its Pokemon (mon) or on the trainer; (ax, ay) is where it came from.
 // Returns false when it passed through (a roll, a Pokemon in the air or underground) so a shot flies on.
-function brUnderAttack(B, A, src) { const o = A && A.hp > 0 ? A : src; if (!(B.uaT > B.t - 20)) B.ua0 = B.t; B.uaT = B.t; B.uaX = o.x; B.uaY = o.y; } // a rival hit you or your Pokemon: UNDER ATTACK, and which way it came from
+function brUnderAttack(B, A, src) { if (B.du) return; /* (what else, in a duel?) */ const o = A && A.hp > 0 ? A : src; if (!(B.uaT > B.t - 20)) B.ua0 = B.t; B.uaT = B.t; B.uaX = o.x; B.uaY = o.y; } // a rival hit you or your Pokemon: UNDER ATTACK, and which way it came from
 function brMvSnd(n, mv) { if (!msndPlay(mv.n, n)) sfx(n, mv.t); } // a move's Mystery Dungeon sound, or the synthesised one
 function brHitSnd(B, q, mv, n, gap) { if (q.sndT > B.t || !brNear(B, q.x, q.y)) return; q.sndT = B.t + gap; const m = mv && msndPlay(mv.n, 'hit'); sfx(n, m || !mv ? -1 : mv.t); } // (gap: frames before the next, so a beam's every tick doesn't thud)
 let RN = null; // the online Royale's room and connection, null offline
@@ -202,6 +202,7 @@ function brCapV(B, D, A, mv, v) { // the most a hit may take from a trainer's Po
 function brCapT(mv, frac) { return mv.k === 'beam' ? Math.max(1, Math.floor(BR_TR_ONE * frac + 0.01)) : BR_TR_ONE; } // and the most it may take from a trainer
 function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon that threw it (a shot keeps its thrower through a swap); H: (online) the numbers another player's machine worked out for a hit of theirs, { v, e, back }
   const A = A0 || src.poke; if (!A || !src.alive || !tgt.alive || brOwn(tgt, src) || tgt.cap || (tgt.wild && (!mon || src.wild)) || (src.wild && !mon)) return false; // wild Pokemon fight Pokemon, never trainers
+  if (B.du && !mon) return false; // (since 2.72.0) nor does anybody's in a duel
   if ((src.room || null) !== (tgt.room || null)) return false; // walls between them
   if (tgt.rollT > 0 && !H && (!mon || src.wild || tgt.hum)) { if (B.t % 8 === 0) { const o = mon && tgt.poke ? tgt.poke : tgt; brTxt(B, o.x, o.y - 46, 'DODGE', '#8fd0ff', false, o.y); } return false; } // a roll saves the trainer, and since 1.67.0 their Pokemon from a wild one's attack (it is a step behind you, so a person could not get it out of the way of a wild shot), not from a rival's; since 1.73.0 yours from a rival's too (a bot nova had been 10% dodgeable, a cone 0%; bots keep the old rule)
   const D = tgt.poke, out = D && D.hp > 0;
@@ -217,7 +218,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     if (D.guard > 0 && !(tgt.raid && lgBehind(tgt, src, H))) { if (B.t % 6 === 0) brTxt(B, D.x, D.y - 42, 'BLOCKED', '#bfe6fa', false, D.y); brHitSnd(B, D, null, 'block', 20); if (tgt.raid) sgBack(B, tgt, src); return true; }
     const r = H || brDmg(A, mv, frac, D); if (r.e === 0) { if (!abSoak(B, tgt, D, mv, frac, A)) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return true; }
     if (abVeil(D, A)) { abVeilHit(B, tgt, D); abMet(B, D, tgt, A, src); return true; } // (since 2.22.0)
-    const back = H ? H.back : !mv.fin && !sgNow(src) && brBack(D.x, D.y, D.fx, D.fy, ax, ay); let v = H ? H.v : Math.max(1, Math.round(r.v * (back ? abBack(A, D) : 1) * (src.wild && !tgt.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1) * (B.pr && tgt.self ? PR_SOFT : 1) * sgHurt(tgt))); // a wild Pokemon hits a trainer's a little softer (a raid boss too, since 1.42.0); a raid that is open is hurt more (since 2.9.0)
+    const back = H ? H.back : !mv.fin && !sgNow(src) && brBack(D.x, D.y, D.fx, D.fy, ax, ay); let v = H ? H.v : Math.max(1, Math.round(r.v * (back ? abBack(A, D) : 1) * (src.wild && !tgt.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1) * (B.pr && tgt.self ? PR_SOFT : 1) * (B.du ? DU_HIT : 1) * sgHurt(tgt))); // a wild Pokemon hits a trainer's a little softer (a raid boss too, since 1.42.0); a raid that is open is hurt more (since 2.9.0)
     if (mv.fin && !H) v = fnLeast(v, D, tgt, r.e); if (!tgt.wild) v = brCapV(B, D, A, mv, v); // since 1.42.0 nothing knocks a trainer's Pokemon out in one hit from (nearly) full HP: a 4x Water Gun or a raid boss's best did
     const hp0 = D.hp; D.hp = Math.max(0, D.hp - v); D.hit = 8; D.hurtT = 14; brKnock(tgt, D, A, mv, frac, ax, ay);
     if (!src.wild) { const si = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); if (tgt.wild) { tgt.dmg = tgt.dmg || {}; tgt.dmg[si] = (tgt.dmg[si] || 0) + v; tgt.dmgAll = (tgt.dmgAll || 0) + v; } else { tgt.hurtBy = tgt.hurtBy || {}; tgt.hurtBy[si] = B.t; } } // who has been hitting whom: raid catch-share and kill assists both read this
@@ -299,7 +300,7 @@ function brHurtBy(B, tgt, src, A, dot) { // (since 1.99.0) a status move landing
 }
 function brOutSay(B, t, src, storm, L) { // that t is out, and by whom, in the feed (L: who helped)
   hwOut(B, t, src, storm); const who = src && src !== t ? brName(src) : null, asN = L.length ? ' (assist: ' + L.map(brName).join(', ') + ')' : '';
-  B.feed.push({ msg: storm ? (t.self ? 'The storm got you' : brName(t) + ' lost to the storm') + asN : t.self ? (who ? who + ' eliminated you' : 'You were eliminated') + asN : (who ? who + ' eliminated ' + brName(t) : brName(t) + ' was eliminated') + asN, col: t.self ? '#ff6060' : storm ? '#c98fff' : src && src.self ? '#ffd23f' : '#8fd0ff', life: 240, dex: t.dex }); if (t.tm) brTeamSay(B, t);
+  if (!B.du) B.feed.push({ msg: storm ? (t.self ? 'The storm got you' : brName(t) + ' lost to the storm') + asN : t.self ? (who ? who + ' eliminated you' : 'You were eliminated') + asN : (who ? who + ' eliminated ' + brName(t) : brName(t) + ' was eliminated') + asN, col: t.self ? '#ff6060' : storm ? '#c98fff' : src && src.self ? '#ffd23f' : '#8fd0ff', life: 240, dex: t.dex }); if (t.tm) brTeamSay(B, t);
 }
 function brHelped(B, t, src) { // who shares the credit for t: anyone who hurt it in the last 15 s, a hit or their poison
   const L = []; if (!t.hurtBy && !t.dotBy) return L; const HB = Object.assign({}, t.dotBy || {}); if (t.hurtBy) for (const k in t.hurtBy) HB[k] = Math.max(HB[k] === undefined ? -1e9 : HB[k], t.hurtBy[k]); for (const k in HB) { const o = B.tr[+k]; if (o && o !== src && o !== t && o.alive && B.t - HB[k] < 900) L.push(o); } return L; }

@@ -4,7 +4,7 @@
 // They are never out meanwhile (t.alive stays, t.sky is 1, as at the start), so places, the number still in it and the end of the match need to know nothing of it. As with every knock-out, the machine
 // that decides about a trainer says so ('ag'), and the host lets the bag fall.
 const AG_PH = 3, AG_WAIT = 150, AG_SP = 5, AG_BAG = { poke: 5, potion: 2, revive: 1 }; // the circle that ends it; ticks from the knock-out to the airship; how fast it flies (px a tick: the first flight's is 3.6); what is in your bag
-function agMay(B, t) { return !!RN && t.ni < RN.H && !t.agN && B.rule.back !== 'no' && !B.won && B.zone.phase < AG_PH && (t.self || (RN.host && rnKept(t))); } // (someone who has left for good is out; one whose line has dropped is not, and the rival who plays on for them drops back in)
+function agMay(B, t) { return !!RN && !B.du && t.ni < RN.H && !t.agN && B.rule.back !== 'no' && !B.won && B.zone.phase < AG_PH && (t.self || (RN.host && rnKept(t))); } // (someone who has left for good is out; one whose line has dropped is not, and the rival who plays on for them drops back in)
 function agWait(B) { return !!B.ag && B.t < B.self.agT; } // you are down, and the airship is on its way
 function agTake(B, t, src, storm) { t.hp = 0.1; t.offT = B.t + 3; if (!t.agD) t.agD = { s: src, w: !!storm }; } // t has gone down: as the next step begins the rest follows (the lists it stands in are being gone through just now), and until then nothing hits it
 function agStep(B) { for (let i = 0; i < RN.H; i++) { const t = B.nt[i], D = t.agD; if (!D) continue; t.agD = null; if (t.net || !t.alive) continue; if (B.won) t.hp = 1; else agGo(B, t, D.s, D.w); } }

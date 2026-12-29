@@ -17,6 +17,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 - [The end, and your record](#the-end-and-your-record)
 - [Medals and your trainer card](#medals-and-your-trainer-card)
 - [Your camp](#your-camp)
+- [Battle a friend](#battle-a-friend): three winners each, in a ring
 - [Your journey](#your-journey): badges over many matches, and the final match of each region
 - [Raid night](#raid-night): all of you against one legendary
 - [Royale your way, and links](#royale-your-way-and-links)
@@ -944,6 +945,18 @@ Since 2.69.0 (`visit.js`, drawn by `visitkit.js`). In a room every row of the li
 - **Your pause card** does not stop the camp while you have company. (AWAY) stands by the name of a friend whose page is out of sight.
 - **If the room closes** you can stay, on your own.
 
+## Battle a friend
+
+Three against three in a roped ring, for two in the same room (since 2.72.0, `duel.js`, drawn by `duelkit.js`).
+
+- **How it comes about.** *Battle* in a friend's row of the room, or at a camp the button that comes up beside them (B; the right stick pressed on a controller). A sheet has you choose three (`duWho`: everybody who has won with you or was given to you; with fewer than six, those you play with most and the island's first partners as well) and remembers them. Number 1 goes first. Your friend sees that you want to, and when they choose theirs it starts at once. You can take it back until then.
+- **The same for both:** Lv 40 (`DU_LV`), as grown as that level makes them, three hearts, full HP, a Hyper Potion and a Full Heal. Blows have 55 % of their usual force (`DU_HIT`), so most battles take one to two minutes. There is no experience, nothing to pick up and nobody to ride, and the pen stays shut.
+- **In the ring.** A card shows the two of you and all six, then 3, 2, 1. Nobody gets over the ropes. Trainers can't be hit. Bars at the top show who is out, how they are and how many each has left.
+- **The end.** Whoever has nobody left has lost. After four minutes (`DU_LONG`) sudden death: whoever is out loses a fortieth of its health a second, and more and more.
+- **Everybody else in the room** sits at the foot of the ring. CHEER (F; A on a controller) puts a shout over their head that everybody sees. Up to six of the winners each of the two has left at home sit round it too, on their own trainer's side, and hop when it goes well for them.
+- **What is kept** is how it stands between you and each friend, by name, for the forty you met last (`st.br.du`). Whoever walks out has lost. Nothing else counts it: no record, no ladder, no medals, no goals, no Hall of Fame.
+- **Again:** the button on the result asks for another one with the same three. When both have pressed it, it begins.
+
 ## Your journey
 
 The long way through the nine regions (since 2.60.0, `journey.js`, drawn by `journeykit.js`). Badges are kept for good, so a region fills up over many matches. With eight different ones of a region (`JN_NEED`; Kanto has eleven to choose from) its Champion waits for you, and *Challenge* on the start screen takes you to a final match.
@@ -1070,6 +1083,8 @@ Each tab keeps how far down you were; a tap on the one you are on goes to its to
 **The last trader** (`traderkit.js`, pictures from `tools/trader/trader.py`). The news is a band with the balloon drifting across. Then it comes down over the trees: its shadow grows, the burner roars and lights the cloth from below, and the grass is pressed flat before it touches down. The cloth is drawn in 13 slices that lean the more the higher up they are, so it sways in whole pixels, and it turns see-through while you are behind it. The rug rolls out from its middle, crates, lamps, a sign and a line of flags drop in one by one. Quill breathes, waves when they speak to you, bends over a crate when nobody is about, and ducks into the basket while somebody fights beside them. The scales are drawn dot by dot and shown twice as big; the beam is a spring that every thing landing on the pan sets swinging. What you got flies from Quill to you.
 
 **Your camp** (`campkit.js`, pictures from `tools/camp/camp.py`). The fire throws sparks and smoke and lights the evening in rings of warm light, and lanterns sway on their string between two posts. Whoever is petted is squashed a little by each stroke, hearts rise, and a new heart sends out a ring and makes the others hop. No grass comes up through the blanket. The picture on the start screen (`cpScene`) is drawn in its own pixels, twelve times a second, with the same friends and the same hour.
+
+**The ring** (`duelkit.js`). Chalk lines on clay that is raked in rings, two ropes on 38 posts that give way to whoever leans on them, and one side of it all in blue, the other in orange, down to the pennants on the two tents. It is noon, afternoon, evening or dusk (`duHour`), with eight lanterns round it. The card before it slides the two in from their sides, each with their three. The camera looks at you and some of the way to whoever you face, and goes further off so that both stay in the picture (`duEye`, `duZoom`). When one goes down the other side's onlookers hop and the friends shout. In sudden death the chalk line glows red.
 
 **A final match** (`journeykit.js`). The camera starts at the League's door and glides down to you on the jetty. The Leaders' banners carry their badges and stir in the wind, and lamps along the square light up as it gets dark. The ring has the Champion's own colours, as in a match. When the last one falls the crown is set on your head, and the words say whose region it is now. The picture on the start screen is drawn in its own pixels, twelve times a second; each island has the ground and the woods of its region.
 

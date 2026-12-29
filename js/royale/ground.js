@@ -261,7 +261,7 @@ const GRD = (function () {
 const ISL_PAL = []; for (let c = 0; c < RG_CODES; c++) { const t = c % 10, r = GRD.ramp(c), b = t === TT.DEEP ? 2 : t === TT.FOREST ? 5 : 6; ISL_PAL.push([r[b], r[b - 2], r[b + 2]]); } // each terrain's colours (base, dark, light), for the minimap; since 2.19.0 each region's too
 function islBuild(seed, id) { return islRun(islBuildBy(seed, id)); } // id: the map (maps.js)
 function* islBuildBy(seed, id) { // (in steps, as islMakeBy)
-  const M = id === 'camp' ? cpMake(seed) : id.slice(0, 3) === 'jn:' ? jnMake(seed, id.slice(3)) : yield* islMakeBy(seed, id), N = M.N; M.se = seNow(); seMade(M, M.towns); yield; yield* islRoomsBy(M); yield; M.wet = islWetDepth(M); yield; M.fbins = islFloats(M); yield;
+  const M = id === 'camp' ? cpMake(seed) : id === 'duel' ? duMake(seed) : id.slice(0, 3) === 'jn:' ? jnMake(seed, id.slice(3)) : yield* islMakeBy(seed, id), N = M.N; M.se = seNow(); seMade(M, M.towns); yield; yield* islRoomsBy(M); yield; M.wet = islWetDepth(M); yield; M.fbins = islFloats(M); yield;
   M.chunks = {}; M.bins = []; for (let i = 0; i < ISL_NCH * ISL_NCH; i++) M.bins.push([]);
   M.props.forEach(function (p) { const ci = clamp(Math.floor(p.x / ISL_CH), 0, ISL_NCH - 1), cj = clamp(Math.floor(p.y / ISL_CH), 0, ISL_NCH - 1); M.bins[cj * ISL_NCH + ci].push(p); p.ph = islHash(p.x | 0, p.y | 0, 3) * 6.28; });
   M.mot = islNoise(seed + 99);

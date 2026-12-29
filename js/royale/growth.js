@@ -90,7 +90,7 @@ function brLearnBack(B, s) { // the Pokemon screen offers the moves that lapsed 
   L.length = 0;
 }
 function brXp(B, t, n) { // the Pokemon out gets it all, the rest of the party half (Exp. Share), and more the further behind it is (squad.js)
-  if (!t || t.wild || !t.party) return; if (t.net) { rnXp(B, t, n); return; }
+  if (!t || t.wild || !t.party || B.du) return; if (t.net) { rnXp(B, t, n); return; }
   n *= BR_XPX * B.clk.ex / B.sk * (twIs(B, 'xp') ? 2 : 1); if (t.self) { let hb = 0; for (let i = 0; i < t.party.length; i++) hb = Math.max(hb, t.party[i].lv); const gp = brMedLv(B) - hb; if (gp > 0) n *= Math.min(2, 1 + 0.1 * gp); } if (t.rv && B.self.alive) { const o = rvBest(t) - rvBest(B.self) - t.tier; if (o > 0) n *= o > 3 ? 0.08 : 0.25; } /* (since 2.14.0: your rival keeps pace with you, no more) */ // catching up (since 1.68.0): below the middle trainer still standing, your EXP is 10% more for each level between you, up to double
   for (let i = 0; i < t.party.length; i++) { const P = t.party[i]; if (P.hp > 0) brGain(B, t, P, Math.round((P === t.poke ? n : n * sqShare(t, P)) * (P.held === 'egg' ? 1.5 : 1) * bdXp(P))); } // (a Lucky Egg: half again)
 }

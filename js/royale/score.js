@@ -12,7 +12,7 @@ function bgmScene(B) { // what is going on, for whoever you are looking at
   if (s === B.self && cmHot(B)) return 'champ'; // (since 2.32.0) a Champion
   if (s === B.self && rkHot(B)) return 'gym'; // (since 2.29.0) Team Rocket
   if (G && s === B.self && s.alive && (G.st === 'talk' || G.st === 'send' || G.st === 'fight')) return 'gym';
-  if (B.nr) return nrBusy(B) ? B.nr.ph > 1 ? 'last' : 'raid' : 'calm'; if (B.zone.state !== 'off' && B.zone.phase >= B.zone.maxPhase) return 'last'; let n = 0; for (let i = 0; i < B.tr.length; i++) if (B.tr[i].alive) n++; if (n <= (B.rule.team ? 4 : 3) && B.tr.length > 6) return 'last';
+  if (B.du) return 'champ'; if (B.nr) return nrBusy(B) ? B.nr.ph > 1 ? 'last' : 'raid' : 'calm'; if (B.zone.state !== 'off' && B.zone.phase >= B.zone.maxPhase) return 'last'; let n = 0; for (let i = 0; i < B.tr.length; i++) if (B.tr[i].alive) n++; if (n <= (B.rule.team ? 4 : 3) && B.tr.length > 6) return 'last';
   if (R && R.alive && !s.room && R.foe && Math.hypot(R.x - s.x, R.y - s.y) < 620) return 'raid'; if (s === B.self && roHot(B)) return 'raid'; // (since 2.30.0) after the legendary that runs
   return s.pvpT !== undefined && B.t - s.pvpT < BGM_HOLD ? 'fight' : 'calm'; }
 function bgmTrack(B, sc) { const hard = ldHard(brRuleV(B.rule, 'diff')), n = BGM.n % 2; // (a hard match has the graver ones)

@@ -61,7 +61,7 @@ function brBagOut(t) { // what falls when a trainer goes down: everything they h
   it.potion = (it.potion || 0) + 1; if (Math.random() < 0.3) it.revive = (it.revive || 0) + 1; // since 1.42.0 a fallen trainer's bag always has some medicine (the bots had used theirs: 8 test matches left 1 Potion and no Revives in all their bags)
   return it; }
 function brGone(B, t, src) { // a trainer is out: their bag falls where they stood, and your result is fixed
-  egDrop(B, t); const it = brBagOut(t); if (!RN || RN.host) brDrop(B, { x: t.x, y: t.y, tier: 2, kind: 'drop', items: it, drop: true, ph: Math.random() * 6.28, room: t.room || null });
+  egDrop(B, t); const it = brBagOut(t); if ((!RN || RN.host) && !B.du) brDrop(B, { x: t.x, y: t.y, tier: 2, kind: 'drop', items: it, drop: true, ph: Math.random() * 6.28, room: t.room || null });
   t.outAt = B.t;
   if (t.self) { let ahead = 0; for (let i = 0; i < B.others.length; i++) if (B.others[i].alive || B.others[i].outAt === B.t) ahead++; B.place = t.tm ? brTeamPlc(B, t) : ahead + 1; B.outT = B.t; B.banner = null; const m = brMate(B, t); B.spec = m && m.alive ? m : src && !src.wild && src.alive ? src : null; B.outBy = src && src !== t && !src.wild ? brName(src) : null; if (!RN || RN.host) brRecord(B); }
   if (B.spec === t) B.spec = src && !src.wild && src.alive ? src : B.specOn ? t : null; // watching: the one who beat them, or (since 1.95.0) the next in the roster after them (brStep moves on)
