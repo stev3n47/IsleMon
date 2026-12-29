@@ -2,6 +2,16 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.76.0: A photo album
+- **Your photos stay in the game.** Every picture you take in photo mode now goes into your album. It’s on the start screen, under Pokémon.
+- **Thirty things to find.** One fast asleep, two playing tag, a young one with its parent, the storm wall behind you, your team saying cheese. The game knows what is on your picture, and tells you while you aim: the corners turn gold when something is on your list.
+- **Up to three stars each.** One for having it there, one for being close enough, one for putting it in the middle. A better picture takes the place of the old one.
+- **Postcards.** Every island has its landmarks. Bring one home from all ten.
+- **A Snorlax on the road.** In about every second match one lies asleep across a road, and your steps won’t wake it.
+- **At your camp** the five you like best hang on a line between two posts. Friends who visit see what hangs there.
+- **For keeps.** The album holds 60 pictures on your device: the best of everything you have found, what hangs at your camp, and the newest of the rest. What you have found goes along in your save code, and the album draws the scene where the picture itself is missing.
+- **A new medal** for things found, in four steps.
+
 ## 2.75.0: The Battle Tower
 - **Fight after fight.** Once you have won a match, the Battle Tower is open. Bring three Pokémon that have won with you and see how many floors you beat. It’s on the start screen, under You.
 - **It grows with you.** With each trainer you beat, the tower rises a floor under your feet, the clouds sink below you and the next one comes down in a balloon. Higher up, the evening comes, then the stars.

@@ -46,7 +46,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **See how your match went.** A map with your trail, your catches and your fights plays after every match, with one tip for next time that fits what happened.
 - **Medals for feats.** 40 of them, from your first landing to a win without a scratch, on ribbons in a case, and a trainer card to show them off.
 - **A win worth keeping.** Your team celebrates with you as the storm clears, takes its place in the Hall of Fame, and there is a clip of your winning moment, with its music and sound, to send to your friends.
-- **Photo mode.** Pause, move the camera, choose the hour and the colours, line up your team and save the picture, on a card if you like.
+- **Photo mode, and an album.** Pause, move the camera, choose the hour and the colours, line up your team. Every picture goes into your album, with thirty things to find, a postcard from every island, and a line at your camp for the best ones.
 - **A raid in the middle.** One of 21 great Pokémon, from Articuno to Giratina and Mega Rayquaza. Each has a big attack of its own to dodge, and is wide open right after it.
 - **Raid night.** You and your friends on one side against one of 38 legendaries. Raise a team in two and a half minutes, break its barrier together, and beat it before the time is up.
 - **Battle a friend.** Three winners each in a roped ring, all equally strong, with your friends round it cheering. The game keeps the score between you.
