@@ -209,7 +209,7 @@ function brRender(B) {
     hudRound(ctx, nx, ny, npW, npH, 4); ctx.fillStyle = 'rgba(14,20,40,.85)'; ctx.fill();
     hudRound(ctx, nx, ny, npW, 2, 4); ctx.fillStyle = !e.self && brOwn(t, B.self) ? BR_MATE : tr.tone || '#ffd23f'; ctx.fill();
     drawPortraitCircle(ctx, t.dex, nx + 7, ny + 7, 5);
-    pxSay(ctx, label, e.self ? '#ffd23f' : t.rv ? '#ffb45a' : brOwn(t, B.self) ? '#8ff0b0' : t.hum ? (t.tm ? '#ffc58a' : '#8ff0b0') : '#f0f3ff', nx + 15, ny + 11, 0, 9); if (t.champ) cmCrown(B, t, t.x, ny); else if (B.cup && cuLed(B, t)) cuMark(ctx, t.x, ny - 1); // (a person's name in green; in teams your partner's, and other people's in orange)
+    pxSay(ctx, label, e.self ? '#ffd23f' : t.rv ? '#ffb45a' : t.pl ? PL_C : brOwn(t, B.self) ? '#8ff0b0' : t.hum ? (t.tm ? '#ffc58a' : '#8ff0b0') : '#f0f3ff', nx + 15, ny + 11, 0, 9); if (t.champ) cmCrown(B, t, t.x, ny); else if (B.cup && cuLed(B, t)) cuMark(ctx, t.x, ny - 1); else if (t.pl) plHeart(ctx, t.x, ny + 2, 1); // (a person's name in green; in teams your partner's, and other people's in orange)
     const hpf = t.hp / t.mhp, barY = t.y - 36 - rH, BW = 34;
     lab(t.x, t.y, t.x, barY); if (off) ctx.translate(off.x, off.y);
     ctx.fillStyle = 'rgba(16,22,48,.82)'; ctx.fillRect(t.x - BW / 2 - 1, barY - 1, BW + 2, 6);
@@ -218,7 +218,7 @@ function brRender(B) {
   }
   }; if (!PH || PH.o.names) safe(plates);
   if (!PH) safe(function () { // words over the people in charge, doorways, tags, damage numbers
-  if (VR && VR.gy && VR.gy.st !== 'shut') gyWords(B, VR.gy, lab); rkWords(B, VR, lab); cmWords(B, lab); if (B.pr) prWords(B, VR, lab); if (B.camp) cpWords(B, lab); if (B.lg) jnWords(B, lab); if (B.du) duWords(B, lab); if (B.gho && !VR) ghWords(B, lab); if (VR && VR.mt) mtWords(B, VR.mt, lab); else { B.mtTag = null; if (!VR) qlWords(B, lab); } if (B.badge) { lab(me.x, me.y, me.x, me.y - 84); gyPop(B); } if (B.rvW) rvWords(B, lab); lvWords(B, lab);
+  if (VR && VR.gy && VR.gy.st !== 'shut') gyWords(B, VR.gy, lab); rkWords(B, VR, lab); cmWords(B, lab); if (B.pr) prWords(B, VR, lab); if (B.camp) cpWords(B, lab); if (B.lg) jnWords(B, lab); if (B.du) duWords(B, lab); if (B.gho && !VR) ghWords(B, lab); if (VR && VR.mt) mtWords(B, VR.mt, lab); else { B.mtTag = null; if (!VR) qlWords(B, lab); } if (B.badge) { lab(me.x, me.y, me.x, me.y - 84); gyPop(B); } if (B.pl) plWords(B, lab); if (B.rvW) rvWords(B, lab); lvWords(B, lab);
   if (turned && B.self && B.self.alive && !B.self.room && !B.self.sky && B.map.rooms) { const s0 = B.self, RS = B.map.rooms; // the camera is turned, so a building can stand in front of its own door: mark each doorway near you, with an arrow the way in
     for (let i = 0; i < RS.length; i++) { const R = cvDoor(RS[i], s0.x, s0.y); if (R.dead || (R.dx - s0.x) * (R.dx - s0.x) + (R.dy - s0.y) * (R.dy - s0.y) > 150 * 150) continue;
       const qx = R.dx, qy = R.dy + 5, bob = RMQ.matches ? 0 : Math.sin(B.t / 9) * 1.5, ux = sn, uy = -cs, vx = -uy, vy = ux; up(qx, qy);

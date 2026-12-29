@@ -79,7 +79,7 @@ function brDown(e) { // the mouse or a finger on the canvas
   e.preventDefault(); audio(); mouseAt(e); if (!on) return; if (e.button === 1) held.brCmd = 'ball'; else { const i = e.button === 2 ? 1 : 0; press(i); mvHoldSet('m' + e.button, i); } }
 function brUp(e) { if (PH) { phUp(e); return; } if (BR.camp) cpUp(); const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) BR.dropHold = null; if (U && U.pid === e.pointerId) BR.uiHold = null; if (e.type === 'pointerup' && e.pointerType === 'mouse') mvHoldBtns(e.buttons); }
 function brBind() {
-  hwBind(); ghBind();
+  hwBind(); ghBind(); plBind();
   for (let i = 0; i < 4; i++) { // a move goes on release: tap to aim by itself, or drag to aim
     const b = $('m' + i), end = function (e, ok) { const DS = brDrags(), D = DS[e.pointerId]; if (!D) return; delete DS[e.pointerId]; if (held.drag === D) held.drag = null; if (!ok || !BR || paused) return; const l = Math.hypot(D.dx, D.dy); if (D.on && l < 22) return; // dragged back onto the button: cancelled
       held.aimDir = D.on ? { x: D.dx / l, y: D.dy / l, f: clamp((l - 22) / 60, 0.2, 1) } : null; press(i); };

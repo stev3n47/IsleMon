@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.74.0: Friends as rivals
+- **Friends on your island.** Whoever has played with you in a room now turns up in the matches you play on your own: as the trainer they are, under their own name, with a small heart on it.
+- **With their winners.** They start with one of the Pokémon that have won with them, still young, and catch the others as the match goes on. The more they have won, the better you will know their team.
+- **They know you.** When you meet, they wave and say something, and it depends on how it went last time. Then it is every trainer for themselves.
+- **Who holds out longer?** The result card says so for each of them, and the game keeps the score. Beat one yourself and there is a Hyper Potion and a Rare Candy more in their bag.
+- One to three of them come along, and the match is as hard as it was. Whoever sends you a Beat my match link counts as somebody you’ve played with too.
+- The Friends page shows who they are. There you can send them all home, or take somebody off the list.
+- Today’s match, matches with a ghost and matches played your way stay as they are.
+
 ## 2.73.0: Beat my match
 - **Dare a friend.** When your match is over, press Challenge on the result card and send the link. Your friend plays the very same match whenever they like: the same island, the same rivals, the same storm.
 - **You run along as a ghost.** They see you where you were at that moment, blue and see-through, with the Pokémon you had out and whatever you rode. The news says when you made a catch or a knock-out, both maps show where you are, and a flag stands where your match ended.

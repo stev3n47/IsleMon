@@ -18,6 +18,7 @@ syNews({ k: 'roam', at: 'roC', len: RO_CARD, p: 62, wait: 3600, draw: roCard, on
 syNews({ k: 'rocket', at: 'rkC', len: RK_CARD, p: 60, wait: 3600, draw: rkCard, on: rkOn, says: / has taken over .+!$/, dup: true });
 syNews({ k: 'champ', at: 'cmC', len: CM_CARD, p: 64, wait: 3600, h: 62, draw: cmCard, on: function (B) { return !!B.chp && (B.chp.st === 'come' || B.chp.st === 'on'); }, says: /^(Champion .+ is flying in|Step into the ring and win)/ });
 syNews({ k: 'outbreak', at: 'obC', len: OB_CARD, p: 58, wait: 1800, draw: obCard, on: obOn, says: /^Lots of .+ have been seen / });
+syNews({ k: 'pals', at: 'plC', len: PL_CARD, p: 56, wait: 1800, draw: plCard, on: function (B) { return plIn(B).length > 0; }, says: / on the island too$/ });
 syNews({ k: 'medal', at: function (B, v) { const L = B.ml; if (!L || L.rs) return 0; if (v !== undefined) L.at = v > 0 ? v : 0; return L.at; }, len: ML_T, p: 40, wait: 1800, h: ML_H * 2, draw: mlDrop }); // (one that found no quiet moment is handed over with the result)
 svIn({ sym: false }, function (s) { svOn(s, ['sym']); }); // the small map: only what matters now, or everything
 function syOf(B) { return B._sy || (B._sy = { t: -1, now: '', out: '', free: 0, w: {}, ban: null, q: [], tip: null, hot: false, fo: null, foT: -99, V: [], fs: new WeakSet(), ft: 0, m: new WeakMap(), tags: [], W: null, n: 0, x: 0, y: 0, vx: 0, vy: 0, wx: 0, wy: 0, on: 0, off: 0, mm: null, mmT: -99 }); }

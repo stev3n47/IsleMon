@@ -880,6 +880,16 @@ Quill comes down in a balloon once a match, in the full and the fifteen-minute o
 - **Beat them yourself** and two Rare Candies and a Hyper Potion lie in their bag on top of the rest.
 - In tests, a stand-in for a player came out ahead in four quick matches of nine on the 5th step.
 
+**Friends as rivals** (since 2.74.0, `pals.js`, drawn by `palkit.js`). Whoever has played with you takes the seat of a rival in the matches you play on your own.
+- **Who that is.** As a match, a battle or a visit begins in a room, everybody's name, trainer, rank and winners are noted (`plNote`): the room tells them anyway, so nothing more is sent. Playing the match somebody sent you (*Beat my match*) notes them as well. Twelve people at most, whoever you played with last first, known by their name.
+- **How many come.** One to three; if you know only one person, they come in seven matches of ten. Who it is and where they sit follows from the match's number and the people you know. Nobody else looks like them, but for you and your own rival.
+- **None** in a room, today's match, on the training island, in a match with a ghost, in one that is not in your record, or when *They stay home* is chosen. The match is then the same, step by step, as without any friends (test `pals`).
+- **As hard as before.** They keep the rank the seat had, one Pokémon of the usual level, the same bag.
+- **Their team.** Up to six that have won with them. They start with the youngest form of one that may be a first partner, as with [old friends](#your-pokémon). What they catch where you can't see it becomes the next of their team at the level the wild one had (`plAs`); one that never was young only from level 20, and none with more than 540 base stats. Raids and the legendary that runs stay what they are.
+- **When you meet** they wave for half a second, say something and stand still for two seconds in all, unless you hit them first. What they say depends on the last time (`plHi`). At the start, while nobody goes for anybody yet, they wish you luck.
+- **What is kept** (`st.br.pl`, also in the save code): name, trainer, rank, team, the day you last played together, who held out longer how often, who knocked out whom, and how the last match ended.
+- **Beat one yourself** and a Rare Candy and a Hyper Potion lie in their bag on top of the rest.
+
 - For the first 75 seconds after landing they train on wild Pokémon and loot, and only fight a trainer right beside them.
 - They catch, learn, evolve, heal, drink, use TMs and stones, ride, and take on the raid when they are strong enough. They have no pen.
 - They keep to the next circle and find their way with A* on a 16-pixel grid of the island, round rocks, water and buildings, and follow a trainer they were fighting indoors.

@@ -53,7 +53,7 @@ function brRecord(B) { // your Royale record, kept in this browser: played, wins
   const u = !RN && mlOk(B) ? mlOf(B).u : 0; if (u && !B.rec && st.br.lc.indexOf(u) >= 0) B.rec = { place: B.place }; // (since 2.46.25: another tab went on with this match, and it has been counted there)
   if (B.rec) { if (B.place < B.rec.place) { if (B.place === 1) R.w++; if (B.place < R.best) { R.best = B.place; B.rec.best = true; } B.rec.place = B.place; brDayDone(B); ldDone(B); fmKeep(B); mlDone(B); save(); brgoSub(); } return; } // (since 1.102.0) the crown on KOs after you and the last rival went out on the same tick: the match had stayed saved as 2nd place, with no win
   B.rec = { best: !R.n || B.place < R.best, first: !R.n, place: B.place };
-  if (u) st.br.lc = st.br.lc.concat(u).slice(-4); R.n++; if (B.place === 1) R.w++; if (!R.best || B.place < R.best) R.best = B.place; R.k += me.kills || 0; R.c += me.caught || 0; brDayDone(B); ldDone(B); rvDone(B); fmKeep(B); mlDone(B); save(); brgoSub(); if (RN && ROOM) { ROOM.rec = [ROOM.got, B.rec]; rmKeep(); }
+  if (u) st.br.lc = st.br.lc.concat(u).slice(-4); R.n++; if (B.place === 1) R.w++; if (!R.best || B.place < R.best) R.best = B.place; R.k += me.kills || 0; R.c += me.caught || 0; brDayDone(B); ldDone(B); rvDone(B); plDone(B); fmKeep(B); mlDone(B); save(); brgoSub(); if (RN && ROOM) { ROOM.rec = [ROOM.got, B.rec]; rmKeep(); }
 }
 function brBagOut(t) { // what falls when a trainer goes down: everything they had
   for (let i = 0; i < t.party.length; i++) { const p = t.party[i]; if (p.held) { t.bag[p.held] = (t.bag[p.held] || 0) + 1; p.held = null; } } // what its Pokemon held falls with the bag
