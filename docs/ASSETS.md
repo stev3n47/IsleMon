@@ -35,6 +35,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `assets/br_clerks.png` | The two clerks at the Poké Marts and the Department Store, and the coin | Drawn by us, texel by texel, in `tools/mart/clerks.py` | Our drawings after Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_trader.png` | Quill the trader, the balloon, the rug, crates, lamps and sign | Drawn by us, texel by texel, in `tools/trader/trader.py` | Ours |
 | `assets/br_camp.png` | Your camp: the tent, the fire, the hammock, the blanket, lanterns, the boat, the ball, the hand, hearts | Drawn by us, texel by texel, in `tools/camp/camp.py` | Ours |
+| `assets/br_yard.png` | What you put up at your camp: the trampoline, the pool, lamps, the swing, the drum, flower tubs, the planter, fences, the windmill, the fountain, the arch, the telescope, pots of paint | Drawn by us, texel by texel, in `tools/camp/yard.py` | Ours |
 | `assets/br_rocket.png` | Team Rocket: two grunts, Jessie, James, Archer and Ariana, and their R | Drawn by us, texel by texel, in `tools/rocket/rocket.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
 | `assets/br_champ.png` | The three Champions, Vela, Orrin and Selka, from the front, the left and behind | Drawn by us, texel by texel, in `tools/champ/champ.py` | Our own: they are characters of this game and of no other |
 | `assets/br_champs.png` | The regions' nine Champions, Blue, Lance, Steven, Cynthia, Alder, Diantha, Kukui, Leon and Geeta, from the front, the left and behind | Drawn by us, texel by texel, in `tools/champ/regions.py` | Our drawings of Nintendo / Creatures / GAME FREAK characters |
@@ -93,6 +94,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `tools/mart/clerks.py` | `assets/br_clerks.png` |
 | `tools/trader/trader.py` | `assets/br_trader.png`, and the last five cells of `assets/br_items.png` |
 | `tools/camp/camp.py` | `assets/br_camp.png` |
+| `tools/camp/yard.py` | `assets/br_yard.png` |
 | `tools/rocket/rocket.py` | `assets/br_rocket.png` |
 | `tools/champ/champ.py` | `assets/br_champ.png` |
 | `tools/champ/regions.py` | `assets/br_champs.png` |

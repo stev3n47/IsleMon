@@ -70,7 +70,7 @@ function brPad(p) {
   if (tap(12)) padKey('g'); if (tap(13)) padKey('x'); if (tap(14)) padKey('m'); if (tap(15)) brMgrOpen(B, 'map');
   if (tap(10)) { padKey('c'); padRep.sn = 1; } if (padRep.sn && !b[10]) { padRep.sn = 0; padKey('c', true); } if (b[10] && b[11]) { if (!padRep.fin) { padRep.fin = 1; padKey('5'); } } else { padRep.fin = 0; if (tap(11)) padKey('Shift'); } /* (both sticks pressed: the finisher, since 2.57.0) */ if (tap(9)) padKey('Escape'); // (L3 held sneaks; let go of it while paused or in a screen, the sneak ends once you are back: since 1.96.0)
 }
-function brMoved(e) { if (PH) { phMove(e); return; } const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) { D.x = e.clientX; D.y = e.clientY; } if (U && U.pid === e.pointerId && Math.hypot(e.clientX - U.x, e.clientY - U.y) > 14) BR.uiHold = null; }
+function brMoved(e) { if (PH) { phMove(e); return; } if (BR.camp && BR.camp.yd) ydMoved(BR, e); const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) { D.x = e.clientX; D.y = e.clientY; } if (U && U.pid === e.pointerId && Math.hypot(e.clientX - U.x, e.clientY - U.y) > 14) BR.uiHold = null; }
 function brDown(e) { // the mouse or a finger on the canvas
   const mouse = e.pointerType === 'mouse', s = BR.self; if (PH) { phDown(e); return; }
   if (!paused && brUiHit(e.clientX, e.clientY, e.pointerId, mouse, e.button)) { e.preventDefault(); audio(); if (mouse) mouseAt(e); return; } // the buttons drawn there: party, bag, starters, results
@@ -78,7 +78,7 @@ function brDown(e) { // the mouse or a finger on the canvas
   if (!paused && s.alive && s.sky === 2 && (!mouse || e.button === 0)) { e.preventDefault(); audio(); BR.dropTgt = brS2W(BR, e.clientX, e.clientY); BR.dropHold = { pid: e.pointerId, x: e.clientX, y: e.clientY, t0: performance.now() }; if (mouse) mouseAt(e); return; } // on the way down: click (or tap) where to land; held down, the spot keeps moving on ahead (since 1.65.0: only what was on screen could be reached)
   const on = BR.ph === 'play' && !paused && !s.sky; if (!mouse) { if (on && s.alive) { held.lockAt = brS2W(BR, e.clientX, e.clientY); held.brCmd = 'lock'; } return; } // touch: tap a rival or a wild Pokemon to lock on, tap it again to let go
   e.preventDefault(); audio(); mouseAt(e); if (!on) return; if (e.button === 1) held.brCmd = 'ball'; else { const i = e.button === 2 ? 1 : 0; press(i); mvHoldSet('m' + e.button, i); } }
-function brUp(e) { if (PH) { phUp(e); return; } if (BR.camp) cpUp(); const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) BR.dropHold = null; if (U && U.pid === e.pointerId) BR.uiHold = null; if (e.type === 'pointerup' && e.pointerType === 'mouse') mvHoldBtns(e.buttons); }
+function brUp(e) { if (PH) { phUp(e); return; } if (BR.camp) cpUp(e); const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) BR.dropHold = null; if (U && U.pid === e.pointerId) BR.uiHold = null; if (e.type === 'pointerup' && e.pointerType === 'mouse') mvHoldBtns(e.buttons); }
 function brBind() {
   hwBind(); ghBind(); plBind();
   for (let i = 0; i < 4; i++) { // a move goes on release: tap to aim by itself, or drag to aim

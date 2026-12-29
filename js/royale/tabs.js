@@ -11,7 +11,7 @@ function tbJoin(o) { // o: what this tab had (as st.br); st.br is what another o
   const add = function (a, b) { b.forEach(function (v) { if (a.indexOf(v) < 0) { a.push(v); n++; } }); }, top = function (a, b, not) { for (const k in b) if (!(not && not.test(k)) && b[k] > (a[k] || 0)) { a[k] = b[k]; n++; } };
   add(R.dx, o.dx); add(R.sh, o.sh); add(R.lc, o.lc); top(R.bg, o.bg); for (const m in o.bm) top(R.bm[m] || (R.bm[m] = o.bm[m].map(function () { return 0; })), o.bm[m]);
   const A = R.ml, B = o.ml; for (const k in B.l) add(A.l[k], B.l[k]); top(A.c, B.c, /streak$/); /* (a run of wins may end) */ for (const k in B.e) if (!A.e[k] || A.e[k][0] < B.e[k][0]) { A.e[k] = B.e[k]; if (A.o.indexOf(k) < 0) A.o.push(k); n++; }
-  if (alJoined(o.al)) n++; if (o.bt.n > R.bt.n) { const b = R.bt.b; R.bt = o.bt; R.bt.b = Math.max(b, o.bt.b); n++; } else if (o.bt.b > R.bt.b) { R.bt.b = o.bt.b; n++; } // (since 2.76.0: the album and the tower grow without a match being counted)
+  if (alJoined(o.al)) n++; if (ydJoined(o.cp.y)) n++; if (o.bt.n > R.bt.n) { const b = R.bt.b; R.bt = o.bt; R.bt.b = Math.max(b, o.bt.b); n++; } else if (o.bt.b > R.bt.b) { R.bt.b = o.bt.b; n++; } // (since 2.76.0: the album and the tower grow without a match being counted)
   if (n) mlBack(); return n > 0; }
 function tbRead(raw, code) { // one save. code: it comes from a save code, and takes the place of everything
   let s = null; try { s = JSON.parse(raw); } catch (e) { /* no save */ } if (!s || typeof s !== 'object' || !s.br || typeof s.br !== 'object') return false;

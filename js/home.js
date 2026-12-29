@@ -2,7 +2,7 @@
 // The four tabs of the start screen (since 2.63.0): Play, Friends, Pokémon and You. The bar at the foot goes from one to the other, and each begins with a small living scene.
 // Until then all of it stood below each other, and "Royale with friends" was nine screens down. Only the tab you see is there for the browser: the others cost nothing.
 const PT = ['play', 'friends', 'dex', 'you'], PT_KEY = 'islemon-tabs';
-let ptAt = 'play', ptSeen = null; const ptY = {}; // the tab you see; how far down each of them was; what you have seen of the news on them: { dx: kinds in the Pokédex, you: which medals and trainers }
+let ptAt = 'play', ptSeen = null; const ptY = {}; // the tab you see; how far down each of them was; what you have seen of the news on them: { dx: kinds in the Pokédex, you: which medals and trainers, yd: how many things for your camp you had earned }
 const PT_PAL = { K: '#0f1424', k: '#2b3350', R: '#ee4a4a', r: '#b52f3c', W: '#ffffff', S: '#c3cbe2', G: '#63c25c', g: '#3b9150', B: '#7a4f33', Y: '#ffdc8a', y: '#e2b45e', C: '#4db4ee', c: '#a8e2fb', b: '#3f7fe8', d: '#2a58b4', F: '#ffcf9e', f: '#d99a6c', O: '#ffd23f', o: '#d1921a', P: '#8d5cf0' };
 const PT_ART = { // their pictures, sixteen squares by sixteen
   play: '................|.....GGG..GG....|...GGGGGGGGGGG..|..GGgGGGGGGgGGG.|..Gg.gGBGgg..gG.|..g..gGBBGg...g.|.....g.BB.g.....|.......yBB......|........BB......|......YYBBYY....|...YYYYYBBYYYY..|.YYYYYYYYYYYYYY.|cYyyYYYYYYYYyyYc|CccyyyyyyyyyyccC|.CCCccccccccCCC.|...CCCCCCCCCC...',
@@ -14,18 +14,18 @@ function ptGo(id, still) { // to a tab, as you left it. The one you are on: back
   if (PT.indexOf(id) < 0 || game()) return; const calm = still || RMQ.matches; if (id === ptAt) { if (!still) window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; }
   const e = $('t-' + id), d = PT.indexOf(id) > PT.indexOf(ptAt) ? 1 : -1; ptY[ptAt] = window.scrollY; ptAt = id; ptShow(); window.scrollTo(0, ptY[id] || 0);
   e.classList.remove('in'); if (!calm) { e.style.setProperty('--from', d * 22 + 'px'); void e.offsetWidth; e.classList.add('in'); } if (!still) sfx('cursor'); PAGE.first = id === 'play' ? 'brgo' : 'tb-' + id;
-  if (id === 'dex') { ptNew(); gdSee(); } if (id === 'you') { bdgDraw(); ptSaw('you', ptYou().join()); } ptMark(); if (id === 'play') histDone(); else histOpen(); } // (the phone's Back button leads to Play first)
+  if (id === 'dex') { ptNew(); gdSee(); if (campStage.show) ptSaw('yd', ydEver()); } if (id === 'you') { bdgDraw(); ptSaw('you', ptYou().join()); } ptMark(); if (id === 'play') histDone(); else histOpen(); } // (the phone's Back button leads to Play first)
 function ptShow() { document.body.dataset.tab = ptAt; PT.forEach(function (t) { const b = $('tb-' + t), on = t === ptAt; $('t-' + t).classList.toggle('hid', !on); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
 const ptHist = histBusy; window.histBusy = function () { return ptHist() || ptAt !== 'play'; }; // (core/ui.js: whether the browser's Back has something to close)
 let ptBusy = false; function ptStay() { ptBusy = true; setTimeout(function () { ptBusy = false; }, 0); } // this Back has done something already: it closed a sheet, or left a match
 const ptShut = closeSheet; window.closeSheet = function (id) { ptStay(); ptShut(id); };
 window.addEventListener('popstate', function () { if (!histG && !ptBusy && !game() && ptAt !== 'play') ptGo('play', true); }); // (after the shared one, core/ui.js. histG: that was no press of Back, but the page's own step)
 // ----- what is new on a tab you are not on -----
-function ptRead() { if (ptSeen) return ptSeen; try { ptSeen = JSON.parse(localStorage.getItem(PT_KEY)); } catch (e) { /* storage is off, or something else is in there */ } if (!ptSeen || typeof ptSeen !== 'object') ptSeen = {}; if (!(ptSeen.dx >= 0)) ptSeen.dx = st.br.dx.length; if (typeof ptSeen.you !== 'string') ptSeen.you = ptYou().join(); return ptSeen; } // (whoever comes here for the first time is not told of all they have)
+function ptRead() { if (ptSeen) return ptSeen; try { ptSeen = JSON.parse(localStorage.getItem(PT_KEY)); } catch (e) { /* storage is off, or something else is in there */ } if (!ptSeen || typeof ptSeen !== 'object') ptSeen = {}; if (!(ptSeen.dx >= 0)) ptSeen.dx = st.br.dx.length; if (!(ptSeen.yd >= 0)) ptSeen.yd = 0; if (typeof ptSeen.you !== 'string') ptSeen.you = ptYou().join(); return ptSeen; } // (whoever comes here for the first time is not told of all they have)
 function ptSaw(k, v) { ptRead()[k] = v; try { localStorage.setItem(PT_KEY, JSON.stringify(ptSeen)); } catch (e) { /* then it is told once more */ } }
 function ptYou() { return brWhoNew().map(function (d) { return 'w' + d; }).concat(st.br.ml.u.map(function (u) { return 'm' + u; })); }
 function ptMark() { // the small red numbers on the bar
-  const S = ptRead(), old = S.you.split(','), n = { dex: Math.max(0, st.br.dx.length - S.dx), you: ptYou().filter(function (q) { return old.indexOf(q) < 0; }).length };
+  const S = ptRead(), old = S.you.split(','), n = { dex: Math.max(0, st.br.dx.length - S.dx) + (campStage.show ? clamp(ydEver() - S.yd, 0, ydPicks()) : 0), you: ptYou().filter(function (q) { return old.indexOf(q) < 0; }).length };
   ['dex', 'you'].forEach(function (t) { const b = $('tb-' + t), v = ptAt === t ? 0 : n[t], i = b.querySelector('i'); i.textContent = v > 99 ? '99' : String(v); i.classList.toggle('hid', !v); b.setAttribute('aria-label', b.querySelector('span').textContent + (v ? ', ' + v + ' new' : '')); }); }
 function ptNew() { // over the Pokédex: the kinds that have come since you last looked, the newest first
   const n = st.br.dx.length - ptRead().dx, r = $('dexn'); if (n <= 0) return; r.textContent = ''; st.br.dx.slice(-n).reverse().slice(0, 30).forEach(function (d) { const m = BYDEX[d]; if (!m) return; const b = el('button'); b.type = 'button'; b.style.setProperty('--c', TCOL[m.ty[0]]); b.appendChild(pimg(d)); b.appendChild(el('span', '', m.name)); b.onclick = function () { gdOpen(m); }; r.appendChild(b); });

@@ -424,10 +424,11 @@ def boat():
     P.save('boat')
 
 
-for f in (tent, fire, log, post, sign, rug, hammock, star, toys, boat):
-    f()
-SHEET.save(os.path.join(ROOT, 'assets', 'br_camp.png'), optimize=True)
-if len(sys.argv) > 1:
-    B = Image.new('RGBA', SHEET.size, (120, 170, 90, 255))
-    B.alpha_composite(SHEET)
-    B.resize((B.width * 4, B.height * 4), Image.NEAREST).save(sys.argv[1])
+if __name__ == '__main__':  # (yard.py draws with the same brush)
+    for f in (tent, fire, log, post, sign, rug, hammock, star, toys, boat):
+        f()
+    SHEET.save(os.path.join(ROOT, 'assets', 'br_camp.png'), optimize=True)
+    if len(sys.argv) > 1:
+        B = Image.new('RGBA', SHEET.size, (120, 170, 90, 255))
+        B.alpha_composite(SHEET)
+        B.resize((B.width * 4, B.height * 4), Image.NEAREST).save(sys.argv[1])

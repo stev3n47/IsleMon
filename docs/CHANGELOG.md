@@ -2,6 +2,17 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.77.0: A camp of your own
+- **Everything goes where you like.** Press BUILD at your camp and drag the tent, the logs, the hammock or the picnic to where you want them. Trees and grass make room, and grow back when you move on.
+- **Three tasks a week.** Play three matches, win two Gym battles, bring down a raid Pokémon: on Monday there are three new ones. They stand on the card of your camp, under Pokémon.
+- **Something new for each.** For every task you finish you choose one of three things to put up: a trampoline, a paddling pool, garden lamps, a tyre swing, a big drum, flower tubs, a berry planter, fences, a windmill, a fountain, a flower arch, a telescope. Your first one is a present.
+- **Your Pokémon use them.** They bounce, splash about, swing and beat the drum while the others dance. Tap a thing and somebody comes running.
+- **Paint.** Five pots of it, for the tent and most of what you put up.
+- **A look at the stars.** Every night the telescope shows another of your Pokémon among them.
+- **With friends.** Whoever visits you sees your camp the way you made it.
+- With a mouse, a finger, the keys or a controller. RESET puts everything back to where it was on the first day, and what you have put away waits in the box.
+- The sandcastle now stands on the sand.
+
 ## 2.76.0: A photo album
 - **Your photos stay in the game.** Every picture you take in photo mode now goes into your album. It’s on the start screen, under Pokémon.
 - **Thirty things to find.** One fast asleep, two playing tag, a young one with its parent, the storm wall behind you, your team saying cheese. The game knows what is on your picture, and tells you while you aim: the corners turn gold when something is on your list.
