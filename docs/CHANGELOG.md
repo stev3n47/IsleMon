@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.73.0: Beat my match
+- **Dare a friend.** When your match is over, press Challenge on the result card and send the link. Your friend plays the very same match whenever they like: the same island, the same rivals, the same storm.
+- **You run along as a ghost.** They see you where you were at that moment, blue and see-through, with the Pokémon you had out and whatever you rode. The news says when you made a catch or a knock-out, both maps show where you are, and a flag stands where your match ended.
+- **Who did better?** The result card puts the two of you side by side. The better place counts, then the KOs, then who held out longer. Challenge sends yours right back.
+- Up to four such matches wait on your start screen until you have done better or take them away.
+- A ghost is only there to be seen. It can’t be hit, takes nothing and doesn’t change what the rivals do.
+- Your whole match is in the link itself. Nothing of it is kept on a server.
+- **Fixed:** a link to the match you have just played now says how good the rivals were in it. Moving up or down the ladder in that match could change it.
+
 ## 2.72.0: Battle a friend
 - **Three against three.** In a room with friends, press Battle beside somebody’s name, or stand beside them at a camp, and choose three Pokémon that have won with you. Once you both want to, you are in the ring together.
 - **A fair fight.** All six are Lv 40, full grown and with three hearts. One is out at a time and you can change whenever you like. Trainers don’t get hurt. Each of you has one Hyper Potion and one Full Heal, and whoever has nobody left has lost.

@@ -11,9 +11,9 @@ function nvEnd() { if (!RN && performance.now() - nvT > 6e4) nvLook(); } // a ma
 function nvKept() { try { return JSON.parse(sessionStorage.getItem(NV_KEY) || 'null'); } catch (e) { return null; } }
 function nvTake(seed, rule, any) { // a match is about to begin: true if a newer version is loaded for it first
   if (!nvV || RN || ROOM || brLoadEl) return false; const q = nvKept(); if (q && q.v === nvV) return false; /* (that was tried, and the old one came again: play) */
-  try { sessionStorage.setItem(NV_KEY, JSON.stringify({ v: nvV, t: Date.now(), s: seed || 0, r: rule || {}, a: any ? 1 : 0 })); } catch (e) { return false; }
+  try { sessionStorage.setItem(NV_KEY, JSON.stringify({ v: nvV, t: Date.now(), s: seed || 0, r: rule || {}, a: any ? 1 : 0, g: ghQ ? ghQ.c : '' })); } catch (e) { return false; }
   const L = brLoadEl = el('div'); L.old = BR; L.id = 'brload'; L.setAttribute('role', 'status'); L.innerHTML = '<b></b><i></i>'; mpWait(L, (rule || {}).map || ''); L.querySelector('b').textContent = 'Getting the new version…'; document.body.appendChild(L);
   setTimeout(function () { location.reload(); }, 450); return true; } // (a sheet that closed just now goes one step back in the browser's history, and a reload at that moment would be called off)
 function nvBack() { // the page is up again: on with the match that was to be played
   const q = nvKept(); if (!q || !q.t || BR || brLoadEl) return; const late = !(Math.abs(Date.now() - q.t) < NV_MS); q.t = 0; try { sessionStorage.setItem(NV_KEY, JSON.stringify(q)); } catch (e) { return; }
-  if (late || roomsDue()) return; brSeedQ = q.s > 0 ? q.s : 0; brRuleQ = q.r && typeof q.r === 'object' ? q.r : null; mpAny = !!q.a; brLaunch(); }
+  if (late || roomsDue()) return; brSeedQ = q.s > 0 ? q.s : 0; brRuleQ = q.r && typeof q.r === 'object' ? q.r : null; mpAny = !!q.a; ghQ = q.g ? ghKept().find(function (o) { return o.c === q.g; }) || null : null; brLaunch(); }

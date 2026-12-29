@@ -15,7 +15,7 @@ function hwStep(B) { // once a tick
   if (H.lt && B.t === H.lt + 300) B.others.forEach(function (o) { if (o.alive && !o.sky && !brOwn(o, s) && Math.hypot(o.x - s.x, o.y - s.y) < 620) H.ln++; });
   const q = brMePos(B), Z = B.zone; if (Z.phase > 0 && (q.x - Z.cx) * (q.x - Z.cx) + (q.y - Z.cy) * (q.y - Z.cy) > Z.r * Z.r) H.out.push(B.t);
   if (B.t - H.at >= HW_GAP) { H.at = B.t; H.p.push([B.t, Math.round(q.x), Math.round(q.y), Math.round(Z.cx), Math.round(Z.cy), Math.round(Z.phase ? Z.r : 0)]); }
-  if (B.t % 10 === 0) hwFights(B, H, s); }
+  if (B.t % 10 === 0) { hwFights(B, H, s); if (!RN) ghNote(B); } }
 function hwFights(B, H, s) { // who is in a fight with you, by who has hit whom
   const me = brIx(B, s); for (let i = 0; i < B.others.length; i++) { const o = B.others[i], k = brIx(B, o), l = Math.max((s.hurtBy && s.hurtBy[k]) || 0, (o.hurtBy && o.hurtBy[me]) || 0); if (!l || l < B.t - 10) continue; let f = H.F[k];
     if (!f || B.t - f.l > HW_ONE) { f = H.F[k] = { n: 0, l: 0, hp: hwHp(s), e: null }; } f.n++; f.l = l; if (f.n === 3 && !f.e) f.e = hwAdd(B, 'fight', { m: brName(o), d: o.dex }); else if (f.e) { const q = brMePos(B); f.e.x = q.x; f.e.y = q.y; } } }

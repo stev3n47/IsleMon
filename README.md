@@ -50,6 +50,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **A raid in the middle.** One of 21 great Pokémon, from Articuno to Giratina and Mega Rayquaza. Each has a big attack of its own to dodge, and is wide open right after it.
 - **Raid night.** You and your friends on one side against one of 38 legendaries. Raise a team in two and a half minutes, break its barrier together, and beat it before the time is up.
 - **Battle a friend.** Three winners each in a roped ring, all equally strong, with your friends round it cheering. The game keeps the score between you.
+- **Beat my match.** Send a match of yours as a link. Your friend plays the same one whenever they like, with you running along as a ghost, and the result says who did better.
 - **Learn it by playing.** Professor Oak takes new players round a quiet training island: ten short lessons, about five minutes, from the first step to the first battle.
 - **Goals that help you win.** One card always shows what would help you most right now, points the way, and pays in what you are short of. In your first match it shows you how to play.
 - **Weather that matters.** Rain makes Water moves stronger and puts out fires, strong sun helps Fire, and each brings out other Pokémon. The rain comes in sheets and splashes where it lands, and after it a rainbow runs across the sky.

@@ -41,7 +41,7 @@ function brShDraw() { const own = brSh.own, R = brSh.R, r = own ? BR.rule : brSh
   $('brsi').textContent = (brSh.n ? 'This number' : 'A number') + ' decides the island, partners, rivals, items and storm.' + (prac ? ' With changed rules it is practice: it does not count in your record.' : r.team ? ' Teams of two have a record of their own' + (brTeamRec() ? ': ' + brTeamRec() : '') + '.' : ''); }
 function brShTxt() { const R = brSh.R, D = st.br.day; return brSh.own && !RN ? brOwnTxt() : R && R.w === 3 && D && D.d === R.d ? brDayTxt(D) : R ? fmTxt(R) : brOwnTxt(); } // the words to go with it
 function brShNum() { const v = Math.floor(+$('brsn').value.replace(/\D/g, '')) || 0; brSh.n = v ? v % 2147483647 || 1 : 0; brSh.link = false; }
-function brShLink() { const R = brSh.R, D = st.br.day; if (R && (RN || !brSh.own)) return !brSh.own && R.w === 3 && D && D.d === R.d ? brDayLink(D) : location.href.split(/[?#]/)[0]; if (brSh.own) return brLink(BR.seed, BR.rule); if (!brSh.n) { brSh.n = Math.floor(Math.random() * 999999) + 1; $('brsn').value = String(brSh.n); brShDraw(); } return brLink(brSh.n, brSh.r); } // (a link needs a number: one is drawn, and START plays it too)
+function brShLink() { const R = brSh.R, D = st.br.day; if (R && (RN || !brSh.own)) return !brSh.own && R.w === 3 && D && D.d === R.d ? brDayLink(D) : location.href.split(/[?#]/)[0]; if (brSh.own) return brLink(BR.seed, Object.assign({ diff: BR.dif }, BR.rule)); if (!brSh.n) { brSh.n = Math.floor(Math.random() * 999999) + 1; $('brsn').value = String(brSh.n); brShDraw(); } return brLink(brSh.n, brSh.r); } // (a link needs a number: one is drawn, and START plays it too)
 function brShSay(t, c) { const e = $('brsst'); e.textContent = t; e.className = 'onstat' + (c ? ' ' + c : ''); }
 function bindBrSheet() {
   if (nrIs(brRuleQ)) brRuleSet(brRuleQ, 'at', 'raid'); // (a link to a raid night: its rules were read before anything was known of raids)
@@ -53,6 +53,7 @@ function bindBrSheet() {
   $('brsau').onclick = function () { vaHear($('brsv').muted); };
   ['brscv', 'brscp'].forEach(function (id) { $(id).onclick = function () { brSh.v = id === 'brscv'; brShPic(); }; });
   $('brspic').onclick = function () { const f = vcFile(brSh.R); if (f) { fmSave(f); brShSay('Saved with your downloads.', 'ok'); } };
+  if (ghIn()) return; // (since 2.73.0) opened from the link of somebody's match, with them in it as a ghost
   if (brRuleQ && !Object.keys(brRuleSet(brRuleQ, 'at', brRuleQ.at || '')).length) brRuleQ = null; // (a difficulty that is your own anyway is no rule)
   if (brSeedQ > 0 || brRuleQ) { brSh.n = brSeedQ > 0 ? brSeedQ % 2147483647 || 1 : 0; brSh.r = Object.assign({}, brRuleQ || {}); brSh.link = true; brgoSub(); if (!roomsDue()) brShOpen(false); } // opened from a link: the match it names, one press from starting (on its way into an online battle, the match waits on the Royale button)
 }

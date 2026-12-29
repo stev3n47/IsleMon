@@ -1007,6 +1007,20 @@ Since 2.16.0 (`story.js`). While you play, the game notes your trail (a step eve
 - After a win: a Gym if you have no badge from this match, a fight if you knocked nobody out, the raid, or a new partner.
 - Noting it draws none of the match's random numbers, and changes nothing in a match.
 
+## Beat my match
+
+A link that holds how a whole match of yours went (since 2.73.0, `ghost.js`, drawn by `ghostkit.js`). Whoever opens it plays the same match, and you run along as a ghost.
+
+- **Sending it.** *CHALLENGE* on the result card (C, or the D-pad down) is there once a match on your own is decided for you (`ghMay`: not online, not a team, not the training island, a raid night, a battle, the League or the camp). A sheet shows your way over the map and hands the link to the phone's share sheet or the clipboard.
+- **What is in it** (`ghWrite`): your name and trainer, place, KOs, catches, time and team, where you were from step to step, and what happened: who was out, what you rode, catches, knock-outs, evolutions, badges, the raid. A quick match takes about 700 letters, a full one 1,400, never more than 1,600 (`GH_MAX`), so that the message fits in any chat. The longer the way, the more it is smoothed: after 23 minutes the ghost is at most 40 px from where you were noted. It stands behind the `#` of the link, which no browser sends to a server.
+- **Reading it** (`ghRead`): anybody can write a link, so only numbers that can be, a name as a room takes one, and Pokémon and trainers there are get through. Two letters at the end tell whether it is whole. If not, the page says so and the match itself still opens.
+- **It waits for you** on the start screen (`ghKept`, four at most, the newest first, not in the save code) with how often you have tried and your best. The card goes once you have done better. PLAY starts a match of your own as always.
+- **In the match** the ghost lands where they landed and is always where they were by the same clock (`ghClk`), so it also waits while you pause. Their name and Pokémon float over it, lines in the news say what they did, a small sign at the edge of the screen points to it and says how far, and both maps have it, the big one with the way it came. Inside a house or a cave it isn't drawn, only pointed to. When its match ends, a pennant with its place stays there, a golden one if they won.
+- **Who did better** (`ghCmp`): the place, then the KOs, then who held out longer (of two who won, who was quicker). As soon as you can no longer come out behind them, a banner says so while you play on.
+- **It changes nothing.** A ghost meets nobody and draws none of the match's random numbers. The test `ghost` plays a match with one and without, and every step is the same.
+- **SAME MATCH** brings it along again; so does a match you left and take up later, or a newer version that is loaded first. A match of a day keeps that day's twist and map, but counts as an ordinary one once the day is over (`ghDay`).
+- If the island has been laid out anew since (`ghLand`), a line says so as it lands.
+
 ## Royale your way, and links
 
 Change the rules for everyone in the match: teams (everyone alone, or teams of two), the start (airship; quick match; on foot; halfway, with two circles closed, 19 rivals, Lv 20 and three Pokémon each; or the final circle, with 5 rivals and Lv 40), the number of rivals, the level, the storm (normal, 15 min, fast, off), the bag (normal, full, empty), the wild Pokémon (normal, many, none), the weather (changing, always rain, always sun, always fair) and the difficulty. The 15 min storm is the shorter clock, and a fast one halves every time of it and doubles experience. After a later start everyone is safe for 3 seconds, you for 5 or until you attack. A match with changed rules is practice and stays out of your record; the difficulty and the 15 min storm alone don't count as a change, and teams have a record of their own.
