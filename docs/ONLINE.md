@@ -5,7 +5,7 @@ Up to eight people play one match together, and rivals fill the other seats. Eve
 ## How to play
 
 1. Start screen → **Friends** → **Create a room**, and type a name. **Everyone alone**, **Teams of two** and **A cup of three** there open a room for just that (since 2.63.0). A 5-character code appears (no look-alikes such as O/0 or I/1).
-2. Send the code, or tap **Copy link** / **Share** (`?royale=CODE`). Friends type the code under **Friends** and tap **Join**, or just open the link.
+2. Send the code, or tap **Copy link** / **Share** (`?royale=CODE`). Friends type the code under **Friends** and tap **Join**, or just open the link. Whoever sits beside you scans the **QR code** with their phone's camera (since 2.70.0; `qr.js` makes it in the page, so nothing is asked of anybody else).
 3. The host chooses **Everyone alone** or **Teams of two**. In teams the list shows the pairs, **Mix the teams** makes others, and a rival plays beside whoever is left over.
 4. The host picks where to and the other rules (**Rules**, the same choices as Royale your way) and taps **Start**. Everyone lands in the same match and chooses a partner; it begins once all have chosen, or after 20 seconds.
 5. **A second chance** (since 2.26.0): whoever is knocked out before the third circle is marked comes back once. The host can turn it off under Rules.

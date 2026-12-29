@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.70.0: Scan and you’re in
+- **A QR code for your room.** Friends beside you no longer have to type the code. Press QR code in the room and let them point their phone’s camera at your screen: the game opens and they are in. You see who has come in while you hold it up.
+- Anybody in the room can show it, not only the host.
+
 ## 2.69.1: A sound that isn’t there is no longer looked for
 - **Fixed:** when a Pokémon that can Mega Evolve was about, the game tried to download a sound that doesn’t exist. You heard no difference, but it was a wasted download and an error in the browser’s log.
 
