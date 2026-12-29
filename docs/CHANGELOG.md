@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.71.0: Outbreaks
+- **Lots of one Pokémon, in one place.** Twice in a full match, and once in the fifteen-minute one, the news says that lots of Sandshrew, or whoever it is that time, have been seen somewhere on the island. Both maps show you where.
+- **The best place for a shiny.** About one in 20 is shiny there, and one in 10 once half of them are gone. Elsewhere it’s one in 300.
+- **There is more to come.** Whenever one is caught or beaten another steps out of the grass, until the whole crowd has been. Half way through a big one comes out, often already evolved. Beat it, and it leaves you a Rare Candy, two Ultra Balls and a Hyper Potion.
+- **You won’t be alone for long.** Rivals hear the news too, and up to four of them set out twelve seconds after you do.
+- Which Pokémon it is, where and when belongs to the island: whoever plays today’s match gets the same outbreak.
+
 ## 2.70.0: Scan and you’re in
 - **A QR code for your room.** Friends beside you no longer have to type the code. Press QR code in the room and let them point their phone’s camera at your screen: the game opens and they are in. You see who has come in while you hold it up.
 - Anybody in the room can show it, not only the host.
