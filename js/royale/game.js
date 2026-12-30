@@ -47,7 +47,7 @@ function brPad(p) {
   if (fmOn(B)) { if (tap(0) || tap(1) || tap(9)) fmSkip(B); return; } if (prEndUp(B)) { if (tap(0)) prPlay(); else if (tap(1)) brQuit(); return; }
   if (B.ph === 'pick') { if (!(B.pickSel >= 0)) B.pickSel = 0;
     if (rep('l', lf)) wnSel(B, -1, 0); if (rep('r', rt)) wnSel(B, 1, 0); if (rep('u', up)) wnSel(B, 0, -1); if (rep('d', dn)) wnSel(B, 0, 1);
-    if (tap(0) && B.t > 20) wnTake(B); else if (tap(3) && B.old.length > WN_N[1]) wnMore(B, WN_N[B.pickCols < 3 ? 0 : 1]); else if (tap(9)) padKey('Escape'); return; }
+    if (tap(0) && B.t > 20) wnTake(B); else if (tap(3) && B.old.length > wnN(B)) wnMore(B, wnN(B)); else if (tap(9)) padKey('Escape'); return; }
   if (B.mgr) { held.padAim = null;
     if (armed) { for (let j = 0; j < 4; j++) if (tap(PAD_MB[j])) padKey(String(j + 1)); if (tap(1)) padKey('n'); if (tap(8)) padKey('t'); return; } // a move card over the screen, armed: the move buttons pick, B skips
     if (o && tap(8)) { padKey('t'); return; }

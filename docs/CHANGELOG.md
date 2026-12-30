@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.78.0: Know your partner before you pick
+- **Stars on every partner.** One to three of them say how easy it is to win with. They are measured: every partner fought all the others, thousands of fights, and some win twice as often as others.
+- **What it's like.** Each card says how a partner fights ("Fast, from afar", "Tough, up close") and which types it beats, besides what it becomes.
+- **A good start.** In your first three matches the partner that wins most is marked.
+- **Bigger on a phone held sideways.** There the cards lie down, with the picture on the left and the words on the right.
+
 ## 2.77.1: One type means one type
 - **On Fire day every wild Pokémon is a Fire type again.** A sleeping Snorlax could lie on the road on days like that, and it doesn’t belong there. On all other days it still does.
 

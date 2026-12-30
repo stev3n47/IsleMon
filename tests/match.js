@@ -10,7 +10,7 @@
 'use strict';
 const load = require('./load.js').load, player = require('./player.js'), pupil = require('./pupil.js');
 const MATCHES = { 3: {}, 41: { storm: 'mid' }, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' } };
-const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'asks', 'comes', 'learn', 'gyms', 'rival', 'bond', 'squad', 'mega', 'friends', 'eggs', 'powers', 'nights', 'gifts', 'twists', 'beams', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'bites', 'fishing', 'felled', 'finish', 'trader', 'camp', 'yard', 'album', 'league', 'duel', 'tower', 'ghost', 'pals', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'crowds', 'legends', 'medals', 'maps0', 'maps1', 'maps2', 'maps3', 'maps4', 'maps5', 'maps6', 'maps7', 'maps8', 'maps9', 'champ', 'champs0', 'champs1', 'champs2', 'keep0', 'keep1', 'keep2', 'keep3']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
+const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 'mates', 'sky', 'goals', 'asks', 'comes', 'learn', 'gyms', 'rival', 'bond', 'squad', 'mega', 'partner', 'friends', 'eggs', 'powers', 'nights', 'gifts', 'twists', 'beams', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'bites', 'fishing', 'felled', 'finish', 'trader', 'camp', 'yard', 'album', 'league', 'duel', 'tower', 'ghost', 'pals', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'crowds', 'legends', 'medals', 'maps0', 'maps1', 'maps2', 'maps3', 'maps4', 'maps5', 'maps6', 'maps7', 'maps8', 'maps9', 'champ', 'champs0', 'champs1', 'champs2', 'keep0', 'keep1', 'keep2', 'keep3']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
 const HUNTS = [5, 8, 21, 77], LONG = 27 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
@@ -263,6 +263,14 @@ const FRIENDS = `(function () { const bad = [], ok = function (y, what) { if (!y
   let R = go({}, 5, WN_ID + 92, H), P = R[0].self.poke; ok(R[1] === 3 && P && P.dex === 92 && P.shiny === 1 && P.lv === 5 && bdOf(P) === 1 && R[0].ph === 'ship' && !R[0].old.length, 'Gastly sets out: ' + JSON.stringify(P && [P.dex, P.shiny, P.lv, R[0].ph])); ok(R[0].feed.some(function (f) { return f.msg === 'Gastly knows you! It has won with you 2 times'; }), 'it says: ' + R[0].feed.map(function (f) { return f.msg; }).join(' / '));
   R = go({}, 5, 0, H); ok(R[0].self.poke.dex === R[0].offer[0] && !R[0].self.poke.shiny && !R[0].old.length, 'the first of the six'); [6, 150, 143, 446, 131, 9999, 0].forEach(function (d) { ok(!wnDex(R[0], WN_ID + d), 'a pick can be ' + d); }); R = go({ lv: 40 }, 5, WN_ID + 4, H); ok(R[0].self.poke.dex === 6 && R[0].self.poke.lv === 40, 'at level 40 it is ' + R[0].self.poke.m.name);
   ok(wnList([]).length === 0, 'friends without a win'); ok(go(PR_RULE, PR_SEED, undefined, H)[1] === 0, 'old friends on the training island'); R = go(brDayRule(brDayNow()), brDaySeed(brDayNow()), undefined, H); ok(R[0].day > 0 && R[1] === 0 && !wnDex(R[0], WN_ID + 4), "today's match has old friends"); st.br.hf = []; return JSON.stringify([bad, say]); })()`;
+function partner() { // what a partner's card says (since 2.78.0): a number for every one that any region offers, stars that tell them apart, words for each, and none of it draws a match random number or changes what is offered
+  const g = start(4, {}, 3), r = JSON.parse(g.run(`(function () { const bad = [], ok = function (y, w) { if (!y) bad.push(w); }, L = brStartPoolGet(), S = [0, 0, 0, 0], H = {}, n0 = globalThis.RS; let one = 0, n = 0;
+    L.forEach(function (d) { const w = pnW(d), h = pnHow(d); ok(w > 0 && w < 100, BYDEX[d].name + ' has no number'); S[pnStars(d)]++; H[h] = (H[h] || 0) + 1; ok(/^(Hits hard|Tough|Fast|All-rounder), (up close|from afar|near and far)$/.test(h), BYDEX[d].name + ': ' + h); ok((pnBeats(d).length > 0 || pnFoes(d).length === 1) && pnBeats(d).every(function (t) { return BYDEX[d].ty.some(function (a) { return EFF[a][t] > 1; }); }), BYDEX[d].name + ' beats ' + pnBeats(d)); });
+    ok(!S[0] && S[1] > L.length * 0.12 && S[2] > L.length * 0.25 && S[3] > L.length * 0.12, 'the stars: ' + S); ok(Object.keys(H).length >= 9 && Object.keys(H).every(function (k) { return H[k] < L.length * 0.3; }), 'the words: ' + JSON.stringify(H)); ok(Object.keys(PN_W).every(function (d) { return L.indexOf(+d) >= 0; }), 'a number for one nobody offers');
+    ok(pnStars(6) === pnStars(4) && pnStars(4) > 0, 'one offered grown has other stars'); ok(pnStars(143) === 0, 'stars for one that was never measured'); ok(globalThis.RS === n0, 'it draws random numbers');
+    MP.forEach(function (P) { for (let k = 1; k <= 60; k++) { const O = brStartOffer(k * 37, P.id), s = O.map(pnStars); n++; if (s.every(function (v) { return v < 2; })) one++; } }); return JSON.stringify([bad, S, one, n]); })()`));
+  console.log((r[0].length ? 'FAIL' : 'PASS') + ' partner: ' + r[1][3] + ' with three stars, ' + r[1][2] + ' with two, ' + r[1][1] + ' with one; ' + r[2] + ' of ' + r[3] + ' cards offer nothing above one star' + (r[0].length ? '\n  ' + r[0].slice(0, 12).join('\n  ') : '')); return !r[0].length;
+}
 function friends() {
   const t0 = Date.now(), r = JSON.parse(start(9, {}, 4242).run(FRIENDS)); console.log((r[0].length ? 'FAIL ' : 'PASS ') + 'old friends: ' + r[1].join('; ') + ' (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s to play)'); r[0].slice(0, 14).forEach(function (w) { console.log('     ' + w); }); return !r[0].length;
 }
@@ -1235,6 +1243,7 @@ else if (args.indexOf('life') >= 0) process.exit(life() ? 0 : 1);
 else if (args.indexOf('bond') >= 0) process.exit(bond() ? 0 : 1);
 else if (args.indexOf('squad') >= 0) process.exit(squad() ? 0 : 1);
 else if (args.indexOf('mega') >= 0) process.exit(mega() ? 0 : 1);
+else if (args.indexOf('partner') >= 0) process.exit(partner() ? 0 : 1);
 else if (args.indexOf('friends') >= 0) process.exit(friends() ? 0 : 1);
 else if (args.indexOf('nights') >= 0) process.exit(nights() ? 0 : 1);
 else if (args.indexOf('powers') >= 0) process.exit(powers() ? 0 : 1);
