@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.82.0: The island does something big
+- **The volcano erupts.** The ground shakes, then fire and smoke shoot out of its mouth and burning rocks rain down around it. Where one lands, a Fire Stone or something else good lies beside it.
+- **The sea pulls back.** For about two minutes a sandy way out to a bank in the open sea lies bare, with treasure all along it and the best find at the end. Mind the time: when the tide turns, it carries you back to the beach.
+- **Meteors come down.** The sky turns dark, stars shoot across it, and each meteor leaves an evolution stone.
+- **You hear of it 25 seconds ahead.** A card tells you what and where, the map marks it, and the goal card shows the way.
+- **Keep clear of the red rings.** That is where the next one lands. It hurts but can’t knock you out, and a roll dodges it.
+- **Rare guests.** Such a thing draws Pokémon you seldom meet: Slugma and Torkoal at the volcano, Clefairy and Minior under the stars, Krabby and Clamperl on the sand.
+- One of the three happens in two of three full matches, and in half of the fifteen-minute ones. Rivals go there too. Online, everyone sees the same.
+
 ## 2.81.0: A faster first visit
 - **Press PLAY right away.** You no longer have to wait for the game to load: PLAY lights up, and the match starts by itself as soon as it can. Tap again if you changed your mind.
 - **Your island is built while the game loads.** On a slow connection that takes about five seconds off the way into your first match, and about one on a normal one.

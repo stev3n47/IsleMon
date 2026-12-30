@@ -22,7 +22,7 @@ function brWater(B, VR, x0, y0, x1, y1) { // the reactive water under the view: 
   wvFit(B.map, islWaterAt, x0, y0, x1, y1 + 40);
   const F = VR ? null : B.map.fbins; if (F && F.n) { const ya = y0 - 30, yb = y1 + 50, xa = x0 - 30, xb = x1 + 30; // (gathered with a margin, so one drifting in from the edge is already moving)
     for (let cj = Math.max(0, Math.floor(ya / ISL_CH)); cj <= Math.min(ISL_NCH - 1, Math.floor(yb / ISL_CH)); cj++) for (let ci = Math.max(0, Math.floor(xa / ISL_CH)); ci <= Math.min(ISL_NCH - 1, Math.floor(xb / ISL_CH)); ci++) {
-      const b = F[cj * ISL_NCH + ci]; for (let j = 0; j < b.length; j++) { const f = b[j]; if (f.x > xa && f.x < xb && f.y > ya && f.y < yb) brFlv[brFln++] = f; } } }
+      const b = F[cj * ISL_NCH + ci]; for (let j = 0; j < b.length; j++) { const f = b[j]; if (f.x > xa && f.x < xb && f.y > ya && f.y < yb && !(B.map.low && ieBare(B.map, f.x, f.y))) brFlv[brFln++] = f; } } }
   let n = B.t - WV.lt; WV.lt = B.t; if (n < 0 || n > 30) n = 1; else if (n > 3) n = 3; // (a slow frame catches up a little; paused, the water holds still)
   for (let k = 0; k < n; k++) { brWaterPush(B, n - 1 - k); wvStep(); wvFloatStep(brFlv, brFln); } // (each sub-step pushes as of its own tick, so a slow frame's water matches a fast one's: since 1.100.0)
   return true;

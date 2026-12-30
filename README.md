@@ -36,6 +36,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Team Rocket.** Once a match they take over a hall or a cave with a stolen Pokémon in a cage. Beat the grunts and their boss, and it comes with you. Other regions have other villains.
 - **A legend on the run.** Raikou, Entei or Suicune races across the island. Follow its tracks on the map, sneak up, cut it off, run it out of breath, and catch it.
 - **Outbreaks.** Twice a match lots of one Pokémon turn up in one place, and shiny ones are far more common there. Rivals hear of it too.
+- **The island does something big.** The volcano erupts, the sea lays a way out to a sandbank bare, or meteors come down. There is treasure in it, if you mind the red rings and the tide.
 - **A Champion lands.** Late in the match a Champion flies in over your head and waits in a ring. Each of the nine regions has its own. Win four fights, and the crown is yours until the match ends.
 - **The last trader.** When the island gets small, Quill floats down in a balloon. Put what you don't need on the scales and take one great thing for it.
 - **A camp of your own.** The Pokémon you have won with live on a small island. Pet them, find out which berry they love, throw them a ball, or just watch them nap by the fire. Three tasks a week bring you a trampoline, a pool, a windmill and more, and everything stands where you want it. Go and see your friends' camps too, pet their winners and leave a berry on the blanket.

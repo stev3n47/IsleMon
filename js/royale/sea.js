@@ -22,7 +22,7 @@ function islSurfFrames() { // the six frames side by side, each turned four ways
 }
 function islWaves(g, M, t, x0, y0, x1, y1) { // surf that rolls up the beach
   const A = islSurfFrames(), n = ISL_SURF_GRID.f.length, land = function (q) { return q === TT.SAND || q === TT.GRASS; };
-  for (let i = 0; i < M.waves.length; i++) { const w = M.waves[i]; if (w.x < x0 - 16 || w.x > x1 + 16 || w.y < y0 - 16 || w.y > y1 + 16) continue;
+  for (let i = 0; i < M.waves.length; i++) { const w = M.waves[i]; if (w.x < x0 - 16 || w.x > x1 + 16 || w.y < y0 - 16 || w.y > y1 + 16 || (M.low && !w.o && ieBare(M, w.x, w.y))) continue;
     const k = (t * 0.02 + w.ph) % 6.2832; if (k >= 3.1416) continue; const u = k / 3.1416, f = Math.min(n - 1, Math.floor(u * n)); // (the same cycle as before: shown for half of it)
     if (w.d === undefined) w.d = land(islTerAt(M, w.x, w.y - 10)) ? 0 : land(islTerAt(M, w.x + 10, w.y)) ? 1 : land(islTerAt(M, w.x, w.y + 10)) ? 2 : land(islTerAt(M, w.x - 10, w.y)) ? 3 : 0; // (which way the land is)
     const r = Math.round(u * 4); g.drawImage(A, f * 16, w.d * 16, 16, 16, Math.round(w.x - 16 + [0, r, 0, -r][w.d]), Math.round(w.y - 16 + [-r, 0, r, 0][w.d]), 32, 32); }
@@ -76,7 +76,7 @@ function islCrests(g, M, t, x0, y0, x1, y1) { // (2D and stacked) the crests in 
   const A = islCrestsArt(), fr = Math.floor(t / 14);
   const hi = ISL_NCH - 1 + ISL_OUT; for (let cj = Math.max(-ISL_OUT, Math.floor((y0 - 16) / ISL_CH)); cj <= Math.min(hi, Math.floor(y1 / ISL_CH)); cj++) for (let ci = Math.max(-ISL_OUT, Math.floor((x0 - 32) / ISL_CH)); ci <= Math.min(hi, Math.floor(x1 / ISL_CH)); ci++) {
     const L = islCrestsAt(M, ci, cj);
-    for (let n = 0; n < L.length; n += 5) { const x = L[n], y = L[n + 1]; if (x > x1 || y > y1 || x < x0 - 32 || y < y0 - 16) continue; const k = L[n + 2], c = A.C[k];
+    for (let n = 0; n < L.length; n += 5) { const x = L[n], y = L[n + 1]; if (x > x1 || y > y1 || x < x0 - 32 || y < y0 - 16 || (M.low && (ieBare(M, x, y) || ieBare(M, x + 20, y + 6)))) continue; const k = L[n + 2], c = A.C[k];
       g.drawImage(A.cv, (k * 4 + ((fr + L[n + 3]) & 3)) * A.cw, L[n + 4] * A.ch, c.w, c.h, x, y, c.w * 2, c.h * 2); } }
 }
 // ===== REACTIVE WATER (since 1.29.0): ripples and wakes on the water in view, in crisp pixels. Looks only: nothing in a match reads it =====

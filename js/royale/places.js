@@ -97,7 +97,7 @@ function islPath(M, x0, y0, x1, y1, cap, K) { // the corners to walk through fro
 }
 function islReach(M, x, y) { if (!M.reach) return true; const cx = Math.floor(x / 8), cy = Math.floor(y / 8); if (cx >= ISL_RX) return islTerAt(M, x, y) !== TT.DEEP; return cx >= 0 && cy >= 0 && cx < ISL_N && cy < ISL_N && M.reach[cy * ISL_N + cx] < 65535; } // (in a cave everything can be reached: cvShape sees to it)
 function islBakeChunk(M, ci, cj) { // one 512 px chunk of ground, a texel to 2 world px
-  const c = document.createElement('canvas'); c.width = c.height = ISL_CB; const g = c.getContext('2d'); g.putImageData(islPaint(M, ci * ISL_CH, cj * ISL_CH, ISL_CB).im, 0, 0);
+  const c = document.createElement('canvas'); c.width = c.height = ISL_CB; const g = c.getContext('2d'); g.putImageData(islPaint(M.low ? ieLook0(M) : M, ci * ISL_CH, cj * ISL_CH, ISL_CB).im, 0, 0);
   return { c: c, art: true }; // (art: nothing here waits for the atlas any more)
 }
 // (since 2.46.15) the sea goes on past the border of the map: the airship comes in from out there, and a turned view shows its corners. It had been one flat blue, with a straight edge. The floor out there mirrors what lies inside and sinks as it goes, so a shallow or a beach at the border rounds off into deep water. Nobody can go there: looks only

@@ -115,6 +115,7 @@ A card under your party shows one goal: the thing that would help you most just 
 | **Throw Team Rocket out** (since 2.29.0) | they are here, the way is safe, you have two healthy Pokémon, and their boss is no more than three levels above you |
 | **Catch Raikou, Entei or Suicune** (since 2.30.0) | the one that runs is about, you carry three balls or more and two healthy Pokémon, and it is no more than four levels above you. It says where it was last seen and, close by, what to do |
 | **Go to the Sandshrew outbreak** (since 2.71.0) | one is on, the way is safe, you can be there in time and what you have out is healthy. There it says how many are left, and when one of them is shiny |
+| **Go to the volcano**, **to the beach** or **to the meteor shower** (since 2.82.0) | the island is about to do something big, the way is safe and you are fit. There it names what lies nearest (**Get the Fire Stone**), and on the way through the sea it sends you **Back to the beach** 15 seconds before the tide turns |
 | **Beat the Champion** (since 2.32.0) | they are in their ring or about to land, nobody else is at it, the way is safe, you have two healthy Pokémon, and theirs are no more than five levels above yours. In the ring it says how many are left |
 | **Swap what you don't need** (since 2.58.0) | Quill is there or about to land, you have not swapped yet, the way is safe and what you carry is worth one of the four things |
 | **Fetch the region's own power** (since 2.67.0) | Alola, Galar and Paldea: one of the five spots is near and you carry none |
@@ -808,6 +809,20 @@ Lots of one Pokémon gather in one place (since 2.71.0, `outbreak.js`, drawn by 
 - **Rivals** hear of it too. Up to four at a time go there, twelve seconds after the news, if they are healthy and within 1,700 px.
 - **It ends** when there are none left, after 2¾ minutes (1 min 50 s in the shorter match), or when the storm reaches the place. Those that are left then are ordinary wild Pokémon.
 
+## The island does something big
+
+Once in a match, about 7½ minutes in, one of three things may happen (since 2.82.0, `wonder.js`, drawn by `wonderkit.js`): in two of three full matches, and in half of the fifteen-minute ones after about 5. Not in quick matches, late starts, practice, a raid night or the final at the League. Which, where and when follow from the match's number. The news comes 25 seconds ahead. If the storm has reached the place by then, it does not happen.
+
+- **An eruption**, on islands whose volcano lies well inside the first circle. Nine rocks come down around it, three to four seconds apart, and the last is a big one (seven in the fifteen-minute match).
+- **A low tide.** A way about 60 px wide winds 440 to 600 px out from a beach to a sandbank in the open sea. The sea takes a few seconds to go, stays out for a bit over two minutes (80 seconds in the fifteen-minute match) and comes back faster than it went. 15 seconds before that you are warned. Whoever is still out there is carried back to the beach, which costs nothing. Things nobody took go under, but a bag somebody dropped is washed ashore. You can walk, fight and catch out there like anywhere else; whoever is surfing or flying does not care.
+- **A meteor shower**, on open ground away from the towns. Nine come down, as at the volcano.
+
+**What there is.** Each leaves something: evolution stones above all, Rare Candy, medicine, vitamins and good balls; the big one, and the bank at the end of the way, several at once. Three to six wild Pokémon come to see, at the level of the others about, of kinds that fit: Slugma, Numel, Magby, Torkoal, Salandit, Rolycoly, Turtonator, Charcadet and Larvesta at the volcano; Krabby, Shellder, Staryu, Corphish, Clamperl, Wiglett, Crabrawler, Corsola and Wimpod on the sand; Clefairy, Cleffa, Minior, Lunatone, Solrock and Elgyem where the stars fall.
+
+**The rings.** A red ring shows where the next one lands, almost two seconds ahead. Inside it a trainer loses an eighth of their HP and a Pokémon a sixth, half as much again under the big one, but never the last of it. A roll dodges it. Rivals roll too, the better ones more often.
+
+**Rivals** hear of it as well: up to four within 1800 px set out, seven seconds after it began at the earliest, if they are fit and nobody is after them.
+
 ## A Champion
 
 Once a match, in the full and the fifteen-minute one, a Champion lands on the island (since 2.32.0, `champ.js`, drawn by `champkit.js`): 16 minutes in, 8¾ in the shorter match, when Team Rocket and the raid are over and only the storm was still to come. Not in quick matches, late starts or practice. Everybody hears of it, they fly right over your head on the way, and a crown marks the place on both maps.
@@ -1137,6 +1152,8 @@ Each tab keeps how far down you were; a tap on the one you are on goes to its to
 **The legendary that runs** (`roamkit.js`). The news is a band across the screen that it runs right through: the words come up in its wake, it stops at the far end, looks round and is off. In flight three shadows of itself follow it, the grass parts and trees shake as it passes. Sparks leap from Raikou's coat to the ground. Entei's prints burn and cool from yellow to dark. Suicune's ribbons are drawn along the way it came, and its steps push the water itself (`wvPush`). With less motion asked for, the band only fades in and out, and there are no shadows, ribbons or sparks.
 
 **An outbreak** (`outbreakkit.js`). The news is a strip of grass that the crowd runs into, one after the other, and one of them is shiny. On the ground the grass rustles all round, small lights rise out of it, and the Pokémon hop about, each in its own time. A new one steps out with a little dust, the big one out of a cloud, with a low cry.
+
+**The big things** (`wonderkit.js`). All that is in the air is painted in whole pixels, anew in every frame, from the match's step alone: the pillar of smoke, lit from below by the fire, the fountain and its sparks, burning rocks with their trails, the ash, the shooting stars. Before the volcano breaks out the ground trembles, longer each time. A rock leaves a hole, bends the grass away and lies there with cracks that glow until it has cooled. Under the meteors the colours turn to night. The floor of the sea is painted by the painter that paints all the ground, ahead of time and in pieces, and each pixel knows when the water leaves it: the edge runs out in foam, the sand behind it is dark and wet and dries, and shells, starfish, weed and puddles lie about. The ripples end at the new shore, and fish, lily pads and surf stay out of the dry part.
 
 **A Champion** (`champkit.js`). The news is a band that the Pokémon they ride flies across, wiping in the words. Then they really come: low over your head, with the shadow of the wings on the ground, grass and trees bending and the water chopped up beneath, once round the ring and down. The ground shakes, the ring spreads out from its middle, and four banners drop onto its rim with a thud each. The banners wave in the wind, and each turns to gold as one of the four is beaten; a light runs round the ring while somebody is in it. Afterwards the Champion walks over to you and bows, and the crown comes down on your head with rays of light. With less motion asked for, the ring and the banners are simply there, and nothing waves or drops.
 

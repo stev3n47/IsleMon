@@ -21,7 +21,7 @@ function pfSort(L) { // sorts L by the numbers in pfK, equal ones staying in the
 const PF_PC = 64, PF_AHEAD = [2.5, 6, 1]; let pfG = null, pfOwe = 0, pfBusy = 99, pfAX = 0, pfAY = 0; // pfG: the chunk being painted { M, key, c, g, i: pieces done }; pfOwe: ms spent too many, taken off the next pictures; pfBusy: how long the last picture took us
 function pfPiece(M, key) { // one more piece of a chunk; the last also looks up what grows on it. True once it is done
   if (!pfG || pfG.M !== M || pfG.key !== key) { const c = document.createElement('canvas'); c.width = c.height = ISL_CB; pfG = { M: M, key: key, c: c, g: c.getContext('2d'), i: 0 }; }
-  const P = pfG, n = ISL_CB / PF_PC, ci = key % ISL_NCH, cj = Math.floor(key / ISL_NCH), u = P.i % n, v = Math.floor(P.i / n); if (P.i++ < n * n) { P.g.putImageData(islPaint(M, ci * ISL_CH + u * PF_PC * 2, cj * ISL_CH + v * PF_PC * 2, PF_PC).im, u * PF_PC, v * PF_PC); return false; }
+  const P = pfG, n = ISL_CB / PF_PC, ci = key % ISL_NCH, cj = Math.floor(key / ISL_NCH), u = P.i % n, v = Math.floor(P.i / n); if (P.i++ < n * n) { P.g.putImageData(islPaint(M.low ? ieLook0(M) : M, ci * ISL_CH + u * PF_PC * 2, cj * ISL_CH + v * PF_PC * 2, PF_PC).im, u * PF_PC, v * PF_PC); return false; }
   M.chunks[key] = { c: P.c, art: true, gr: mdGrows(M, ci, cj) }; pfG = null; return true; }
 function pfChunk(M, ci, cj) { const key = cj * ISL_NCH + ci; if (!pfG || pfG.M !== M || pfG.key !== key || pfG.i < 4) return islBakeChunk(M, ci, cj); while (!pfPiece(M, key)); return M.chunks[key]; } // (in view: the rest of it at once)
 function pfNext(M, i0, i1, j0, j1, cx, cy) { // the unpainted chunk among those that lies nearest to cx, cy (the one that is begun first); -1: there is none

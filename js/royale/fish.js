@@ -32,12 +32,12 @@ function fiFresh(B, f) { // which kind the next one there is: the island's own m
   const b = BYDEX[e[0]] ? BYDEX[e[0]].bst : 300; f.base = e[0]; f.sz = b < 330 ? 0 : b < 465 ? 1 : 2; f.rare = e[1] < 2; }
 function fiLoop(f, T, o) { const a = T * 0.011 * f.sp + f.ph, b = a * 0.41 + f.ph * 2, q = f.k === 'rodice' ? 0.3 : f.sz > 1 ? 0.65 : 1; o.x = f.x + (Math.cos(a) * 11 + Math.cos(b) * 5) * q; o.y = f.y + (Math.sin(a) * 6 + Math.sin(b * 1.3) * 3) * q; o.z = 0; o.al = 1; return o; }
 function fiAt(B, f, o) { // where shadow f is this tick, and how clearly you see it (al)
-  o = fiLoop(f, B.t, o || FI_P); const t = f.by, F = t && t.fi, u = B.t - f.fl;
+  o = fiLoop(f, B.t, o || FI_P); if (B.map.low && !f.room && ieBare(B.map, f.x, f.y)) { o.al = 0; return o; } /* (the sea is out there just now) */ const t = f.by, F = t && t.fi, u = B.t - f.fl;
   if (u < 60) { const k = u / 60, e = 1 - (1 - k) * (1 - k); o.x = f.lx + (o.x - f.lx) * k * 0.3 + Math.cos(f.fa) * e * 52; o.y = f.ly + (o.y - f.ly) * k * 0.3 + Math.sin(f.fa) * e * 38; o.al = 1 - k; return o; } // off in a fright
   if (B.t < f.back) { o.al = 0; return o; } if (f.back && B.t - f.back < 90) o.al = (B.t - f.back) / 90;
   if (F && F.f === f) { const c = B.t * 0.055 + f.ph, x0 = o.x, y0 = o.y; let k = clamp((F.k - FI_CAST - 14) / F.come, 0, 1), x = F.x + Math.cos(c) * 12, y = F.y + 3 + Math.sin(c) * 6; if (F.s > 1) { k = 1; const q = fiFloat(B, t); x = q.x; y = q.y + 2; } else { const n = B.t - (F.nib === undefined ? -99 : F.nib), e = n < 16 ? Math.sin(n / 16 * Math.PI) : 0; x += (F.x - x) * e; y += (F.y + 2 - y) * e; } k = k * k * (3 - 2 * k); o.x = x0 + (x - x0) * k; o.y = y0 + (y - y0) * k; }
   return o; }
-function fiFree(B, f, room) { return !f.by && B.t >= f.back && f.room === (room || null) && B.t - f.fl > 60; } // is it there, and nobody's?
+function fiFree(B, f, room) { return !f.by && !(B.map.low && !f.room && ieBare(B.map, f.x, f.y)) && B.t >= f.back && f.room === (room || null) && B.t - f.fl > 60; } // is it there, and nobody's?
 function fiNear(B, x, y, r, room) { let b = null, bd = r * r; for (let i = 0; i < B.fish.length; i++) { const f = B.fish[i]; if (Math.abs(f.x - x) > r + 20 || Math.abs(f.y - y) > r + 20 || !fiFree(B, f, room)) continue; const p = fiAt(B, f), d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; b = f; } } return b; } // the nearest shadow within r
 function fiHab(B, x, y) { // what bites at (x, y): the name of its list in BR_HAB, '' where there is nothing to cast into
   const M = B.map; if (x > ISL_W) return cvAt(M, x, y) && islTerAt(M, x, y) <= TT.SHAL ? 'rodcave' : ''; const cx = Math.floor(x / 8), cy = Math.floor(y / 8), i = cy * ISL_N + cx; if (cx < 1 || cy < 1 || cx >= ISL_N - 1 || cy >= ISL_N - 1) return 'rodsea';
