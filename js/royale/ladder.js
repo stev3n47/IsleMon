@@ -1,6 +1,7 @@
 'use strict';
 // Royale: the ladder (since 2.14.0): every win makes your next match's rivals a little better, from Poké Ball 1 to Champion. It never takes a rung away; you can step down by hand.
 const LD_TOP = 12, LD_NM = ['Poké Ball', 'Great Ball', 'Ultra Ball', 'Master Ball'], LD_ID = ['poke', 'great', 'ultra', 'master'], LD_COL = ['#f05a50', '#4f93f0', '#f2c230', '#b06cf0'];
+const BR_TIER_MIX = { easy: [0.55, 0.35, 0.10, 0], normal: [0.35, 0.40, 0.20, 0.05], hard: [0.15, 0.35, 0.35, 0.15] }; // who is in a match with one of the three difficulties that stay as they are
 const LD_MIX = [BR_TIER_MIX.easy, BR_TIER_MIX.normal, BR_TIER_MIX.hard, [0.03, 0.17, 0.45, 0.35]]; // who is in a match (beginners, good ones, very good ones, leaders) at the rungs 0, 4, 8 and 12; in between, in between
 let ldFix = false; // the next match keeps the difficulty this one had, though you have moved on (SAME MATCH after a win): it is not one of the ladder's
 function ldNm(n) { return n >= LD_TOP ? 'Champion' : LD_NM[Math.floor(n / 3)] + ' ' + (n % 3 + 1); }

@@ -2,6 +2,14 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.81.0: A faster first visit
+- **Press PLAY right away.** You no longer have to wait for the game to load: PLAY lights up, and the match starts by itself as soon as it can. Tap again if you changed your mind.
+- **Your island is built while the game loads.** On a slow connection that takes about five seconds off the way into your first match, and about one on a normal one.
+- **You see where you are sooner.** The big picture on the start screen is less than half the size, and its colours are there at once.
+- **On phones, PLAY is there from the start** and shows how far it is. It used to appear only at the very end.
+- **Big downloads wait their turn.** The moving picture and the effects come after what you need to play.
+- **With a controller,** pressing B on the bar at the bottom no longer loses your place.
+
 ## 2.80.0: Every attack in the games’ own art
 - **Moves look like Pokémon Mystery Dungeon, all the way through.** Bite shows its jaws, Leaf Storm a ring of leaves, Thunder a real bolt. Before, a third of the moves borrowed another’s picture, and balls of light, rings and sparks were painted in between. Now all 399 have art from the games for every part: what gathers first, what flies, what it leaves behind, and the blow.
 - **Beams are beams.** Solar Beam and Hyper Beam start at the mouth, run on in one piece and burst where they end.

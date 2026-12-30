@@ -5,7 +5,6 @@
 // stats and damage from the main-series formula. While your Pokemon is up, a hit on you only staggers you; once it faints,
 // hits land on you. A hit from behind deals 1.5x, and a roll dodges through anything.
 const BR_TIER = [[2.4, 0.05, 1.5], [1.0, 0.10, 1.0], [0.6, 0.18, 0.65], [0.35, 0.30, 0.45]]; const BR_LEAD = [0.25, 0.5, 0.65, 0.7]; // (since 1.63.0 a Rookie's aim is wider, 1.7 before, and a lower rung leads a moving target less: 0.7 for all before) // four rungs: Rookie / Ace / Veteran / Leader — a bot's own aim error, dodge chance, think time
-const BR_TIER_MIX = { easy: [0.55, 0.35, 0.10, 0], normal: [0.35, 0.40, 0.20, 0.05], hard: [0.15, 0.35, 0.35, 0.15] }; // the Difficulty setting now shapes the roster instead of every bot at once
 function brTdf(t, i) { return (BR_TIER[t.tier] || BR_TIER[1])[i]; }
 let BR_DMIN = 3; // a kit has at least this many attacks: the level-up moves, topped up with basic ones (two left the first minutes nearly fightless)
 const BR_REST_T = 300, BR_REST_F = [0.01, 0.04], BR_ROUND_T = 2700; // a Pokemon in its ball heals 1% of its HP a second, 4% once its trainer has been out of a fight with another trainer this long; a fainted one comes round after BR_ROUND_T of that calm (45 s), at 15%
@@ -16,7 +15,7 @@ const BR_HOVER = new Set([41, 42, 81, 82, 92, 93, 109, 110, 144, 145, 146, 150, 
   187, 188, 189, 201, 292, 337, 338, 351, 353, 354, 358, 433, 436, 437, 476, 479, 517, 518, 562, 563, 577, 578, 579, 599, 600, 601, 605, 615, 669, 670, 671, 703, 707, 764, 774, 781, 826, 854, 855, 969, 970, 1012, 1013, 380, 381, 481, 484, 488, 785, 786, 787, 788, 792, 800, 890, 1004]); // (the second line: since 2.40.0, the regions' own)
 function brHovers(P) { return (P.m.base || P.m).ty.indexOf(2) >= 0 || BR_HOVER.has(P.dex); }
 function brSwims(P) { return P.m.ty.indexOf(10) >= 0 || brHovers(P); }
-const BR_LV0 = 5, BR_LVMAX = 50, BR_ROLL_T = 11, BR_ROLL_SP = 5.6, BR_ROLL_CD = 90, BR_EXPOSE = 1, BR_PC_T = 120, BR_PC_CD = 2400, BR_SEEK = 520;
+const BR_ROLL_T = 11, BR_ROLL_SP = 5.6, BR_ROLL_CD = 90, BR_EXPOSE = 1, BR_PC_T = 120, BR_PC_CD = 2400, BR_SEEK = 520;
 const BR_HPX = 2.2, BR_DMGX = 0.8; // real-time fights need more health than the turn-based formula gives: about 4 strong hits or 9 weak ones between equals
 const BR_STT = { 1: 600, 2: 240, 3: 120, 4: 600, 5: 960, 6: 999999 }; // how long each status lasts, in ticks (TOX does not lift on its own)
 const BR_PR = 14, BR_TR = 11; // body radius of a Pokemon and of a trainer

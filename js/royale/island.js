@@ -36,13 +36,15 @@ function islSin(a) { a = a - Math.floor(a / 6.283185307179586 + 0.5) * 6.2831853
 function islCos(a) { return islSin(a + 1.5707963267948966); }
 function islRng(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function islHash(x, y, s) { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16; return (n >>> 0) / 4294967296; }
-function islNoise(seed) {
-  const vn = function (x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-    const a = islHash(xi, yi, seed), b = islHash(xi + 1, yi, seed), c = islHash(xi, yi + 1, seed), d = islHash(xi + 1, yi + 1, seed); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
-  return function (x, y, oct) { let s = 0, amp = 0.5, f = 1, nm = 0; for (let i = 0; i < oct; i++) { s += vn(x * f + i * 17.31, y * f - i * 9.17) * amp; nm += amp; amp *= 0.5; f *= 2; } return s / nm; };
+function islNoise(seed) { // (since 2.81.0 each layer keeps the four corners it stands between: the next cell nearly always lies between the same ones, and an island asks a few million times. The numbers are the same to the last digit)
+  const X = new Float64Array(8).fill(NaN), Y = new Float64Array(8), A = new Float64Array(8), B = new Float64Array(8), C = new Float64Array(8), D = new Float64Array(8);
+  return function (x, y, oct) { let s = 0, amp = 0.5, f = 1, nm = 0; for (let i = 0; i < oct; i++) {
+    const px = x * f + i * 17.31, py = y * f - i * 9.17, xi = Math.floor(px), yi = Math.floor(py), xf = px - xi, yf = py - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    if (X[i] !== xi || Y[i] !== yi) { X[i] = xi; Y[i] = yi; A[i] = islHash(xi, yi, seed); B[i] = islHash(xi + 1, yi, seed); C[i] = islHash(xi, yi + 1, seed); D[i] = islHash(xi + 1, yi + 1, seed); }
+    const a = A[i], b = B[i], c = C[i], d = D[i]; s += (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) * amp; nm += amp; amp *= 0.5; f *= 2; } return s / nm; };
 }
 function islQuant(arr, mask, q) { // value above which the top q share of the masked cells lie
-  const H = new Uint32Array(1024); let n = 0; for (let i = 0; i < arr.length; i++) if (mask[i]) { H[Math.min(1023, Math.floor(arr[i] * 1024))]++; n++; }
+  const H = new Uint32Array(1024); let n = 0; for (let i = 0; i < arr.length; i++) if (mask[i]) { const k = arr[i] * 1024; if (k >= 0) H[k > 1023 ? 1023 : k | 0]++; n++; }
   let acc = 0; for (let b = 1023; b >= 0; b--) { acc += H[b]; if (acc >= n * q) return b / 1024; } return 0;
 }
 function islRun(G) { let r = G.next(); while (!r.done) r = G.next(); return r.value; } // a thing made in steps, all of them at once

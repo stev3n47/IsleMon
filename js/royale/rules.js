@@ -3,7 +3,7 @@
 // ===== THE ROYALE: 24 trainers on one island, last one standing wins =====
 // BR is the match being played (null on the menu): you are one of its trainers, seen from above on an island made from one number.
 let BR = null, brEnts = [];
-const BR_MAP_W = 8192, BR_MAP_H = 8192, BR_ROSTER = 24; // the island is 8192 px square (see ISL_W)
+const BR_MAP_W = 8192, BR_MAP_H = 8192, BR_ROSTER = 24, BR_LV0 = 5, BR_LVMAX = 50; // the island is 8192 px square (see ISL_W); the levels a Pokémon begins at and ends at
 // The storm and everything that goes by its clock. Per phase: [seconds the next circle is shown before it moves, seconds it takes to close, radius as a
 // share of the map, damage per second outside it]. calm: before the first circle is marked; over: when overtime begins, which closes the last circle to
 // nothing in BR_OVERTIME_LEN; sup: supply balls dropped inside each new circle as it is marked; ex: how much EXP is worth; quiet: how long rivals leave each
