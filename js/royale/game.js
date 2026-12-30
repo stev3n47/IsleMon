@@ -3,7 +3,7 @@
 let brK = 1, brKs = null, brDomK = 1; // (since 1.51.0) the Royale's HUD size: while its HUD is drawn, vw, vh and dpr stand for a screen brK times smaller (brKs keeps the real ones), and its touch buttons are scaled by brDomK
 // a Battle Royale Pokémon's body as an effect actor
 function pfxBrActor(B, P) { const set = brPk(P); return set && PFX ? pfxActor(set, P.an || 'Idle', brMonAnim(B, P), P.row, 1.3) : null; }
-function brMfxWant(ids) { mfxWantMv(ids); if (mfxOn()) ids.forEach(function (i) { const m = BRM[i]; if (m && m.z) gzImg(GZ_ART[m.z] || ''); }); } // the Royale's: also what burns or drifts on a patch (since 1.122.0)
+function brMfxWant(ids) { akWant(ids); mfxWantMv(ids); if (mfxOn()) ids.forEach(function (i) { const m = BRM[i]; if (m && m.z) gzImg(GZ_ART[m.z] || ''); }); } // the Royale's: also what burns or drifts on a patch (since 1.122.0)
 // ===== THE ROYALE, AS THE PAGE HAS IT (since 1.128.0): what the shared code asks of it (see GAMES) =====
 const mvHold = []; // the move keys and mouse buttons held down, newest last: [source, move]
 function mvHoldSet(src, i) { mvHoldOff(src); mvHold.push([src, i]); }

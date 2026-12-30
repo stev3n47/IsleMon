@@ -5,6 +5,7 @@
 //   http://127.0.0.1:8099/                              the game
 //   http://127.0.0.1:8099/?peer=127.0.0.1:8099/peer     with rooms that this server brings together (open it in two windows)
 //   http://127.0.0.1:8099/?sc=stand-in/                 with drawn stand-ins for the Pokémon, for work without the internet
+//   http://127.0.0.1:8099/?mfx=stand-in/                the same for the move effects: plain discs and columns, as big as the real ones and with as many frames
 //
 // listen(port, folder) starts one from another script and gives { port, close(), drop(on), missing }: drop(true) cuts every connection, as a network that
 // is gone; missing is the list of files asked for that are not there.
@@ -33,7 +34,17 @@ function standIn(dex, anim) {
   }
   return png(w, h, d);
 }
-function standInFile(p) { // sprite/0025/AnimData.xml, sprite/0025/0000/0001/Walk-Anim.png, portrait/0025/Normal.png
+let mfxF = null; // name: [kind, numbers], from the game's own table
+function standInFx(kind, name) { // Particle/Ember.dir, Beam/Beam_2.beam: the length of a PNG, and the PNG (js/core/movefx.js)
+  if (!mfxF) { mfxF = {}; [['core', 'movefx.js', /const MFX_F = '([^']+)'/], ['royale', 'attackart.js', /const AK_MORE = '([^']+)'/]].forEach(function (g) { g[2].exec(fs.readFileSync(path.join(__dirname, '..', 'js', g[0], g[1]), 'utf8'))[1].split('|').forEach(function (e) { const q = e.split(':'); mfxF[q[0]] = [q[1], q[2].split(',').map(Number)]; }); }); }
+  const F = mfxF[name]; if (!F || (F[0] === 'b') !== (kind === 'Beam')) return null; const v = F[1], beam = F[0] === 'b', n = beam ? v[0] : v[3], w = n * (beam ? Math.max(v[1], v[3], v[5]) : v[0]), h = beam ? v[2] + v[4] + v[6] : v[1] * [1, 1, 2, 5, 8, 1][v[2]];
+  let hue = 0; for (const c of name) hue = (hue * 31 + c.charCodeAt(0)) % 360; const tone = function (l) { const a = 0.8 * Math.min(l, 1 - l), f = function (k) { const q = (k + hue / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(q - 3, 9 - q, 1)))); }; return [f(0), f(8), f(4)]; }, C = [tone(0.8), tone(0.55), tone(0.3)], d = Buffer.alloc(w * h * 4);
+  const put = function (x, y, c) { const i = (y * w + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }, disc = function (x0, y0, a, b, k) { for (let y = 0; y < b; y++) for (let x = 0; x < a; x++) { const q = Math.hypot((x + 0.5) / a * 2 - 1, (y + 0.5) / b * 2 - 1) / k; if (q <= 1) put(x0 + x, y0 + y, C[q < 0.45 ? 0 : q < 0.8 ? 1 : 2]); } };
+  if (beam) for (let f = 0; f < n; f++) { disc(f * v[1], 0, v[1], v[2], 0.8); for (let y = 0; y < v[4]; y++) for (let x = 0; x < v[3]; x++) { const q = Math.abs((x + 0.5) / v[3] * 2 - 1) / 0.62; if (q <= 1) put(f * v[3] + x, v[2] + y, C[q < 0.4 ? 0 : q < 0.75 ? 1 : 2]); } disc(f * v[5], v[2] + v[4], v[5], v[6], 0.7); }
+  else for (let r = 0; r * v[1] < h; r++) for (let f = 0; f < n; f++) disc(f * v[0], r * v[1], v[0], v[1], 0.35 + 0.4 * Math.sin((f + 1) / (n + 1) * Math.PI));
+  const b = png(w, h, d), q = Buffer.alloc(8 + b.length); q.writeUInt32LE(b.length, 0); b.copy(q, 8); return [q, 'application/octet-stream'];
+}
+function standInFile(p) { const x = /^(Particle|Beam)\/(.+)\.(?:dir|beam)$/.exec(p); if (x) return standInFx(x[1], x[2]); // sprite/0025/AnimData.xml, sprite/0025/0000/0001/Walk-Anim.png, portrait/0025/Normal.png
   const m = /^(sprite|portrait)\/(\d{4,5})(?:\/\d{4})*\/(?:(AnimData\.xml)|(\w+)-Anim\.png|Normal\.png)$/.exec(p); if (!m) return null; const dex = +m[2];
   if (m[3]) return [Buffer.from('<?xml version="1.0"?><AnimData><ShadowSize>1</ShadowSize><Anims>' + Object.keys(ANIMS).map(function (a, i) { return '<Anim><Name>' + a + '</Name><Index>' + i + '</Index><FrameWidth>' + CELL + '</FrameWidth><FrameHeight>' + CELL + '</FrameHeight><Durations>' + '<Duration>8</Duration>'.repeat(ANIMS[a]) + '</Durations></Anim>'; }).join('') + '</Anims></AnimData>'), 'text/xml'];
   return m[1] === 'portrait' ? [standIn(dex, 'Sleep'), 'image/png'] : ANIMS[m[4]] ? [standIn(dex, m[4]), 'image/png'] : null;

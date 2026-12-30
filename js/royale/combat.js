@@ -185,9 +185,9 @@ function brDmgTxt(B, o, A, mv, up, v, e, c, big) {
   const n = B.txt.length; brTxt(B, o.x, o.y - up, cb(N.v), c, big, o.y); if (B.txt.length > n) { N.f = B.txt[n]; N.dx = N.f.x - o.x; } }
 function brHitFx(B, A, mv, tgt, mon, v, e, back, ax, ay) { // what a hit looks and sounds like: the number, the thud, the move's own impact and the words over it (mon: on the Pokemon, else on the trainer)
   const o = mon ? tgt.poke : tgt, beam = mv.k === 'beam', on = beam && brBeamOn(B, o, A, mv), hard = !!mv.fr && !on; feelHit(B, A, mv, tgt, mon, v, e, back, ax, ay, hard); hwHit(B, mv, tgt, mon, v, e); if (hard && (tgt.self || A === B.self.poke)) B.shake = Math.min(14, B.shake + 6);
-  if (mon) { brDmgTxt(B, o, A, mv, 36, v, e, e > 1 ? '#ffd23f' : e < 1 ? '#aeb8d4' : '#ffffff', e > 1 || back); brHitSnd(B, o, mv, e > 1 ? 'super' : e < 1 ? 'weak' : 'hit', beam ? 24 : 6); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 14 - o.z, Math.atan2(o.y - ay, o.x - ax), e > 1, o, beam ? 10 : 0);
+  if (mon) { brDmgTxt(B, o, A, mv, 36, v, e, e > 1 ? '#ffd23f' : e < 1 ? '#aeb8d4' : '#ffffff', e > 1 || back); brHitSnd(B, o, mv, e > 1 ? 'super' : e < 1 ? 'weak' : 'hit', beam ? 24 : 6); if (brNear(B, o.x, o.y) && !pfxX(A.dex) && !akHit(mv, o, Math.atan2(o.y - ay, o.x - ax), e > 1, beam, A.dex)) dfxHit(mv, o.x, o.y - 14 - o.z, Math.atan2(o.y - ay, o.x - ax), e > 1, o, beam ? 10 : 0);
     if (on) return; if (back) brTxt(B, o.x, o.y - 54, 'BACK HIT!', '#ff9a5a', false, o.y); else if (e > 1) brTxt(B, o.x, o.y - 54, "IT'S SUPER EFFECTIVE!", '#ffd23f', false, o.y); return; }
-  brDmgTxt(B, o, A, mv, 40, v, 1, '#ff7070', back); brHitSnd(B, o, mv, 'hit', 8); if (brNear(B, o.x, o.y) && !pfxX(A.dex)) dfxHit(mv, o.x, o.y - 18, Math.atan2(o.y - ay, o.x - ax), false, o, beam ? 10 : 0); if (back && !on) brTxt(B, o.x, o.y - 58, 'BACK HIT!', '#ff9a5a', false, o.y);
+  brDmgTxt(B, o, A, mv, 40, v, 1, '#ff7070', back); brHitSnd(B, o, mv, 'hit', 8); if (brNear(B, o.x, o.y) && !pfxX(A.dex) && !akHit(mv, o, Math.atan2(o.y - ay, o.x - ax), false, beam, A.dex)) dfxHit(mv, o.x, o.y - 18, Math.atan2(o.y - ay, o.x - ax), false, o, beam ? 10 : 0); if (back && !on) brTxt(B, o.x, o.y - 58, 'BACK HIT!', '#ff9a5a', false, o.y);
 }
 function brKnock(tgt, D, A, mv, frac, ax, ay) { // (since 1.113.0) a hit knocks it back, harder for a stronger move; it runs back to its trainer's side. Not a raid boss, nor one in the middle of a move that carries it (since 1.122.0 a light one flies further than a heavy one)
   if (tgt.raid || D.dmT > 0 || D.act || (D.cast && (D.cast.lx || D.cast.ly)) || abD(D, A) === 'focus') return; const kx = D.x - ax, ky = D.y - ay, kl = Math.hypot(kx, ky), kb = Math.min(18, 5 + brPw(mv, A, D) * 0.1) * Math.min(frac, 1.6) * (mv.k === 'flurry' ? 0.7 : mv.k === 'hold' ? 0 : 1) * clamp(Math.pow(60 / brKg(D), 0.25), 0.6, 1.4); if (kl > 1) { D.kx = (D.kx || 0) + kx / kl * kb; D.ky = (D.ky || 0) + ky / kl * kb; D.kT = 10; }
@@ -273,7 +273,7 @@ function brFaintSay(B, t, src, next) { const D = t.poke;
 }
 function brFaintFx(B, D) {
   feelOut(B, D, false);
-  if (brNear(B, D.x, D.y)) { cry(brVo(D), 0.8, 0.2); burstParts(D.m.ty[0], D.x, D.y - 14, 12); sfx('ko'); efkPlay('burst', D.x, D.y, { z: 20, life: 24 }); pfxPlay('spawn/poof', D.x, D.y + 2); }
+  if (brNear(B, D.x, D.y)) { cry(brVo(D), 0.8, 0.2); sfx('ko'); if (!akDown(D)) { burstParts(D.m.ty[0], D.x, D.y - 14, 12); efkPlay('burst', D.x, D.y, { z: 20, life: 24 }); pfxPlay('spawn/poof', D.x, D.y + 2); } }
 }
 function brFaint(B, t, src, boom) {
   if (t.wild) { brWildDown(B, t, src); return; }
@@ -328,16 +328,16 @@ function brArea(B, t, mv, frac, x, y, r, a, half) { // every rival Pokemon and t
   return n;
 }
 // a blow landing in the Battle Royale: a crossover fighter's own (pixelfx), or the Pokémon kind
-function brImp(e) { if (BR) feelBlow(BR, e); if (e.big && e.pw >= 90 && e.hit !== false) gsAdd(e.x, (e.y || 0) + 14, 64, 2.5); if (xImpact(e) || dfxImpact(e)) impSnd(e); else impactFx(e); const y = (e.y || 0) + 14; if (WV.src && wvAt(e.x, y)) { wvPush(e.x, y, e.big ? 14 : 9, e.big ? -1 : -0.55); emit('water', e.x, y, 2, e.big ? 8 : 4, { spd: 1.4, up: 3.2, life: 22, s: 3, c: '#e6f6ff' }); } } // (on the water: a splash, and a ring that runs out from it)
+function brImp(e) { if (BR) feelBlow(BR, e); if (e.big && e.pw >= 90 && e.hit !== false) gsAdd(e.x, (e.y || 0) + 14, 64, 2.5); if (xImpact(e) || akImpact(e) || dfxImpact(e)) impSnd(e); else impactFx(e); const y = (e.y || 0) + 14; if (WV.src && wvAt(e.x, y)) { wvPush(e.x, y, e.big ? 14 : 9, e.big ? -1 : -0.55); emit('water', e.x, y, 2, e.big ? 8 : 4, { spd: 1.4, up: 3.2, life: 22, s: 3, c: '#e6f6ff' }); } } // (on the water: a splash, and a ring that runs out from it)
 const BR_CUT_T = 10; // how long after the dart in a close blow still meets a shot
 function brCut(B, p) { // (since 1.113.0) has your Pokemon's close blow met this shot? Any but your own. Only yours cuts: rivals', which swing at you and not at shots, had knocked down one of yours every 50 s or so by luck
   const t = B.self, P = t.poke; if (!t.alive || t === p.own || !P || !(P.cutT > 0) || P.hp <= 0) return false; const dx = p.x - P.x, dy = p.y - (P.y - 12), d = Math.hypot(dx, dy); if (d > P.cutR + p.r) return false;
   let da = Math.abs(Math.atan2(dy, dx) - P.cutA) % 6.2832; if (da > Math.PI) da = 6.2832 - da; if (da > 1.3 && d > 22) return false; // (in front of it, or right on top of it)
-  B.fx.push({ k: 'cut', x: p.x, y: p.y, a: Math.atan2(p.vy, p.vx) + 1.57, c: p.c, life: 12, max: 12 }); emit('spark', p.x, p.y, 2, 7, { spd: 2.6, up: 1.4, life: 16, s: 3, c: p.c }); if (!(P.cutTx > B.t)) { P.cutTx = B.t + 20; brTxt(B, p.x, p.y - 14, 'CUT!', '#ffe08a', true, p.y); } brHitSnd(B, P, null, 'block', 6); brBuzz(50, 0.2, 0.3); return true; }
+  B.fx.push({ k: 'cut', x: p.x, y: p.y, a: Math.atan2(p.vy, p.vx) + 1.57, c: p.c, life: 12, max: 12, px: akCut(p) }); if (!B.fx[B.fx.length - 1].px) emit('spark', p.x, p.y, 2, 7, { spd: 2.6, up: 1.4, life: 16, s: 3, c: p.c }); if (!(P.cutTx > B.t)) { P.cutTx = B.t + 20; brTxt(B, p.x, p.y - 14, 'CUT!', '#ffe08a', true, p.y); } brHitSnd(B, P, null, 'block', 6); brBuzz(50, 0.2, 0.3); return true; }
 function brStrike(B, t, mv, frac) { // a close blow in an arc in front of the Pokemon
   const P = t.poke, a = Math.atan2(P.fy, P.fx), r = mv.q.range || 58;
   const n = brArea(B, t, mv, frac, P.x + P.fx * 8, P.y + P.fy * 8, r, a, 1.15); if (n && mv.p >= 80) brScar(B, 'crack', P.x + P.fx * r * 0.7, P.y + P.fy * r * 0.7, 22); // (a hard blow that lands cracks the ground: since 1.112.0)
-  if (brNear(B, P.x, P.y)) { B.fx.push({ k: 'slash', x: P.x + P.fx * 14, y: P.y - 12 + P.fy * 10, a: a, r: r, c: TCOL[mv.t], life: 10, max: 10, d: P.dex, n: mv.n, ty: mv.t, fl: frac < 1 }); brMvSnd('swing', mv); }
+  if (brNear(B, P.x, P.y)) { B.fx.push({ k: 'slash', x: P.x + P.fx * 14, y: P.y - 12 + P.fy * 10, a: a, r: r, c: TCOL[mv.t], life: 10, max: 10, d: P.dex, n: mv.n, ty: mv.t, fl: frac < 1, P: P }); brMvSnd('swing', mv); }
   return n;
 }
 function brCast(B, t, mi, ax, ay) { // start a move: a short wind-up, then brFire
@@ -360,7 +360,7 @@ function brFol(P) { return function () { return P.hp > 0 ? { x: P.x, y: P.y - P.
 function brFire(B, t, C) {
   const P = t.poke, M = B.map, mv = C.mv, q = mv.q, k = mv.k, near = brNear(B, P.x, P.y);
   const dx = C.ax - P.x, dy = C.ay - (P.y - 12), d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, a = Math.atan2(uy, ux);
-  if (dx || dy) { P.fx = ux; P.fy = uy; } P.aimT = 40; P.fireT = 14; P.fireK = k; if (mv.n === 'Rapid Spin') { P.seed = null; const g = brGripped(P); if (g) brUnhold(B, g.P, 'SPUN FREE!'); } if (mv.rest) P.restT = B.t + 30 + mv.rest; const mc = near && !mv.chg && dfxCast(mv, P.x, P.y, a, brFol(P), -12, P.dex); // (mc: its Mystery Dungeon look played)
+  if (dx || dy) { P.fx = ux; P.fy = uy; } P.aimT = 40; P.fireT = 14; P.fireK = k; if (mv.n === 'Rapid Spin') { P.seed = null; const g = brGripped(P); if (g) brUnhold(B, g.P, 'SPUN FREE!'); } if (mv.rest) P.restT = B.t + 30 + mv.rest; const mc = near && !mv.chg && (akGot(mv, P.dex) ? akFire(mv, P, a) : dfxCast(mv, P.x, P.y, a, brFol(P), -12, P.dex)); // (mc: its Mystery Dungeon look played)
   if (k === 'shot' || k === 'hex' || k === 'multi') {
     const n = k === 'multi' ? q.count : 1; let hm = null;
     if (mv.hm) { let bd = 160 * 160; for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || (o.wild && t.wild) || brHid(B, o, P.x, P.y)) continue; const p = brTgtPt(o), e2 = (p.x - C.ax) * (p.x - C.ax) + (p.y - C.ay) * (p.y - C.ay); if (e2 < bd) { bd = e2; hm = o; } } } // never-miss moves curve onto whoever you pointed at
@@ -370,8 +370,8 @@ function brFire(B, t, C) {
   else if (k === 'flurry') P.act = { k: 'flurry', mv: mv, n: q.hits, gap: q.gap, t: 0 };
   else if (k === 'dash') { P.act = { k: 'dash', mv: mv, t: q.t, ux: ux, uy: uy, sp: q.spd, hit: [], hitT: [], x0: P.x, y0: P.y }; if (near) brMvSnd('dash', mv); }
   else if (k === 'beam') { P.act = { k: 'beam', mv: mv, t: q.dur, dur: q.dur, every: q.every, ux: ux, uy: uy, len: q.len, w: q.w, ex: P.x, ey: P.y - 12 }; if (near) brMvSnd('beam', mv); }
-  else if (k === 'cone') { brArea(B, t, mv, 1, P.x, P.y, q.range, a, q.half); if (near) { const o = { ty: mv.t, x: P.x, y: P.y - 4, a: a, r: q.range, h: q.half, d: P.dex, mn: mv.n }; if (!xSpray(o) && !dfxSpray(o)) sprayFx(o); brMvSnd('swing', mv); brScar(B, scarKind(mv.t), P.x + ux * q.range * 0.6, P.y + uy * q.range * 0.6, 32); } }
-  else if (k === 'nova') { brArea(B, t, mv, C.f || 1, P.x, P.y, q.r, 0, 0); if (near) { const o = { ty: mv.t, x: P.x, y: P.y, r: q.r, d: P.dex, k: k, mn: mv.n }; if (!xNova(o) && !dfxNova(o)) novaFx(o); if (mv.boom && mfxOn() && MFX[mv.n]) dfxScatter(MFX[mv.n].x, P.x, P.y - 10, q.r); if (!(mv.boom && msndPlay(mv.n, 'cast'))) brMvSnd('boom', mv); brScarHit(B, mv, P.x, P.y, q.r * 0.5); gsAdd(P.x, P.y, q.r * 1.25 + 24, mv.boom ? 5.5 : mv.t === T_GROUND || mv.t === T_ROCK ? 4 * clamp(C.f || 1, 0.5, 1.5) : 3); } if (t.self) B.shake = Math.min(14, B.shake + 5); if (mv.boom) brBlewUp(B, t); }
+  else if (k === 'cone') { brArea(B, t, mv, 1, P.x, P.y, q.range, a, q.half); if (near) { const o = { ty: mv.t, x: P.x, y: P.y - 4, a: a, r: q.range, h: q.half, d: P.dex, mn: mv.n }; if (!xSpray(o) && !akSpray(o) && !dfxSpray(o)) sprayFx(o); brMvSnd('swing', mv); brScar(B, scarKind(mv.t), P.x + ux * q.range * 0.6, P.y + uy * q.range * 0.6, 32); } }
+  else if (k === 'nova') { brArea(B, t, mv, C.f || 1, P.x, P.y, q.r, 0, 0); if (near) { const o = { ty: mv.t, x: P.x, y: P.y, r: q.r, d: P.dex, k: k, mn: mv.n }; if (!xNova(o) && !akNova(o) && !dfxNova(o)) novaFx(o); if (mv.boom && mfxOn() && MFX[mv.n] && !akArea(mv, 'x', P.x, P.y, q.r, P.dex)) dfxScatter(MFX[mv.n].x, P.x, P.y - 10, q.r); if (!(mv.boom && msndPlay(mv.n, 'cast'))) brMvSnd('boom', mv); brScarHit(B, mv, P.x, P.y, q.r * 0.5); gsAdd(P.x, P.y, q.r * 1.25 + 24, mv.boom ? 5.5 : mv.t === T_GROUND || mv.t === T_ROCK ? 4 * clamp(C.f || 1, 0.5, 1.5) : 3); } if (t.self) B.shake = Math.min(14, B.shake + 5); if (mv.boom) brBlewUp(B, t); }
   else if (k === 'air' || k === 'leap' || k === 'burrow') { // jump, fly or tunnel to the spot you pointed at, then come down in a blast
     const L = brLandPt(B, t, k, q, C.ax, C.ay), x1 = L.x, y1 = L.y; // (since 1.103.0 the rule is shared with the foe's ring in brTell, so the ring is where it comes down)
     P.act = { k: k, mv: mv, t: 0, T: k === 'leap' ? 24 : k === 'air' ? 50 : 44, x0: P.x, y0: P.y, x1: x1, y1: y1, r: q.r }; if (near) brMvSnd(k === 'burrow' ? 'dig' : 'dash', mv);
@@ -394,7 +394,7 @@ function brAct(B, t) { // a move that plays out over several ticks
     for (let i = 0; i < B.all.length && !stop; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || (o.wild && t.wild)) continue; const D = o.poke, ly = brLy(o), bx = P.x - A.ux * 30, by = P.y - A.uy * 30; // (since 1.102.0 a flier is met up where it is drawn, as by every other hit: a dash from the side had passed under it)
       if (D && D.hp > 0 && A.hit.indexOf(o) < 0 && (D.x - P.x) * (D.x - P.x) + (D.y - ly - P.y) * (D.y - ly - P.y) < 26 * 26 && brHit(B, t, A.mv, 1, o, true, bx, by)) { A.hit.push(o); stop = true; if (brNear(B, D.x, D.y)) brImp({ ty: A.mv.t, x: D.x, y: D.y - 14 - ly, vx: A.ux, vy: A.uy, big: true, pw: A.mv.p, d: P.dex, mn: A.mv.n, br: 1 }); if (t.self || o.self) B.shake = Math.min(14, B.shake + 5); }
       else if (A.hitT.indexOf(o) < 0 && (o.x - P.x) * (o.x - P.x) + (o.y - ly - P.y) * (o.y - ly - P.y) < 22 * 22 && brHit(B, t, A.mv, 1, o, false, bx, by)) A.hitT.push(o); }
-    if (near && B.t % 2 === 0) emit('dust', P.x, P.y, 2, 1, { spd: 0.6, life: 16, s: 4 });
+    if (near && B.t % (akHas(P.dex) && akIn([AK_HIT]) ? 5 : 2) === 0) emit('dust', P.x, P.y, 2, 1, { spd: 0.6, life: 16, s: 4 });
     if (stop || --A.t <= 0) { P.act = null; if (A.mv.rest) brRestSay(B, t, P); if (near && Math.hypot(P.x - A.x0, P.y - A.y0) > 50) brScar(B, 'trail', A.x0, A.y0, 8, { x2: P.x, y2: P.y, ty: A.mv.t }); }
   } else if (A.k === 'beam') {
     const sx = P.x + A.ux * 12, sy = P.y - 12 + A.uy * 12; let ex = sx, ey = sy, hitO = null, hitMon = false;
@@ -411,8 +411,8 @@ function brAct(B, t) { // a move that plays out over several ticks
   } else { // air, leap, burrow
     A.t++; const k = Math.min(1, A.t / A.T), e = k * k * (3 - 2 * k);
     P.x = A.x0 + (A.x1 - A.x0) * e; P.y = A.y0 + (A.y1 - A.y0) * e; P.z = A.k === 'burrow' ? 0 : Math.sin(k * Math.PI) * (A.k === 'air' ? 90 : 38);
-    if (A.k === 'burrow' && near && B.t % 3 === 0) emit('dust', P.x, P.y, 2, 2, { spd: 1, life: 18, s: 5 });
-    if (A.t >= A.T) { P.z = 0; P.act = null; brArea(B, t, A.mv, 1, P.x, P.y, A.r, 0, 0); if (near) { const o = { ty: A.mv.t, x: P.x, y: P.y, r: A.r, d: P.dex, k: A.k, mn: A.mv.n }; if (!xNova(o) && !dfxNova(o)) novaFx(o); brMvSnd('heavy', A.mv); brScarHit(B, A.mv, P.x, P.y, A.r * 0.55); gsAdd(P.x, P.y, A.r * 1.3 + 30, 4.5); } if (t.self) B.shake = Math.min(16, B.shake + 6); }
+    if (A.k === 'burrow' && near && !akDig(B, P) && B.t % 3 === 0) emit('dust', P.x, P.y, 2, 2, { spd: 1, life: 18, s: 5 });
+    if (A.t >= A.T) { P.z = 0; P.act = null; brArea(B, t, A.mv, 1, P.x, P.y, A.r, 0, 0); if (near) { const o = { ty: A.mv.t, x: P.x, y: P.y, r: A.r, d: P.dex, k: A.k, mn: A.mv.n }; if (!xNova(o) && !akNova(o) && !dfxNova(o)) novaFx(o); brMvSnd('heavy', A.mv); brScarHit(B, A.mv, P.x, P.y, A.r * 0.55); gsAdd(P.x, P.y, A.r * 1.3 + 30, 4.5); } if (t.self) B.shake = Math.min(16, B.shake + 6); }
   }
 }
 function brDot(B, t, P, v, src) { // a burn's or a poison's bite: v HP. It counts as any hurt does (since 2.46.3): it wears a raid down until it can be caught, whoever caused it has a share, and three hearts hang on

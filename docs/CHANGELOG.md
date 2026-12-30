@@ -2,6 +2,16 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.80.0: Every attack in the games’ own art
+- **Moves look like Pokémon Mystery Dungeon, all the way through.** Bite shows its jaws, Leaf Storm a ring of leaves, Thunder a real bolt. Before, a third of the moves borrowed another’s picture, and balls of light, rings and sparks were painted in between. Now all 399 have art from the games for every part: what gathers first, what flies, what it leaves behind, and the blow.
+- **Beams are beams.** Solar Beam and Hyper Beam start at the mouth, run on in one piece and burst where they end.
+- **Guards, boosts and conditions too.** Protect’s dome, Swords Dance, Agility, sleep, poison and burns all come from the games.
+- **All eighteen finishers.** Thunder’s Call brings down real bolts, High Tide a real wave.
+- **As crisp as your Pokémon.** Effects are drawn in the same whole pixels, no longer a third larger and a little blurred.
+- **Smoother in a crowd.** A big fight takes less work to draw than before.
+- Want the older look? MOVE ART in Settings still has CLASSIC.
+- **The Pokédex opens where the news is.** With something new at your camp or in your album, the tab goes straight to that page.
+
 ## 2.79.0: A Pokédex you can use
 - **Look for this one.** Open any Pokémon in the Pokédex and tap the button: your next match goes where it lives and leads you to it. It is one of the six partners, comes out in the grass near you, waits at the end of your rod, or is the raid or the legend on the run, whichever fits. The goal card shows the way, and your Pokédex beeps when one is near.
 - **Online too.** Each of you can look for one of your own.

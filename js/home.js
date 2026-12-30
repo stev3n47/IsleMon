@@ -31,8 +31,8 @@ function ptMark() { // the small red numbers on the bar
 const DP = ['dex', 'camp', 'alb'], DP_BOX = { dex: 'guide', camp: 'camp', alb: 'alb' }; let dpAt = 'dex';
 function dpHas(id) { return id === 'dex' || !$(DP_BOX[id]).classList.contains('hid'); } // (no camp before your first win, no album before your first match)
 function dpNews() { const S = ptRead(); return { dex: Math.max(0, st.br.dx.length - S.dx), camp: campStage.show ? clamp(ydEver() - S.yd, 0, ydPicks()) : 0 }; }
-function dpIn() { // the tab opens: on the page you were on, or on the camp if only there something is new
-  const N = dpNews(); if (N.camp && !N.dex) dpAt = 'camp'; dpDraw(); dpSaw(); }
+function dpIn() { // the tab opens on the page you were on, or, if nothing is new there, on one where something is
+  const N = dpNews(); if (!N[dpAt]) dpAt = N.dex ? 'dex' : N.camp ? 'camp' : dpAt; dpDraw(); dpSaw(); }
 function dpSaw() { if (dpAt === 'dex') { ptNew(); gdSee(); } else if (dpAt === 'camp' && campStage.show) ptSaw('yd', ydEver()); ptMark(); dpDraw(); }
 function dpGo(id) { if (!dpHas(id) || id === dpAt) return; dpAt = id; sfx('cursor'); dpDraw(); dpSaw(); const y = $('dpb').getBoundingClientRect().top + scrollY - 10; if (scrollY > y) scrollTo(0, y); }
 function dpDraw() { // the three buttons, and the one page there is to see

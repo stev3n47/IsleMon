@@ -1183,7 +1183,7 @@ It changes only what you see; nobody else in the match notices.
 
 **The buzz.** On Android the phone buzzes where a controller rumbles. A phone knows only how long, not how strong: about 12 ms for a light hit on you, 37 for a hard one, 100 when your Pokémon faints and 190 when you are out. A hard blow of yours is 15 to 20 ms, a catch is two short ones. Light ones never run together. BUZZ in Settings shows only where the phone can do it.
 
-**Pokémon and moves.** Sprite Collab's sprites, with their own walk, attack, shoot, hurt and sleep animations. Moves look and sound as they do in Pokémon Mystery Dungeon (MOVE ART: MYSTERY DUNGEON); CLASSIC draws them another way.
+**Pokémon and moves.** Sprite Collab's sprites, with their own walk, attack, shoot, hurt and sleep animations. Moves look and sound as they do in Pokémon Mystery Dungeon (MOVE ART: MYSTERY DUNGEON); CLASSIC draws them another way. Since 2.80.0 every part of a move is a picture from those games: what gathers as it is readied, what flies and what that leaves behind, a beam, a guard, a boost, a condition, the blow, and the eighteen finishers. Only what happens to the ground is drawn by the game: dust, cracks, burns, the ground of a patch. While a picture is still on its way, the drawn effect plays instead. None of it changes a match.
 
 **Sound.** Every sound plays what Pokémon Emerald plays for the same thing: the ball's throw, bounces, shakes and click, hits by how effective they were, each condition, fainting, doors, level-ups and the rest. Pokémon cry when they come out, are caught, evolve or faint.
 

@@ -58,6 +58,8 @@ The second line of every file says what it is for. The game:
 | `smooth.js` | Running smoothly: the levels of looks, how sharp the canvas is, which pictures are drawn, ground painted ahead, the speed read-out, and what the hottest loops share |
 | `finish.js` | Finishers: who has one, what charges it, the wind-up, whom it hits, what rivals do with one and against one, and what travels online |
 | `finishfx.js` | How the eighteen finishers look: their grounds, what stands or falls there, the dimmed light, the name, the gauge and the button |
+| `attackart.js` | Which effect of Mystery Dungeon each part of a move plays: by move (`AK_MOVES`), by type for the rest (`AK_TYPES`), for the eighteen finishers (`AK_FIN`), and the files `js/core/movefx.js` doesn't know (`AK_MORE`) |
+| `attacks.js` | Playing them (`ak…`): what gathers, flies, trails, hits and lingers, beams, guards, boosts and conditions, all in the Pokémon's own whole pixels. Looks only, with random numbers of its own |
 | `felled.js` | The storm tears down the woods round the last circle: which trees and when (from the match's number and clock alone), how they fall or fly, and what is left of them |
 | `light.js` | The storm's wall and rain, the time of day, lamps, trees that shake, smoke, sparrows, butterflies and fireflies |
 | `places.js` | Building interiors, walls and doors, walking, finding a way for the rivals, and ground kept ready in chunks |

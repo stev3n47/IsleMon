@@ -40,7 +40,7 @@ function brRender(B) {
     if (VR.kind === 'center') { const f = VR.furn[0], set = brSet(113); if (set) scDraw(ctx, set, 'Idle', B.t, 0, f.x + f.w / 2 + 8, f.y + 6, 1.5); } // Nurse Chansey, behind her counter (which is drawn over her: fuPiece)
     ctx.imageSmoothingEnabled = sm; }
   fxFrame(cx, cy, z, 0.5, SA); drawLights(); // (the particles step with the game, in brFrame, not once per drawn frame)
-  dfxV = turned ? { up: up, a: SA, h: 0 } : null; dfxDraw(ctx, true); if (dfxV) dfxV.h = 12; // Mystery Dungeon effects that play behind the Pokemon (turned: standing upright, as the bodies do)
+  dfxV = turned ? { up: up, a: SA, h: 0 } : null; dfxDraw(ctx, true); akDraw(true); if (dfxV) dfxV.h = 12; // Mystery Dungeon effects that play behind the Pokemon (turned: standing upright, as the bodies do)
   // Pokemon Center mats, and your aim along the ground
   const mats = VR ? B.ccIn.filter(function (c) { return c.room === VR; }) : B.centers;
   for (let i = 0; i < mats.length; i++) { const C = mats[i]; if (Math.abs(C.x - cx) > halfW || Math.abs(C.y - cy) > halfH) continue; const ready = B.self.pcCd <= 0;
@@ -149,11 +149,11 @@ function brRender(B) {
   if (!VR && B.fns.length && !FEEL.lite) fnShade(B, x0, y0, x1, y1);
   // moves: shots, beams and the shared effect layers
   brDrawBalls(B, turned ? up : null); gfDraw(B, turned ? up : null); if (B.fish) fiLines(B, VR); if (turned) body();
-  for (let i = 0; i < B.proj.length; i++) { const p = B.proj[i]; if (Math.abs(p.x - cx) < halfW && Math.abs(p.y - cy) < halfH) drawShot(p, B.t); }
+  for (let i = 0; i < B.proj.length; i++) { const p = B.proj[i]; if (Math.abs(p.x - cx) < halfW && Math.abs(p.y - cy) < halfH && !akShot(p, B.t)) drawShot(p, B.t); }
   let fxN = B.proj.length + B.fx.length + vfx.length + parts.length + (PFX ? PFX.live.length + PFX.att.size : 0);
-  for (let i = 0; i < B.all.length; i++) { const P = B.all[i].poke; if (P && P.act && P.act.k === 'beam' && brNear(B, P.x, P.y)) { fxN++; dfxBM = BR_PR * 2 + P.act.w; drawBeam(P.x + P.act.ux * 12, P.y - 12 + P.act.uy * 12, P.act.ex, P.act.ey, P.act.w * 0.7, P.act.mv.t, B.t, P.dex, 'xb' + i, P.act.mv); dfxBM = 0; } }
+  for (let i = 0; i < B.all.length; i++) { const P = B.all[i].poke; if (P && P.act && P.act.k === 'beam' && brNear(B, P.x, P.y) && !akBeam(B, P)) { fxN++; dfxBM = BR_PR * 2 + P.act.w; drawBeam(P.x + P.act.ux * 12, P.y - 12 + P.act.uy * 12, P.act.ex, P.act.ey, P.act.w * 0.7, P.act.mv.t, B.t, P.dex, 'xb' + i, P.act.mv); dfxBM = 0; } }
   drawVfx(); brDrawFx(B); drawParts(); mtCoins(B, VR); abWhirl(B);
-  pfxDrawA(); if (fxN) { if (turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); fxBlit(fxA); fxBlit(fxL, 'lighter', 0.7); if (turned) body(); } dfxDraw(ctx, false); dfxV = null; efkDraw(B.t); pfxDraw(); // (two full-screen draws saved when the layers are empty; turned, the layers took the turn in already and go on straight)
+  pfxDrawA(); if (fxN) { if (turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); fxBlit(fxA); fxBlit(fxL, 'lighter', 0.7); if (turned) body(); } dfxDraw(ctx, false); akDraw(false); dfxV = null; efkDraw(B.t); pfxDraw(); // (two full-screen draws saved when the layers are empty; turned, the layers took the turn in already and go on straight)
   // Storm: tint everything outside the safe circle, with a ring at the edge and the next circle dotted in while it is announced
   if (turned) ground();
   if (B.zone.phase > 0) { const Z = B.zone, dangerA = 0.3 + (Z.closing ? Math.sin(B.t * 0.3) * 0.06 : 0); // (calm: no storm yet, so nothing to tint)

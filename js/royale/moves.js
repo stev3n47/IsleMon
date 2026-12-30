@@ -24,7 +24,7 @@ function brGzOn(G, b, m) { return (b.x - G.x) * (b.x - G.x) + (b.y - G.y) * (b.y
 function brGzDouse(B, t, ty, x, y, r) { // t's Water move puts out a fire it reaches, a Flying one clears smoke and gas: never its user's own
   if (ty !== T_WATER && ty !== 2) return; const L = B.gz, R = t.room || null;
   for (let i = 0; i < L.length; i++) { const G = L[i]; if (G.own === t || G.room !== R || G.T <= G.t + BR_GZ_END || (ty === 2 ? G.k !== 'smoke' && G.k !== 'gas' : G.k !== 'fire')) continue; const d = G.r * 0.7 + r; if ((G.x - x) * (G.x - x) + (G.y - y) * (G.y - y) > d * d) continue;
-    brGzOff(G); if (brNear(B, G.x, G.y)) { brTxt(B, G.x, G.y - 30, ty === 2 ? 'BLOWN AWAY!' : 'PUT OUT!', '#9fe0ff', true, G.y); emit(ty === 2 ? 'wind' : 'water', G.x, G.y, G.r * 0.6, 12, { spd: 2.4, up: 1.4, life: 20, s: 3 }); } }
+    brGzOff(G); if (brNear(B, G.x, G.y)) { brTxt(B, G.x, G.y - 30, ty === 2 ? 'BLOWN AWAY!' : 'PUT OUT!', '#9fe0ff', true, G.y); if (!akBits(ty === 2 ? 'wind' : 'water', G.x, G.y, 8, 0, G.r * 0.7)) emit(ty === 2 ? 'wind' : 'water', G.x, G.y, G.r * 0.6, 12, { spd: 2.4, up: 1.4, life: 20, s: 3 }); } }
 }
 function brTruce(B, src, o) { // a rival's patch, or its seed, lets you be while it may not pick a fight with you (your first half minute on the ground, and its mercy once it has beaten your Pokemon), unless you have hit it since: brStep's rules for whom it goes at
   if (!o.hum || src.wild) return false; const h = src.hurtBy ? src.hurtBy[brIx(B, o)] : undefined;
@@ -51,7 +51,7 @@ function brGzPull(G, b, k, mv, M) { const dx = G.x - b.x, dy = G.y - b.y, d = Ma
 function brGzFight(B, src, o) { if (!src.wild) { src.fightT = B.t; if (!o.wild) src.pvpT = o.pvpT = B.t; } if (!o.wild) o.fightT = B.t; } // both are in a fight now, as after a hit
 function brGzBite(B, G, o, mon, first) { const src = G.own, D = o.poke, r = brDmg(G.P, G.mv, BR_GZ_F, mon ? D : null); // one bite: a small hit of the move's own type
   if (r.e === 0) { if (!abSoak(B, o, D, G.mv, BR_GZ_F, G.P) && first) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return; }
-  const b = mon ? D : o; if (brNear(B, b.x, b.y)) { emit(G.k === 'fire' ? 'fire' : G.k === 'whirl' ? 'water' : 'dust', b.x, b.y, 8, 5, G.k === 'fire' ? { spd: 0.8, up: 1.6, life: 20, s: 4, ty: T_FIRE } : { spd: 1.4, up: 1.6, life: 18, s: 3 }); brHitSnd(B, b, null, r.e < 1 ? 'weak' : 'hit', 20); }
+  const b = mon ? D : o; if (brNear(B, b.x, b.y)) { if (!akBits(AK_GZ[G.k], b.x, b.y, 4, 0, 16)) emit(G.k === 'fire' ? 'fire' : G.k === 'whirl' ? 'water' : 'dust', b.x, b.y, 8, 5, G.k === 'fire' ? { spd: 0.8, up: 1.6, life: 20, s: 4, ty: T_FIRE } : { spd: 1.4, up: 1.6, life: 18, s: 3 }); brHitSnd(B, b, null, r.e < 1 ? 'weak' : 'hit', 20); }
   brNip(B, src, G.P, o, mon, Math.max(1, Math.round(r.v * (src.wild && !o.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1))), !mon ? '#ff7070' : r.e > 1 ? '#ffd23f' : r.e < 1 ? '#aeb8d4' : '#ffffff', first); }
 function brNip(B, src, A, o, mon, v, c, first) { // a hurt that is no blow (a patch's bite, a grip's squeeze, a seed's sap): it moves nobody and never counts as from behind, and it leaves a wild Pokemon its last HP, so that can still be caught. first: it counts as a hit, not as a hurt that goes on (brHurtBy). Returns the HP it took
   brGzFight(B, src, o); const D = o.poke;
@@ -121,7 +121,7 @@ function brRageAct(B, t, P, A) {
   if (!s && t.self && !A.mv.ring) { P.cutT = 8 + BR_CUT_T; P.cutA = Math.atan2(A.uy, A.ux); P.cutR = q.range + 8; } // (your own cuts down shots, as a close blow of yours does)
   if (s < 8) { if (A.go > 0) { const k = Math.min(A.go, 6); A.go -= k; brMonMove(B.map, P, A.ux * k, A.uy * k); if (near && s % 2 === 0) emit('dust', P.x, P.y, 3, 1, { spd: 0.6, life: 16, s: 4 }); } }
   if (s < 9) { P.fx = A.ux; P.fy = A.uy; P.aimT = 20; }
-  if (s === 8) { A.bT = B.t; if (A.mv.ring) { brArea(B, t, A.mv, BR_RAGE_FR, P.x, P.y, A.mv.ring, 0, 0); if (near) { const o = { ty: A.mv.t, x: P.x, y: P.y, r: A.mv.ring, d: P.dex, k: 'nova', mn: A.mv.n }; if (!xNova(o) && !dfxNova(o)) novaFx(o); brMvSnd('swing', A.mv); } } else brStrike(B, t, A.mv, BR_RAGE_F);
+  if (s === 8) { A.bT = B.t; if (A.mv.ring) { brArea(B, t, A.mv, BR_RAGE_FR, P.x, P.y, A.mv.ring, 0, 0); if (near) { const o = { ty: A.mv.t, x: P.x, y: P.y, r: A.mv.ring, d: P.dex, k: 'nova', mn: A.mv.n }; if (!xNova(o) && !akNova(o) && !dfxNova(o)) novaFx(o); brMvSnd('swing', A.mv); } } else brStrike(B, t, A.mv, BR_RAGE_F);
     if (t.self) B.shake = Math.min(14, B.shake + 3);
     if (P.act === A && --A.n <= 0) { P.act = null; if (P.hp > 0 && !t.net) { brConfuse(B, P, null); if (t.self && P.conf > 0 && !B.tipRage) { B.tipRage = true; brTip(B, 'A rampage leaves ' + P.m.name + ' confused for a few seconds: ' + brKey(B, 'switch it out (Q or E)', 'switch it out (LB or RB)', 'switch it out') + ' to clear its head', 2, '', 260); } } return; } }
   A.t++;
@@ -133,12 +133,12 @@ function brCastF(B, t, P, mv) { // how hard this use of a move goes, as a share 
   if (mv.boom) return mv.boom * (t.wild ? 0.7 : 1); if (mv.fc) return [1, 1.5, 2][P.fcT > B.t ? P.fcN : 0]; if (!mv.mag) return 1;
   let q = Math.random() * 100, i = 0; while (i < 6 && (q -= BR_MAG[i][0]) >= 0) i++; return BR_MAG[i][1] / mv.p;
 }
-function brChgArt(P, C) { dfxCast(C.mv, P.x, P.y, Math.atan2(P.fy, P.fx), function () { return P.hp > 0 && P.cast === C ? { x: P.x, y: P.y - P.z } : null; }, -12, P.dex); }
+function brChgArt(P, C) { if (!akStart(P, C)) dfxCast(C.mv, P.x, P.y, Math.atan2(P.fy, P.fx), function () { return P.hp > 0 && P.cast === C ? { x: P.x, y: P.y - P.z } : null; }, -12, P.dex); }
 function brCastFx(B, t, C) { // a move begins, on or near your screen: its sound, the word over it, what a charge looks like
   const P = t.poke, mv = C.mv;
   if (mv.mag) { const i = Math.max(0, BR_MAG.findIndex(function (m) { return Math.abs(m[1] / mv.p - C.f) < 0.02; })); brTxt(B, P.x, P.y - 56, 'MAGNITUDE ' + (i + 4) + '!', i > 4 ? '#ffd23f' : '#f0d8a8', i > 3, P.y); }
   if (mv.fc && C.f > 1) brTxt(B, P.x, P.y - 54, '×' + C.f, '#d6f08a', C.f >= 2, P.y);
-  if (!mv.chg) { if (mv.k === 'beam' || mv.k === 'nova') sfx('charge'); return; }
+  if (!mv.chg) { akStart(P, C); if (mv.k === 'beam' || mv.k === 'nova') sfx('charge'); return; }
   { const id = P.mv[C.mi]; brMfxWant([id]); msndWantMv([id]); } // (its art and sound are here by the time it goes off)
   brChgArt(P, C); if (!msndPlay(mv.n, 'chg')) sfx('charge'); if (!mv.boom) return;
   brTxt(B, P.x, P.y - 58, "IT'S ABOUT TO BLOW!", '#ff8a5a', true, P.y);
@@ -178,7 +178,7 @@ function brBoomOut(B, t) { // a rival by a Pokemon that is about to blow up: aft
   return false;
 }
 // Rollout: it rolls right through whoever is in its way, and again while it hits someone, each time harder; you turn it between rolls
-function brRlArt(P, A) { const M = MFX[A.mv.n]; if (M && M.a && mfxOn()) dfxPlay(M.a, P.x, P.y, Math.atan2(A.uy, A.ux), { fol: brFol(P), oy: -10 }); }
+function brRlArt(P, A) { const M = MFX[A.mv.n]; if (M && M.a && mfxOn() && !akRoll(P, A)) dfxPlay(M.a, P.x, P.y, Math.atan2(A.uy, A.ux), { fol: brFol(P), oy: -10 }); }
 function brRlAim(B, t, P, A) { // which way the next roll goes
   let a = null; if (t.self) a = brAimPt(B, t, -1); else { const f = t.wild ? t.foe : t.aimAt; if (f && f.alive && !f.cap && !f.sky && (f.room || null) === (t.room || null) && !brHid(B, f, P.x, P.y)) a = brTgtPt(f); }
   A.nx = A.ux; A.ny = A.uy; if (a) { const dx = a.x - P.x, dy = a.y - (P.y - 12), d = Math.hypot(dx, dy) || 1; A.nx = dx / d; A.ny = dy / d; } if (RN) rnEmit(['ra', rnId(t), Math.round(A.nx * 1000) / 1000, Math.round(A.ny * 1000) / 1000, A.n], P.x, P.y);
@@ -190,7 +190,7 @@ function brRlAct(B, t, P, A) {
     for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (brOwn(o, t) || !o.alive || o.cap || (o.wild && t.wild)) continue; const D = o.poke, up = !!D && D.hp > 0, ly = brLy(o);
       if (up && A.hit.indexOf(o) < 0 && (D.x - P.x) * (D.x - P.x) + (D.y - ly - P.y) * (D.y - ly - P.y) < 26 * 26) { const g = D.guard > 0; if (brHit(B, t, A.mv, f, o, true, bx, by)) { A.hit.push(o); if (!g) A.got = 1; if (brNear(B, D.x, D.y)) brImp({ ty: A.mv.t, x: D.x, y: D.y - 14 - ly, vx: A.ux, vy: A.uy, big: true, pw: A.mv.p * f, d: P.dex, mn: A.mv.n, br: 1 }); if (t.self || o.self) B.shake = Math.min(14, B.shake + 3 + A.n); } }
       else if (A.hitT.indexOf(o) < 0 && (o.x - P.x) * (o.x - P.x) + (o.y - ly - P.y) * (o.y - ly - P.y) < 22 * 22 && brHit(B, t, A.mv, f, o, false, bx, by)) { A.hitT.push(o); if (!up && !(o.sendT > 0)) A.got = 1; } } // (a stagger does not keep it rolling)
-    if (near && A.t % 2 === 0) emit('dust', P.x, P.y, 2, 1, { spd: 0.8, life: 16, s: 4 }); if (P.act !== A) return; A.t = wall ? q.t : A.t + 1; if (A.t < q.t || t.net) return; // (another machine's says itself whether it rolls on: 'ra')
+    if (near && A.t % (akHas(P.dex) && akIn([AK_HIT]) ? 5 : 2) === 0) emit('dust', P.x, P.y, 2, 1, { spd: 0.8, life: 16, s: 4 }); if (P.act !== A) return; A.t = wall ? q.t : A.t + 1; if (A.t < q.t || t.net) return; // (another machine's says itself whether it rolls on: 'ra')
     if (!A.got || A.n + 1 >= q.n || (!t.wild && (t.x - P.x) * (t.x - P.x) + (t.y - P.y) * (t.y - P.y) > 320 * 320)) { P.act = null; return; } A.n++; if (!t.self || RN) brRlAim(B, t, P, A); return; } // (another's turns to you now and shows it, 1/3 s before it rolls: brTell)
   if (++A.t < q.t + q.gap) return; if (t.net) { if (!(A.nn > A.n)) { if (A.t > q.t + q.gap + 40) P.act = null; return; } A.n = A.nn; } else if (t.self && !RN) brRlAim(B, t, P, A);
   A.ux = A.nx; A.uy = A.ny; A.t = 0; A.hit = []; A.hitT = []; A.got = 0; if (near) { brMvSnd('dash', A.mv); brRlArt(P, A); brTxt(B, P.x, P.y - 52, '×' + BR_RL_F[Math.min(A.n, 4)], '#ffe08a', A.n > 2, P.y); }
@@ -205,7 +205,7 @@ function brFate(B, G, near) { // Future Sight: who stands in its ring (so a riva
     if (!hit) { if (on) G.in.set(D, (G.in.get(D) || 0) + 1); else G.in.delete(D); if (onT) G.in.set(o, (G.in.get(o) || 0) + 1); else G.in.delete(o);
       if (o.self && (on || (onT && !src.wild)) && !B.tipFate) { B.tipFate = true; brTip(B, 'A blow is about to come down on this ring: walk out of it, or ' + brKey(B, 'roll (Space)', 'roll (A)', 'tap DODGE') + ' as it lands', 2, '', 240); } continue; }
     if (brTruce(B, src, o)) continue; if (on) brHit(B, src, G.mv, 1, o, true, D.x + D.fx * 20, D.y + D.fy * 20, G.P); if (up && D.hp <= 0) continue; if (onT && !src.wild) brHit(B, src, G.mv, 1, o, false, o.x + o.fx * 20, o.y + o.fy * 20, G.P); } // (from the front: it never counts as from behind)
-  if (hit && near) { const M = MFX[G.mv.n], o = { ty: G.mv.t, x: G.x, y: G.y, r: G.r, d: G.P.dex, k: 'nova', mn: G.mv.n }; if (!dfxNova(o)) novaFx(o); if (M && M.h && mfxOn()) dfxScatter(M.h, G.x, G.y - 10, G.r); brMvSnd('boom', G.mv); gsAdd(G.x, G.y, G.r * 1.25 + 24, 3.5); light(G.x, G.y, G.r * 1.6, TRGB[G.mv.t], 0.5); brScar(B, scarKind(G.mv.t), G.x, G.y, G.r * 0.5); }
+  if (hit && near) { const M = MFX[G.mv.n], o = { ty: G.mv.t, x: G.x, y: G.y, r: G.r, d: G.P.dex, k: 'nova', mn: G.mv.n }; if (!akNova(o) && !dfxNova(o)) novaFx(o); if (M && M.h && mfxOn() && !akArea(G.mv, 'h', G.x, G.y, G.r, G.P.dex)) dfxScatter(M.h, G.x, G.y - 10, G.r); brMvSnd('boom', G.mv); gsAdd(G.x, G.y, G.r * 1.25 + 24, 3.5); light(G.x, G.y, G.r * 1.6, TRGB[G.mv.t], 0.5); brScar(B, scarKind(G.mv.t), G.x, G.y, G.r * 0.5); }
 }
 function brOwnTell(P) { return !!((P.cast && P.cast.mv.chg) || (P.act && P.act.k === 'roll')); } // which of your own moves are marked on the ground too
 function brBoomWash(C) { const k = 1 - C.t / C.t0; return 'rgba(255,' + Math.round(120 - 60 * k) + ',40,' + (RMQ.matches ? 0.15 + 0.4 * k : (0.1 + 0.55 * k) * (0.5 + 0.5 * Math.sin(k * k * 30))).toFixed(2) + ')'; } // it glows, faster and faster
@@ -259,22 +259,23 @@ function brDrawGz(B, VR, cx, cy, hw, hh, ents) { // the patches' ground (under t
 }
 function gzPiece(e) { // one flame or puff, its foot at (e.t.x, e.t.y)
   const G = e.G, x = e.t.x, y = e.t.y, K = G.k, im = K === 'smoke' ? gzTint(GZ_ART[K], GZ_SMK[e.ph % 3]) : gzImg(GZ_ART[K]), a = Math.min(1, G.t / 12), z = Math.min(1, (G.T - G.t) / BR_GZ_END), T = (RMQ.matches ? 0 : G.t) + e.ph, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-  if (K === 'fire') { const s = DFX_S * e.s * (0.4 + 0.6 * a) * (0.3 + 0.7 * z), w = 24 * s; if (im) ctx.drawImage(im, (1 + Math.floor(T / 4) % 6) * 24, 0, 24, 24, x - w / 2, y + 4 - w, w, w);
+  if (K === 'fire') { const s = DFX_S * e.s * (0.4 + 0.6 * a) * (0.3 + 0.7 * z), w = 24 * s, q = 24 * pxSc(s); if (im) pxCut(ctx, im, (1 + Math.floor(T / 4) % 6) * 24, 0, 24, 24, x - q / 2, y + 4 - q, q, q);
     else { const h = w * (0.7 + 0.15 * Math.sin(T * 0.4)); [['#e8481c', 1], ['#ffb02e', 0.62], ['#fff2a8', 0.3]].forEach(function (c) { ctx.fillStyle = c[0]; ctx.beginPath(); ctx.moveTo(x, y + 3 - h * c[1]); ctx.quadraticCurveTo(x + w * 0.34 * c[1], y - h * 0.3 * c[1], x, y + 3); ctx.quadraticCurveTo(x - w * 0.34 * c[1], y - h * 0.3 * c[1], x, y + 3 - h * c[1]); ctx.fill(); }); } }
   else { const sk = K === 'smoke', fr = z < 1 ? 7 + Math.floor((1 - z) * 4) : a < 1 ? Math.floor(a * 4) : [4, 5, 6, 5][Math.floor(T / (sk ? 14 : 11)) % 4], s = DFX_S * e.s, w = 32 * s, yy = y - (sk ? 13 : 4) + Math.sin(T * 0.045) * 1.5;
-    ctx.globalAlpha = G.al === undefined ? 0.9 : G.al; if (im) ctx.drawImage(im, fr * 32, 0, 32, 32, x - w / 2, yy - w / 2, w, w);
+    ctx.globalAlpha = G.al === undefined ? 0.9 : G.al; if (im) { const q = 32 * pxSc(s); pxCut(ctx, im, fr * 32, 0, 32, 32, x - q / 2, yy - q / 2, q, q); }
     else { ctx.globalAlpha *= z * a; ctx.fillStyle = sk ? '#39404c' : '#b070c4'; ctx.beginPath(); ctx.arc(x, yy, w * 0.42, 0, 6.2832); ctx.fill(); ctx.fillStyle = sk ? '#5a6475' : '#cf96de'; ctx.beginPath(); ctx.arc(x - w * 0.08, yy - w * 0.1, w * 0.26, 0, 6.2832); ctx.fill(); } }
   ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm;
 }
 function brGzLook(B, G) { // one lands: the move's own effect over it, its light, a burnt mark, a splash
-  const M = MFX[G.mv.n], L = M && (M.a || M.c || M.s); if (L && mfxOn()) dfxScatter(L, G.x, G.y - 10, G.r); gzImg(GZ_ART[G.k] || '');
+  const M = MFX[G.mv.n], L = M && (M.a || M.c || M.s); if (L && mfxOn() && !akArea(G.mv, 'acs', G.x, G.y, G.r, G.P.dex)) dfxScatter(L, G.x, G.y - 10, G.r); gzImg(GZ_ART[G.k] || '');
   brMvSnd(G.k === 'smoke' || G.k === 'gas' || G.k === 'fate' ? 'dash' : 'boom', G.mv); if (G.k !== 'smoke') light(G.x, G.y, G.r * 1.5, TRGB[G.mv.t], 0.4);
   if (G.k === 'fire') brScar(B, 'scorch', G.x, G.y, G.r * 0.6); if (G.k === 'whirl' && WV.src && wvAt(G.x, G.y)) wvPush(G.x, G.y, 26, -1.2);
 }
 function brGzDust(B, G) { // sparks, grains and drops while it lasts, and its Mystery Dungeon swirl over again (each tick, for one on or near your screen)
   const M = MFX[G.mv.n], L = M && (M.a || M.c), r = function () { return (Math.random() * 2 - 1) * G.r * 0.7; };
-  if (L && G.k !== 'gas' && G.t % 58 === 0 && G.T - G.t > 50 && mfxOn() && !RMQ.matches) dfxPlay(L, G.x, G.y - (G.k === 'whirl' ? 34 : 22), 0);
-  if (G.k === 'fire') { if (G.t % 5 === 0) emit('fire', G.x + r(), G.y + r(), 4, 1, { spd: 0.5, up: 1.5, life: 24, s: 3, ty: T_FIRE }); if (G.t % 12 === 0) light(G.x, G.y, G.r * 1.4, TRGB[T_FIRE], 0.3); }
+  if (L && G.k !== 'gas' && G.t % 58 === 0 && G.T - G.t > 50 && mfxOn() && !RMQ.matches && !(akGot(G.mv, G.P.dex) && akPlay(akOf(G.mv).a || akOf(G.mv).c, G.x, G.y, 0, { up: G.k === 'whirl' ? 34 : 22 }))) dfxPlay(L, G.x, G.y - (G.k === 'whirl' ? 34 : 22), 0);
+  if (AK_GZ[G.k] && akHas(G.P.dex) && akIn([AK_BIT[AK_GZ[G.k]]])) { if (G.t % 8 === 0 && !still() && !(G.k === 'fate' && G.t >= BR_FATE_T)) akAdd(AK_BIT[AK_GZ[G.k]], G.x + r(), G.y + r(), 0, { up: 5 }); }
+  else if (G.k === 'fire') { if (G.t % 5 === 0) emit('fire', G.x + r(), G.y + r(), 4, 1, { spd: 0.5, up: 1.5, life: 24, s: 3, ty: T_FIRE }); if (G.t % 12 === 0) light(G.x, G.y, G.r * 1.4, TRGB[T_FIRE], 0.3); }
   else if (G.k === 'sand') { if (G.t % 7 === 0) emit('dust', G.x + r(), G.y + r(), 2, 1, { spd: 0.7, up: 0.8, life: 18, s: 3 }); }
   else if (G.k === 'whirl') { if (G.t % 6 === 0) emit('water', G.x + r(), G.y + r(), 2, 1, { spd: 0.8, up: 1.7, life: 18, s: 3 }); }
   else if (G.k === 'fate') { if (G.t < BR_FATE_T && G.t % 4 === 0) emit('magic', G.x + r(), G.y + r(), 4, 1, { spd: 0.4, up: 1.4, life: 26, s: 3, ty: T_PSY }); }
@@ -282,15 +283,15 @@ function brGzDust(B, G) { // sparks, grains and drops while it lasts, and its My
 // one that is held: coils wind up it from its feet, part behind it and part in front, and draw in at each squeeze; Clamp's shell shuts on it
 function brGripFx(B, P, g, back) {
   const A = g.P.act, st0 = brPk(P), h = ((st0 && st0.h) || 28) * 1.3 * (P.big || 1), y = P.y - P.z, sq = B.t - A.sq, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-  if (A.mv.n === 'Clamp') { const im = back ? null : gzImg('Clamp'), w = 56 * DFX_S * clamp(h / 46, 0.8, 1.6), fr = sq < 3 ? 3 : sq < 9 ? 4 : sq < 14 ? 3 : 2; if (im) { ctx.drawImage(im, fr * 56, 0, 56, 56, P.x - w / 2, y - h * 0.45 - w / 2, w, w); ctx.imageSmoothingEnabled = sm; return; } }
-  const im = gzImg(back ? 'Wrap_White_Back' : 'Wrap_White_Front'), s = DFX_S * clamp(h / 46, 0.75, 1.7), n = clamp(Math.round(h * 0.9 / (s * 4.6)), 4, 13), fr = Math.min(n, Math.floor((B.t - g.t0) / 3)), w = 64 * s * (sq < 9 ? 0.86 : 1);
-  if (im) ctx.drawImage(im, fr * 64, 0, 64, 64, P.x - w / 2, y + 5 - 64 * s, w, 64 * s);
+  if (A.mv.n === 'Clamp') { const im = back ? null : gzImg('Clamp'), w = 56 * pxSc(DFX_S * clamp(h / 46, 0.8, 1.6)), fr = sq < 3 ? 3 : sq < 9 ? 4 : sq < 14 ? 3 : 2; if (im) { pxCut(ctx, im, fr * 56, 0, 56, 56, P.x - w / 2, y - h * 0.45 - w / 2, w, w); ctx.imageSmoothingEnabled = sm; return; } }
+  const im = gzImg(back ? 'Wrap_White_Back' : 'Wrap_White_Front'), s = pxSc(DFX_S * clamp(h / 46, 0.75, 1.7)), n = clamp(Math.round(h * 0.9 / (s * 4.6)), 4, 13), fr = Math.min(n, Math.floor((B.t - g.t0) / 3)), w = 64 * s * (sq < 9 ? 0.86 : 1);
+  if (im) pxCut(ctx, im, fr * 64, 0, 64, 64, P.x - w / 2, y + 5 - 64 * s, w, 64 * s);
   else { ctx.lineWidth = 3; ctx.strokeStyle = back ? '#5b6b7c' : '#c3ccd8'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(P.x, y - 5 - i * h * 0.26, w * 0.3, 5, -0.18, back ? 3.1416 : 0, back ? 6.2832 : 3.1416); ctx.stroke(); } }
   ctx.imageSmoothingEnabled = sm;
 }
 function brSeedFx(B, P) { // Leech Seed's sprout, on its head
   const im = gzImg('Leech_Seed_Sprout'), s0 = brPk(P), y = P.y - P.z - ((s0 && s0.h) || 28) * 1.3 * (P.big || 1) * 0.86, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-  if (im) ctx.drawImage(im, RMQ.matches ? 0 : (B.t >> 4 & 1) * 16, 0, 16, 16, P.x - 10.4, y - 17, 20.8, 20.8); else { ctx.fillStyle = '#4fb83c'; ctx.fillRect(P.x - 1, y - 8, 2, 8); ctx.beginPath(); ctx.ellipse(P.x - 5, y - 9, 5, 2.5, 0.5, 0, 6.2832); ctx.ellipse(P.x + 5, y - 9, 5, 2.5, -0.5, 0, 6.2832); ctx.fill(); }
+  if (im) { const q = 16 * pxSc(DFX_S); pxCut(ctx, im, RMQ.matches ? 0 : (B.t >> 4 & 1) * 16, 0, 16, 16, P.x - q / 2, y + 4 - q, q, q); } else { ctx.fillStyle = '#4fb83c'; ctx.fillRect(P.x - 1, y - 8, 2, 8); ctx.beginPath(); ctx.ellipse(P.x - 5, y - 9, 5, 2.5, 0.5, 0, 6.2832); ctx.ellipse(P.x + 5, y - 9, 5, 2.5, -0.5, 0, 6.2832); ctx.fill(); }
   ctx.imageSmoothingEnabled = sm;
 }
 function brRageC(P) { // the next blow of a rampage, as a wind-up brTell can mark: from 12 ticks before the lunge until it lands
