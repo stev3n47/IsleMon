@@ -126,11 +126,11 @@ function brDrawMgr(B, touch, narrow) {
   let RX, RY, RW, RH;
   if (!tall) { const LX = X + 16, LW = 262;
     lab('PARTY ' + s.party.length + '/' + BR_PARTY, touch ? '' : '1-3', LX, Y + 66); for (let i = 0; i < 3; i++) card(i, LX, Y + 74 + i * 54, LW, 48, false);
-    lab('PEN ' + pen.length + '/' + BR_PEN, egLine(B) || 'catches wait here while your party is full', LX, Y + 252); for (let i = 0; i < 3; i++) card(3 + i, LX, Y + 260 + i * 54, LW, 48, false);
+    lab('PEN ' + pen.length + '/' + BR_PEN, foLine(B) || egLine(B) || 'catches wait here while your party is full', LX, Y + 252); for (let i = 0; i < 3; i++) card(3 + i, LX, Y + 260 + i * 54, LW, 48, false);
     RX = X + 292; RY = Y + 58; RW = W - 292 - 16; RH = H - 58 - 16; }
   else { const LX = X + 14, cw = (W - 28 - 12) / 3;
     lab('PARTY ' + s.party.length + '/' + BR_PARTY, '', LX, Y + 64); for (let i = 0; i < 3; i++) card(i, LX + i * (cw + 6), Y + 70, cw, 58, true);
-    lab('PEN ' + pen.length + '/' + BR_PEN, egLine(B) || 'catches wait here while your party is full', LX, Y + 146); for (let i = 0; i < 3; i++) card(3 + i, LX + i * (cw + 6), Y + 152, cw, 58, true);
+    lab('PEN ' + pen.length + '/' + BR_PEN, foLine(B) || egLine(B) || 'catches wait here while your party is full', LX, Y + 146); for (let i = 0; i < 3; i++) card(3 + i, LX + i * (cw + 6), Y + 152, cw, 58, true);
     RX = X + 14; RY = Y + 222; RW = W - 28; RH = H - 222 - 14; }
   hudRound(ctx, RX, RY, RW, RH, 12); ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fill();
   // the one chosen: who it is, its health, what it holds and its moves

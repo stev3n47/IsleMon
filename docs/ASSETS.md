@@ -33,6 +33,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `assets/arena.png` | The island's trees and boulders (the `hg_` keys of `ATL` in `js/core/assets.js`), the towns' street furniture (`tw_`), our own grass tuft, and the barrels and crates in the towns. The rest of the sheet is Pokémon Arena's scenery, which this game does not draw | Trees and boulders: Pokémon HeartGold/SoulSilver's Route 29, New Bark Town and Olivine City textures, ripped by Kuramapika1 for [The Models Resource](https://www.models-resource.com). Street furniture: drawn for this game with [sprite-gen](https://github.com/aldegad/sprite-gen)'s pixel-draw, and fences and a hedge drawn by hand. Barrels, crates and the other scenery: [Serene Village](https://limezu.itch.io/serenevillagerevamped) by LimeZu and [Pixel Art Top Down Basic](https://cainos.itch.io/pixel-art-top-down-basic) by Cainos | Official game textures (HGSS); CC BY 4.0 (LimeZu); free use, no redistribution of the pack (Cainos) |
 | `assets/br_items.png` | The item icons: Poké Balls, potions, drinks, vitamins, stones, Rare Candy, Link Cable, Key Stone, TMs, held items | Official item sprites from [PokeAPI/sprites](https://github.com/PokeAPI/sprites); the last five (Sacred Ash, Life Orb, Focus Sash, Assault Vest, Exp. Candy XL) drawn by us in `tools/trader/trader.py` | Official art, Nintendo / Creatures / GAME FREAK |
 | `assets/br_clerks.png` | The two clerks at the Poké Marts and the Department Store, and the coin | Drawn by us, texel by texel, in `tools/mart/clerks.py` | Our drawings after Nintendo / Creatures / GAME FREAK characters |
+| `assets/br_fossil.png` | The pits in sand, earth and rock, the fossils, and the field lab: floor, plate, tent, tank, console, crate, lights, sign, spade | Drawn by us, texel by texel, in `tools/fossil/fossil.py` | Ours |
 | `assets/br_trader.png` | Quill the trader, the balloon, the rug, crates, lamps and sign | Drawn by us, texel by texel, in `tools/trader/trader.py` | Ours |
 | `assets/br_camp.png` | Your camp: the tent, the fire, the hammock, the blanket, lanterns, the boat, the ball, the hand, hearts | Drawn by us, texel by texel, in `tools/camp/camp.py` | Ours |
 | `assets/br_yard.png` | What you put up at your camp: the trampoline, the pool, lamps, the swing, the drum, flower tubs, the planter, fences, the windmill, the fountain, the arch, the telescope, pots of paint | Drawn by us, texel by texel, in `tools/camp/yard.py` | Ours |
@@ -93,6 +94,7 @@ Every download goes through `getAsset()` in `js/core/assets.js`. The base addres
 | `tools/gym/oak.py` | `trainers/sprite/30027/`, from Oak in `leaders.py` and the Rich Boy in `trainers/` |
 | `tools/mart/clerks.py` | `assets/br_clerks.png` |
 | `tools/trader/trader.py` | `assets/br_trader.png`, and the last five cells of `assets/br_items.png` |
+| `tools/fossil/fossil.py` | `assets/br_fossil.png` |
 | `tools/camp/camp.py` | `assets/br_camp.png` |
 | `tools/camp/yard.py` | `assets/br_yard.png` |
 | `tools/rocket/rocket.py` | `assets/br_rocket.png` |

@@ -2,6 +2,17 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.83.0: Fossils
+- **Dig up a fossil.** Four places on the island hold one, two of them inside caves. Stand still in the pit for a few seconds and it is yours. A Ground type at your side digs along, twice as fast.
+- **Bring it to a field lab.** Two stand out in the open, a tent with a big glass tank. Step on the plate before it and the fossil goes in.
+- **Stay near while it comes back to life.** It takes about half a minute. If you have to run, it waits for you, but not forever: after a while whoever stands there takes it over.
+- **Then it joins you.** Kabuto, Aerodactyl, Cranidos, Tyrunt, Dracozolt and nine more. It knows Ancient Power, likes you from the start, and one in eight is shiny.
+- **Rivals want them too.** If somebody who carries one is knocked out, it lies there for anyone to take.
+- **Every region has its own fossils.** Looking for one of these Pokémon? Pick it with “Look for this one” in the Pokédex, and that is the one you dig up.
+- A new medal, “Long, long ago”, and a new thing to find for your photo album.
+- On a phone, the list of marks under the map is easier to read.
+- In full and fifteen-minute matches, alone or with friends.
+
 ## 2.82.0: The island does something big
 - **The volcano erupts.** The ground shakes, then fire and smoke shoot out of its mouth and burning rocks rain down around it. Where one lands, a Fire Stone or something else good lies beside it.
 - **The sea pulls back.** For about two minutes a sandy way out to a bank in the open sea lies bare, with treasure all along it and the best find at the end. Mind the time: when the tide turns, it carries you back to the beach.

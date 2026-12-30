@@ -37,6 +37,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **A legend on the run.** Raikou, Entei or Suicune races across the island. Follow its tracks on the map, sneak up, cut it off, run it out of breath, and catch it.
 - **Outbreaks.** Twice a match lots of one Pokémon turn up in one place, and shiny ones are far more common there. Rivals hear of it too.
 - **The island does something big.** The volcano erupts, the sea lays a way out to a sandbank bare, or meteors come down. There is treasure in it, if you mind the red rings and the tide.
+- **Fossils.** Dig one up in the desert or in a cave, bring it to a field lab, and stay by the tank until Aerodactyl or Kabuto is alive again and joins you.
 - **A Champion lands.** Late in the match a Champion flies in over your head and waits in a ring. Each of the nine regions has its own. Win four fights, and the crown is yours until the match ends.
 - **The last trader.** When the island gets small, Quill floats down in a balloon. Put what you don't need on the scales and take one great thing for it.
 - **A camp of your own.** The Pokémon you have won with live on a small island. Pet them, find out which berry they love, throw them a ball, or just watch them nap by the fire. Three tasks a week bring you a trampoline, a pool, a windmill and more, and everything stands where you want it. Go and see your friends' camps too, pet their winners and leave a berry on the blanket.
@@ -47,7 +48,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **See how your match went.** A map with your trail, your catches and your fights plays after every match, with one tip for next time that fits what happened.
 - **Medals for feats.** 40 of them, from your first landing to a win without a scratch, on ribbons in a case, and a trainer card to show them off.
 - **A win worth keeping.** Your team celebrates with you as the storm clears, takes its place in the Hall of Fame, and there is a clip of your winning moment, with its music and sound, to send to your friends.
-- **Photo mode, and an album.** Pause, move the camera, choose the hour and the colours, line up your team. Every picture goes into your album, with thirty things to find, a postcard from every island, and a line at your camp for the best ones.
+- **Photo mode, and an album.** Pause, move the camera, choose the hour and the colours, line up your team. Every picture goes into your album, with 31 things to find, a postcard from every island, and a line at your camp for the best ones.
 - **A raid in the middle.** One of 21 great Pokémon, from Articuno to Giratina and Mega Rayquaza. Each has a big attack of its own to dodge, and is wide open right after it.
 - **Raid night.** You and your friends on one side against one of 38 legendaries. Raise a team in two and a half minutes, break its barrier together, and beat it before the time is up.
 - **Battle a friend.** Three winners each in a roped ring, all equally strong, with your friends round it cheering. The game keeps the score between you.
