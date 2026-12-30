@@ -10,7 +10,8 @@ let mpAny = false; // the region of the match about to begin was drawn (BR.any: 
 function mpAim(rule, seed) { // the rules with the map they come to. A match by its number gets the region from the number, so whoever has the number gets the same; any other one that you haven't been to lately
   const r = Object.assign({}, rule); if (r.map === 'any') { if (seed > 0) r.map = MP[1 + Math.floor(islHash(seed, 22, 77) * (MP.length - 1))].id; else { const L = mpFar1(); r.map = nxMap() || L[Math.floor(Math.random() * L.length)].id; mpAny = true; } } /* (nxMap: since 2.62.0 it may be on its way already) */
   if (!r.map || r.map === 'first' || !MP_BY[r.map]) delete r.map; else if (!(seed > 0)) { st.mpl = st.mpl.filter(function (q) { return q !== r.map; }).concat([r.map]).slice(-5); save(); } return r; }
-function mpFar1() { return MP.slice(1).filter(function (P) { return st.mpl.indexOf(P.id) < 0; }); } // the regions you haven't been to lately
+function mpFar1() { const L = MP.slice(1).filter(function (P) { return st.mpl.indexOf(P.id) < 0; }), H = st.br.ws ? wsHome(st.br.ws).filter(function (P) { return P.id; }) : [], Q = L.filter(function (P) { return H.indexOf(P) >= 0; }); return Q.length ? Q : H.length ? H : L; } // the regions you haven't been to lately; while you look for one Pokémon, those where it lives (since 2.79.0: wish.js)
+function mpNew(id) { return mpFar1().some(function (P) { return P.id === id; }); } // may a surprise go there?
 function mpNm(v) { return v === 'any' ? 'Surprise me' : mpOf(v).n; }
 function mpSay(id) { return mpOf(id).id ? ' in ' + mpOf(id).n : ''; } // ' in Hoenn'; on the first island nothing
 // ----- the pictures: n by n dots, from the real coast, mountains, woods and countries, the land standing a little out of the sea -----

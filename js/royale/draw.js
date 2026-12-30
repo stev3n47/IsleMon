@@ -130,7 +130,7 @@ function brDexNew(B, dex) { return brDexSet().has(dex) && st.br.dx.indexOf(dex) 
 function brDexGot(B, dex) { if (!brDexNew(B, dex)) return false; st.br.dx.push(dex); B.dexN = (B.dexN || 0) + 1; brWhoGot(B); save(); PAGE.shiny(); return true; } // (dexN: how many new ones this match, for the result)
 function brDexSay() { return st.br.dx.length + ' of ' + brDexSet().size; }
 function brDexSeen(B) { // your partner once you have landed, and what your Pokemon evolve into (a catch says so itself: brCaught)
-  const s = B.self; if (s.sky) return; const R = s.party.concat(s.pen || []); for (let i = 0; i < R.length; i++) { const P = R[i]; if (P.dxC === P.dex) continue; P.dxC = P.dex;
+  const s = B.self; if (s.sky) return; const R = s.party.concat(s.pen || []); for (let i = 0; i < R.length; i++) { const P = R[i]; if (P.dxC === P.dex) continue; P.dxC = P.dex; wsHave(B, P);
     if (brDexGot(B, P.dex)) B.feed.push({ msg: 'New in your Pokédex: ' + P.m.name + ' (' + brDexSay() + ')', col: '#8fe0ff', life: 260, dex: s.dex }); } }
 function brTwk(x, y, r, c) { const q = r * 0.4; ctx.fillStyle = c; ctx.fillRect(x - r, y - 0.6, r * 2, 1.2); ctx.fillRect(x - 0.6, y - r, 1.2, r * 2); ctx.fillRect(x - q, y - q, q * 2, q * 2); } // a four-pointed twinkle
 function brShineFx(B, P, x, y) { // (x, y): its middle. Eight stars go round it as it comes out; after that one twinkles on it now and then (with the device set to reduce motion they stand still and fade, and none follow)

@@ -14,7 +14,7 @@ function ptGo(id, still) { // to a tab, as you left it. The one you are on: back
   if (PT.indexOf(id) < 0 || game()) return; const calm = still || RMQ.matches; if (id === ptAt) { if (!still) window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; }
   const e = $('t-' + id), d = PT.indexOf(id) > PT.indexOf(ptAt) ? 1 : -1; ptY[ptAt] = window.scrollY; ptAt = id; ptShow(); window.scrollTo(0, ptY[id] || 0);
   e.classList.remove('in'); if (!calm) { e.style.setProperty('--from', d * 22 + 'px'); void e.offsetWidth; e.classList.add('in'); } if (!still) sfx('cursor'); PAGE.first = id === 'play' ? 'brgo' : 'tb-' + id;
-  if (id === 'dex') { ptNew(); gdSee(); if (campStage.show) ptSaw('yd', ydEver()); } if (id === 'you') { bdgDraw(); ptSaw('you', ptYou().join()); } ptMark(); if (id === 'play') histDone(); else histOpen(); } // (the phone's Back button leads to Play first)
+  if (id === 'dex') dpIn(); if (id === 'you') { bdgDraw(); ptSaw('you', ptYou().join()); } ptMark(); if (id === 'play') histDone(); else histOpen(); } // (the phone's Back button leads to Play first)
 function ptShow() { document.body.dataset.tab = ptAt; PT.forEach(function (t) { const b = $('tb-' + t), on = t === ptAt; $('t-' + t).classList.toggle('hid', !on); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
 const ptHist = histBusy; window.histBusy = function () { return ptHist() || ptAt !== 'play'; }; // (core/ui.js: whether the browser's Back has something to close)
 let ptBusy = false; function ptStay() { ptBusy = true; setTimeout(function () { ptBusy = false; }, 0); } // this Back has done something already: it closed a sheet, or left a match
@@ -25,8 +25,28 @@ function ptRead() { if (ptSeen) return ptSeen; try { ptSeen = JSON.parse(localSt
 function ptSaw(k, v) { ptRead()[k] = v; try { localStorage.setItem(PT_KEY, JSON.stringify(ptSeen)); } catch (e) { /* then it is told once more */ } }
 function ptYou() { return brWhoNew().map(function (d) { return 'w' + d; }).concat(st.br.ml.u.map(function (u) { return 'm' + u; })); }
 function ptMark() { // the small red numbers on the bar
-  const S = ptRead(), old = S.you.split(','), n = { dex: Math.max(0, st.br.dx.length - S.dx) + (campStage.show ? clamp(ydEver() - S.yd, 0, ydPicks()) : 0), you: ptYou().filter(function (q) { return old.indexOf(q) < 0; }).length };
+  const S = ptRead(), old = S.you.split(','), D = dpNews(), n = { dex: D.dex + D.camp, you: ptYou().filter(function (q) { return old.indexOf(q) < 0; }).length };
   ['dex', 'you'].forEach(function (t) { const b = $('tb-' + t), v = ptAt === t ? 0 : n[t], i = b.querySelector('i'); i.textContent = v > 99 ? '99' : String(v); i.classList.toggle('hid', !v); b.setAttribute('aria-label', b.querySelector('span').textContent + (v ? ', ' + v + ' new' : '')); }); }
+// ----- the pages of the tab Pokémon (since 2.79.0): the Pokédex, your camp and the album stood below each other until then, 57 screens of a phone -----
+const DP = ['dex', 'camp', 'alb'], DP_BOX = { dex: 'guide', camp: 'camp', alb: 'alb' }; let dpAt = 'dex';
+function dpHas(id) { return id === 'dex' || !$(DP_BOX[id]).classList.contains('hid'); } // (no camp before your first win, no album before your first match)
+function dpNews() { const S = ptRead(); return { dex: Math.max(0, st.br.dx.length - S.dx), camp: campStage.show ? clamp(ydEver() - S.yd, 0, ydPicks()) : 0 }; }
+function dpIn() { // the tab opens: on the page you were on, or on the camp if only there something is new
+  const N = dpNews(); if (N.camp && !N.dex) dpAt = 'camp'; dpDraw(); dpSaw(); }
+function dpSaw() { if (dpAt === 'dex') { ptNew(); gdSee(); } else if (dpAt === 'camp' && campStage.show) ptSaw('yd', ydEver()); ptMark(); dpDraw(); }
+function dpGo(id) { if (!dpHas(id) || id === dpAt) return; dpAt = id; sfx('cursor'); dpDraw(); dpSaw(); const y = $('dpb').getBoundingClientRect().top + scrollY - 10; if (scrollY > y) scrollTo(0, y); }
+function dpDraw() { // the three buttons, and the one page there is to see
+  if (!dpHas(dpAt)) dpAt = 'dex'; const N = dpNews(), n = DP.filter(dpHas).length; $('t-dex').dataset.p = dpAt; $('dpb').classList.toggle('hid', n < 2);
+  [].forEach.call($('dpb').children, function (b) { const id = b.dataset.p, on = id === dpAt, v = on ? 0 : N[id] || 0, i = b.querySelector('i'); b.classList.toggle('hid', !dpHas(id)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); i.textContent = v > 99 ? '99' : String(v); i.classList.toggle('hid', !v); }); }
+// ----- the Pokémon you look for (since 2.79.0, js/royale/wish.js), over the Pokédex and on Play -----
+function wsDraw() { const d = st.br.ws, m = d && BYDEX[d]; ['wsd', 'wsp'].forEach(function (id) { const w = $(id); w.classList.toggle('hid', !m); if (id === 'wsp') $('wheres').classList.toggle('hid', !!m); w.textContent = ''; if (!m) return; w.style.setProperty('--c', TCOL[m.ty[0]]);
+  const b = el('button', 'wsm'), t = el('span'), x = el('button', 'wsx', '×'); b.type = x.type = 'button'; b.appendChild(pimg(d)); t.appendChild(el('b', '', 'Looking for ' + m.name)); t.appendChild(el('span', '', id === 'wsp' ? wsTo(d) : wsNote(d))); b.appendChild(t); b.onclick = function () { gdOpen(m); }; x.setAttribute('aria-label', 'Stop looking for ' + m.name); x.onclick = function () { wsPick(0); }; w.appendChild(b); w.appendChild(x); }); }
+function wsNote(d) { const P = st.mp === 'any' ? null : mpOf(st.mp); return P && !wsWays(d, P).n ? wsTo(d) : wsSay(d); }
+function wsTo(d) { // where the next match takes you for it: on Play this stands under "Where to", in the place of the line about the region
+  const L = viOr(wsHome(d).slice(0, 3).map(function (q) { return q.n; })), P = st.mp === 'any' ? null : mpOf(st.mp); return !P ? 'Your next match goes to ' + L + '.' : wsWays(d, P).n ? 'You can meet it in your next match.' : 'Not in ' + P.n + '. You find it in ' + L + '.'; }
+function viOr(L) { return L.length > 1 ? L.slice(0, -1).join(', ') + ' or ' + L[L.length - 1] : L[0] || ''; }
+function wsPick(d) { // chosen, or 0: no longer. If it can't be come by where you were about to go, the next match goes where it lives
+  st.br.ws = d; if (d && st.mp !== 'any' && !wsWays(d, mpOf(st.mp)).n) { const H = wsHome(d); if (H.length) mpPick(H[0].id || 'first'); } save(); sfx(d ? 'pick' : 'cursor'); whereDraw(); wsDraw(); }
 function ptNew() { // over the Pokédex: the kinds that have come since you last looked, the newest first
   const n = st.br.dx.length - ptRead().dx, r = $('dexn'); if (n <= 0) return; r.textContent = ''; st.br.dx.slice(-n).reverse().slice(0, 30).forEach(function (d) { const m = BYDEX[d]; if (!m) return; const b = el('button'); b.type = 'button'; b.style.setProperty('--c', TCOL[m.ty[0]]); b.appendChild(pimg(d)); b.appendChild(el('span', '', m.name)); b.onclick = function () { gdOpen(m); }; r.appendChild(b); });
   $('dexnt').textContent = 'New since you last looked: ' + n; $('dexnew').classList.remove('hid'); ptSaw('dx', st.br.dx.length); }

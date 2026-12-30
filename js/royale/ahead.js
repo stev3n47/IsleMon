@@ -10,7 +10,7 @@ let NX = null, nxT = 0, nxTap = -1e9; // NX: the one being made { k: what for, f
 function nxWant() { // the match that PLAY (or PLAY AGAIN) would begin: [its number, 0: any; the map chosen for it], or null
   if (RN || ROOM || brLoadEl) return null; const B = BR; if (B) return B.won && !B.lg && !cpIs(B.rule) && !prIs(B.rule) && brResUp(B) && !VC ? [0, (B.any ? 'any' : B.day ? st.mp : B.rule.map) || 'first'] : null; // (VC: the clip of the win is being made)
   if (brSeedQ > 0) return [brSeedQ % 2147483647 || 1, mpAim(brRuleQ || {}, brSeedQ).map || 'first']; if (brRuleQ) return [0, brRuleQ.map || 'first'];
-  const h = kpFresh ? null : kpHead(); return h ? h.s > 0 ? [h.s, h.w || 'first'] : null : [0, st.mp]; }
+  const h = kpFresh ? null : kpHead(); return h ? h.s > 0 ? [h.s, h.w || 'first'] : null : [0, st.mp, st.br.ws]; }
 function nxNew(W) { const any = W[1] === 'any', L = any ? mpFar1() : null, id = any ? L[Math.floor(Math.random() * L.length)].id : mpOf(W[1]).id, seed = W[0] || Math.floor(Math.random() * 2147483646) + 1; const X = { k: W.join(), fix: W[0] > 0, seed: seed, id: id, any: any, G: null, M: null, hab: null, done: false, bad: false, t: performance.now() }; X.G = nxBy(X); return X; }
 function* nxBy(X) { // all there is to do for it, the most needed first
   const M = yield* islBuildBy(X.seed, X.id); X.M = M; yield; X.hab = brHabitats(M); yield; if (BR) return; // (behind the results: that is all)
@@ -25,12 +25,12 @@ function* nxBy(X) { // all there is to do for it, the most needed first
 function nxStep(ms) { // works at it for so long. True: there was something to do
   const X = NX; if (!X || X.done || X.bad) return false; const t0 = performance.now(); try { do { if (X.G.next().done) { X.done = true; X.G = null; } } while (!X.done && performance.now() - t0 < ms); } catch (e) { X.bad = true; X.G = X.M = null; setTimeout(function () { throw e; }, 0); } return true; } // (a fault here costs this only: PLAY makes the island as it always did, and says what is wrong if it still is)
 function nxTick(D) { // now and then: is there a match to make ready, and is this a good moment?
-  nxT = 0; const W = document.hidden ? null : nxWant(), now = performance.now(); if (!W) { nxLater(NX_LOOK); return; } if (!NX || NX.k !== W.join() || (NX.any && st.mpl.indexOf(NX.id) >= 0)) NX = nxNew(W);
+  nxT = 0; const W = document.hidden ? null : nxWant(), now = performance.now(); if (!W) { nxLater(NX_LOOK); return; } if (!NX || NX.k !== W.join() || (NX.any && !mpNew(NX.id))) NX = nxNew(W);
   if (NX.done || NX.bad || now - nxTap < NX_CALM || now - NX.t < 200) { nxLater(NX.done || NX.bad ? NX_LOOK : 200); return; } nxStep(D && D.timeRemaining ? clamp(D.timeRemaining() - 1, NX_MS, NX_IDLE) : NX_MS); if (window.requestIdleCallback) nxT = requestIdleCallback(nxTick, { timeout: NX_REST * 2 }); else nxLater(NX_REST); }
 function nxLater(ms) { nxT = setTimeout(nxTick, ms); }
 function nxOn() { ['pointerdown', 'pointermove', 'wheel', 'keydown', 'scroll'].forEach(function (k) { addEventListener(k, function () { nxTap = performance.now(); }, { passive: true, capture: true }); }); nxLater(300); } // (from the page's start)
 // ----- and what the match takes of it (match.js, where.js) -----
 function nxSeed(map) { const X = NX; return X && !X.fix && !X.bad && X.id === mpOf(map).id ? X.seed : 0; } // the number, for a match that may have any
-function nxMap() { const X = NX; return X && !X.fix && !X.bad && X.any && st.mpl.indexOf(X.id) < 0 ? X.id : ''; } // where a surprise goes
+function nxMap() { const X = NX; return X && !X.fix && !X.bad && X.any && mpNew(X.id) ? X.id : ''; } // where a surprise goes
 function nxTake(seed, id) { const X = NX; NX = null; if (!X || X.bad || X.seed !== seed || X.id !== id) return null; try { while (!X.hab) X.G.next(); } catch (e) { return null; } X.M.hab0 = X.hab; return X.M; } // the island, made to the end if it isn't yet; null: it was to be another one
 function nxHab(M) { const H = M.hab0 || brHabitats(M); M.hab0 = null; return H; }

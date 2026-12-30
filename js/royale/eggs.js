@@ -39,7 +39,7 @@ function egRoom(B, t) { // is there a place for it? A full party and a full pen:
   if (t.party.length < BR_PARTY || !(t.self || rnKept(t)) || (t.pen || []).length < BR_PEN) return true; if (t.self && !(t.egNo > B.t)) { t.egNo = B.t + 1500; brTip(B, 'Your egg wants to hatch, but your party and your pen are full. Release one, and it does', true, 'mon'); } return false; }
 function egLv(B, t) { const b = brWildBand(B), best = t.party.reduce(function (a, P) { return Math.max(a, P.lv); }, BR_LV0); return clamp(best - 2, b[0], b[1]); } // as strong as what lives here by now, and near your own if it can be
 function egBorn(B, t) { // out it comes
-  const e = t.egg, q = egWho(B, e.n, e.g), N = brMon(q.d, egLv(B, t), t.x + 18, t.y + 2); t.egg = null; if (q.sh) { N.shiny = 1; scGet(q.d + SHI); } bdJoin(N, 2); t.hatch = (t.hatch || 0) + 1; let pen = false;
+  const e = t.egg, q = egWho(B, e.n, e.g); { const w = wsEgg(B, t); if (w) q.d = w; } const N = brMon(q.d, egLv(B, t), t.x + 18, t.y + 2); t.egg = null; if (q.sh) { N.shiny = 1; scGet(q.d + SHI); } bdJoin(N, 2); t.hatch = (t.hatch || 0) + 1; let pen = false;
   if (t.party.length < BR_PARTY) t.party.push(N); else if (t.self || rnKept(t)) { t.pen = t.pen || []; t.pen.push(N); pen = true; }
   else { const R = brReplaced(t, bdWorth(N)); if (R) { if (R.held) { t.bag[R.held] = (t.bag[R.held] || 0) + 1; R.held = null; } t.party[t.party.indexOf(R)] = N; } } // (a rival keeps it if it is worth more than its weakest: it stands by its own, as with a catch)
   if (RN) rnEmit(['eg', t.ni, 1, e.g, q.d, q.sh]); egShow(B, t, e.g, q.d, q.sh);

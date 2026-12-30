@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.79.0: A Pokédex you can use
+- **Look for this one.** Open any Pokémon in the Pokédex and tap the button: your next match goes where it lives and leads you to it. It is one of the six partners, comes out in the grass near you, waits at the end of your rod, or is the raid or the legend on the run, whichever fits. The goal card shows the way, and your Pokédex beeps when one is near.
+- **Online too.** Each of you can look for one of your own.
+- **Nine regions that fold.** Each shows its first three partners and how many you have. Tap one to open it, and its name stays in sight while you scroll. The page was 57 phone screens long; now it is under two.
+- **A page each.** The Pokédex, your camp and your photo album each have a button at the top of the tab.
+- **The next one.** Two arrows on a Pokémon's page take you to the one before and the one after.
+
 ## 2.78.0: Know your partner before you pick
 - **Stars on every partner.** One to three of them say how easy it is to win with. They are measured: every partner fought all the others, thousands of fights, and some win twice as often as others.
 - **What it's like.** Each card says how a partner fights ("Fast, from afar", "Tough, up close") and which types it beats, besides what it becomes.
