@@ -15,3 +15,7 @@ Put on hold on 29 December 2026: a big job, for later.
 ## Signals between partners
 
 In teams of two: point at a place or a Pokémon for your partner. It waits until teams of two have been tried by people.
+
+## The way out of a nook
+
+Small, seen on 31 December 2026. Whoever stands in a nook that is too narrow for the way-finder's grid (between two bushes of a hedge, say) gets a way that begins on the other side of it, until they take a step. `islNavSnap` in `js/royale/places.js` should rather take a spot they can walk to. It changes how every rival walks, so all the matches have to be tested again with it: something for the start of a new version.
