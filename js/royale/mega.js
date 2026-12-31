@@ -25,7 +25,7 @@ function brVo(P) { const d = P.m.dex; if (d === P.dex || cries[d]) return d; cry
 function brForm(P, on) { const h = P.hp, H = P.mhp, G = on ? MEGA[P.dex] : null; P.m = G || BYDEX[P.dex]; if (P.te) P.te = 0; brLevel(P, P.lv); P.hp = h; P.mhp = H; P.an = ''; } // into its Mega form, or out of it (its HP stays as it is, a raid's three and a half times as much too)
 function brMgFetch(d, urgent) { scGet(MGA + d, urgent); cryLoad(MGA + d); megaSnd(); }
 function brMgWhy(t, P) { // why a Key Stone would do nothing for P ('' if it would work)
-  if (!P) return 'Send out a Pokémon first'; if (!MEGA[P.dex]) return P.m.name + " can’t Mega Evolve"; if (P !== t.poke || (t.ride && t.ride.W)) return 'Only for the Pokémon that is out';
+  if (!P) return 'Send out a Pokémon first'; if (!MEGA[P.dex]) return P.m.name + " can’t Mega Evolve"; if (!dbOut(t, P) || (t.ride && t.ride.W)) return 'Only for the Pokémon that is out';
   return P.hp <= 0 ? P.m.name + ' has fainted' : P.te ? P.m.name + ' has Terastallized: only one of the two' : P.dmT > 0 ? P.m.name + ' is a giant just now' : P.m.base ? P.m.name + ' has Mega Evolved already' : P.evo ? P.m.name + ' is evolving' : t.ride ? 'Not while it carries you' : ''; }
 function brMgSome(B, n) { // n kinds that can Mega Evolve and can be had on this island, wild or one step on from a wild one: the likeliest first, and in another order in each match (since 2.48.0)
   const H = brMix || BR_HAB, W = {}; for (const h in H) H[h].forEach(function (e) { [[e[0]]].concat(BR_EVO[e[0]] || []).forEach(function (q) { if (MEGA[q[0]]) W[q[0]] = (W[q[0]] || 0) + e[1]; }); });
@@ -43,7 +43,7 @@ function brMegaGo(B, t, P) { // it begins: light is drawn in, and a shell of it 
   P.evo = { t: 0, T: MG_POP, to: MGA + P.dex, mg: 1 }; P.cast = P.act = null; P.z = 0; if (t.wild) t.nUp = B.t; brMgFetch(P.dex, !!t.self); if (P.shiny) scGet(MGA + SHI + P.dex, !!t.self);
   if (brNear(B, P.x, P.y)) { if (!msndPlay('#mega', 'cast')) sfx('charge'); if (t.self) brBuzz(600, 0.15, 0.35); }
   if (t.self) B.feed.push({ msg: P.m.name + ' is reacting to your Key Stone!', col: '#ffe08a', life: 160, dex: t.dex }); }
-function brMgDone(B, t, P) { P.evo = null; brForm(P, true); if (t.wild) t.nUp = B.t; if (P === t.poke) { t.pref = brPref(P); brMgFx(B, t, P); } } // the shell bursts: there it stands
+function brMgDone(B, t, P) { P.evo = null; brForm(P, true); if (t.wild) t.nUp = B.t; if (P === t.poke) t.pref = brPref(P); if (t.wild || dbOut(t, P)) brMgFx(B, t, P); } // the shell bursts: there it stands
 function brMgFx(B, t, P) { // and what every screen that shows it makes of that
   if (t.self) mlKind(B, 'mega', P.dex); /* (a medal) */ const G = P.m, c = G.c, x = P.x, y = P.y, near = brNear(B, x, y), s = scGet(G.dex), h = ((s && s.h) || 34) * 1.3 * (P.big || 1); P.mgB = B.t;
   if (near || t.self) B.feed.push({ msg: (t.self || t.wild ? '' : brName(t) + "'s ") + G.base.name + (/^Primal/.test(G.name) ? ' turned into ' : ' Mega Evolved into ') + G.name + '!', col: '#ffe08a', life: 260, dex: t.wild ? null : t.dex });

@@ -55,7 +55,7 @@ function brDismount(B, t, mode) { // get down: mode 0 by choice (only where you 
   return true;
 }
 function brSwap(B, t, j, force, scr) { // send out party member j (scr: from the Pokemon screen, where a move the one out is in the middle of is dropped, since 1.98.0)
-  const N = t.party[j], O = t.poke; if (!N || N === O || N.hp <= 0 || N.evo) return false;
+  const N = t.party[j], O = t.poke; if (!N || N === O || N.hp <= 0) return false; if (t.two && t.two.poke === N) return dbSwap(B, t, force); if (N.evo) return false; // (since 2.84.0 it can be out already, as your second)
   if (!force && (t.swapCd > 0 || (O && O.hp > 0 && (O.evo || brGripped(O) || (!scr && brMidMv(O)))))) return false; // (held by a Wrap, a Bind or a Clamp it can't be called back: since 1.122.0)
   const hw = !!(t.ride && t.ride.W); if (t.ride && !hw && !brDismount(B, t, force ? 2 : 0)) return false; // switching gets you off your ride first (once the switch can happen); on one of the island's own (since 1.121.0) it chooses who comes out when you get down
   if (O && O.evo && O.hp > 0) { const to = O.evo.to; O.evo = null; brEvoDone(B, t, O, to); } // forced out mid-evolution: it finishes evolving in its ball
@@ -92,7 +92,7 @@ function brPenBest(t) { // the pen's best fighter: the highest level that can st
   let Q = null; const pen = t.pen || []; for (let i = 0; i < pen.length; i++) { const p = pen[i]; if (p.hp > 0 && (!Q || p.lv > Q.lv || (p.lv === Q.lv && p.hp > Q.hp))) Q = p; } return Q;
 }
 function brSetFree(B, t, P) { // since 1.42.0 a released Pokemon goes back to the wild: it steps out beside you and runs off (a fainted one comes round first),
-  const M = B.map, R = t.room, out = P === t.poke && P.hp > 0 && !R; let x, y; // and it won't come back to the trainer who let it go
+  const M = B.map, R = t.room, out = dbOut(t, P) && P.hp > 0 && !R; let x, y; // and it won't come back to the trainer who let it go
   if (R) { x = R.outX; y = R.outY + 28; } else if (out) { x = P.x; y = P.y; } else { x = t.x + (t.dir === 6 ? -26 : 26); y = t.y + 6; }
   if (!islFree(M, x, y) || !islReach(M, x, y)) { const q = islLand(M, Math.random, x, y, 64, 24); if (!q) return null; x = q.x; y = q.y; }
   if (RN && !RN.host) { rnLetGo(P, x, y, out); return null; }
@@ -116,7 +116,7 @@ function brLetGo(B, t, P) { // P leaves for good, from the party or the pen, and
 function brPart(B, t, P) { // P is t's no longer, whoever has it now (the wild, or since 2.54.0 a partner): the others close up, and another comes out for it
   if (t.self && B.learn) B.learn = B.learn.filter(function (o) { return o.P !== P; }); /* (since 2.46.18: "wants to learn" had stayed on the Pokémon screen for one that was gone, as the match waits there) */
   const k = t.pen ? t.pen.indexOf(P) : -1, out = P === t.poke; if (out && t.ride && !t.ride.W) brDismount(B, t, 2);
-  if (k >= 0) t.pen.splice(k, 1);
+  if (t.two && t.two.poke === P) { t.two.poke = null; t.two.sendT = DB_TURN; } if (k >= 0) t.pen.splice(k, 1);
   else { t.party.splice(t.party.indexOf(P), 1);
     if (out) { t.poke = null; t.act = 0; const j = t.party.findIndex(function (p) { return p.hp > 0; }); if (j >= 0) brSwap(B, t, j, true); }
     else t.act = Math.max(0, t.party.indexOf(t.poke)); }
@@ -163,7 +163,7 @@ function brGive(t, items) { // into the bag, up to each item's cap; returns what
   return left;
 }
 function brUse(B, t, id, on) { // one item from the bag, on whichever Pokemon it helps; false (with the reason, for you) if it does nothing. on: the Pokemon chosen on the Pokemon screen or in the bag (party or pen; no wait between items there), or t itself for a drink from the bag
-  if (!brHas(t, id) || !t.alive || t.sky) return false;
+  if (!brHas(t, id) || !t.alive || t.sky) return false; if (on && t.two && !t.dbl && on === t.two.poke) return dbAs(t, function () { return brUse(B, t, id, on); });
   const K = BR_IT[id][2], v = BR_IT[id][3], P = t.poke, Q = on || P; let tgt = null, msg = '';
   if (on === t && K !== 'drink') return false; // (only a drink is for you)
   if (K === 'ball') return on ? false : brThrowSmart(B, t, id, 'lock'); // (at the wild Pokemon you locked onto, if any)
@@ -188,7 +188,7 @@ function brUse(B, t, id, on) { // one item from the bag, on whichever Pokemon it
   const out = tgt === P && P.hp > 0, x = out ? P.x : t.x, y = out ? P.y : t.y;
   if (msg) brTxt(B, x, y - 46, msg, K === 'x' ? '#ff9a5a' : K === 'vit' ? '#ffd23f' : K === 'drink' ? '#9fe0ff' : '#6ae08a', true, y);
   if (brNear(B, x, y)) { sfx('use'); if (K === 'heal' || K === 'rev' || K === 'cure' || K === 'drink' || K === 'ash') { if (!pfxPlay('holy/heal', x, y, { f: function () { return { x: out ? P.x : t.x, y: out ? P.y - P.z : t.y }; } })) emit('magic', x, y, 4, 22, { spd: 0.8, up: 1.6, life: 28, s: 4, jx: 24, jy: 12, ty: 17 }); } }
-  if (t.self && K !== 'evo' && K !== 'mega' && K !== 'pow') B.feed.push({ msg: K === 'drink' ? 'You drank the ' + BR_IT[id][0] + ': ' + msg : K === 'ash' ? 'The Sacred Ash brought your whole team back, with all their HP' : 'Used ' + BR_IT[id][0] + (tgt !== P ? ' on ' + tgt.m.name : '') + (on && msg && msg !== 'REVIVED' ? ': ' + msg : ''), col: '#b8f0c8', life: 140, dex: t.dex });
+  if (t.self && K !== 'evo' && K !== 'mega' && K !== 'pow') B.feed.push({ msg: K === 'drink' ? 'You drank the ' + BR_IT[id][0] + ': ' + msg : K === 'ash' ? 'The Sacred Ash brought your whole team back, with all their HP' : 'Used ' + BR_IT[id][0] + (tgt !== P || t.two ? ' on ' + tgt.m.name : '') + (on && msg && msg !== 'REVIVED' ? ': ' + msg : ''), col: '#b8f0c8', life: 140, dex: t.dex });
   if (on && B.mgr) B.mgr.last = { id: id, P: tgt, msg: msg };
   return true;
 }
@@ -197,7 +197,7 @@ function brDrinkFor(t) { if (!brThirsty(t)) return null; const miss = t.mhp - t.
   for (let i = 0; i < ids.length; i++) if (brHas(t, ids[i])) { best = ids[i]; if (BR_IT[ids[i]][3] >= miss) return best; } return best; }
 function brVitFor(t) { const P = t.poke; if (!P || P.hp <= 0 || P.evo) return null; for (let i = 0; i < BR_VITS.length; i++) { const id = BR_VITS[i]; if (brHas(t, id) && (P.vit ? P.vit[i] : 0) < 3) return id; } return null; }
 function brHealPick(B, t) { // what R would use: a Revive if the Pokemon out has fainted, a Full Heal for a status, the right size of Potion, then a Revive for the bench, then a drink for you
-  const P = t.poke, pick = function (ids) { for (let i = 0; i < ids.length; i++) if (brHas(t, ids[i])) return ids[i]; return null; }; let id = null;
+  if (dbHurt(t)) return dbAs(t, function () { return brHealPick(B, t); }); const P = t.poke, pick = function (ids) { for (let i = 0; i < ids.length; i++) if (brHas(t, ids[i])) return ids[i]; return null; }; let id = null;
   const dr = brDrinkFor(t), Z = B.zone, zx = islX(t) - Z.cx, zy = islY(t) - Z.cy;
   if (dr && t.hp <= t.mhp * 0.4 && Z.phase > 0 && zx * zx + zy * zy > Z.r * Z.r) return dr; // the storm hurts you whatever your Pokemon does: a drink first there. (Out of it a standing Pokemon takes every hit for you, so it comes first: since 1.50.0; from 1.47.0 a drink always came first at 40%)
   if (P && P.hp <= 0) id = pick(['revive', 'maxrev', 'ash']);
@@ -208,11 +208,11 @@ function brHealPick(B, t) { // what R would use: a Revive if the Pokemon out has
   if (!id && dr) id = dr; // your Pokemon are fine, or there is no Revive for the one out: a drink for you
   return id; }
 function brHealSmart(B, t) { // R: the item brHealPick chooses
-  const P = t.poke, id = brHealPick(B, t);
+  if (dbHurt(t)) return dbAs(t, function () { return brHealSmart(B, t); }); const P = t.poke, id = brHealPick(B, t);
   if (!id) { if (t.self && t.itemCd <= 0) brTxt(B, t.x, t.y - 62, P && P.hp <= 0 ? (!t.party.some(function (q) { return q.hp > 0; }) ? (brPenBest(t) ? 'No Revive: bring one in from your pen (' + brKey(B, 'Tab', 'View', 'POKÉMON') + ')' : 'No Revive: catch a wild one, or find a Pokémon Center') : B.touch ? 'No Revive: tap your party to switch, or find a Pokémon Center' : 'No Revive: switch (' + (padOn ? 'LB / RB' : kbT('Q/E')) + ') or find a Pokémon Center') : P && P.hp >= P.mhp && !P.st ? (brThirsty(t) ? 'No drink to heal you' : 'Already healthy') : 'No healing items', '#c5cde4', false, t.y); return false; }
   return brUse(B, t, id);
 }
-function brHealNudge(B) { const s = B.self, P = s.poke; // (since 1.49.0) when R (HEAL) would save the day, what it would do: 'HEAL YOURSELF' (you under 30%, and R drinks), 'REVIVE X' (the Pokemon out has fainted; since 1.50.0) or 'HEAL X' (it is under a quarter of its HP), else ''. Since 1.50.0 it always names what R really uses
+function brHealNudge(B) { const s = B.self, P = dbHurt(s) ? s.two.poke : s.poke; // (since 1.49.0) when R (HEAL) would save the day, what it would do: 'HEAL YOURSELF' (you under 30%, and R drinks), 'REVIVE X' (the Pokemon out has fainted; since 1.50.0) or 'HEAL X' (it is under a quarter of its HP), else ''. Since 1.50.0 it always names what R really uses
   if (!s.alive || s.sky || B.ph !== 'play' || B.won || B.mgr || s.itemCd > 0) return '';
   const id = brHealPick(B, s), K = id ? BR_IT[id][2] : ''; if (!id) return '';
   if (K === 'drink') return s.hp < s.mhp * 0.3 ? 'HEAL YOURSELF' : '';

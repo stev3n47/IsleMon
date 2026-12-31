@@ -153,8 +153,8 @@ function abTick(B) { // six times a second would do for all of it: every sixth t
     else if (k === 'lamp') { if (!cvIn(o)) P.abP = 0; else if (!P.abP) { P.abP = 1; abSay(B, o, P, 1); } }
     else if (o.net) continue;
     else if (k === 'dish' || k === 'ice') { if (B.t % 120 === 0 && P.hp < P.mhp && P.x < BR_MAP_W && (k === 'dish' ? wxHere(P) === 1 || abWet(B, P) : rgAt(B.map, P.x, P.y) === RG.SNOW)) { P.hp = Math.min(P.mhp, P.hp + Math.max(1, Math.round(P.mhp * 0.03))); if (war) abSay(B, o, P); else if (brNear(B, P.x, P.y)) abPuff(P, abOf(P), 3); } }
-    else if (k === 'lord') { let n = 0; o.party.forEach(function (p) { if (p.hp <= 0) n++; }); P.abN = n; }
-    else if (k === 'pick') { if (!o.wild && !war && !o.ride) abPick(B, o, P); } }
+    else if (k === 'lord') { let n = 0; (o.of || o).party.forEach(function (p) { if (p.hp <= 0) n++; }); P.abN = n; }
+    else if (k === 'pick') { if (!o.wild && !war && !o.ride) abPick(B, o.of || o, P); } }
   if (S) S.forEach(function (s) { const D = s.poke; abNow(B, s, D, 600); for (let i = 0; i < B.all.length; i++) { const o = B.all[i], Q = o.poke; if (o.net || !o.alive || o.sky || brOwn(o, s) || (o.wild && (s.wild || !(Q.abF > B.t - 300))) || (s.wild && !o.wild && !(o.fightT > B.t - 300)) || !Q || Q.hp <= 0 || Q.z > 6 || Q.evo || o.ride || (!o.wild && o.shieldT > B.t) || (o.room || null) !== (s.room || null) || Math.hypot(Q.x - D.x, Q.y - D.y) > 100 || brTruce(B, s, o)) continue;
     const k = abK(Q); if (k === 'sand' || k === 'rush' || k === 'guard' || [T_GROUND, T_ROCK, T_STEEL].some(function (y) { return Q.m.ty.indexOf(y) >= 0; })) continue; brNip(B, s, D, o, true, Math.max(1, Math.round(Q.mhp / (Q.hpx || 1) / 20)), '#e8cc90', false); } }); }
 const AB_FIND = [['poke', 34], ['potion', 26], ['great', 14], ['fresh', 12], ['super', 8], ['fullheal', 6]];

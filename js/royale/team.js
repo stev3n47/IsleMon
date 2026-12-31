@@ -5,7 +5,7 @@
 // match where everyone is alone). People have the first seats, so friends are paired in the order of the room's list, and whoever is
 // left over gets a rival beside them. Nothing you do can hurt your partner: whatever looks for someone to hit asks brOwn first. The
 // last team with someone standing wins, both of them, whoever was still in it.
-function brOwn(a, b) { return a === b || (a.tm > 0 && a.tm === b.tm); } // itself, or its partner
+function brOwn(a, b) { return a === b || (a.tm > 0 && a.tm === b.tm) || (a.of || a) === (b.of || b); } // itself, or its partner (.of: since 2.84.0 the second of two at one trainer's side)
 function brMate(B, t) { return B.nr ? nrMate(B, t) : t.tm > 0 ? B.nt[t.ni ^ 1] || null : null; } // its partner
 function brSeats(rule, foes, people) { const n = Math.max(foes + 1, people); if (nrIs(rule)) return Math.max(NR_N, people); return rule.team ? Math.max(4, n + n % 2) : n; } // how many are in the match (in teams: an even number, two teams at least)
 function brTeamsIn(B) { let n = 0, at = 0; for (let i = 0; i < B.nt.length; i++) { const t = B.nt[i]; if (t.alive && t.tm !== at) { at = t.tm; n++; } } return n; } // how many teams still have someone standing (partners sit side by side)
@@ -18,7 +18,7 @@ function brTeamOut(B, t) { // t is out (as the machine that decides about places
   const m = brMate(B, t); if (!m || m.alive || B.won) return; const n = brTeamPlc(B, t); [t, m].forEach(function (o) { if (o.self) { if (!B.place || n < B.place) B.place = n; brRecord(B); } else if (RN && RN.host && o.ni < RN.H) { o.plc = n; rnTo(o.ni, ['pl', n]); } }); }
 function brTeamSay(B, t) { const s = B.self, m = brMate(B, s); if (t === m && s.alive) B.feed.push({ msg: brName(m) + ' is out. Win it for both of you!', col: '#ff9a5a', life: 300, dex: m.dex }); else if (t === s && m && m.alive) B.feed.push({ msg: brName(m) + ' plays on: you can still win', col: '#8ff0b0', life: 300, dex: m.dex }); }
 function brTeamXp(B, t, n) { if (B.nr) { nrXp(B, t, n); return; } const m = brMate(B, t); if (m && m.alive && !m.sky && m.poke && (m.room || null) === (t.room || null) && Math.abs(m.x - t.x) < 700 && Math.abs(m.y - t.y) < 700) brXp(B, m, n * 0.5); } // what one of them wins in a fight, a partner close by gets half of as well
-function brTeamRec() { const R = st.br.t; return R.n ? (R.w ? R.w + (R.w === 1 ? ' win' : ' wins') : 'best #' + R.best) + ' in ' + R.n + (R.n === 1 ? ' match' : ' matches') : ''; } // your record in teams
+function brTeamRec(Q) { const R = Q || st.br.t; return R.n ? (R.w ? R.w + (R.w === 1 ? ' win' : ' wins') : 'best #' + R.best) + ' in ' + R.n + (R.n === 1 ? ' match' : ' matches') : ''; } // your record in teams
 function brTeamSpots(B) { // partners begin side by side: the second of a pair lands, or stands, close to where the first does
   if (!B.rule.team) return; const M = B.map, R = Math.random; for (let i = 1; i < B.nt.length; i += 2) { const a = B.nt[i - 1], b = B.nt[i]; if (a.dropX === undefined) continue; const q = islLand(M, R, a.dropX, a.dropY, 110, 40); b.dropX = q ? q.x : a.dropX; b.dropY = q ? q.y : a.dropY; if (a.dropAt !== undefined) b.dropAt = a.dropAt + 14; } }
 function brTeamFall(B, t) { const m = brMate(B, t); if (!m || !m.hum || !m.alive) { if (t.dropAt === 1e9) t.dropAt = B.ship.t + 12; return; } if (m.sky === 1) { t.dropAt = 1e9; return; } if (t.dropAt === 1e9) t.dropAt = B.ship.t + 12; if (t.sky === 2) { t.dropX = clamp(m.x + 46, 40, ISL_W - 40); t.dropY = m.y + 10; } } // a rival beside a person jumps when they do, and glides after them

@@ -57,7 +57,7 @@ function brBallTick(B) {
     { const w = b.tw; if (w && w.alive && !w.cap && w.poke.hp > 0) { const n = b.T - b.t, tx = w.poke.x + (w.vx || 0) * n - b.x1, ty = w.poke.y + (w.vy || 0) * n - b.y1, l = Math.hypot(tx, ty); if (l > 0.5) { const m = Math.min(l, BR_HOME) / l; b.x1 += tx * m; b.y1 += ty * m; } } } // it curves toward where its target will be when it comes down
     b.x = b.x0 + (b.x1 - b.x0) * k; b.y = b.y0 + (b.y1 - b.y0) * k; b.z = 22 * (1 - k) + Math.sin(k * Math.PI) * (20 + b.T * 1.4);
     if (b.own.net) { if (b.t >= b.T || (b.tw && b.tw.cap)) B.balls.splice(i, 1); continue; } // (online: whoever threw it says what it hit)
-    if (k > 0.3) for (let j = 0; j < B.all.length && !done; j++) { const o = B.all[j]; if (o === b.own || !o.alive || (b.tw && o !== b.tw && b.tw.alive && !b.tw.cap)) continue; /* (since 1.110.0 a ball thrown at a wild Pokemon passes the others while that one is still there to catch: a healthy one beside it, or a rival's, had caught 26% of such balls) */ const D = o.poke; if (!D || (D.hp <= 0 && !o.cap) || D.z > 6) continue;
+    if (k > 0.3) for (let j = 0; j < B.all.length && !done; j++) { const o = B.all[j]; if (o === b.own || o.of === b.own || !o.alive || (b.tw && o !== b.tw && b.tw.alive && !b.tw.cap)) continue; /* (since 1.110.0 a ball thrown at a wild Pokemon passes the others while that one is still there to catch: a healthy one beside it, or a rival's, had caught 26% of such balls) */ const D = o.poke; if (!D || (D.hp <= 0 && !o.cap) || D.z > 6) continue;
       const r = o.wild ? BR_PR + 9 + (o.raid ? 12 : 0) : 16, ex = D.x - b.x, ey = D.y - 12 - (b.y - b.z); if (ex * ex + ey * ey > r * r) continue;
       if (o.cap) { if (b.own.bag) b.own.bag[b.id] = (b.own.bag[b.id] || 0) + 1; if (b.own.self) brTxt(B, D.x, D.y - 40, 'ALREADY IN A BALL', '#c5cde4', false, D.y); if (brNear(B, D.x, D.y)) sfx('deny'); } // someone else got there first: you get the ball back
       else if (o.wild && !o.gym) brCapStart(B, o, b); else { brTxt(B, D.x, D.y - 40, "CAN'T CATCH THAT!", '#c5cde4', false, D.y); if (brNear(B, D.x, D.y)) sfx('deny'); }
@@ -96,7 +96,7 @@ function brCapTick(B, w) {
   brTxt(B, P.x, P.y - 48, ['Oh no! It broke free!', 'Aww! It appeared to be caught!', 'Aargh! Almost had it!', 'Gah! It was so close, too!'][C.sh], '#ffb060', true, P.y);
 }
 function brReplaced(t, lv) { // with a full party, the benched Pokemon a new catch of level lv would replace: the one worth least (bond.js; a fainted one first on a tie), never one worth more than the catch
-  let R = null; for (let i = 0; i < t.party.length; i++) { const p = t.party[i]; if (p === t.poke) continue; if (!R || bdWorth(p) < bdWorth(R) || (bdWorth(p) === bdWorth(R) && p.hp <= 0 && R.hp > 0)) R = p; }
+  let R = null; for (let i = 0; i < t.party.length; i++) { const p = t.party[i]; if (dbOut(t, p)) continue; if (!R || bdWorth(p) < bdWorth(R) || (bdWorth(p) === bdWorth(R) && p.hp <= 0 && R.hp > 0)) R = p; }
   return R && (bdWorth(R) <= lv || !t.party.some(function (p) { return p.hp > 0; })) ? R : null; // (since 2.44.0 with nobody left standing any catch is kept: a rival had caught one after another and let each go again, until it was out)
 }
 function brCaught(B, w, t) {

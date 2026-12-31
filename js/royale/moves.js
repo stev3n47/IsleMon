@@ -26,7 +26,7 @@ function brGzDouse(B, t, ty, x, y, r) { // t's Water move puts out a fire it rea
   for (let i = 0; i < L.length; i++) { const G = L[i]; if (G.own === t || G.room !== R || G.T <= G.t + BR_GZ_END || (ty === 2 ? G.k !== 'smoke' && G.k !== 'gas' : G.k !== 'fire')) continue; const d = G.r * 0.7 + r; if ((G.x - x) * (G.x - x) + (G.y - y) * (G.y - y) > d * d) continue;
     brGzOff(G); if (brNear(B, G.x, G.y)) { brTxt(B, G.x, G.y - 30, ty === 2 ? 'BLOWN AWAY!' : 'PUT OUT!', '#9fe0ff', true, G.y); if (!akBits(ty === 2 ? 'wind' : 'water', G.x, G.y, 8, 0, G.r * 0.7)) emit(ty === 2 ? 'wind' : 'water', G.x, G.y, G.r * 0.6, 12, { spd: 2.4, up: 1.4, life: 20, s: 3 }); } }
 }
-function brTruce(B, src, o) { // a rival's patch, or its seed, lets you be while it may not pick a fight with you (your first half minute on the ground, and its mercy once it has beaten your Pokemon), unless you have hit it since: brStep's rules for whom it goes at
+function brTruce(B, src, o) { if (o.of) o = o.of; if (src.of) src = src.of; // a rival's patch, or its seed, lets you be while it may not pick a fight with you (your first half minute on the ground, and its mercy once it has beaten your Pokemon), unless you have hit it since: brStep's rules for whom it goes at
   if (!o.hum || src.wild) return false; const h = src.hurtBy ? src.hurtBy[brIx(B, o)] : undefined;
   return brMercy(B, src, o) || (B.t - (o.landT || 0) < BR_FRESH && !(h > B.t - 900)); }
 function brGzTick(B) { // the patches, once a tick: who is in them, and what it does to them
@@ -34,10 +34,10 @@ function brGzTick(B) { // the patches, once a tick: who is in them, and what it 
     if (!G.own.alive) brGzOff(G); if (G.T - G.t <= BR_GZ_END) continue; // (it dies down once whoever laid it is out)
     const K = BR_GZ[G.k], src = G.own, near = brNear(B, G.x, G.y); if (near) brGzDust(B, G); if (G.k === 'fate') { brFate(B, G, near); continue; }
     for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (!o.alive || o.sky || o.cap || (o.wild && !o.awake) || (o.room || null) !== G.room) continue; const D = o.poke, up = !!D && D.hp > 0;
-      if (G.k === 'smoke') { if (brGzOn(G, o.wild ? D : o, -10)) o.smk = B.t; continue; } // (from 10 px in: at the very rim you still show)
+      if (G.k === 'smoke') { if (!o.of && brGzOn(G, o.wild ? D : o, -10)) o.smk = B.t; continue; } // (from 10 px in: at the very rim you still show)
       if (o.net || brOwn(o, src) || (o.wild && src.wild) || o.rollT > 0 || o.ride || (!o.wild && o.shieldT > B.t) || brTruce(B, src, o)) continue; // (a roll, a saddle and a Center's mat keep you out of it)
-      if (K.pull && !o.wild && !src.wild && brGzOn(G, o)) { o.gzS = o.gzT === B.t ? Math.min(o.gzS, K.sp) : K.sp; o.gzT = B.t; brGzPull(G, o, K.pull, islMove, M); } // (a wild one's leaves trainers be, as its blows do)
-      const b = up ? D : !o.wild && !src.wild && !(o.sendT > 0) ? o : null; if (!b) continue; let n = G.in.get(b) || 0;
+      if (K.pull && !o.wild && !o.of && !src.wild && brGzOn(G, o)) { o.gzS = o.gzT === B.t ? Math.min(o.gzS, K.sp) : K.sp; o.gzT = B.t; brGzPull(G, o, K.pull, islMove, M); } // (a wild one's leaves trainers be, as its blows do)
+      const b = up ? D : !o.wild && !o.of && !src.wild && !(o.sendT > 0) ? o : null; if (!b) continue; let n = G.in.get(b) || 0;
       if (!brGzOn(G, b)) { if (n) { if (n > 3) G.in.set(b, n - 3); else G.in.delete(b); } continue; }
       if (up && (D.z > 6 || D.evo || (D.act && D.act.k === 'burrow'))) continue; // up in the air, underground or evolving
       if (up && K.pull && !o.raid && !brHovers(D)) { D.gzT = B.t; if (o.wild && !D.act) brGzPull(G, D, K.pull, o.aqua ? islMoveA : islMove, M); }
@@ -48,13 +48,13 @@ function brGzTick(B) { // the patches, once a tick: who is in them, and what it 
       if (o.self && n === 1 && !B.tipGz) { B.tipGz = true; brTip(B, (G.k === 'fire' ? 'Fire on the ground burns your Pokémon' : G.k === 'gas' ? 'This cloud poisons your Pokémon' : 'This drags you to its middle') + ': walk out of it, or ' + brKey(B, 'roll (Space)', 'roll (A)', 'tap DODGE'), 2, '', 260); } } }
 }
 function brGzPull(G, b, k, mv, M) { const dx = G.x - b.x, dy = G.y - b.y, d = Math.hypot(dx, dy); if (d > 6) mv(M, b, dx / d * k, dy / d * k); } // a step toward its middle
-function brGzFight(B, src, o) { if (!src.wild) { src.fightT = B.t; if (!o.wild) src.pvpT = o.pvpT = B.t; } if (!o.wild) o.fightT = B.t; } // both are in a fight now, as after a hit
+function brGzFight(B, src, o) { if (o.of) o = o.of; if (!src.wild) { src.fightT = B.t; if (!o.wild) src.pvpT = o.pvpT = B.t; } if (!o.wild) o.fightT = B.t; } // both are in a fight now, as after a hit
 function brGzBite(B, G, o, mon, first) { const src = G.own, D = o.poke, r = brDmg(G.P, G.mv, BR_GZ_F, mon ? D : null); // one bite: a small hit of the move's own type
   if (r.e === 0) { if (!abSoak(B, o, D, G.mv, BR_GZ_F, G.P) && first) brTxt(B, D.x, D.y - 42, 'NO EFFECT', '#c5cde4', false, D.y); return; }
   const b = mon ? D : o; if (brNear(B, b.x, b.y)) { if (!akBits(AK_GZ[G.k], b.x, b.y, 4, 0, 16)) emit(G.k === 'fire' ? 'fire' : G.k === 'whirl' ? 'water' : 'dust', b.x, b.y, 8, 5, G.k === 'fire' ? { spd: 0.8, up: 1.6, life: 20, s: 4, ty: T_FIRE } : { spd: 1.4, up: 1.6, life: 18, s: 3 }); brHitSnd(B, b, null, r.e < 1 ? 'weak' : 'hit', 20); }
   brNip(B, src, G.P, o, mon, Math.max(1, Math.round(r.v * (src.wild && !o.wild ? (src.raid ? brRaidDmg(src) : src.gym ? src.gym.L.d : BR_WILD_DMG) : 1))), !mon ? '#ff7070' : r.e > 1 ? '#ffd23f' : r.e < 1 ? '#aeb8d4' : '#ffffff', first); }
 function brNip(B, src, A, o, mon, v, c, first) { // a hurt that is no blow (a patch's bite, a grip's squeeze, a seed's sap): it moves nobody and never counts as from behind, and it leaves a wild Pokemon its last HP, so that can still be caught. first: it counts as a hit, not as a hurt that goes on (brHurtBy). Returns the HP it took
-  brGzFight(B, src, o); const D = o.poke;
+  if (src && src.of) src = src.of; if (o.of) return mon ? dbAs(o.of, function () { return brNip(B, src, A, o.of, true, v, c, first); }) : 0; brGzFight(B, src, o); const D = o.poke;
   if (!mon) { v = Math.min(v, BR_TR_ONE); o.hp = Math.max(0, o.hp - v); o.hit = 6; brTxt(B, o.x, o.y - 40, String(v), c, false, o.y); if (RN) rnNipOut(B, src, o, mon, v, c, first ? 1 : 0); brHurtBy(B, o, src, first ? A : null, !first); if (o.self) B.shake = Math.min(14, B.shake + 2); if (o.hp <= 0) brElim(B, o, src); return v; }
   const h0 = D.hp; D.hp = Math.max(brSpare(o) ? 1 : 0, h0 - v); if (D.hp <= 0) bdHang(B, o, D, h0); v = h0 - D.hp; if (v <= 0) return 0; D.hit = 6; D.nap = 0; brTxt(B, D.x, D.y - 36, cbHurt(v, c === '#ffd23f' ? 2 : c === '#aeb8d4' ? 0.5 : 1), c, false, D.y); if (RN) rnNipOut(B, src, o, mon, v, c, first ? 1 : 0);
   if (!o.wild) brHurtBy(B, o, src, first ? A : null, !first);
@@ -149,7 +149,7 @@ function brChg(B, t, P, C) { // a charge goes on, a tick at a time
   if (t.net) { if (C.nx !== undefined) { const e = C.t < 4 ? 1 : 0.3; C.ax += (C.nx - C.ax) * e; C.ay += (C.ny - C.ay) * e; } }
   else if (!C.cnf && C.t > (t.self && !RN ? 12 : BR_CHG_FIX)) { // (a confused one goes where its aim wandered)
     let a = null;
-    if (t.self) { const D = held.drag, l = D && D.on && D.i === C.mi ? Math.hypot(D.dx, D.dy) : 0; if (l >= 22) { const s = B.sa || 0, c = Math.cos(s), n = Math.sin(s), x = D.dx / l, y = D.dy / l; C.dir = { x: c * x + n * y, y: c * y - n * x, f: clamp((l - 22) / 60, 0.2, 1) }; }
+    if (t.self && !t.dbl) { const D = held.drag, l = D && D.on && D.i === C.mi ? Math.hypot(D.dx, D.dy) : 0; if (l >= 22) { const s = B.sa || 0, c = Math.cos(s), n = Math.sin(s), x = D.dx / l, y = D.dy / l; C.dir = { x: c * x + n * y, y: c * y - n * x, f: clamp((l - 22) / 60, 0.2, 1) }; }
       a = C.dir && !(useMouse && mouseAim) && !held.padAim ? brAimDir(B, t, C.mi, C.dir) : brAimPt(B, t, C.mi); }
     else { const f = t.wild ? t.foe : t.aimAt; if (f && f.alive && !f.cap && !f.sky && (f.room || null) === (t.room || null) && !brHid(B, f, P.x, P.y)) { const p = brTgtPt(f); if (C.ox === undefined) { C.ox = C.ax - p.x; C.oy = C.ay - p.y; } a = { x: p.x + C.ox, y: p.y + C.oy }; } } // (its first aim's error stays with it)
     if (a) { C.ax = a.x; C.ay = a.y; }
@@ -201,7 +201,7 @@ function brRlC(B, t, P, A) { // the next roll, as a wind-up brTell can mark
 }
 function brFate(B, G, near) { // Future Sight: who stands in its ring (so a rival can walk out: brGzOut), and then the blow, on everyone still there
   const src = G.own, hit = G.t === BR_FATE_T; if (G.t > BR_FATE_T) return;
-  for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (brOwn(o, src) || !o.alive || o.sky || o.cap || (o.wild && src.wild) || (o.room || null) !== G.room) continue; const D = o.poke, up = !!D && D.hp > 0, on = up && brGzOn(G, D), onT = !o.wild && brGzOn(G, o);
+  for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (brOwn(o, src) || !o.alive || o.sky || o.cap || (o.wild && src.wild) || (o.room || null) !== G.room) continue; const D = o.poke, up = !!D && D.hp > 0, on = up && brGzOn(G, D), onT = !o.wild && !o.of && brGzOn(G, o);
     if (!hit) { if (on) G.in.set(D, (G.in.get(D) || 0) + 1); else G.in.delete(D); if (onT) G.in.set(o, (G.in.get(o) || 0) + 1); else G.in.delete(o);
       if (o.self && (on || (onT && !src.wild)) && !B.tipFate) { B.tipFate = true; brTip(B, 'A blow is about to come down on this ring: walk out of it, or ' + brKey(B, 'roll (Space)', 'roll (A)', 'tap DODGE') + ' as it lands', 2, '', 240); } continue; }
     if (brTruce(B, src, o)) continue; if (on) brHit(B, src, G.mv, 1, o, true, D.x + D.fx * 20, D.y + D.fy * 20, G.P); if (up && D.hp <= 0) continue; if (onT && !src.wild) brHit(B, src, G.mv, 1, o, false, o.x + o.fx * 20, o.y + o.fy * 20, G.P); } // (from the front: it never counts as from behind)

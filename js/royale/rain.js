@@ -31,7 +31,7 @@ function wxRain(B) {
 function wxHeads(B, L, r) { // it bounces off whoever stands in it
   const W = L.W, H = L.H, one = function (o, n, up, wd) { const u = PV.cs * o.x - PV.sn * o.y, v = PV.sn * o.x + PV.cs * o.y, x = Math.floor(u / 2) - L.l, y = Math.floor((v - up) / 2) - L.t; if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
     for (let m = 0; m < 3; m++) { const t = WX.T + n * 7.3 + m * 6.1, f = Math.floor(t / 18), b = Math.floor(t - f * 18); if (b > 7 || islHash(f + n * 31, m, 331) > r) continue; const k = islHash(f + n * 31, m, 332) * 2 - 1; wxSplat(L.d, W, H, x + Math.round(k * wd), y + Math.round(k * k * 4), b, m > 0, 0.95); } };
-  for (let i = 0; i < B.all.length; i++) { const o = B.all[i], P = o.poke; if (o.room || o.sky || o.cap || (o.wild && !o.awake) || !brNear(B, o.x, o.y) || brUnseen(B, o) || rgAt(B.map, o.x, o.y) === 1) continue; if (!o.wild && o.alive) one(o, i * 2, 34 + (o.z || 0), 5);
+  for (let i = 0; i < B.all.length; i++) { const o = B.all[i], P = o.poke; if (o.room || o.sky || o.cap || (o.wild && !o.awake) || !brNear(B, o.x, o.y) || brUnseen(B, o) || rgAt(B.map, o.x, o.y) === 1) continue; if (!o.wild && !o.of && o.alive) one(o, i * 2, 34 + (o.z || 0), 5);
     if (P && P.hp > 0) { const s = FEEL.m.get(P), h = s && s.set && s.set.h ? s.set.h * (s.sc || 1.3) : 26 * (P.big || 1); one(P, i * 2 + 1, h * 0.86 + (P.z || 0), Math.max(4, h * 0.16)); } } }
 // ----- the rainbow -----
 // An arch over the view for WX_BOWT ticks after the rain: it runs from one foot to the other with a spark at its head, light travels along its seven bands, stars twinkle on it, where it

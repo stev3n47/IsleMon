@@ -2,6 +2,16 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.84.0: Two at your side
+- **Double battles.** A new kind of match in which two of your Pokémon are out at once and fight together. Everybody else has two as well.
+- **You steer one, the other sees for itself.** It goes for whoever you hit or lock onto, and helps when somebody attacks you. A worn-out wild Pokémon it leaves for your ball.
+- **Change over whenever you like.** Tap its picture, or press Q or E, and you steer the other one. The gold ring marks the one you steer, the blue one the one at its side.
+- **When one falls, the other still stands.** Nobody can hurt you while one of the two is up, and the next in your party takes the free place.
+- **Choose two partners at the start.** Two that make up for each other’s weak spots go a long way.
+- **Alone or with friends.** There is a card for it on the start screen, and in a room it is the row “Battles” in the rules. On any map, at any length, and in teams of two as well.
+- **It counts.** Double battles have a record of their own, and a win moves you up the ladder, brings medals and puts your team in the Hall of Fame.
+- **Fixed online: the badge you had earned.** If the host’s connection broke in the very second a Gym Leader’s Pokémon fell, what you had done to it no longer counted, and now and then that cost you the badge. The same went for Team Rocket and the Champion.
+
 ## 2.83.0: Fossils
 - **Dig up a fossil.** Four places on the island hold one, two of them inside caves. Stand still in the pit for a few seconds and it is yours. A Ground type at your side digs along, twice as fast.
 - **Bring it to a field lab.** Two stand out in the open, a tent with a big glass tank. Step on the plate before it and the fossil goes in.

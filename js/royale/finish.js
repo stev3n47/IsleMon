@@ -16,9 +16,9 @@ function fnMay(P) { return P.fnz > 0 || (P.lv >= FN_LV && bdOf(P) > 2); } // is 
 function fnUp(P) { return !!P && P.fn >= 1 && P.hp > 0; } // is it charged?
 function fnNow(P) { return !!(P && P.act && P.act.k === 'fn'); } // is it making one?
 function fnGain(B, P, k) { // it dealt or took k of a whole health bar
-  if (!P || P.hp <= 0 || P.fn >= 1 || !(k > 0) || !fnMay(P) || fnNow(P)) return; P.fn = Math.min(1, (P.fn || 0) + Math.min(1, k) * FN_GAIN); if (P.fn < 1) return; const s = B.self; if (P !== s.poke) return;
-  sfx('ult'); brBuzz(220, 0.3, 0.6); brTxt(B, P.x, P.y - 62, 'CHARGED!', TLT0[fnTy(P)], true, P.y); B.feed.push({ msg: P.m.name + ' is charged: ' + fnMv(P).n + ' is ready!', col: '#ffe08a', life: 260, dex: s.dex });
-  if (!B.tipFn) { B.tipFn = true; brTip(B, brKey(B, 'Press 5', 'Press L3 and R3 together', 'Tap the button over your moves') + ' for ' + fnMv(P).n + '. Everyone sees where it comes down a second before: use it on someone who is busy', 2, '', 900); } }
+  if (!P || P.hp <= 0 || P.fn >= 1 || !(k > 0) || !fnMay(P) || fnNow(P)) return; P.fn = Math.min(1, (P.fn || 0) + Math.min(1, k) * FN_GAIN); if (P.fn < 1) return; const s = B.self; if (P !== s.poke) return; const sec = s.dbl === 1; /* (since 2.84.0: your second? You steer it to let it go) */
+  sfx('ult'); brBuzz(220, 0.3, 0.6); brTxt(B, P.x, P.y - 62, 'CHARGED!', TLT0[fnTy(P)], true, P.y); B.feed.push({ msg: P.m.name + ' is charged: ' + (sec ? 'steer it for ' + fnMv(P).n + '!' : fnMv(P).n + ' is ready!'), col: '#ffe08a', life: 260, dex: s.dex });
+  if (!B.tipFn && !sec) { B.tipFn = true; brTip(B, brKey(B, 'Press 5', 'Press L3 and R3 together', 'Tap the button over your moves') + ' for ' + fnMv(P).n + '. Everyone sees where it comes down a second before: use it on someone who is busy', 2, '', 900); } }
 const TLT0 = TCOL.map(function (c) { return mixHex(c, 0.45); }); // each type's light colour, as the pixel letters take it
 function fnHurt(B, A, mv, tgt, D, n) { // A took n HP from tgt's Pokémon D with mv (said once, by the machine that knows A)
   if (A && D && n > 0 && !mv.fin) fnGain(B, A, n / D.mhp * (tgt.wild && !tgt.raid ? 0.5 : 1)); }
@@ -40,7 +40,7 @@ function fnGo(B, t, ty, x, y, ax, ay) { // the wind-up begins, here or on anothe
 function fnOff(B, F, i) { B.fns.splice(i, 1); if (fnNow(F.P)) F.P.act = null; if (!F.own.net && F.P.hp > 0) { F.P.fn = F.z ? 1 : 0.5; if (F.z) F.P.fnz = 1; } } // called off in the wind-up: half of the charge is left
 function fnTick(B) { // all that are under way, once a step
   const L = B.fns; for (let i = L.length - 1; i >= 0; i--) { const F = L[i], P = F.P, t = F.own, m = F.m; F.t++;
-    if (F.t <= FN_W && (!t.alive || P.hp <= 0 || t.poke !== P || !fnNow(P))) { fnOff(B, F, i); continue; }
+    if (F.t <= FN_W && (!t.alive || P.hp <= 0 || !dbOut(t, P) || !fnNow(P))) { fnOff(B, F, i); continue; }
     if (F.t < FN_W) { m.t = FN_W - F.t; continue; } m.t = 0; if (F.t === FN_W) { F.mk = []; if (m.k === 'o') fnDown(B, F, m.x, m.y, m.r); }
     if (m.k === 'o') { if (F.t <= FN_W + 5) fnHit(B, F, function (x, y) { return (x - m.x) * (x - m.x) + (y - m.y) * (y - m.y) < (m.r + 4) * (m.r + 4) ? m : null; }, 0); }
     else if (m.d < m.L) { const d0 = m.d; m.d = Math.min(m.L, m.d + m.v); if (Math.floor(m.d / 60) > Math.floor(d0 / 60)) fnDown(B, F, m.x + m.ux * m.d, m.y + m.uy * m.d, m.W);

@@ -9,7 +9,7 @@ function brThreat(B, t, o) { if (t.thrO === o && t.thrT > B.t) return true; cons
 function brAfter(B, t, o) { if (o.wild || o.hum) return true; const H = t.hurtBy, oi = o._i !== undefined ? o._i : (o._i = B.tr.indexOf(o)); return (o.chase === t && B.t - (o.chaseT || -1e9) < 90) || !!(H && H[oi] > B.t - 300); } // is it after this bot?
 function brFleeDir(B, t, near, zx, zy, zr, dz) { // away from every threat at once (the nearer, the stronger), turned along the safe circle's edge rather than out into the storm
   let vx = 0, vy = 0; const dn = Math.hypot(near.x - t.x, near.y - t.y) || 1, R = Math.max(260, dn * 1.6);
-  for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (brOwn(o, t) || !o.alive || o.sky || o.cap || (o.room || null) !== (t.room || null)) continue;
+  for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (o.of || brOwn(o, t) || !o.alive || o.sky || o.cap || (o.room || null) !== (t.room || null)) continue;
     if (o !== near && (o.wild ? o.foe !== t : !brThreat0(B, t, o))) continue;
     const ex = t.x - o.x, ey = t.y - o.y, dd = Math.hypot(ex, ey) || 1; if (dd > R && o !== near) continue; vx += ex / (dd * dd); vy += ey / (dd * dd); }
   let l = Math.hypot(vx, vy); if (l < 1e-9) { vx = t.x - near.x; vy = t.y - near.y; l = Math.hypot(vx, vy) || 1; } let ux = vx / l, uy = vy / l;
@@ -55,7 +55,7 @@ function brBotItems(B, t) { // a bot evolves what it can, eats its candy, and pa
   if (t.itemCd > 0) return; const P = t.poke; if (qlBotAsh(B, t)) return;
   { const dr = brDrinkFor(t); if (dr && t.hp < t.mhp * 0.75 && (t.hp < t.mhp * 0.5 || !brFoeNear(B, t, 420)) && brUse(B, t, dr)) return; } // a drink once a rival has worn it down (at half HP in a fight, three quarters out of one)
   if (P && P.hp > 0 && (P.hp < P.mhp * 0.4 || (P.st && brHas(t, 'fullheal'))) && brHealSmart(B, t)) return;
-  if (P && P.hp > 0 && P.hp < P.mhp * 0.3 && t.swapCd <= 0 && !brBoomPlan(B, t)) { let j = -1, bf = 0.5; for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; if (p !== P && p.hp > bf * p.mhp && !p.evo) { bf = p.hp / p.mhp; j = k; } } if (j >= 0 && brSwap(B, t, j)) return; } // nothing to heal with: a fresh Pokemon from the bench
+  if (P && P.hp > 0 && P.hp < P.mhp * 0.3 && t.swapCd <= 0 && !brBoomPlan(B, t)) { let j = -1, bf = 0.5; for (let k = 0; k < t.party.length; k++) { const p = t.party[k]; if (!dbOut(t, p) && p.hp > bf * p.mhp && !p.evo) { bf = p.hp / p.mhp; j = k; } } if (j >= 0 && brSwap(B, t, j)) return; } // nothing to heal with: a fresh Pokemon from the bench
   const fight = P && P.hp > 0 && brFoeNear(B, t, 420); if (sqTurn(B, t)) return;
   if (fight && brHas(t, 'key') && !brMgWhy(t, P) && P.hp > P.mhp * 0.4 && brFoeNear(B, t, 420, true)) { brUse(B, t, 'key'); return; } // (since 1.127.0)
   if (fight && brFoeNear(B, t, 420, true) && pwBot(B, t, P)) return; // (since 2.67.0)

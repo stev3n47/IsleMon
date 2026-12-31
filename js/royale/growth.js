@@ -44,7 +44,7 @@ function brGain(B, t, P, n) { // n experience for one Pokemon; levels it up and 
   while (P.lv < BR_LVMAX && P.xp >= (P.lv + 1) * (P.lv + 1) * (P.lv + 1)) { brLevel(P, P.lv + 1); up = true; }
   if (!up) return;
   const L = BR_LEARN[P.dex]; if (L) for (let i = 0; i < L.length; i += 2) if (L[i] > lv0 && L[i] <= P.lv) brOffer(B, t, P, L[i + 1]); // the moves its species learns on the way
-  const act = P === t.poke; if (act && t.self) B.lvUp = B.t; // (a medal waits for its big words: medalkit.js)
+  const act = dbOut(t, P); if (act && t.self) B.lvUp = B.t; // (a medal waits for its big words: medalkit.js)
   if (act && t.self) { const low = B.touch && Math.min(vw, vh) < 560, near = brNear(B, P.x, P.y), lu = near && pfxPlay('ui/level-up', P.x, P.y, { opt: Object.assign({ actor: pfxBrActor(B, P) }, low ? { text: ' ' } : null), f: function () { return P.hp > 0 ? { x: P.x, y: P.y - P.z } : null; } });
     if (low) P._lw = B.t; else if (!lu) brTxt(B, P.x, P.y - 64, 'LEVEL UP!', '#7fe0ff', true, P.y); // (low: on a phone the effect's own big word stood behind your cards or the clock: lvWords, since 2.46.16)
     if (near && !lu) { emit('magic', P.x, P.y + 2, 4, 24, { spd: 0.8, up: 1.6, life: 30, s: 4, jx: 26, jy: 12, ty: 12 }); let k = 50; efkPlay('power', P.x, P.y, { c: [127, 224, 255], f: function () { return --k > 0 && P.hp > 0 ? { x: P.x, y: P.y, z: P.z || 0 } : null; } }); } }
@@ -70,7 +70,7 @@ function brBotLearn(t, P, id, tm) { // swap out the weakest move if the new one 
   brTeach(t, P, lo, id); if (tm) t.bag[tm]--; return true;
 }
 function brTeach(t, P, slot, id) { P.mv[slot] = id; P.own[slot] = 1; if (P.cds[slot] < 30) P.cds[slot] = 30; if (t.poke === P) t.pref = brPref(P); } // (a new move starts half a second from ready)
-function brLearned(B, t, P, old, id) { sfx('pick'); if (t.self) { msndWantMv([id]); brMfxWant([id]); } B.feed.push({ msg: P.m.name + (old ? ' forgot ' + old + ' and' : '') + ' learned ' + BRM[id].n + '!', col: '#7fe0ff', life: 260, dex: t.dex }); if (t.self) brNote(B, BRM[id]); if (t.poke === P && P.hp > 0) brTxt(B, P.x, P.y - 64, 'NEW MOVE!', '#7fe0ff', true, P.y); }
+function brLearned(B, t, P, old, id) { sfx('pick'); if (t.self) { msndWantMv([id]); brMfxWant([id]); } B.feed.push({ msg: P.m.name + (old ? ' forgot ' + old + ' and' : '') + ' learned ' + BRM[id].n + '!', col: '#7fe0ff', life: 260, dex: t.dex }); if (t.self) brNote(B, BRM[id]); if (dbOut(t, P) && P.hp > 0) brTxt(B, P.x, P.y - 64, 'NEW MOVE!', '#7fe0ff', true, P.y); }
 function brOwns(t, P) { return t.party.indexOf(P) >= 0 || !!(t.pen && t.pen.indexOf(P) >= 0); } // in the party or the pen
 function brLearnPick(B, t, slot) { // forget slot (0-3) for the move on offer; -1 skips it
   const o = B.learn && B.learn[0]; if (!o) return; B.learn.shift(); const P = o.P;
@@ -91,8 +91,8 @@ function brLearnBack(B, s) { // the Pokemon screen offers the moves that lapsed 
 }
 function brXp(B, t, n) { // the Pokemon out gets it all, the rest of the party half (Exp. Share), and more the further behind it is (squad.js)
   if (!t || t.wild || !t.party || B.du) return; if (t.net) { rnXp(B, t, n); return; }
-  n *= BR_XPX * B.clk.ex / B.sk * (twIs(B, 'xp') ? 2 : 1); if (t.self) { let hb = 0; for (let i = 0; i < t.party.length; i++) hb = Math.max(hb, t.party[i].lv); const gp = brMedLv(B) - hb; if (gp > 0) n *= Math.min(2, 1 + 0.1 * gp); } if (t.rv && B.self.alive) { const o = rvBest(t) - rvBest(B.self) - t.tier; if (o > 0) n *= o > 3 ? 0.08 : 0.25; } /* (since 2.14.0: your rival keeps pace with you, no more) */ // catching up (since 1.68.0): below the middle trainer still standing, your EXP is 10% more for each level between you, up to double
-  for (let i = 0; i < t.party.length; i++) { const P = t.party[i]; if (P.hp > 0) brGain(B, t, P, Math.round((P === t.poke ? n : n * sqShare(t, P)) * (P.held === 'egg' ? 1.5 : 1) * bdXp(P))); } // (a Lucky Egg: half again)
+  n *= BR_XPX * B.clk.ex / B.sk * (twIs(B, 'xp') ? 2 : 1) * (B.dbl ? DB_XP : 1); if (t.self) { let hb = 0; for (let i = 0; i < t.party.length; i++) hb = Math.max(hb, t.party[i].lv); const gp = brMedLv(B) - hb; if (gp > 0) n *= Math.min(2, 1 + 0.1 * gp); } if (t.rv && B.self.alive) { const o = rvBest(t) - rvBest(B.self) - t.tier; if (o > 0) n *= o > 3 ? 0.08 : 0.25; } /* (since 2.14.0: your rival keeps pace with you, no more) */ // catching up (since 1.68.0): below the middle trainer still standing, your EXP is 10% more for each level between you, up to double
+  for (let i = 0; i < t.party.length; i++) { const P = t.party[i]; if (P.hp > 0) brGain(B, t, P, Math.round((P === t.poke ? n : n * (dbOut(t, P) ? Math.max(DB_LEARN, sqShare(t, P)) : sqShare(t, P))) * (P.held === 'egg' ? 1.5 : 1) * bdXp(P))); } // (a Lucky Egg: half again)
 }
 function brFoeNear(B, t, R, big) { // a rival trainer (or a wild Pokemon after this one) within R; big: a trainer or the raid, no other wild one
   const P = t.poke, x = P ? P.x : t.x, y = P ? P.y : t.y;
@@ -101,7 +101,7 @@ function brFoeNear(B, t, R, big) { // a rival trainer (or a wild Pokemon after t
 }
 function brEvolve(B, t, P, to, now) { // now: no animation (a Pokemon resting in its ball)
   if (P.evo || !BYDEX[to]) return false; scGet(to, !!t.self); if (P.shiny) scGet(to + SHI, !!t.self); brOw(to);
-  if (now || P !== t.poke || P.hp <= 0 || (t.ride && t.ride.W) || brFoeNear(B, t, 360)) { brEvoDone(B, t, P, to); return true; } // in a fight it evolves on the spot: the scene would be a free two seconds of safety
+  if (now || !dbOut(t, P) || P.hp <= 0 || (t.ride && t.ride.W) || brFoeNear(B, t, 360)) { brEvoDone(B, t, P, to); return true; } // in a fight it evolves on the spot: the scene would be a free two seconds of safety
   P.evo = { t: 0, T: 130, to: to }; cryLoad(to); P.cast = null; P.act = null; P.z = 0;
   if (t.self) B.feed.push({ msg: 'What? ' + P.m.name + ' is evolving!', col: '#ffe08a', life: 160, dex: t.dex });
   return true;
@@ -110,9 +110,9 @@ function brEvoFx(B, t, P) { if (brNear(B, P.x, P.y)) { cry(P.dex, 1, 0.32); pfxP
 function brEvoDone(B, t, P, to) { if (to > MGA) { brMgDone(B, t, P); return; }
   const from = P.m.name, od = P.dex; P.evo = null; P.dex = to; P.m = BYDEX[to]; if (P.te) pwTera(P, P.te - 1); brLevel(P, P.lv); P.an = ''; // the cooldowns carry on: evolving is no free reset
   if (t.poke === P) t.pref = brPref(P);
-  if (P === t.poke) brEvoFx(B, t, P);
+  if (dbOut(t, P)) brEvoFx(B, t, P);
   if (t.self) { hwAdd(B, 'evo', { m: from, d: to, s: P.shiny ? 1 : 0 }); B.feed.push({ msg: from + ' evolved into ' + P.m.name + '!', col: '#ffe08a', life: 260, dex: t.dex }); if (P.shiny) brShinyGot(B, t); } // (each kind on the way counts for your shiny collection)
   { const L = BR_LEARN[P.dex], O = BR_LEARN[od] || [], had = {}; for (let i = 0; i < O.length; i += 2) if (O[i] <= P.lv) had[O[i + 1]] = 1; // what the new form knows by now that the old one could not learn (Butterfree's Confusion, Charizard's Heat Wave and Wing Attack)
     if (L) for (let i = 0; i < L.length; i += 2) if (L[i] <= P.lv && !had[L[i + 1]]) brOffer(B, t, P, L[i + 1]); }
-  const nx = P.hp > 0 && brEvoLv(P); if (nx) brEvolve(B, t, P, nx, P !== t.poke); // a big jump in level can be worth two stages
+  const nx = P.hp > 0 && brEvoLv(P); if (nx) brEvolve(B, t, P, nx, !dbOut(t, P)); // a big jump in level can be worth two stages
 }

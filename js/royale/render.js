@@ -59,6 +59,7 @@ function brRender(B) {
     }
   for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if ((o.room || null) !== VR || brUnseen(B, o)) continue; // (since 1.122.0 nobody hidden from you in smoke: a cap had shown between two puffs)
     if (o.wild) { const P = o.poke; if ((o.room || null) === VR && (P.hp > 0 || P.faintT > 0 || o.cap) && Math.abs(P.x - cx) < halfW && Math.abs(P.y - cy) < halfH) ents.push({ e: 2, y: P.y, t: o }); continue; }
+    if (o.of) { const P = o.poke; if (P && !o.of.ride && !o.of.sky && (P.hp > 0 || P.faintT > 0) && Math.abs(P.x - cx) < halfW && Math.abs(P.y - cy) < halfH) ents.push({ e: 2, y: P.y, t: o }); continue; } // (since 2.84.0: somebody's second)
     if ((!o.alive && o.elimT <= 0) || (o.room || null) !== VR) continue; // (indoors you see who is in the room; outdoors, nobody who is in one)
     if (Math.abs(o.x - cx) < halfW && Math.abs(o.y - cy) < halfH) ents.push({ e: 1, y: o.ride && o.alive && o.ride.k === 'fly' ? o.y + 1e5 : o.y, t: o, self: !!o.self }); // (a flier is drawn over everything)
     if (B.fm && o === B.fm.T) continue; // (its team stands round it: fmEnts)
@@ -107,7 +108,7 @@ function brRender(B) {
       islDrawProp(ctx, e, B.t, fade); continue;
     }
     if (e.e === 3) { if (turned) up(e.t.x, e.t.y); if (e.fm) fmMon(B, e.t); else if (e.eg) egPiece(e, B); else if (e.fo) foPiece(e, B); else if (e.nr) nrPiece(e, B); else if (e.ie) iePiece(e, B); else if (e.pw) pwPiece(e, B); else if (e.rk) rkPiece(e, B); else if (e.pr) prPiece(e, B); else if (e.cm) cmPiece(e, B); else if (e.ql) qlPiece(e, B); else if (e.cp) cpPiece(e, B); else if (e.phm) cpMon(B, e.t, 0); else if (e.jn) jnPiece(e, B); else if (e.du) duPiece(e, B); else if (e.gh) ghPiece(e, B); else if (e.gy) (e.gy === 2 ? gyFlag : gyLead)(B, e.t); else if (e.mt) mtClerk(B, e.t.S); else if (e.rg) rgfPiece(e); else if (e.cv) cvPiece(e, B); else if (e.fu) fuPiece(e, B); else if (e.fi) fiPiece(e, B); else if (e.be) bePiece(e, B); else if (e.sg) sgPiece(e); else if (e.fn) fnPiece(e); else gzPiece(e); continue; } // a flame or a puff of a patch, or a piece of a raid's own attack
-    if (e.e === 2) { const P = e.t.poke; if (turned) up(P.x, P.y); if (B.mntN && B.mntN === e.t) brMntRing(B, P);
+    if (e.e === 2) { const P = e.t.poke; if (turned) up(P.x, P.y); if (B.dbl) dbRing(B, e.t); if (B.mntN && B.mntN === e.t) brMntRing(B, P);
       monRow(P, function () { if (e.t.cap) brDrawCap(B, e.t); else { const g = P && P.grip ? brGripped(P) : null; if (g) brGripFx(B, P, g, true); brDrawMon(B, e.t); if (g) brGripFx(B, P, g, false); if (P && P.hp > 0) { if (P.seed) brSeedFx(B, P); if (P.conf > 0) brConfFx(P, B.t); } } }); continue; }
     const t = e.t, set = scGet(t.dex); if (!set) continue; if (turned) up(t.x, t.y); const tdir = B.fm && t === B.fm.T ? 0 : turned ? STK.rowFor(t.dir || 0, SA) : t.dir;
     const elimF = !t.alive && t.elimT > 0 ? t.elimT / 45 : 1, lift = brRideLift(t);
@@ -152,7 +153,7 @@ function brRender(B) {
   for (let i = 0; i < B.proj.length; i++) { const p = B.proj[i]; if (Math.abs(p.x - cx) < halfW && Math.abs(p.y - cy) < halfH && !akShot(p, B.t)) drawShot(p, B.t); }
   let fxN = B.proj.length + B.fx.length + vfx.length + parts.length + (PFX ? PFX.live.length + PFX.att.size : 0);
   for (let i = 0; i < B.all.length; i++) { const P = B.all[i].poke; if (P && P.act && P.act.k === 'beam' && brNear(B, P.x, P.y) && !akBeam(B, P)) { fxN++; dfxBM = BR_PR * 2 + P.act.w; drawBeam(P.x + P.act.ux * 12, P.y - 12 + P.act.uy * 12, P.act.ex, P.act.ey, P.act.w * 0.7, P.act.mv.t, B.t, P.dex, 'xb' + i, P.act.mv); dfxBM = 0; } }
-  drawVfx(); brDrawFx(B); drawParts(); mtCoins(B, VR); abWhirl(B);
+  drawVfx(); brDrawFx(B); drawParts(); mtCoins(B, VR); abWhirl(B); if (B.dbl) { dbSpark(B, turned ? up : null); if (turned) body(); }
   pfxDrawA(); if (fxN) { if (turned) ctx.setTransform(zd, 0, 0, zd, ox, oy); fxBlit(fxA); fxBlit(fxL, 'lighter', 0.7); if (turned) body(); } dfxDraw(ctx, false); akDraw(false); dfxV = null; efkDraw(B.t); pfxDraw(); // (two full-screen draws saved when the layers are empty; turned, the layers took the turn in already and go on straight)
   // Storm: tint everything outside the safe circle, with a ring at the edge and the next circle dotted in while it is announced
   if (turned) ground();
@@ -193,7 +194,7 @@ function brRender(B) {
       if (t.mnt) { brMntTag(B, t, lab); continue; } if (!brPk(P)) continue; if (t.wild) { brWildTag(B, t, function (ax, ay) { lab(P.x, P.y, ax, ay); }, wHide.has(t)); continue; } const by = P.y + 6, pkf = P.hp / P.mhp, BW = 26, bx = P.x - BW / 2 + 6; // under its feet, clear of the trainer's nameplate
       lab(P.x, P.y, P.x, by); if (!t.self) syKeep(B, bx - 32, by - 2, 62, 14, t, 2, syMust(B, t) ? 260 : 0);
       const mL = B.self && !brOwn(t, B.self) && B.self.poke ? B.self.poke.lv : 0, gap = mL ? P.lv - mL : 0, lv = (P.shiny ? '★ ' : '') + (t.self ? String(P.lv) : (gap >= 3 ? '▲' : gap <= -3 && cbOn() ? '▼' : '') + 'Lv ' + P.lv); // (since 1.69.0) a rival's level against yours: red 3 or more above, green 3 or more below. It was a plain white number, and 39 of 105 fights a stand-in walked into were against one 3+ levels up
-      const lvW = pxSay(ctx, lv, t.self ? '#ffd23f' : gap >= 3 ? '#ff7f6e' : gap <= -3 ? '#a6f08a' : '#e4e8ff', bx - 3, by + 5, 2, t.self ? 8 : 9); if (pwHas(P)) pwSign(P, bx - 8 - lvW, by + 2, 0.34);
+      const lvW = pxSay(ctx, lv, t.self ? t.of ? DB_C : '#ffd23f' : gap >= 3 ? '#ff7f6e' : gap <= -3 ? '#a6f08a' : '#e4e8ff', bx - 3, by + 5, 2, t.self ? 8 : 9); if (pwHas(P)) pwSign(P, bx - 8 - lvW, by + 2, 0.34);
       ctx.fillStyle = 'rgba(16,22,48,.85)'; ctx.fillRect(bx - 1, by, BW + 2, 5); hpBar(ctx, P, bx, by + 1, BW, 3, cbHp(pkf));
       if (!t.self && t.party.length > 1) for (let k = 0; k < t.party.length; k++) { ctx.fillStyle = 'rgba(10,14,30,.85)'; ctx.fillRect(bx + k * 6 - 1, by + 6, 5, 5); ctx.fillStyle = t.party[k].hp > 0 ? '#ffffff' : '#5a6380'; ctx.fillRect(bx + k * 6, by + (t.party[k].hp > 0 || !cbOn() ? 7 : 8), 3, t.party[k].hp > 0 || !cbOn() ? 3 : 1); } // its party: one pip each, grey once fainted
       if (t.self && P.dmT > 0) pwBar(P, bx, by + 6, BW); if (!pwHas(P)) bdTag(P, bx + (t.self ? 4 : t.party.length > 1 ? t.party.length * 6 + 1 : 0), by + 6);

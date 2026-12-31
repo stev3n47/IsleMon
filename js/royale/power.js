@@ -32,7 +32,7 @@ function pwNews(B) { // half a minute after you have landed: what this map has, 
 function pwTy(B, P) { // the type a Tera Geode gives P: that of one of its attacks (a Champion's: its own first). The same all through the match for the same kind with the same moves
   if (P.pwN) return P.m.ty[0]; const L = []; P.mv.forEach(function (id) { const m = BRM[id]; if (m && brAtk(m) && L.indexOf(m.t) < 0) L.push(m.t); }); if (!L.length) return P.m.ty[0]; L.sort(function (a, b) { return a - b; }); const N = L.length > 1 ? L.filter(function (t) { return t !== P.m.ty[0]; }) : L; return N[Math.floor(islHash(P.dex, B.seed % 9973, 67) * N.length)]; }
 function pwWhy(B, t, id, P) { // why it would do nothing for P ('' if it would work)
-  if (!P) return 'Send out a Pokémon first'; const n = P.m.name; if (P !== t.poke || (t.ride && t.ride.W)) return 'Only for the Pokémon that is out'; if (P.hp <= 0) return n + ' has fainted'; if (P.evo) return n + ' is evolving'; if (t.ride) return 'Not while it carries you';
+  if (!P) return 'Send out a Pokémon first'; const n = P.m.name; if (!dbOut(t, P) || (t.ride && t.ride.W)) return 'Only for the Pokémon that is out'; if (P.hp <= 0) return n + ' has fainted'; if (P.evo) return n + ' is evolving'; if (t.ride) return 'Not while it carries you';
   if (id === 'zpen') return fnUp(P) ? n + ' is charged already' : fnNow(P) ? n + ' is busy' : t.room ? 'There is no room for it in here' : '';
   if (id === 'gring') return P.dmT > 0 ? n + ' is a giant already' : P.m.base ? n + ' can’t Dynamax as it is now' : t.room ? 'There is no room for it in here' : '';
   return P.te ? n + ' has Terastallized already' : P.m.base ? n + ' has Mega Evolved already' : ''; }
@@ -58,7 +58,7 @@ function pwOff(P) { P.fnz = 0; if (P.dmT > 0) pwHp(P, 0); if (P.te) brForm(P, fa
 function mgIs(P) { return !!P.m.base && !P.te; } // is it a Mega?
 function pwHas(P) { return !!P.m.base || P.dmT > 0; } // has it a sign to show: a Mega's, a giant's, a crystal's?
 function pwTick(B) { // each step: how long the giants have left. One that goes back in its ball, carries you or comes indoors is one no more
-  pwNews(B); for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i], L = t.party; if (!L || t.net) continue; for (let k = 0; k < L.length; k++) { const P = L[k]; if (P.dmT > PW_T) P.dmT = PW_T; /* (someone else’s until now, whose machine alone knew how long) */ if (P.dmT > 0 && (--P.dmT <= 0 || P !== t.poke || t.ride || t.room || P.hp <= 0 || !t.alive)) { P.dmT = 1; pwSmall(B, t, P); } } } }
+  pwNews(B); for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i], L = t.party; if (!L || t.net) continue; for (let k = 0; k < L.length; k++) { const P = L[k]; if (P.dmT > PW_T) P.dmT = PW_T; /* (someone else’s until now, whose machine alone knew how long) */ if (P.dmT > 0 && (--P.dmT <= 0 || !dbOut(t, P) || t.ride || t.room || P.hp <= 0 || !t.alive)) { P.dmT = 1; pwSmall(B, t, P); } } } }
 // ----- which one to use now: X, and the rivals -----
 function pwPick(B, t) { for (let i = 0; i < PW_ALL.length; i++) if (brHas(t, PW_ALL[i]) && !pwWhy(B, t, PW_ALL[i], t.poke)) return PW_ALL[i]; return ''; }
 function pwBot(B, t, P) { // a rival in a fight with a trainer or the raid: is this the moment?

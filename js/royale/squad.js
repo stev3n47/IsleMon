@@ -11,12 +11,12 @@ function sqShare(t, P) { let b = 0; for (let i = 0; i < t.party.length; i++) b =
 function sqTypes(P, D) { // how P's kind and moves stand against D: over 1 is good for P
   let a = 0; for (let i = 0; i < P.mv.length; i++) { const m = BRM[P.mv[i]]; if (m && m.p > 0) a = Math.max(a, typeMul(m.t, D.m) * (P.m.ty.indexOf(m.t) >= 0 ? 1 : 0.8)); } let d = 0; for (let i = 0; i < D.m.ty.length; i++) d = Math.max(d, typeMul(D.m.ty[i], P.m)); return sqBy(SQ_HIT, a) * sqBy(SQ_TAKE, d); }
 function sqWorth(t, P, D) { const e = SQ_EYE[t.tier] || 0; return bdWorth(P) * (0.6 + 0.4 * P.hp / P.mhp) * (D && e ? 1 + (sqTypes(P, D) - 1) * e : 1); } // what sending it out is worth right now
-function sqPick(t, D) { let j = -1, b = -1; for (let i = 0; i < t.party.length; i++) { const p = t.party[i], v = p.hp > 0 && !p.evo ? sqWorth(t, p, D) : -1; if (v > b) { b = v; j = i; } } return j; }
+function sqPick(t, D) { let j = -1, b = -1; for (let i = 0; i < t.party.length; i++) { const p = t.party[i], v = p.hp > 0 && !p.evo && !(t.two && t.two.poke === p) ? sqWorth(t, p, D) : -1; if (v > b) { b = v; j = i; } } return j; }
 function sqFoe(B, t) { // the trainer it is up against: the nearest within 460, with a Pokémon out
   let F = null, b = 460 * 460; for (let i = 0; i < B.tr.length; i++) { const o = B.tr[i]; if (!o.alive || o.sky || brOwn(o, t) || !o.poke || o.poke.hp <= 0 || (o.room || null) !== (t.room || null)) continue; const dx = o.x - t.x, dy = o.y - t.y, d = dx * dx + dy * dy; if (d < b) { b = d; F = o; } } return F; }
 function sqTrain(B, t) { // the one to be trained now: of those it raises, the lowest that is fit and has fallen behind; -1: none
   if (!(SQ_N[t.tier] > 1) || t.party.length < 2 || B.zone.phase > 3 || B.t - (t.pvpT || -1e9) < 600 || t.gyG || t.cmG || t.rkG || t.ride) return -1; const L = t.party.slice().sort(function (a, b) { return bdWorth(b) - bdWorth(a); }).slice(0, SQ_N[t.tier]), top = L.reduce(function (n, p) { return Math.max(n, p.lv); }, 0); let W = null;
-  L.forEach(function (p) { if (p.hp > p.mhp * 0.6 && !p.evo && top - p.lv >= SQ_GAP && (!W || p.lv < W.lv)) W = p; }); return W ? t.party.indexOf(W) : -1; }
+  L.forEach(function (p) { if (p.hp > p.mhp * 0.6 && !p.evo && !(t.two && t.two.poke === p) && top - p.lv >= SQ_GAP && (!W || p.lv < W.lv)) W = p; }); return W ? t.party.indexOf(W) : -1; }
 function sqTurn(B, t) { // three times a second, for each rival: is somebody else's turn? true: it has sent one out
   const P = t.poke; if (!P || P.hp <= 0 || P.evo || t.swapCd > 0) return false; const F = sqFoe(B, t);
   if (F) { const need = t.sqT ? 0.05 : SQ_NEED[t.tier] === undefined ? 9 : SQ_NEED[t.tier]; if (!t.sqT && B.t - (t.sqL || -1e9) < 480) return false; const j = sqPick(t, F.poke); if (j < 0 || t.party[j] === P || sqWorth(t, t.party[j], F.poke) < sqWorth(t, P, F.poke) * (1 + need)) { if (j >= 0) t.sqT = 0; return false; }

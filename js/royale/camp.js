@@ -22,7 +22,7 @@ function cpWho() { // and who of them lives in the camp
   const L = cpAll(), by = {}; L.forEach(function (o) { by[o.d] = o; });
   if (L.length > CP_MAX) { const old = L.splice(CP_NEW), at = new Map(old.map(function (o, i) { return [o, i]; })); old.sort(function (a, b) { return cpPts(b.d) + b.n * 4 - cpPts(a.d) - a.n * 4 || at.get(a) - at.get(b); }); return L.concat(old.slice(0, CP_MAX - CP_NEW)); }
   if (L.length < CP_MIN) mlFavs().forEach(function (f) { const d = wnBaby(f); if (L.length >= CP_MIN || by[d]) return; L.push(by[d] = { d: d, f: f, lv: 0, sh: 0, n: 0 }); }); return L; } // (not a winner yet: they have come along because you play with them)
-function cpWins() { return st.br.hf.length < FM_MAX ? st.br.hf.length : Math.max(FM_MAX, st.br.w + st.br.q.w + st.br.t.w); }
+function cpWins() { return st.br.hf.length < FM_MAX ? st.br.hf.length : Math.max(FM_MAX, st.br.w + st.br.q.w + st.br.t.w + st.br.d.w); }
 function cpHas(k) { const G = CP_GET.find(function (g) { return g[1] === k; }); return !G || viWins() >= G[0]; } // (viWins: whose camp it is)
 function cpNext() { const w = cpWins(), G = CP_GET.find(function (g) { return w < g[0]; }); return G ? { n: G[0] - w, k: G[1], w: G[2] } : null; } // what comes next, and after how many more wins
 function cpMe() { const H = st.br.hf, w = H.length ? H[H.length - 1].m : 0; return brWhoMe() || (TRAINER[w] ? w : TRAINER_IDS[0]); } // as whom you come: the trainer you chose, or else the one you last won as

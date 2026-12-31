@@ -57,7 +57,7 @@ const BR_HSPEC = Object.keys(BR_HELD); // (the type boosters 'hb0'... come after
 for (const id in BR_HELD) { BR_IT[id] = [BR_HELD[id][0], BR_HELD[id][1], 'held']; BR_CAP[id] = 1; BR_BAG.push(id); }
 function brHold(B, t, P, id) { // P takes id from the bag; what it held goes back
   const old = P.held; t.bag[id]--; P.held = id; P.heldT = 0; if (old) t.bag[old] = (t.bag[old] || 0) + 1;
-  if (t.self) { sfx('pick'); B.feed.push({ msg: P.m.name + ' holds ' + BR_HELD[id][0] + ' (' + BR_HELD[id][2] + ')', col: '#ffe08a', life: 240, dex: t.dex }); if (t.poke === P && P.hp > 0) brTxt(B, P.x, P.y - 52, BR_HELD[id][0], '#ffe08a', false, P.y); }
+  if (t.self) { sfx('pick'); B.feed.push({ msg: P.m.name + ' holds ' + BR_HELD[id][0] + ' (' + BR_HELD[id][2] + ')', col: '#ffe08a', life: 240, dex: t.dex }); if (dbOut(t, P) && P.hp > 0) brTxt(B, P.x, P.y - 52, BR_HELD[id][0], '#ffe08a', false, P.y); }
 }
 function brHeldNext(t) { // the held item in the bag after the one the Pokemon out holds (so clicking the slot again moves on)
   const ids = BR_BAG.filter(function (id) { return BR_IT[id][2] === 'held' && brHas(t, id); }); if (!ids.length) return null; const P = t.poke, at = P && P.held ? BR_BAG.indexOf(P.held) : -1;

@@ -15,7 +15,7 @@ const PH_SUN = [null, [0, 0, 12], [0.4, 0, 17.9], [0.76, 0, 19.15], [1, 0, 19.7]
 function phMay(B) { return !!B && !RN && (B.ph === 'play' || B.ph === 'ship') && !!B.self && B.self.alive && !B.won && !fmOn(B) && !B.mgr; }
 function phCave(B) { return !!(B.self.room && B.self.room.cave); }
 function phPosed(B) { const s = B.self; return s.alive && !s.ride && !s.sky && !s.fi && !B.camp; } // is there anybody to stand differently?
-function phTeam(B) { const s = B.self; return s.party.filter(function (P) { return P !== s.poke && P.hp > 0; }).slice(0, 2); }
+function phTeam(B) { const s = B.self; return s.party.filter(function (P) { return !dbOut(s, P) && P.hp > 0; }).slice(0, 2); }
 function phOn() {
   const B = BR; if (PH || !phMay(B)) return; const was = paused; if (!was) togglePause(); if (!paused) return; const s = B.self, P = s.poke, R = s.room;
   PH = { B: B, was: { p: was, cx: B.camX, cy: B.camY, zk: B.zk, ca: B.ca, caT: B.caT, d: LT.d, clk: cpClock, dir: s.dir, P: P, px: P && P.x, py: P && P.y, row: P && P.row, an: P && P.an }, ox: s.sky ? B.camX : s.x, oy: s.sky ? B.camY : s.y - 12, r: R ? 0 : B.camp ? 460 : 320, z: 1, zt: 1, gx: 0, gy: 0, gz: 0, mv: 0, pt: {}, o: Object.assign({ light: 0, pose: 0, names: 0 }, PH_KEEP), team: [], snap: 0, fl: -1e9, el: phEls() };

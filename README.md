@@ -37,6 +37,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **A legend on the run.** Raikou, Entei or Suicune races across the island. Follow its tracks on the map, sneak up, cut it off, run it out of breath, and catch it.
 - **Outbreaks.** Twice a match lots of one Pokémon turn up in one place, and shiny ones are far more common there. Rivals hear of it too.
 - **The island does something big.** The volcano erupts, the sea lays a way out to a sandbank bare, or meteors come down. There is treasure in it, if you mind the red rings and the tide.
+- **Double battles.** A kind of match in which two of your Pokémon fight at your side. You steer one, the other sees for itself, and a tap changes them over.
 - **Fossils.** Dig one up in the desert or in a cave, bring it to a field lab, and stay by the tank until Aerodactyl or Kabuto is alive again and joins you.
 - **A Champion lands.** Late in the match a Champion flies in over your head and waits in a ring. Each of the nine regions has its own. Win four fights, and the crown is yours until the match ends.
 - **The last trader.** When the island gets small, Quill floats down in a balloon. Put what you don't need on the scales and take one great thing for it.

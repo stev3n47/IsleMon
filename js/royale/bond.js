@@ -10,7 +10,7 @@ const BD_AT = [3, 8, 14], BD_X = 0.05, BD_HANG = 3600, BD_SAFE = 45; // the leve
 function bdOf(P) { if (P.bl === undefined) return P.bd || 0; const n = P.lv - P.bl; return n >= BD_AT[2] ? 3 : n >= BD_AT[1] ? 2 : n >= BD_AT[0] ? 1 : 0; } // its hearts, 0 to 3
 function bdJoin(P, h) { P.bl = P.lv - (h ? BD_AT[h - 1] : 0); } // it joins a trainer, with h hearts
 function bdStart(B) { // everyone sets out: the first partner has a heart already, and in a match that starts late as many as it would have by then
-  const h = B.lv0 < 15 ? 1 : B.lv0 < 35 ? 2 : 3; B.tr.forEach(function (t) { if (!t.net) t.party.forEach(function (P, i) { bdJoin(P, i ? h - 1 : h); if (!i) P.fp = 1; }); }); }
+  const h = B.lv0 < 15 ? 1 : B.lv0 < 35 ? 2 : 3; B.tr.forEach(function (t) { if (!t.net) t.party.forEach(function (P, i) { bdJoin(P, i > (B.dbl ? 1 : 0) ? h - 1 : h); if (!i) P.fp = 1; }); }); } // (since 2.84.0 both of the two you set out with)
 function bdBoss(w) { w.poke.bd = w.gym && w.gym.cm ? 3 : 1; } // whoever waits for you raised theirs too: a heart for a Leader's and a villain's, all three for a Champion's (a raid, which has nobody, is as tough: else a team that has grown together would walk through them all)
 function bdMul(A, D) { return (1 + BD_X * bdOf(A)) * (1 - BD_X * bdOf(D)); } // what the two bonds make of a blow from A to D
 function bdWorth(P) { return P.lv + 2 * bdOf(P) + (P.fp ? 2 : 0) + (P.vit ? 2 * P.vit.reduce(function (a, v) { return a + v; }, 0) : 0); } // what it is worth to its trainer, in levels (a vitamin counts as two)
@@ -25,7 +25,7 @@ function bdXp(P) { return 1 + 0.07 * bdOf(P); } // and it learns a little faster
 function bdNext(t) { // the one a rival sends out next: the one worth most, if it isn't too worn (you choose your own by the order they stand in)
   if (t.hum) return t.party.findIndex(function (p) { return p.hp > 0; }); let j = -1, b = -1; t.party.forEach(function (p, i) { const v = p.hp > 0 ? bdWorth(p) * (0.6 + 0.4 * p.hp / p.mhp) : -1; if (v > b) { b = v; j = i; } }); return j; }
 function bdBack(B, t) { // a rival out of a fight, whose best Pokémon has rested, calls it out again (it had stayed with whichever had come in last)
-  const P = t.poke; if (!P || P.hp <= 0 || P.evo || t.swapCd > 0) return false; let j = -1, b = bdWorth(P) + 1.5; t.party.forEach(function (p, i) { if (p !== P && p.hp > p.mhp * 0.7 && !p.evo && bdWorth(p) > b) { b = bdWorth(p); j = i; } }); return j >= 0 && brSwap(B, t, j); }
+  const P = t.poke; if (!P || P.hp <= 0 || P.evo || t.swapCd > 0) return false; let j = -1, b = bdWorth(P) + 1.5; t.party.forEach(function (p, i) { if (!dbOut(t, p) && p.hp > p.mhp * 0.7 && !p.evo && bdWorth(p) > b) { b = bdWorth(p); j = i; } }); return j >= 0 && brSwap(B, t, j); }
 // ----- what you see of it -----
 const BD_ART = ['.oo.oo.', 'owooooo', 'ooooooo', '.oooox.', '..oox..', '...x...'], BD_ARTS = ['oo.oo', 'ooooo', '.ooo.', '..o..'], BD_C = { o: '#ff5f92', w: '#ffd6e2', x: '#cf3868' }, BD_E = { o: '#3a3354', w: '#544c74', x: '#2c2644' }; // a heart, and one that is still empty
 function bdPic(A, on) { const W = A[0].length + 2, H = A.length + 2; return pxKeep('bd' + W + on, W, H, function (d) { const at = function (i, j) { const r = A[j - 1]; return r && r.charAt(i - 1) !== '.' && r.charAt(i - 1) || ''; }, rim = pxWord('#1a1230'), C = on ? BD_C : BD_E;
@@ -39,7 +39,7 @@ function bdSay(P) { const n = bdOf(P), p = Math.round(n * BD_X * 100); return (n
 function bdTick(B) { // three times a second: has one gained a heart? (however it grew; yours waits until LEVEL UP! has gone; `_`: a match picked up again starts looking afresh)
   for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (!t.alive || t.sky) continue; for (let k = 0; k < t.party.length; k++) { const P = t.party[k], n = bdOf(P), was = P._bh; if (n > was && t.self && B.t - (B.lvUp === undefined ? -1e9 : B.lvUp) < 150) continue; P._bh = n; if (was !== undefined && n > was) bdUp(B, t, P, n); } } }
 function bdUp(B, t, P, n) { // it has
-  if (P === t.poke || t.self) P._bdT = B.t; if (!t.self) return; if (P === t.poke && P.hp > 0) { sfx('heal'); cry(brVo(P), 1.12, 0.25); brTxt(B, P.x, P.y - 78, n > 2 ? 'BEST FRIENDS!' : 'BOND UP!', '#ff9abc', true, P.y); }
+  if (t.self || dbOut(t, P)) P._bdT = B.t; if (!t.self) return; if (dbOut(t, P) && P.hp > 0) { sfx('heal'); cry(brVo(P), 1.12, 0.25); brTxt(B, P.x, P.y - 78, n > 2 ? 'BEST FRIENDS!' : 'BOND UP!', '#ff9abc', true, P.y); }
   B.feed.push({ msg: n > 2 ? P.m.name + ' would do anything for you: it can hang on with 1 HP' : 'Your bond with ' + P.m.name + ' grew: it hits harder and takes less', col: '#ffb0c8', life: 260, dex: t.dex });
   if (!B.tipBd && (st.br.n || 0) < 6) { B.tipBd = 1; brTip(B, 'The longer a Pokémon grows at your side, the more hearts it has. With each it hits harder and takes less. A new catch starts with none', true, 'mon'); } }
 function bdHeart(x, y, k, a, c) { ctx.globalAlpha = a; const p = c || bdPic(BD_ART, 1), w = p.width * k, h = p.height * k; ctx.drawImage(p, Math.round((x - w / 2) / 2) * 2, Math.round((y - h / 2) / 2) * 2, w, h); }

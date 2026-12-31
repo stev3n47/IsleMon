@@ -35,7 +35,7 @@ function brDrawFloats(B) { // the floats, bobbing on the ripples under them
 }
 function brWaterPush(B, bk) { // trainers, their Pokemon, wild ones and surfers in the water push wakes; shots skimming over it leave a trail (bk: how many ticks before now this sub-step is)
   const tk = B.t - bk; WVBn = 0; for (let i = 0; i < B.all.length; i++) { const o = B.all[i];
-    if (!o.wild && o.alive && !o.sky && (o.room || null) === (B.vr || null) && !(o.ride && o.ride.k === 'fly')) brWake(B, o.x - (o.vx || 0) * bk, o.y - (o.vy || 0) * bk, o.vx, o.vy, o.ride ? 1.7 : 1, o.rollT > 0, tk);
+    if (!o.wild && !o.of && o.alive && !o.sky && (o.room || null) === (B.vr || null) && !(o.ride && o.ride.k === 'fly')) brWake(B, o.x - (o.vx || 0) * bk, o.y - (o.vy || 0) * bk, o.vx, o.vy, o.ride ? 1.7 : 1, o.rollT > 0, tk);
     const P = o.poke; if (!P || (o.ride && o.alive)) continue;
     let L = brWvLast.get(P); if (!L) { L = [P.x, P.y, B.t, 0, 0]; brWvLast.set(P, L); } if (L[2] !== B.t) { const dn = Math.max(1, B.t - L[2]); L[3] = (P.x - L[0]) / dn; L[4] = (P.y - L[1]) / dn; L[0] = P.x; L[1] = P.y; L[2] = B.t; } const vx = L[3], vy = L[4]; /* (its speed a tick, worked out once a frame) */
     if (P.hp <= 0 || o.cap || P.z > 6 || P.evo || (!o.wild && (!o.alive || o.sky)) || (o.room || null) !== (B.vr || null) || (P.act && P.act.k === 'burrow')) continue;

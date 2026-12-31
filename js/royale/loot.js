@@ -49,7 +49,7 @@ function brPickup(B, t) { // walk over an item ball, or a fallen trainer's bag, 
 }
 function brRecord(B) { // your Royale record, kept in this browser: played, wins, best place, KOs, catches
   if (B.place) nvEnd(); /* (is there a newer version for the next match?) */
-  if (!B.place || brRuleAny(B.rule)) return; /* (since 1.120.0 not a match with changed rules) */ const me = B.self, R = me.tm ? st.br.t : brQuick(B) ? st.br.q : st.br; // (since 2.6.0 quick matches have a record of their own, since 2.7.0 teams of two as well)
+  if (!B.place || brRuleAny(B.rule)) return; /* (since 1.120.0 not a match with changed rules) */ const me = B.self, R = me.tm ? st.br.t : B.dbl ? st.br.d : brQuick(B) ? st.br.q : st.br; // (since 2.6.0 quick matches have a record of their own, since 2.7.0 teams of two and since 2.84.0 double battles as well)
   if (RN && ROOM && !B.rec && ROOM.rec && ROOM.rec[0] === ROOM.got) B.rec = ROOM.rec[1]; // (since 1.123.0: your page was loaded again after this match had been counted)
   const u = !RN && mlOk(B) ? mlOf(B).u : 0; if (u && !B.rec && st.br.lc.indexOf(u) >= 0) B.rec = { place: B.place }; // (since 2.46.25: another tab went on with this match, and it has been counted there)
   if (B.rec) { if (B.place < B.rec.place) { if (B.place === 1) R.w++; if (B.place < R.best) { R.best = B.place; B.rec.best = true; } B.rec.place = B.place; brDayDone(B); ldDone(B); fmKeep(B); mlDone(B); save(); brgoSub(); } return; } // (since 1.102.0) the crown on KOs after you and the last rival went out on the same tick: the match had stayed saved as 2nd place, with no win
@@ -118,11 +118,11 @@ function brSkyStep(B, inp) { // the ship flies on; people jump (bots at their sp
   if (B.ph === 'ship' && !B.self.sky) B.ph = 'play';
 }
 function brPickStarter(B, i) { // your partner for the match
-  if (B.ph !== 'pick') return; if (RN) { rnPick(B, i); return; } const O = B.offer || BR_STARTERS; brPickGo(B, wnDex(B, i) || O[Math.floor(Math.random() * O.length)], i);
+  if (B.ph !== 'pick') return; if (B.dbl) { if (!dbChoose(B, i)) return; const L = B.dbL; if (RN) rnPick(B, dbNum(L[0], L[1])); else brPickGo(B, wnDex(B, L[0]), L[0], L[1]); return; } /* (since 2.84.0: two of them) */ if (RN) { rnPick(B, i); return; } const O = B.offer || BR_STARTERS; brPickGo(B, wnDex(B, i) || O[Math.floor(Math.random() * O.length)], i);
 }
-function brPickGo(B, dex, i) { // and off you go (i: the pick, wnDex)
+function brPickGo(B, dex, i, i2) { // and off you go (i: the pick, wnDex; i2: since 2.84.0 the second one, where two of yours fight)
   const s = B.self;
-  s.poke = brMon(dex, B.lv0, s.x + 18, s.y + 2); s.party = [s.poke].concat(B.mates); s.act = 0; s.pref = brPref(s.poke); scGet(dex, 2); if (B.rv) rvPick(B, dex); bdStart(B); wnBack(B, s.poke, i);
-  B.ph = 'ship'; B.t0 = B.t - B.clock0; sfx('pick'); cry(dex, 1, 0.3); msndWantMv(s.poke.mv); brMfxWant(s.poke.mv); B.feed.push({ msg: s.poke.m.name + ', I choose you!', col: '#ffd23f', life: 200, dex: s.dex }); if (B.rule.at) brSetDown(B); twTell(B);
+  s.poke = brMon(dex, B.lv0, s.x + 18, s.y + 2); s.party = [s.poke].concat(B.mates); s.act = 0; s.pref = brPref(s.poke); scGet(dex, 2); const Q = B.dbl ? dbMine(B, i2) : null; if (B.rv) rvPick(B, dex); dbInit(B); bdStart(B); const old = B.old; wnBack(B, s.poke, i); if (Q) { B.old = old; wnBack(B, Q, i2); }
+  B.ph = 'ship'; B.t0 = B.t - B.clock0; sfx('pick'); cry(dex, 1, 0.3); msndWantMv(s.poke.mv); brMfxWant(s.poke.mv); B.feed.push({ msg: s.poke.m.name + (Q ? ' and ' + Q.m.name : '') + ', I choose you!', col: '#ffd23f', life: 200, dex: s.dex }); if (B.rule.at) brSetDown(B); twTell(B);
   if (netWarned && netBack && !B.tipNet) { B.tipNet = true; brTip(B, netMsg(), true); } // (since 1.75.0) the warning came as a toast in the menu: while the host still fails, say it again in the match
 }
