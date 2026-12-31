@@ -38,9 +38,9 @@ function brWild(B, dex, L, x, y, raid, ag, nt) { // ag: its temper, when the spa
   if (!nt && !raid && Math.random() < (twIs(B, 'shiny') ? 0.05 : 1 / 300)) { w.shiny = P.shiny = 1; scGet(P.dex + SHI); } // one in three hundred glitters: the same Pokemon in its shiny colours (since 1.124.0; before, only a gold star told it apart). brShinySeen greets it once it is on your screen
   P.fy = 1; B.wilds.push(w); B.all.push(w); if (RN && !nt) { w.wid = ++RN.wn; RN.W.set(w.wid, w); } return w;
 }
-function brMedLv(B) { // the middle standing trainer's best level, worked out once a second
+function brMedLv(B) { // the middle standing trainer's best level, worked out once a second (midLv: of an even number the lower of the two in the middle, so with two left whoever is behind)
   if (B.medT > B.t) return B.medLv; const a = []; for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (!t.alive || t.sky) continue; let b = 0; for (let k = 0; k < t.party.length; k++) b = Math.max(b, t.party[k].lv); a.push(b); }
-  a.sort(function (x, y) { return x - y; }); B.medT = B.t + 60; B.medLv = a.length ? a[a.length >> 1] : B.lv0; return B.medLv;
+  a.sort(function (x, y) { return x - y; }); B.medT = B.t + 60; B.medLv = a.length ? a[a.length >> 1] : B.lv0; B.midLv = a.length ? a[a.length - 1 >> 1] : B.lv0; return B.medLv;
 }
 function brSeesOther(B, x, y) { for (let i = 0; i < B.hum.length; i++) { const o = B.hum[i]; if (o.self || !o.alive) continue; const q = { x: islX(o), y: islY(o) }; if (Math.abs(x - q.x) < (o.vhw || 300) * 1.2 + 60 && Math.abs(y - q.y) < (o.vhh || 180) * 1.2 + 60) return true; } return false; } // (online) in another player's sight, or nearly
 function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the safe circle (the next one, while it is announced); far: out of your sight; nr: within 900 px of you, so it shows on your minimap, at about your level ({x, y, lv})

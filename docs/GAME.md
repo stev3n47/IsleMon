@@ -397,7 +397,9 @@ F or a tap shakes the tree you stand beside; so does a roll into it, and any sho
 
 In tests before this, two trainers in five still had their first partner after ten minutes, and in the last three nobody fought with it. Now nine in ten have it with them after twenty minutes.
 
-**Catching up.** While your best Pokémon is below the middle trainer still standing, you get 10% more experience for each level between, up to double. A Lucky Egg adds half again.
+**Catching up.** While your best Pokémon is below the middle trainer still standing, you get 15% more experience for each level between, up to two and a half times as much. A Lucky Egg adds half again.
+
+**Nobody runs away (since 2.85.0).** A rival's Pokémon more than 2 levels above the best one of the middle trainer (a Leader's more than 5) learns more slowly, a fifth less for each level beyond, down to a hardly noticeable trickle. Before, whoever was ahead by minute 10 beat the others for more and more experience, and the last few met you at Lv 48 to 50. Players are never slowed, and your own rival has a rule of their own (they keep pace with you).
 
 **Moves.** Every Pokémon starts with the latest four moves of its FireRed/LeafGreen learnset at its level. The learnsets are spaced for a match: each move comes at 70% of its level in the games, and an evolved Pokémon learns each at the earliest level any stage of its line does. 75 Pokémon that went a long time without anything new, or had no strong attack of their own type, also learn moves from later games. So Charizard gets Flamethrower at 22, Venusaur Solar Beam at 32, Golem Earthquake at 25 and Alakazam Psychic at 25. One with fewer than three attacks is topped up to three: a basic move of its own type, then Tackle or Quick Attack.
 

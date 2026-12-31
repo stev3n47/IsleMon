@@ -89,10 +89,13 @@ function brLearnBack(B, s) { // the Pokemon screen offers the moves that lapsed 
   for (let i = 0; i < L.length; i++) { const o = L[i]; if (brOwns(s, o.P) && o.P.mv.indexOf(o.id) < 0 && !Q.some(function (q) { return q.P === o.P && q.id === o.id; })) { o.t = 0; o.arm = 0; Q.push(o); } }
   L.length = 0;
 }
+const LD_FREE = 2, LD_STEP = 0.2, LD_MIN = 0.06;
+function brLead(B, t, P) { // (since 2.85.0) a rival's Pokémon far above the middle of those still standing learns more slowly, the further the more: until then whoever got ahead by minute 10 beat the others for more and more experience and met you 10 to 15 levels above everybody. A Rookie may be 2 levels ahead, a Leader 5
+  if (t.hum || t.self || t.rv || B.nr) return 1; brMedLv(B); const m = B.midLv === undefined ? B.medLv : B.midLv, o = P.lv - m - LD_FREE - (t.tier || 0); return o > 0 ? Math.max(LD_MIN, 1 - LD_STEP * o) : 1; }
 function brXp(B, t, n) { // the Pokemon out gets it all, the rest of the party half (Exp. Share), and more the further behind it is (squad.js)
   if (!t || t.wild || !t.party || B.du) return; if (t.net) { rnXp(B, t, n); return; }
-  n *= BR_XPX * B.clk.ex / B.sk * (twIs(B, 'xp') ? 2 : 1) * (B.dbl ? DB_XP : 1); if (t.self) { let hb = 0; for (let i = 0; i < t.party.length; i++) hb = Math.max(hb, t.party[i].lv); const gp = brMedLv(B) - hb; if (gp > 0) n *= Math.min(2, 1 + 0.1 * gp); } if (t.rv && B.self.alive) { const o = rvBest(t) - rvBest(B.self) - t.tier; if (o > 0) n *= o > 3 ? 0.08 : 0.25; } /* (since 2.14.0: your rival keeps pace with you, no more) */ // catching up (since 1.68.0): below the middle trainer still standing, your EXP is 10% more for each level between you, up to double
-  for (let i = 0; i < t.party.length; i++) { const P = t.party[i]; if (P.hp > 0) brGain(B, t, P, Math.round((P === t.poke ? n : n * (dbOut(t, P) ? Math.max(DB_LEARN, sqShare(t, P)) : sqShare(t, P))) * (P.held === 'egg' ? 1.5 : 1) * bdXp(P))); } // (a Lucky Egg: half again)
+  n *= BR_XPX * B.clk.ex / B.sk * (twIs(B, 'xp') ? 2 : 1) * (B.dbl ? DB_XP : 1); if (t.self) { let hb = 0; for (let i = 0; i < t.party.length; i++) hb = Math.max(hb, t.party[i].lv); const gp = brMedLv(B) - hb; if (gp > 0) n *= Math.min(2.5, 1 + 0.15 * gp); } if (t.rv && B.self.alive) { const o = rvBest(t) - rvBest(B.self) - t.tier; if (o > 0) n *= o > 3 ? 0.08 : 0.25; } /* (since 2.14.0: your rival keeps pace with you, no more) */ // catching up (since 1.68.0): below the middle trainer still standing, your EXP is 15% more for each level between you, up to two and a half times (until 2.85.0 10%, up to double)
+  for (let i = 0; i < t.party.length; i++) { const P = t.party[i]; if (P.hp > 0) brGain(B, t, P, Math.round((P === t.poke ? n : n * (dbOut(t, P) ? Math.max(DB_LEARN, sqShare(t, P)) : sqShare(t, P))) * (P.held === 'egg' ? 1.5 : 1) * bdXp(P) * brLead(B, t, P))); } // (a Lucky Egg: half again)
 }
 function brFoeNear(B, t, R, big) { // a rival trainer (or a wild Pokemon after this one) within R; big: a trainer or the raid, no other wild one
   const P = t.poke, x = P ? P.x : t.x, y = P ? P.y : t.y;

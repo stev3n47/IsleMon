@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.85.0: A fairer ending
+- **The last few no longer tower over you.** Whoever got ahead early used to beat the others for more and more experience, and the last rivals stood there at Lv 48 to 50. Now a rival far above the rest learns more slowly, so the last circles are about how you fight.
+- **You catch up faster.** While your best Pokémon is below that of the middle trainer still in the match, you get 15% more experience for each level between, up to two and a half times as much. It was 10%, up to double.
+- **You are never slowed down.** Being ahead stays your reward, and so it is for everyone you play with online.
+
 ## 2.84.0: Two at your side
 - **Double battles.** A new kind of match in which two of your Pokémon are out at once and fight together. Everybody else has two as well.
 - **You steer one, the other sees for itself.** It goes for whoever you hit or lock onto, and helps when somebody attacks you. A worn-out wild Pokémon it leaves for your ball.
