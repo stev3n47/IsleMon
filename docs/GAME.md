@@ -1169,7 +1169,7 @@ Since 2.93.0 (`replay.js`, its looks in `replaykit.js`). While you play, the gam
 
 - **When it plays:** by itself, 46 steps after you are out (the switch *Replay* in Settings, on at first), and again from *REPLAY* on the result card, V, or the D-pad left. Not in a battle, a raid night, the camp, the tower, a League match, the training island or while you explore, and not while the airship comes back for you.
 - **What you see:** it winds back in 0.6 seconds, then runs from a second before the first of the blows that did it, two to five seconds, at a third of the speed for the last one, and the last picture stands for 1.5 seconds. The camera has you and whoever did it in the picture. With less motion asked for, it doesn't wind back.
-- **What it says:** the trainer, the Pokémon, the move and its damage, how many hits in how many seconds, and whether a Pokémon of yours stood in front of you. For the storm: how far outside the circle you were. Below, your HP over that time, with a mark for each blow in its type's colour.
+- **What it says:** the trainer, the Pokémon, the move and its damage, how many hits in how many seconds, and whether you had a Pokémon out. For the storm: how far outside the circle you were. Below, your HP over that time, with a mark for each blow in its type's colour.
 - **Skipping:** a tap, Enter, Esc, Space or A, but not in the first 0.7 seconds, so that a key you were still hammering doesn't do it.
 - **The match** stands still meanwhile when you play on your own, and goes on behind it online. The replay is drawn by the match's own painter with everybody put back to where they were, and everything is as before when the picture is done (`krDraw`).
 
