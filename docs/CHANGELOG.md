@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.87.0: A trail that knows the way
+- **A trail on the ground shows you the way** to your goal, or to the waypoint you set on the map. It leads round rock, water and walls, through the gap in a town’s fence and out of a cave by the right end.
+- **The arrow no longer points into walls.** It points along the trail, and how far it is now means how far you really have to walk.
+- **On the maps as well:** a thin dotted line, on the small one and the big one.
+- **Out of your way in a fight.** The trail fades while you fight, and comes back when it is over. In the woods it shines faintly through the treetops.
+- Not to your taste? There is a switch for it in Settings, **Trail**.
+
 ## 2.86.0: A calm last fight
 - **In a fight with a trainer, only the fight has something to say.** The last circles are full of wild Pokémon, and the level, the catch chance and the NEW of each lay right over the numbers that mattered. While you fight a trainer they keep quiet, and a moment later it is all back.
 - **No numbers from other people’s fights** while you are in your own, and no words by a trader, a berry tree or the water.
