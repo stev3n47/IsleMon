@@ -163,7 +163,7 @@ The second line of every file says what it is for. The game:
 | `hand.js` | When the host leaves an online match: who carries on, what they are told beforehand, how the match and the room change hands, and that there are never two hosts |
 | `again.js` | A second chance in a room: the airship comes back once for whoever is out early |
 | `watch.js` | Watching a match you are not in: the host's place for a watcher, and what stands in for a trainer on their machine |
-| `calm.js` | A calm screen: whose turn it is among news cards, banners and tips, the feed's lines, room for every word over the island, the camera making room on a phone, and what the small map leaves out |
+| `calm.js` | A calm screen: whose turn it is among news cards, banners and tips, the feed's lines, room for every word over the island, what keeps quiet in a fight with a trainer, the camera making room on a phone, and what the small map leaves out |
 | `wonder.js` | The big things the island does: which, where and when, what comes down and what it leaves, the sea going out and coming back, the goal, and the rivals who go there too |
 | `wonderkit.js` | How they look and sound: the news, smoke, fire, rocks and stars, the rings, the floor of the sea, the marks on the maps |
 | `fossil.js` | Fossils: where they lie and which, digging, carrying, the labs and their tanks, who comes back to life, the goal, and the rivals who want them too |

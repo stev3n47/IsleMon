@@ -171,7 +171,7 @@ function brDrawBalls(B, put) { // balls in flight, spinning, with their shadows
 }
 function brWildHide(B, ents, lk, cs, sn) { // wild Pokemon standing close together: only the one that matters most (locked on, fighting you, about to, hurt, then the nearest) keeps the label under its feet, so the labels never pile up (since 1.61.0)
   const L = [], s = B.self, hide = new Set();
-  for (let i = 0; i < ents.length; i++) { const e = ents[i]; if (e.e !== 2) continue; const t = e.t; if (!t.wild || !t.alive || t.cap || t.raid || t.roam) continue; const P = t.poke; if (P.hp <= 0) continue;
+  for (let i = 0; i < ents.length; i++) { const e = ents[i]; if (e.e !== 2) continue; const t = e.t; if (!t.wild || !t.alive || t.cap || t.raid || t.roam) continue; const P = t.poke; if (P.hp <= 0) continue; if (!syTalks(B, t)) { hide.add(t); t.labOn = false; continue; }
     const d = s ? Math.hypot(P.x - s.x, P.y - s.y) : 0; L.push({ t: t, x: cs * P.x - sn * P.y, y: sn * P.x + cs * P.y, k: d - (s && s.lock === t ? 4000 : 0) - (t === B.ballTgt ? 3000 : 0) - (s && t.foe === s ? 2000 : 0) - (t.warnT > 0 ? 1000 : 0) - (P.hp < P.mhp ? 500 : 0) - (t.labOn ? 40 : 0) }); } // (x, y: where it lands on the screen, turned or not; labOn: it had the label last frame, so two at about the same distance do not flick; since 1.94.0 the one a ball from your bag goes at comes next after the lock, so its gold ring shows: the label had gone by other rules, so with two side by side the ring was often on neither, and one fighting another trainer no longer comes before it)
   if (L.length < 2) { if (L.length) L[0].t.labOn = true; return hide; }
   L.sort(function (a, b) { return a.k - b.k; }); const W = 36 * lk, H = 27 * lk, kept = [];

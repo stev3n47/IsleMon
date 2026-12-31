@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.86.0: A calm last fight
+- **In a fight with a trainer, only the fight has something to say.** The last circles are full of wild Pokémon, and the level, the catch chance and the NEW of each lay right over the numbers that mattered. While you fight a trainer they keep quiet, and a moment later it is all back.
+- **No numbers from other people’s fights** while you are in your own, and no words by a trader, a berry tree or the water.
+- **What concerns you still speaks up:** a wild Pokémon that goes for you, the one you lock onto, a raid, and the red warning before a blow.
+
 ## 2.85.0: A fairer ending
 - **The last few no longer tower over you.** Whoever got ahead early used to beat the others for more and more experience, and the last rivals stood there at Lv 48 to 50. Now a rival far above the rest learns more slowly, so the last circles are about how you fight.
 - **You catch up faster.** While your best Pokémon is below that of the middle trainer still in the match, you get 15% more experience for each level between, up to two and a half times as much. It was 10%, up to double.
