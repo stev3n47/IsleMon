@@ -47,7 +47,7 @@ function brThrowSmart(B, t, id, useAim) { // G: at the wild Pokemon you are poin
   { const P = w.poke; ax = P.x + (w.vx || 0) * 6; ay = P.y - 12 + (w.vy || 0) * 6; }
   const pend = t.self ? B.balls.filter(function (b) { return b.own === t; }).length + B.wilds.filter(function (x) { return x.cap && x.cap.by === t; }).length : 0; // (since 1.64.0) balls in the air and catches under way count against the room left: a second catch had been made, then let go
   if (t.self && t.party.length + pend >= BR_PARTY) { const n = (t.pen ? t.pen.length : 0) + Math.max(0, t.party.length + pend - BR_PARTY); // a full party: the catch waits in your pen, and with the pen full too there is nowhere to keep it
-    if (n >= BR_PEN) { brTxt(B, t.x, t.y - 62, pend ? 'Your last free slot is for the catch under way' : 'Party and pen full: release one first (' + brKey(B, 'Tab', 'View', 'tap POKÉMON') + ')', '#ffb060', false, t.y); return false; }
+    if (n >= BR_PEN && !B.ex) { brTxt(B, t.x, t.y - 62, pend ? 'Your last free slot is for the catch under way' : 'Party and pen full: release one first (' + brKey(B, 'Tab', 'View', 'tap POKÉMON') + ')', '#ffb060', false, t.y); return false; }
     if (!(t.fullWarnT > B.t)) { t.fullWarnT = B.t + 600; B.feed.push({ msg: 'Party full: a catch waits in your pen (' + n + '/' + BR_PEN + ')', col: '#c5cde4', life: 200 }); } }
   return brThrow(B, t, id, ax, ay, w);
 }
@@ -108,11 +108,11 @@ function brCaught(B, w, t) {
   if (t.self) { padRumble(160, 0.4, 0.4); buzz([24, 60, 45]); } // (it is yours: since 2.8.0 you feel it too)
   w.cap = null; w.alive = false; P.faintT = 0; P.hp = 0;
   const N = brMon(plAs(B, t, w), P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid || w.roam) N.mv = w.roam ? roMv(B, P) : brRaidMv(B, P); if (P.shiny) N.shiny = 1; bdJoin(N, twIs(B, 'heart') ? 2 : 0); // (since 1.123.0: let go again, it still has its star; since 1.127.0 a raid keeps the moves it fought with, and since 2.46.2 so does every legendary on the run: the regions' own used to get others)
-  t.caught = (t.caught || 0) + 1; const fresh = t.self && brDexGot(B, N.dex); if (t.self && (!w.roam || brOnce(B, 'l') > 1)) hwGot(B, N, w.roam ? 2 : w.raid); // (even one there is no room for: you did catch it)
+  t.caught = (t.caught || 0) + 1; const fresh = t.self && brDexGot(B, N.dex); if (B.ex && t.self) exGot(B, N); if (t.self && (!w.roam || brOnce(B, 'l') > 1)) hwGot(B, N, w.roam ? 2 : w.raid); // (even one there is no room for: you did catch it)
   let pen = false;
   if (t.party.length < BR_PARTY) t.party.push(N);
   else if (t.self || rnKept(t)) { t.pen = t.pen || []; // you choose who goes: a catch with a full party waits in your pen (and one by the rival who plays on for a player who dropped out)
-    if (t.pen.length >= BR_PEN) { if (t.self) B.feed.push({ msg: 'Party and pen full: ' + N.m.name + ' was let go', col: '#c5cde4', life: 220, dex: t.dex }); brXp(B, t, brXpFor(P.lv, t.poke ? t.poke.lv : P.lv)); return; }
+    if (B.ex && t.pen.length >= BR_PEN) exSend(B, t); if (t.pen.length >= BR_PEN) { if (t.self) B.feed.push({ msg: 'Party and pen full: ' + N.m.name + ' was let go', col: '#c5cde4', life: 220, dex: t.dex }); brXp(B, t, brXpFor(P.lv, t.poke ? t.poke.lv : P.lv)); return; }
     t.pen.push(N); pen = true; }
   else { const R = brReplaced(t, N.lv);
     if (!R) { if (t.self) B.feed.push({ msg: 'Party full: ' + N.m.name + ' was let go', col: '#c5cde4', life: 200, dex: t.dex }); if (w.raid) B.feed.push({ msg: brName(t) + ' caught ' + N.m.name + '!', col: '#ffd23f', life: 300, dex: t.dex }); brXp(B, t, brXpFor(P.lv, t.poke ? t.poke.lv : P.lv)); return; }

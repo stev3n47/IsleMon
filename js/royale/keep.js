@@ -51,7 +51,7 @@ function kpMapIn(B, D) {
   D.f.forEach(function (q) { const f = M.rooms[q[0]].furn[q[1]]; f.hp = q[2]; if (q[3] > 1 && f.st < 2) fuCells(M, f, 0); f.st = q[3]; }); D.l.forEach(function (q) { M.rooms[q[0]].lamps[q[1]].on = q[2]; });
 }
 // ----- the match -----
-function kpMay(B) { return !!B && !RN && !B.prac && !B.nr && !B.du && B.ph === 'play' && B.self.landT !== undefined && B.self.alive && !B.won; } // from your landing until you are out: leaving before that counts nothing anyway
+function kpMay(B) { return !!B && !RN && !B.prac && !B.ex && !B.nr && !B.du && B.ph === 'play' && B.self.landT !== undefined && B.self.alive && !B.won; } // from your landing until you are out: leaving before that counts nothing anyway
 function kpOut(B) { // the match as text: a line about it for the start screen, and then all of it
   const Q = Object.assign({}, B); for (const k in Q) if (KP_SKIP[k] || /^_/.test(k)) delete Q[k]; Q.zone = Object.assign({}, B.zone, { flow: B.zone.flow ? 1 : 0 }); if (B.tips) Q.tips = B.tips.filter(function (T) { return !T.on; }); /* (a hint that waits for something on screen: a function, which can't be kept) */
   if (!B.kpA) B.kpA = kpAt(B.map); const A = B.kpA; delete Q.kpA; return JSON.stringify(kpSay(B)) + '\n' + JSON.stringify({ seed: B.seed, rule: B.rule, D: kpMap(B), B: kpPack(Q, A) });
@@ -81,7 +81,7 @@ function kpAsk(go) { // before another match starts: the one under way ends with
   const h = kpHead(); if (!h || kpFresh) { go(); return; } $('kpsp').textContent = kpTxt(h) + '. It ends when another one starts.'; $('kpsc').onclick = function () { hideSheet('kpset'); kpGo(); }; $('kpsn').onclick = function () { hideSheet('kpset'); go(); }; openSheet('kpset'); }
 function kpLater() { const B = BR; if (!kpMay(B)) return; kpKeep(B); brQuit(); if (!kpHead()) toast('Your browser has no room to keep it, sorry.', 'OK'); }
 function kpBind() { // a page that goes out of sight may never come back
-  bindSheet('kpset'); const f = function () { if (BR) kpKeep(BR); }; document.addEventListener('visibilitychange', function () { if (document.hidden) f(); }); window.addEventListener('pagehide', f); $('later').onclick = kpLater; $('brnew').onclick = function () { kpFresh = true; brgoSub(); $('brgo').focus({ preventScroll: true }); }; }
+  bindSheet('kpset'); const f = function () { if (BR && BR.ex) exKeep(BR); else if (BR) kpKeep(BR); }; document.addEventListener('visibilitychange', function () { if (document.hidden) f(); }); window.addEventListener('pagehide', f); $('later').onclick = kpLater; $('brnew').onclick = function () { kpFresh = true; brgoSub(); $('brgo').focus({ preventScroll: true }); }; }
 // ----- how long (since 2.25.0) -----
 const KP_LEN = { '': null, mid: { storm: 'mid' }, quick: { at: 'quick' } }; // 25 minutes, 15, or a quick match of about 6: chosen over PLAY and remembered (st.brn)
 function brLenPick(k) { st.brn = k; brSeedQ = 0; brRuleQ = null; save(); brgoSub(); } // (in place of a match from a link)

@@ -19,6 +19,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 - [Your camp](#your-camp)
 - [Battle a friend](#battle-a-friend): three winners each, in a ring
 - [Your journey](#your-journey): badges over many matches, and the final match of each region
+- [Explore](#explore): a region to yourself, without storm or rivals
 - [Raid night](#raid-night): all of you against one legendary
 - [Royale your way, and links](#royale-your-way-and-links)
 - [Controls and screens](#controls-and-screens)
@@ -1057,6 +1058,23 @@ The long way through the nine regions (since 2.60.0, `journey.js`, drawn by `jou
 - **Won:** the region is yours, with the day and your best time. The first time, the Champion gives you a young Pokémon (`JN_GIFT`: Eevee, Dratini, Beldum, Gible, Larvesta, Ralts, Litten, Charmander, Glimmet). It lives in your camp and is among the first partners you can bring back. *Once more* is always there, for a better time.
 - **Nothing in it counts elsewhere:** not for your record, rank, rival, Hall of Fame, Pokédex or the medals, but for the one it has itself. A match you left waits meanwhile.
 - **The save** (`st.br.jn`): for each region how often tried and won, the day of the first win, the best time and the tries lost since; and the three you brought last.
+
+## Explore
+
+A region to yourself (since 2.88.0, `explore.js`, its card drawn by `explorekit.js`): no storm, no rivals, no end. It is a match with nobody else in it (`B.ex`), so everything an island has is there: wild Pokémon, items, caves, fishing, eggs, berries, Marts, Gyms, fossils and photo mode. It is only for one, and no link or room can ask for it.
+
+- **Where it is.** A card on *Play*, once you have played a match. Its sheet has the ten islands, says how many of a region's kinds you have (`exCount`), and asks whether your team comes along or you choose a new partner. *Surprise me* takes you to a region you were not in last.
+- **Where it begins:** at the Pokémon Center of the town where a journey through that region begins (`exHome`): Littleroot Town, New Bark Town, Postwick. In the region you were in last, you stand where you stopped.
+- **How strong they are goes by the place, not by the clock** (`exMid`): Lv 5 to 8 round the first town, up to 48 at the far end, and one to four levels more in the snow, the desert, the swamp, the jungle and by the volcano. The top of the screen says it where a match has its storm. One that is more than five levels above you leaves you alone (`EX_CALM`). Your team learns at 60 % of a match's pace (`EX_XP`): a match has 25 minutes for it, this has all the time there is.
+- **Your team** is kept with your bag and your money (`st.br.ex`): every minute, as the page goes out of sight, and as you go home. It is a team for travelling, and doesn't come along to a match. With party and pen full, the one that has waited longest goes home to make room, a shiny one last; its page in the Pokédex stays.
+- **Nobody is ever out** (`exSave`). At 0 HP you are before the nearest Pokémon Center, and everybody is well again.
+- **A day** takes 16 minutes (`EX_DAY`), a bit more than a quarter of it night, which is darker than the last light of a match. By night those of the Ghost and Dark types and 49 other kinds come out (`EX_NIGHT`), by day the rest. A kind you don't have yet comes a little more often than one you do. Whoever has been out of your sight for three minutes makes room for somebody else.
+- **Something happens** every few minutes, near where you are (`exNext`): an outbreak, a falling tide or shooting stars, a legendary on the run, and a great one that lands once somebody of yours is Lv 14. The first comes after 75 seconds, each next one two and a half minutes after the last is over. The weather changes as well.
+- **What you took grows back:** an item ball lies there again after four minutes at the earliest, and a nest has another egg.
+- **Money:** nobody is there to win any from, so the Professor pays ₽100 for a catch and ₽500 for a kind that is new.
+- **Goals** (`EX_GL`) lead to a wild one near you that is new, or else to the land where most of the missing ones live. Of a match's goals, those stay that are of use here (`EX_OK`).
+- **What counts:** your Pokédex, your shiny ones and your album. No record, no rank, no medals, no experience for your trainer.
+- **Going home** (GO HOME on the pause card) asks nothing, and a sheet says what the trip has brought.
 
 ## Raid night
 

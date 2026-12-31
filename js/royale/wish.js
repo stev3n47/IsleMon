@@ -20,7 +20,7 @@ function wsHome(d) { // the maps to go to for it: where its own kind belongs, if
   const M = wsMaps(d), g = function (P) { const G = MP_GEN[P.gen], W = wsWays(d, P), X = P.wild && P.wild.add || {}; return !!P.id && (W.raid || W.run || W.up.some(function (x) { return G && x >= G[0] && x <= G[1]; }) || Object.keys(X).some(function (h) { return X[h].some(function (e) { return W.up.indexOf(e[0]) >= 0; }); })); }, H = M.filter(g); return H.length ? H : M; }
 // ----- as a match is set up -----
 function wsFor(rule, day, own, P) { // what you look for in it, or null
-  const d = st.br.ws; if (!d || !BYDEX[d] || day || ghQ || own || prIs(rule) || nrIs(rule) || brRuleAny(rule)) return null; return wsNew(d, P, !!RN); }
+  const d = st.br.ws; if (!d || !BYDEX[d] || day || ghQ || own || prIs(rule) || nrIs(rule) || (brRuleAny(rule) && !exIs(rule))) return null; return wsNew(d, P, !!RN); }
 function wsNew(d, P, net) { const Q = wsWays(d, P); if (net && !Q.wild.length) return null; return Q.n ? { d: d, up: Q.up, d0: Q.d0 || 0, wild: Q.wild.slice(), rod: net ? {} : Object.assign({}, Q.rod), egg: net ? 0 : Q.egg, six: net ? 0 : Q.six, raid: net ? 0 : Q.raid, run: net ? 0 : Q.run, n: 0, t: 0, got: 0, ok: 0, told: 0 } : null; }
 function wsSix(W, L) { // the six on offer, with it among them: in the place of one that shares a type with it, or of the last
   if (!W || !W.six || L.indexOf(W.six) >= 0) return L; const O = L.slice(), ty = BYDEX[W.six].ty, i = O.findIndex(function (d) { return BYDEX[d].ty.some(function (t) { return ty.indexOf(t) >= 0; }); }); O[i < 0 ? 5 : i] = W.six;

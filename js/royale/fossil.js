@@ -19,7 +19,7 @@ function foThe(d) { return (foOf(d)[2] ? 'the ' : wsAn(foName(d)).split(' ')[0] 
 function foWho(map) { const own = (FO_MAP[map] || []).slice(), top = own.length ? Math.max.apply(null, own) : 2000, mix = function (L) { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = L[i]; L[i] = L[j]; L[j] = t; } return L; }; return mix(own).concat(mix(Object.keys(FO_K).map(Number).filter(function (d) { return own.indexOf(d) < 0 && (own.length ? d < top && d < 880 : true); }))); } // which ones, in the order they are laid out
 // ----- as a match is set up (with random numbers of its own) -----
 function foInit(B) {
-  B.fo = null; const C = B.clk; if ((B.rule.at && B.rule.at !== 'land') || !C.fo || !B.wk || B.nr || B.prac || !B.plan || !B.plan.z[2]) return; const F = { S: [], L: [], n: 0 }, M = B.map;
+  B.fo = null; const C = B.clk; if ((B.rule.at && B.rule.at !== 'land' && !exIs(B.rule)) || !C.fo || !B.wk || B.nr || B.prac || !B.plan || !B.plan.z[2]) return; const F = { S: [], L: [], n: 0 }, M = B.map;
   [2, 1].forEach(function (k) { const s = foLabAt(B, B.plan.z[k], F.L); if (s) { qlClear(B, s); foOff(B, s); F.L.push({ x: s.x, y: s.y, n: -1, by: -1, w: 0, off: 0, T: -1e9, d: 0, ask: 0 }); } }); if (!F.L.length) return;
   const caves = M.rooms.map(function (R, i) { return R.cave ? i : -1; }).filter(function (i) { return i >= 0; }), who = foWho(M.mp || ''), put = function (q, r) { const i = F.S.length; F.S.push({ x: q.x, y: q.y, r: r, d: who[i % who.length], s: Math.random() < FO_SHINY ? 1 : 0, k: 0, w: 0, g: 0, ask: 0 }); };
   for (let k = 0; k < 2 && caves.length; k++) { const r = caves.splice(Math.floor(Math.random() * caves.length), 1)[0], q = foCaveAt(B, M.rooms[r]); if (q) put(q, r); }

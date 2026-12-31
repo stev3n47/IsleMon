@@ -6,7 +6,7 @@ const VC_FPS = 30, VC_BACK = 5, VC_LONG = [1280, 960, 640], VC_LEFT = 3, VC_CARD
 let VC = null, vcGot = null; // the one being made: { B its match, c g the canvas it is put together on, en the encoder, L [{ d, k key picture, t µs }], t µs so far, at when the last picture was, key, desc, R the record of the win, end }; and the last one that is finished: { k which win, f the file, u its address }
 let vcNo = false, vcLv = 0, vcMax = 14; // this browser cannot; which of VC_LONG; and how many ms one picture may take
 function vcMay() { return !vcNo && typeof window.VideoEncoder === 'function' && typeof window.VideoFrame === 'function' && PF.lv < 3; }
-function vcHope(B) { const s = B.self, m = brMate(B, s); return B.ph === 'play' && !B.prac && !B.nr && !(RN && RN.wa) && (s.alive || (!!m && m.alive)); } // it can still be yours
+function vcHope(B) { const s = B.self, m = brMate(B, s); return B.ph === 'play' && !B.prac && !B.ex && !B.nr && !(RN && RN.wa) && (s.alive || (!!m && m.alive)); } // it can still be yours
 function vcLeft(B) { if (B.self.tm) return brTeamsIn(B); let n = 0; for (let i = 0; i < B.nt.length; i++) if (B.nt[i].alive) n++; return n; }
 function vcStart(B) { // an encoder of the screen's shape. Both sides in sixteens, as some phones want it
   const w0 = cv.width, h0 = cv.height, k = Math.min(1, VC_LONG[vcLv] / Math.max(w0, h0)), W = Math.max(160, Math.floor(w0 * k / 16) * 16), H = Math.max(160, Math.floor(h0 * k / 16) * 16), c = document.createElement('canvas'); c.width = W; c.height = H;

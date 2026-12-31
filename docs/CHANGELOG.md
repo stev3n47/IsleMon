@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.88.0: Explore
+- **A region to yourself.** Pick any of the ten islands and wander: no storm, no rivals, no clock. Catch, fish, hatch eggs, search caves, dig for fossils, beat a Gym, take photos. It is on the start screen, on **Play**, once you have played a match.
+- **A good way to fill your Pokédex.** The sheet tells you how many of a region’s kinds you have. Out there your goal leads to a wild Pokémon that is new to you, or to the land where most of the missing ones live. The Professor pays for what you catch, and more for what is new.
+- **A team that travels with you.** Choose a partner once. Your team, your bag and your money are kept, and come along to the next region. Go home whenever you like, and go on right where you stopped.
+- **The further you go, the stronger they get.** Round the first town they are Lv 5 to 8, at the far end up to 48. The top of the screen tells you how strong they are where you stand.
+- **Nobody is ever out.** With your last bit of HP gone you are at the nearest Pokémon Center, and everybody is well again.
+- **Day turns to night, and back,** once in 16 minutes. By night it gets properly dark, and others come out: Hoothoot, Murkrow, Gastly and more.
+- **Something is always going on:** outbreaks, a falling tide, shooting stars, a legendary on the run, and now and then a great one that lands.
+
 ## 2.87.0: A trail that knows the way
 - **A trail on the ground shows you the way** to your goal, or to the waypoint you set on the map. It leads round rock, water and walls, through the gap in a town’s fence and out of a cave by the right end.
 - **The arrow no longer points into walls.** It points along the trail, and how far it is now means how far you really have to walk.

@@ -7,7 +7,7 @@ function lobbyDraw() { // after a match, and as the page opens
   const R = st.br, r = $('rec'), out = function (n, v, c) { const d = el('div', c || ''); d.appendChild(el('dt', '', n)); d.appendChild(el('dd', '', String(v))); r.appendChild(d); };
   $('steps').classList.toggle('hid', R.n > 0); r.classList.toggle('hid', !R.n); r.textContent = '';
   if (R.n) { out('Best place', '#' + R.best, R.best === 1 ? 'w' : ''); out(R.w === 1 ? 'Win' : 'Wins', R.w, R.w ? 'w' : ''); out('Played', R.n); out('KOs', R.k); out('Caught', R.c); out('Pokédex', R.dx.length); r.lastElementChild.querySelector('dd').appendChild(el('small', '', '/' + brDexSet().size)); }
-  whereDraw(); contDraw(); learnDraw(); dayDraw(); gdMark(); whoCard(); bdgDraw(); chDraw(); towDraw(); dbCard(); albDraw(); ghDraw(); palDraw(); mlsDraw(); hofDraw(); campDraw(); dpDraw(); wsDraw(); diffDraw(); hdKeep(); gdSee(); ptMark();
+  whereDraw(); contDraw(); learnDraw(); dayDraw(); gdMark(); whoCard(); bdgDraw(); chDraw(); towDraw(); xpCard(); dbCard(); albDraw(); ghDraw(); palDraw(); mlsDraw(); hofDraw(); campDraw(); dpDraw(); wsDraw(); diffDraw(); hdKeep(); gdSee(); ptMark();
 }
 let bdgAt = null; // whose badges you look at (since 2.41.0, as every region can have its own); null: where a Champion waits for you, or else those of the map you are about to play on
 function bdgDraw() { // your Gym badges (since 2.12.0), one region at a time: the ones you haven't won in steel

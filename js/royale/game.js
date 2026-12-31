@@ -96,7 +96,7 @@ function brBind() {
 let quitArm = 0;
 function brQuitAsk() { // QUIT on the pause card; mid-match it asks first, and leaving counts as being out (since 1.55.0; on the airship and in the fall, before you land, it leaves at once and counts nothing, since 1.96.0)
   if (RN) { const n = rmLeft(BR), t0 = performance.now(); if (n && !(quitArm > t0)) { quitArm = t0 + 3000; $('quit').textContent = n === 2 ? 'LEAVE? ENDS IT FOR ALL' : 'LEAVE? COUNTS AS OUT'; setTimeout(function () { if (!(quitArm > performance.now())) $('quit').textContent = RN ? 'LEAVE' : 'QUIT'; }, 3050); return; } quitArm = 0; rmBack(); return; }
-  if (BR.bt) { btLeave(BR); quitArm = 0; brQuit(); return; } /* (since 2.75.0: your climb waits for you as it is) */ const B = BR, mid = B.ph === 'play' && B.self.alive && !B.won && !B.prac, now = performance.now();
+  if (BR.ex) { exBack(); return; } /* (since 2.88.0: your team waits for you where it is) */ if (BR.bt) { btLeave(BR); quitArm = 0; brQuit(); return; } /* (since 2.75.0: your climb waits for you as it is) */ const B = BR, mid = B.ph === 'play' && B.self.alive && !B.won && !B.prac, now = performance.now();
   if (mid && !(quitArm > now)) { quitArm = now + 3000; $('quit').textContent = 'LEAVE? COUNTS AS OUT'; setTimeout(function () { if (!(quitArm > performance.now()) && $('quit').textContent !== 'QUIT') $('quit').textContent = 'QUIT'; }, 3050); return; }
   quitArm = 0; if (mid) { B.place = brPlcNow(B); brRecord(B); kpDrop(); }
   brQuit();
@@ -118,7 +118,7 @@ const brGame = addGame({
   bind: brBind, sets: brHudPills, mon: brMonPage, key: brKeyDn, keyUp: brKeyUp, pad: brPad, padKeys: { basic: 'B' }, down: brDown, moved: brMoved, held: mvHoldBtns, up: brUp,
   stick: function (u) { return u < 0.4 ? u * 1.25 : Math.min(1, 0.5 + (u - 0.4) * 2); }, // (since 1.69.0) full speed from two thirds of the way out, half speed (sneaking) up to 40%: a thumb at 70% walked slower than the bots, and 0 of 24 got away
   letGo: function () { mvHold.length = 0; held.sneak = 0; brAimReset(); },
-  pausing: function () { if (RN && RN.over) return false; brHudPills(); quitArm = 0; held.brCmd = null; brAimReset(); if (!paused) rpKeep(); $('pzphoto').classList.toggle('hid', !phMay(BR)); $('pzshare').classList.toggle('hid', !!RN || !!BR.prac); $('laterow').classList.toggle('hid', !kpMay(BR)); $('prskip').classList.toggle('hid', !BR.pr || BR.ph !== 'play'); return true; },
+  pausing: function () { if (RN && RN.over) return false; brHudPills(); quitArm = 0; held.brCmd = null; brAimReset(); if (!paused) rpKeep(); $('pzphoto').classList.toggle('hid', !phMay(BR)); $('pzshare').classList.toggle('hid', !!RN || !!BR.prac || !!BR.ex); if (BR.ex) setTimeout(function () { if (paused && BR && BR.ex) $('quit').textContent = 'GO HOME'; }, 0); /* (input.js has written QUIT by then) */ $('laterow').classList.toggle('hid', !kpMay(BR)); $('prskip').classList.toggle('hid', !BR.pr || BR.ph !== 'play'); return true; },
   away: function () { return !RN && BR.ph !== 'pick' && BR.self.alive && !BR.won; }, quit: brQuitAsk,
   back: function () { if (PH) phOff(); else if (BR.mgr) brMgrClose(BR); else if (BR.ph === 'pick' || !BR.self.alive || BR.won || (RN && RN.over)) brQuit(); else togglePause(); },
   saved: function (v) { return !!v.br && typeof v.br === 'object'; }, sum: function (v) { const r = v.br || {}; return plur(cnt(r.n), 'Royale match', 'Royale matches') + ' (' + plur(cnt(r.w), 'win') + ')' + (Array.isArray(r.dx) && r.dx.length ? ', ' + r.dx.length + ' in the Pokédex' : ''); }
