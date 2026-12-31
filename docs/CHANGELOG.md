@@ -2,6 +2,14 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.90.0: Ruins with riddles
+- **An old chamber.** Deep in one of the island’s caves lies a paved room that is much older than the cave. Nine stones with letters lie on its floor, letters with an eye, and a riddle is carved into the wall.
+- **Spell the answer with your feet.** Walk over its letters one by one. A right one begins to shine, a wrong one puts them all out. After two mistakes the plain letters stand beside them.
+- **Somebody sleeps there.** When the word is whole the chamber wakes, and so does Regirock, Regice or Registeel. In Sinnoh it may be Regigigas, in Galar Regieleki or Regidrago. It is strong, but it always holds on with its last HP, so you cannot lose it by hitting too hard.
+- **A legendary to keep.** Weaken it, throw a ball and it fights for you with everything it knows. Your Pokédex tells you where each of them sleeps, and with **Look for this one** it is the one you meet.
+- **With friends** you solve it together: everybody’s steps count.
+- The goal card tells you when you are near, both maps mark the place once you have been there, and there is a new medal, **The writing on the wall**.
+
 ## 2.89.0: Moves that change the island
 - **Fire burns tall grass.** Hit it with any Fire move and it catches, spreads for a few seconds and leaves black ground that nobody can hide in, until it grows back. Wild Pokémon run out of it, and it burns everyone but you. Rain stops it, and so does a Water or Ice move.
 - **Ice freezes water.** Send an Ice move over a river, a lake or the sea and walk across. The ice holds for about 25 seconds and cracks before it goes. When it melts under your feet you get to the shore, a little wet.

@@ -10,7 +10,7 @@
 'use strict';
 const load = require('./load.js').load, player = require('./player.js'), pupil = require('./pupil.js');
 const MATCHES = { 3: {}, 41: { storm: 'mid' }, 12: { at: 'land', wild: 'many', diff: 'easy', storm: 'fast' }, 34: { storm: 'fast', bag: 'full' }, 21: { at: 'half', diff: 'hard' }, 5: { at: 'half' }, 77: { at: 'quick' }, 11: { at: 'half', storm: 'fast', diff: 'hard' }, 8: { at: 'final', diff: 'hard' }, 14: { storm: 'fast', team: '2' }, 23: { storm: 'mid', dbl: '2' }, 24: { at: 'quick', dbl: '2', team: '2' } };
-const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 23, 24, 'double', 'mates', 'sky', 'goals', 'asks', 'comes', 'learn', 'gyms', 'rival', 'fair', 'explore', 'elements', 'scorch', 'bond', 'squad', 'mega', 'partner', 'wish', 'friends', 'eggs', 'powers', 'nights', 'gifts', 'twists', 'beams', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'bites', 'fishing', 'felled', 'finish', 'trader', 'camp', 'yard', 'album', 'league', 'duel', 'tower', 'ghost', 'pals', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'crowds', 'wonders', 'fossils', 'legends', 'medals', 'maps0', 'maps1', 'maps2', 'maps3', 'maps4', 'maps5', 'maps6', 'maps7', 'maps8', 'maps9', 'champ', 'champs0', 'champs1', 'champs2', 'keep0', 'keep1', 'keep2', 'keep3', 'keep4']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
+const ORDER = [3, 41, 12, 34, 14, 21, 5, 77, 11, 8, 23, 24, 'double', 'mates', 'sky', 'goals', 'asks', 'comes', 'learn', 'gyms', 'rival', 'fair', 'explore', 'elements', 'scorch', 'ruins', 'bond', 'squad', 'mega', 'partner', 'wish', 'friends', 'eggs', 'powers', 'nights', 'gifts', 'twists', 'beams', 'life', 'story', 'score', 'regions', 'caves', 'rooms', 'abilities', 'bites', 'fishing', 'felled', 'finish', 'trader', 'camp', 'yard', 'album', 'league', 'duel', 'tower', 'ghost', 'pals', 'berries', 'pickers', 'marts', 'shoppers', 'rocket', 'roam', 'crowds', 'wonders', 'fossils', 'legends', 'medals', 'maps0', 'maps1', 'maps2', 'maps3', 'maps4', 'maps5', 'maps6', 'maps7', 'maps8', 'maps9', 'champ', 'champs0', 'champs1', 'champs2', 'keep0', 'keep1', 'keep2', 'keep3', 'keep4']; // (the long ones first: the first is a match as it usually is, the whole twenty-five minutes)
 const HUNTS = [5, 8, 21, 77], LONG = 27 * 60; // (seconds: no match may take longer)
 
 // ----- what runs inside the game -----
@@ -1416,6 +1416,7 @@ else if (args.indexOf('champ') >= 0) process.exit(champ() ? 0 : 1);
 else if (args.indexOf('champs') >= 0) require('./many.js')(__filename, ['champs0', 'champs1', 'champs2']);
 else if (/^champs[0-2]$/.test(args[0])) process.exit(champs(+args[0][6]) ? 0 : 1);
 else if (args.indexOf('double') >= 0) process.exit(require('./double.js')(start)() ? 0 : 1);
+else if (args.indexOf('ruins') >= 0) process.exit(require('./ruins.js')(start)() ? 0 : 1);
 else if (args.indexOf('elements') >= 0) process.exit(require('./elements.js')(start)() ? 0 : 1);
 else if (args.indexOf('scorch') >= 0) process.exit(require('./elements.js').scorch(start, player) ? 0 : 1);
 else if (args.indexOf('keep') >= 0) require('./many.js')(__filename, ['keep0', 'keep1', 'keep2', 'keep3', 'keep4']);

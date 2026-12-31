@@ -61,7 +61,7 @@ function kpIn(K) { // K: what kpOut wrote, read. The match has just been built a
   const B = BR, M = B.map, hab = B.hab, touch = B.touch; kpMapIn(B, K.D); const Q = kpOpen(K.B, M); for (const k in B) delete B[k]; Object.assign(B, Q); B.map = M; B.hab = hab; brMix = twMix(brMixOf(B.seed, mpOf(B.rule.map)), B.seed, B.tw); /* (the day may be over by now: since 2.51.0) */ B.touch = touch; B.ui = []; B.uiP = [];
   M.rooms.forEach(function (R) { R.gy = null; }); B.gyms.forEach(function (G) { G.R.gy = G; }); M.rooms.forEach(function (R) { R.mt = null; }); B.marts.forEach(function (S) { S.R.mt = S; }); B.bTr.forEach(function (b) { beShow(M.props[b.p], beStage(B, b)); });
   B.all.forEach(function (o) { if (o.poke) { scGet(o.poke.dex, 1); brOw(o.poke.dex); } }); const s = B.self; s.party.forEach(function (P) { cryLoad(P.dex); }); if (s.poke) { msndWantMv(s.poke.mv); brMfxWant(s.poke.mv); }
-  elSync(B); B.zone.flow = B.zone.flow ? islFlow(M, B.zone.tcx, B.zone.tcy) : null; /* (once the boulders that are broken are out of the way: since 2.89.0) */ FWM.B = null; fwStep(B); /* (the trees the storm has torn down by now are gone at once, also behind the card that says Welcome back: since 2.61.0) */
+  elSync(B); ruSync(B); B.zone.flow = B.zone.flow ? islFlow(M, B.zone.tcx, B.zone.tcy) : null; /* (once the boulders that are broken are out of the way: since 2.89.0) */ FWM.B = null; fwStep(B); /* (the trees the storm has torn down by now are gone at once, also behind the card that says Welcome back: since 2.61.0) */
   $('battle').classList.toggle('brsky', !!s.sky); bgmStart(B); B.zoom = brZoom(B.zk); kpT = B.t;
 }
 // ----- when -----

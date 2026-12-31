@@ -54,7 +54,7 @@ function rkStep(B) { // every tick (a guest hears of it from the host, all but t
   for (let i = 0; i < K.P.length; i++) rkPost(B, K, K.P[i]); }
 function rkCome(B, i, lv) { // here they are
   const K = B.rkt, R = B.map.rooms[i]; if (!K || !R) return; K.st = 'on'; K.t = B.t; K.R = K.room = R; K.lv = lv; K.form = brWildForm(K.dex, lv); K.P = rkPosts(B, R, K); scGet(K.form + (K.shiny ? SHI : 0)); rkTeam(B.map).who[K.who].team.forEach(function (d) { scGet(d); });
-  if (R.cave && !(RN && !RN.host)) { B.wilds.forEach(function (w) { if (w.star && w.room === R && w.alive && !w.foe && !w.cap) { w.alive = false; w.gone = -4; w.poke.hp = 0; w.poke.faintT = 0; } }); for (let k = 0; k < R.lamps.length; k++) { const l = R.lamps[k]; if (Math.hypot(l.x - rkBossOf(K).x, l.y - rkBossOf(K).y) < 260) cvWake(B, R, l, false); } } // (whatever kept the treasure has been driven off, and they have lit the hall)
+  if (R.cave && !(RN && !RN.host)) { B.wilds.forEach(function (w) { if (w.star && w.room === R && w.alive && !w.foe && !w.cap && !ruIs(B, w)) { w.alive = false; w.gone = -4; w.poke.hp = 0; w.poke.faintT = 0; } }); for (let k = 0; k < R.lamps.length; k++) { const l = R.lamps[k]; if (Math.hypot(l.x - rkBossOf(K).x, l.y - rkBossOf(K).y) < 260) cvWake(B, R, l, false); } } // (whatever kept the treasure has been driven off, and they have lit the hall)
   rkCameFx(B, K); }
 function rkCan(p, o) { return !o.wild && o.alive && !o.sky && !o.ride && (o.room || null) === p.R && !!o.party && o.party.some(function (P) { return P.hp > 0; }); } // someone here who can fight
 function rkSee(B, p, o, r) { const d2 = (o.x - p.x) * (o.x - p.x) + (o.y - p.y) * (o.y - p.y); return d2 < r * r && !(o.shieldT > B.t) && !brHid(B, o, p.x, p.y); }

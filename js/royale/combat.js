@@ -224,7 +224,7 @@ function brHit(B, src, mv, frac, tgt, mon, ax, ay, A0, H) { // A0: the Pokemon t
     const hp0 = D.hp; D.hp = Math.max(0, D.hp - v); D.hit = 8; D.hurtT = 14; brKnock(tgt, D, A, mv, frac, ax, ay);
     if (!src.wild) { const si = src._i !== undefined ? src._i : (src._i = B.tr.indexOf(src)); if (tgt.wild) { tgt.dmg = tgt.dmg || {}; tgt.dmg[si] = (tgt.dmg[si] || 0) + v; tgt.dmgAll = (tgt.dmgAll || 0) + v; } else { tgt.hurtBy = tgt.hurtBy || {}; tgt.hurtBy[si] = B.t; } } // who has been hitting whom: raid catch-share and kill assists both read this
     if (B.nr && tgt.raid) nrStruck(B, tgt, src); brRaidDown(B, tgt);
-    if (brSpare(tgt) && !src.wild && ((D.hp <= 0 && (hp0 > 1 || tgt.roam || tgt.pr === 2)) || D.holdT > B.t)) { // a wild Pokemon holds on at 1 HP instead of fainting (and for a moment after), so weakening it never costs the catch: hit it again to knock it out
+    if (brSpare(tgt) && !src.wild && ((D.hp <= 0 && (hp0 > 1 || tgt.roam || tgt.pr === 2 || ruIs(B, tgt))) || D.holdT > B.t)) { // a wild Pokemon holds on at 1 HP instead of fainting (and for a moment after), so weakening it never costs the catch: hit it again to knock it out
       D.hp = Math.max(1, D.hp); if (!(D.holdT > B.t)) { D.holdT = B.t + BR_HOLD_T; brHoldSay(B, D, src.self); } }
     if (D.hp <= 0 && D.held === 'band' && hp0 > 1 && Math.random() < 0.1) { D.hp = 1; brTxt(B, D.x, D.y - 68, 'HUNG ON!', '#ffd23f', true, D.y); if (tgt.self) B.feed.push({ msg: D.m.name + ' hung on using its Focus Band!', col: '#ffe08a', life: 180, dex: tgt.dex }); } // Focus Band
     if (D.hp <= 0) abHold(B, tgt, D, A, hp0); if (D.hp <= 0) bdHang(B, tgt, D, hp0); /* (since 2.44.0: three hearts) */ if (D.st && D.st.k === 2 && D.st.t < BR_STT[2] - 60) D.st = null; // a hit wakes a sleeper

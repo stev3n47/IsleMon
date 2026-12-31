@@ -20,6 +20,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 - [Battle a friend](#battle-a-friend): three winners each, in a ring
 - [Your journey](#your-journey): badges over many matches, and the final match of each region
 - [Moves that change the island](#moves-that-change-the-island): fire, ice, electricity, boulders
+- [Ruins with riddles](#ruins-with-riddles): the old chamber, and who sleeps there
 - [Explore](#explore): a region to yourself, without storm or rivals
 - [Raid night](#raid-night): all of you against one legendary
 - [Royale your way, and links](#royale-your-way-and-links)
@@ -849,6 +850,19 @@ Since 2.89.0 (`elements.js`, its looks in `elementskit.js`). It is where a move 
 - **For your map:** a boulder is marked once you have come within about 330 px. The goal card sends you to one nearby when nothing matters more. Near one for the first time, and the first time a move of yours does one of these things, a line tells you.
 - **Rivals** set grass on fire and freeze water as they fight, and walk out of a fire once they notice it: after a fifth of a second if they are good, half a second if not.
 
+## Ruins with riddles
+
+Since 2.90.0 (`ruins.js`, its looks in `ruinskit.js`). One cave of every island holds an old chamber, 176 by 184 px, cut into its solid rock with a short way to its door. Which cave, which riddle, which letters and who sleeps there follow from the match's number. There is one in every kind of match and in Explore, but not in practice, on a raid night, in the Battle Tower or in the final at the League.
+
+- **The riddle** (`RU_Q`, thirty of them) is about Pokémon or what they do. Its answer has three to five letters, none twice, and it stands on the screen for as long as you are in the chamber.
+- **The stones.** Nine lie on the floor, three by three, 46 px apart across and 40 down: the letters of the answer and others that are not in it. You tread on one when you stand within 11 px of its middle, on foot and not in a roll, so there is a way between them. The right one shines, on the floor and on the wall. A wrong one puts them all out, and for nine tenths of a second nothing counts. One that shines already does nothing. After two mistakes the plain letters stand over the stones, and near a stone its letter always does.
+- **It wakes.** The chamber trembles for almost three seconds, seven points light up one after another, and the stone falls off the golem. It is four levels above the middle trainer (in Explore above the strongest wild ones of that place), has 2.2 times the HP and is a third bigger than others, Regigigas by two thirds. It goes for whoever trod on the last letter.
+- **Catching it.** A normal catch, with a legendary's odds. It never faints: the last blow leaves it with 1 HP. Caught, it is of the usual size and keeps the four moves it fought with (`RU_MV`).
+- **Who sleeps there** (`RU_DEX`): Regirock, Regice or Registeel; on Sinnoh's maps Regigigas as well, on Galar's Regieleki and Regidrago. If you look for one of them (“Look for this one”), it is that one, in your own matches.
+- **Rivals** leave it alone. Team Rocket takes the lamps of a cave, not the golem.
+- **The goal card** speaks of it within 1500 px, in the first three circles, once you have two Pokémon that can fight; in the chamber the riddle comes before everything but danger. Both maps mark it once you have been there, small, with an eye.
+- **It counts** for the medal *The writing on the wall* (1, 5 and 15 solved, for everybody who stands in the chamber), and is in the story of your match.
+
 ## Fossils
 
 Four places on the island hold a fossil, three in the fifteen-minute match (since 2.83.0, `fossil.js`, drawn by `fossilkit.js`). Up to two of them are in caves, the others lie in the desert, or in open ground where there is none. Not in quick matches, late starts, practice, a raid night or the final at the League. Where they are, which ones, and where the labs stand follow from the match's number. Both maps mark all of it.
@@ -976,7 +990,7 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Medals and your trainer card
 
-Since 2.34.0 there are medals, now 47 in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 137 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
+Since 2.34.0 there are medals, now 48 in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 140 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
 
 - **What counts** is what counts for your record: the whole match on either clock, quick matches, teams of two, double battles, today's match, and rooms with the usual rules. A match with changed rules, practice and watching add nothing.
 - **In a room** each player's own page counts for them. What everyone does together, like beating Team Rocket's boss, counts for all who helped, and for those too whose line was down just then (since 2.46.3).
