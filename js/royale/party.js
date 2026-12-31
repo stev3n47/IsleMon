@@ -76,7 +76,7 @@ function brCycle(B, t, dir) { // Q / E: the previous or next Pokemon that can st
 function brRelease(B, t) { // V twice: let the Pokemon that is out go
   if (t.ride && !t.ride.W && !brDismount(B, t, 0)) return;
   const P = t.poke; if (!P) return; const why = brRelWhy(t, P); if (why) { if (t.self) brTxt(B, t.x, t.y - 62, why, '#c5cde4', false, t.y); return; }
-  if (!(t.relT > B.t) || t.relP !== P) { t.relT = B.t + (B.touch ? 150 : 100); t.relP = P; if (t.self) brTxt(B, t.x, t.y - 62, (B.touch ? 'Hold again' : 'Press V again') + ' to release ' + P.m.name, '#ffe08a', false, t.y); return; } // the second press must be for the same Pokemon
+  if (!(t.relT > B.t) || t.relP !== P) { t.relT = B.t + (B.touch ? 150 : 100); t.relP = P; if (t.self) brTxt(B, t.x, t.y - 62, (B.touch ? 'Hold again' : kbT('Press V again')) + ' to release ' + P.m.name, '#ffe08a', false, t.y); return; } // the second press must be for the same Pokemon
   t.relT = 0; t.relP = null; brLetGo(B, t, P);
 }
 function brRelWhy(t, P) { // why P cannot be released just now ('' if it can). Since 1.42.0 the pen counts too: a fainted one can always go while you keep another,

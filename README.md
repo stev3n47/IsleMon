@@ -83,7 +83,7 @@ How all of it works, with the numbers: [docs/GAME.md](docs/GAME.md). Playing wit
 | **Computer** | WASD | mouse aims; clicks or 1 to 4 | Space | G or middle click | R | M |
 | **Controller** | left stick | right stick aims; RT, LT, X, Y | A | D-pad up | B | D-pad left |
 
-Tab opens your Pokémon, B the bag, N the map and Esc the pause card. How to play in the game has the rest.
+Tab opens your Pokémon, B the bag, N the map and Esc the pause card. Settings lets you choose keys of your own, and on a phone put the buttons where your thumbs are. How to play in the game has the rest.
 
 ## Run it yourself
 

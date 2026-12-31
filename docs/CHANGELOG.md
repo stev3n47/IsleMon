@@ -2,6 +2,14 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.92.0: Your own controls
+- **Buttons where your thumbs are.** On a phone, drag the stick, your moves, HEAL, DODGE and the pause button to where you want them, and make each bigger or smaller. **Buttons**, in Settings and on the pause card, opens the page for it. From the pause card you do it right over your match.
+- **One layout upright, one sideways.** Each way of holding the phone remembers its own, and so does each hand. The bag finds itself a free place.
+- **See-through buttons,** in three steps, if you would like to see more of the island.
+- **Keys of your own.** On a computer, **Keys** shows a keyboard with everything on it. Choose what you want to move, press the key you want, and the two change places, so nothing is ever left without a key.
+- Every hint in the game names the keys you have chosen, the bar with your moves too.
+- **Put back** brings everything back to where it was.
+
 ## 2.91.0: Rivals with character
 - **They live up to their name.** Fishermen and Sailors keep to the shore and really fish. Hikers and Ruin Maniacs go to the mountains and look into every cave, Bug Catchers to the woods, Beauties to town.
 - **A Rich Boy pays his way out.** Wear him down and he offers you money to let him go: ₽2,000 or more. Hold your fire until the coin’s ring has run out, and it is yours. Hit him and the deal is off.

@@ -7,11 +7,10 @@ let kbAz = false; // is it a French one? Asked for at the start where the browse
 const KB_AT = { KeyW: 'w', KeyA: 'a', KeyQ: 'q' }, KB_PU = { Semicolon: ';', Comma: ',', Period: '.', BracketLeft: '[', BracketRight: ']' }, kbWas = keyOf;
 window.keyOf = function (e) {
   const k = kbWas(e), c = e.code || '', p = /^Key([A-Z])$/.exec(c), none = k === 'process' || k === 'unidentified';
-  if (p && (none || k > '\x7f')) return p[1].toLowerCase(); if (c in KB_PU && (none || k > '\u024f')) return KB_PU[c]; /* (not for ö, ü and é: those have their own use on their own keyboards) */ if (!(c in KB_AT)) return k;
+  if (p && (none || k > '\x7f')) return p[1].toLowerCase(); if (c in KB_PU && (none || k > '\u024f')) return KB_PU[c]; /* (not for ö, ü and é: those have their own use on their own keyboards) */ if (!(c in KB_AT)) return kbAz && c === 'KeyZ' && k === 'w' ? 'z' : k; /* (the W down there on a French keyboard is where Z lies: it had walked up as well, and the map’s Z was nowhere) */
   if (k === 'z' || (c === 'KeyA' && k === 'q') || (c === 'KeyQ' && k === 'a')) kbSet(true); else if (k === KB_AT[c]) kbSet(false); return kbAz ? KB_AT[c] : k; };
 function kbSet(v) { // (the words in How to play are in the page already)
-  if (v === kbAz) return; kbAz = v; document.querySelectorAll('#how .ck').forEach(function (p) { if (!p.dataset.kb) p.dataset.kb = p.innerHTML; p.innerHTML = kbT(p.dataset.kb); }); }
-function kbT(s) { return kbAz ? s.replace(/\bW( ?)A ?S ?D\b/g, 'Z$1Q$1S$1D').replace(/\bQ(?=(\/| or | and )E\b)/g, 'A') : s; } // a hint that names keys, as this keyboard has them
+  if (v === kbAz) return; kbAz = v; if (typeof kySync === 'function') kySync(); } // (keyset.js, which knows the names of keys: kbT)
 { const K = navigator.keyboard; if (K && K.getLayoutMap) try { K.getLayoutMap().then(function (m) { if (m.get('KeyQ') === 'a' && m.get('KeyW') === 'z') kbSet(true); }).catch(function () { }); } catch (e) { } }
 // A Mac tells no page that a key was let go while Cmd was down (since 2.46.15): after Cmd+L the third move went on by itself, and a trainer walked on alone. Cmd lets go of everything, and what is pressed with it is the browser's
 window.addEventListener('keydown', function (e) { const cmd = e.key === 'Meta', g = cmd || e.metaKey ? game() : null; if (!g) return; if (cmd) { held.up = held.dn = held.lf = held.rt = 0; held.basic = false; g.letGo(); } else e.stopImmediatePropagation(); }, true);
