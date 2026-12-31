@@ -184,7 +184,7 @@ function brDmgTxt(B, o, A, mv, up, v, e, c, big) {
   if (N.f && N.f.life > 0) { const f = N.f; f.s = cb(N.v); f.c = c; f.big = f.big || big; f.life = f.max; f.x = o.x + N.dx; f.y = o.y - up; return; }
   const n = B.txt.length; brTxt(B, o.x, o.y - up, cb(N.v), c, big, o.y); if (B.txt.length > n) { N.f = B.txt[n]; N.dx = N.f.x - o.x; } }
 function brHitFx(B, A, mv, tgt, mon, v, e, back, ax, ay) { // what a hit looks and sounds like: the number, the thud, the move's own impact and the words over it (mon: on the Pokemon, else on the trainer)
-  const o = mon ? tgt.poke : tgt, beam = mv.k === 'beam', on = beam && brBeamOn(B, o, A, mv), hard = !!mv.fr && !on; feelHit(B, A, mv, tgt, mon, v, e, back, ax, ay, hard); hwHit(B, mv, tgt, mon, v, e); if (hard && (tgt.self || A === B.self.poke)) B.shake = Math.min(14, B.shake + 6);
+  const o = mon ? tgt.poke : tgt, beam = mv.k === 'beam', on = beam && brBeamOn(B, o, A, mv), hard = !!mv.fr && !on; feelHit(B, A, mv, tgt, mon, v, e, back, ax, ay, hard); hwHit(B, mv, tgt, mon, v, e); krHit(B, A, mv, tgt, mon, v, e); if (hard && (tgt.self || A === B.self.poke)) B.shake = Math.min(14, B.shake + 6);
   if (mon) { brDmgTxt(B, o, A, mv, 36, v, e, e > 1 ? '#ffd23f' : e < 1 ? '#aeb8d4' : '#ffffff', e > 1 || back); brHitSnd(B, o, mv, e > 1 ? 'super' : e < 1 ? 'weak' : 'hit', beam ? 24 : 6); if (brNear(B, o.x, o.y) && !pfxX(A.dex) && !akHit(mv, o, Math.atan2(o.y - ay, o.x - ax), e > 1, beam, A.dex)) dfxHit(mv, o.x, o.y - 14 - o.z, Math.atan2(o.y - ay, o.x - ax), e > 1, o, beam ? 10 : 0);
     if (on) return; if (back) brTxt(B, o.x, o.y - 54, 'BACK HIT!', '#ff9a5a', false, o.y); else if (e > 1) brTxt(B, o.x, o.y - 54, "IT'S SUPER EFFECTIVE!", '#ffd23f', false, o.y); return; }
   brDmgTxt(B, o, A, mv, 40, v, 1, '#ff7070', back); brHitSnd(B, o, mv, 'hit', 8); if (brNear(B, o.x, o.y) && !pfxX(A.dex) && !akHit(mv, o, Math.atan2(o.y - ay, o.x - ax), false, beam, A.dex)) dfxHit(mv, o.x, o.y - 18, Math.atan2(o.y - ay, o.x - ax), false, o, beam ? 10 : 0); if (back && !on) brTxt(B, o.x, o.y - 58, 'BACK HIT!', '#ff9a5a', false, o.y);
@@ -303,7 +303,7 @@ function brHurtBy(B, tgt, src, A, dot) { // (since 1.99.0) a status move landing
   if (tgt.self && A && (!src.wild || tgt.room || !brOnScr(B, A.x, A.y, 8))) brUnderAttack(B, A, src);
 }
 function brOutSay(B, t, src, storm, L) { // that t is out, and by whom, in the feed (L: who helped)
-  hwOut(B, t, src, storm); crOut(B, t, storm ? null : src); const who = src && src !== t ? brName(src) : null, asN = L.length ? ' (assist: ' + L.map(brName).join(', ') + ')' : '';
+  hwOut(B, t, src, storm); krOut(B, t, src, storm); crOut(B, t, storm ? null : src); const who = src && src !== t ? brName(src) : null, asN = L.length ? ' (assist: ' + L.map(brName).join(', ') + ')' : '';
   if (!B.du) B.feed.push({ msg: storm ? (t.self ? 'The storm got you' : brName(t) + ' lost to the storm') + asN : t.self ? (who ? who + ' eliminated you' : 'You were eliminated') + asN : (who ? who + ' eliminated ' + brName(t) : brName(t) + ' was eliminated') + asN, col: t.self ? '#ff6060' : storm ? '#c98fff' : src && src.self ? '#ffd23f' : '#8fd0ff', life: 240, dex: t.dex }); if (t.tm) brTeamSay(B, t);
 }
 function brHelped(B, t, src) { // who shares the credit for t: anyone who hurt it in the last 15 s, a hit or their poison

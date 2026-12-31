@@ -238,6 +238,7 @@ function brRender(B) {
   if (VR) { ctx.fillStyle = '#07090f'; ctx.beginPath(); ctx.rect(x0 - 100, y0 - 100, x1 - x0 + 200, y1 - y0 + 200); ctx.rect(VR.x - 28, VR.y - 40, VR.w + 56, VR.h + 56); ctx.fill('evenodd'); }
   });
   if (PH) { phFront(B); return; } // (since 2.61.0: a photo has the world, and what the photo adds to it)
+  if (krOn(B)) { krFront(B); return; } // (since 2.93.0) how you were knocked out, once more
   if (!fmOn(B)) vcGrab(B); // (since 2.53.0: a clip of your win has the world, not the buttons)
   // ===== HUD, screen space =====
   { const K = brHudK(); if (K !== brDomK) { brDomK = K; $('battle').style.setProperty('--hk', String(K)); } ctRun(); const I = fmOn(B) ? [0, 0, 0, 0] : brInset(); if (K !== 1 || I[0] + I[1] + I[2] + I[3] > 0) { brKs = [vw, vh, dpr, mouseAim]; brK = K; brEx = Math.round(I[0] * dpr); brEy = Math.round(I[2] * dpr); brOx = brEx / dpr; brOy = brEy / dpr; vw = (vw - brOx - I[1]) / K; vh = (vh - brOy - I[3]) / K; dpr *= K; if (mouseAim) mouseAim = { x: (mouseAim.x - brOx) / K, y: (mouseAim.y - brOy) / K }; } } // (since 1.51.0) the HUD size: the rest is drawn on a screen K times smaller, K times bigger (since 2.46.10: and inside the part of it that no notch covers; the winner's scene fills it all)

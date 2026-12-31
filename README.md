@@ -25,7 +25,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Pokémon that behave.** The colour of a wild one's level says whether it attacks on sight, fights back or runs. Some sleep. Sneak up on one and it is easier to catch.
 - **Wild Pokémon with lives of their own.** Herds graze and go to the water together, Meowth stalks Rattata, two Eevee play tag. When it rains they look for a tree, and when the storm comes they run.
 - **Twenty-five minutes, fifteen or six.** A whole match with 24 trainers, the same with a faster storm, or a quick one with 12. Stop whenever you like: a match on your own is kept, and goes on where you left it.
-- **908 kinds from nine regions,** and every match has its own mix of them. Each region is home to its own Pokémon, partners, raids and legends.
+- **914 kinds from nine regions,** and every match has its own mix of them. Each region is home to its own Pokémon, partners, raids and legends.
 - **Real learnsets.** Moves come from the games, spaced to fit a match. A fifth move, or a TM, brings up a card: which one to forget?
 - **Moves that do what they are known for.** Solar Beam charges, Rollout builds up, Wrap holds, Fire Spin burns where it lies, Explosion is a last resort.
 - **Abilities.** Static stings whoever strikes up close, Levitate floats over an Earthquake, Swift Swim loves the rain. Every Pokémon has one of 98, and you see it work.
@@ -46,7 +46,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Money and real Poké Marts.** Every trainer you beat pays you. Spend it at the counter on balls, medicine, TMs and the stone your Eevee is waiting for.
 - **A ladder that grows with you.** Each win takes you a step up, from Poké Ball 1 to Champion, and the others get better with every step.
 - **A rival of your own.** One trainer is in every match, with a partner that beats yours and a memory of who won last time.
-- **See how your match went.** A map with your trail, your catches and your fights plays after every match, with one tip for next time that fits what happened.
+- **See how your match went.** A map with your trail, your catches and your fights plays after every match, with one tip for next time that fits what happened. And when you are knocked out, the last seconds play once more: who it was, with what, and how many hits it took.
 - **Medals for feats.** 40 of them, from your first landing to a win without a scratch, on ribbons in a case, and a trainer card to show them off.
 - **A win worth keeping.** Your team celebrates with you as the storm clears, takes its place in the Hall of Fame, and there is a clip of your winning moment, with its music and sound, to send to your friends.
 - **Photo mode, and an album.** Pause, move the camera, choose the hour and the colours, line up your team. Every picture goes into your album, with 31 things to find, a postcard from every island, and a line at your camp for the best ones.

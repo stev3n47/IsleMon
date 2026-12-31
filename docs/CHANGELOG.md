@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.93.0: What just happened?
+- **See how you were knocked out.** As soon as you go down, the last seconds wind back and play once more. You and whoever did it are both in the picture, and it slows down for the last hit.
+- **Who, with what, and how many hits.** A card names the trainer, their Pokémon, the move and the damage. Along the bottom you see your HP go down hit by hit, each in the colour of its move.
+- **Skip it** with a tap or Enter. In a match on your own the island waits while you watch. **REPLAY** on the result card, or V, shows it again.
+- Don’t want it by itself? Turn **Replay** off in Settings. The button on the card stays.
+- The Pokédex counts to 914 now. The six Pokémon of the ruins were in the game but not yet in that number.
+
 ## 2.92.0: Your own controls
 - **Buttons where your thumbs are.** On a phone, drag the stick, your moves, HEAL, DODGE and the pause button to where you want them, and make each bigger or smaller. **Buttons**, in Settings and on the pause card, opens the page for it. From the pause card you do it right over your match.
 - **One layout upright, one sideways.** Each way of holding the phone remembers its own, and so does each hand. The bag finds itself a free place.
