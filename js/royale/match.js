@@ -183,7 +183,7 @@ function brTrot(B, t, P) { // a trainer's Pokemon runs along beside it, unless a
 function brTry(f, a, b, c) { try { return f(a, b, c); } catch (x) { brOops(x); } } // (since 2.46.21) one part of a step, one trainer's, one Pokémon's: should it ever break, everyone else still gets their turn, and the storm still comes
 function brStep(B, inp) {
   B.t++; B.navN = 0; if (B.camp) { cpTick(B, inp); return; }
-  if (B.ph === 'pick') { if (B.du) brTry(duWait, B); else if (inp.move >= 0 && inp.move < B.offer.length) brPickStarter(B, inp.move); held.moveT = 0; held.dodgeT = 0; if (RN) rnPickStep(B); return; } // the world waits until you choose
+  if (B.ph === 'pick') { if (B.du) brTry(duWait, B); else if (inp.move >= 0 && inp.move < B.offer.length && (!B.dbl || inp.fresh)) brPickStarter(B, inp.move); /* (of two, a key held down would take the same one in and out again, step by step) */ held.moveT = 0; held.dodgeT = 0; if (RN) rnPickStep(B); return; } // the world waits until you choose
   const s = B.self, all = B.all; if (B.nr) brTry(nrStep, B); else if (RN) agStep(B);
   if (s.sky === 3) brTry(brHopStep, B, inp); if (s.sky === 1 || s.sky === 2 || (B.ship && B.ship.t < B.ship.T + 300) || ((RN || B.nr) && B.tr.some(function (t) { return (t.sky === 2 || t.sky === 1) && !t.net; }))) brTry(brSkyStep, B, inp); /* (sky 3: on a taxi. A jump off one glides down as off the airship. Since 1.123.0 the airship, and whoever is still on it or on the way down, goes on while you are on one: they had hung there till you got off) */ brMntStep(B); if (RN) rnPups(B); if (s.fi) fiIn(B, s, inp);
   if (B.du && duHeld(B)) (B.bt ? btWalk : duHush)(B.bt ? B : inp, inp); brTry(pfCmd, B, inp); brTry(brLearnTick, B, s); brTry(pfSelf, B, inp);

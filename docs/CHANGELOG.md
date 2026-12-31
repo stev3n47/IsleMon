@@ -9,6 +9,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 - **With a controller** RT goes closer and LT goes back. The right stick looks round, and A puts a waypoint in the middle.
 - **Buttons in the corner** do the same. The gold ring takes you back to where you are.
 - It works on the airship and when you pick a town to fly to as well.
+- Fixed: with two Pokémon at your side, choosing them with the number keys often took your choice straight back. One press is one choice now.
 
 ## 2.93.0: What just happened?
 - **See how you were knocked out.** As soon as you go down, the last seconds wind back and play once more. You and whoever did it are both in the picture, and it slows down for the last hit.
