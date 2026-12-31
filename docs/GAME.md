@@ -19,6 +19,7 @@ Everything the game does, as it is now, with the numbers. How it got there is in
 - [Your camp](#your-camp)
 - [Battle a friend](#battle-a-friend): three winners each, in a ring
 - [Your journey](#your-journey): badges over many matches, and the final match of each region
+- [Moves that change the island](#moves-that-change-the-island): fire, ice, electricity, boulders
 - [Explore](#explore): a region to yourself, without storm or rivals
 - [Raid night](#raid-night): all of you against one legendary
 - [Royale your way, and links](#royale-your-way-and-links)
@@ -836,6 +837,17 @@ Once in a match, about 7½ minutes in, one of three things may happen (since 2.8
 **The rings.** A red ring shows where the next one lands, almost two seconds ahead. Inside it a trainer loses an eighth of their HP and a Pokémon a sixth, half as much again under the big one, but never the last of it. A roll dodges it. Rivals roll too, the better ones more often.
 
 **Rivals** hear of it as well: up to four within 1800 px set out, seven seconds after it began at the earliest, if they are fit and nobody is after them.
+
+## Moves that change the island
+
+Since 2.89.0 (`elements.js`, its looks in `elementskit.js`). It is where a move comes down that counts (a shot's end, a beam, a dash, an area, a raid's big attack, a finisher), whoever used it.
+
+- **Fire on tall grass.** It catches where the move lands and spreads from plot to plot (16 px each), up to 170 of them, for about 3½ seconds, faster in strong sun. A plot burns for 3⅓ seconds, then it is ash for 70: no cover, no wild Pokémon hidden in it, and over the last 20 seconds it grows back. Whoever stands in a fire loses 2 HP every half second, a Pokémon about a 26th of its HP times how well Fire works on it, never the last bit; a wild one keeps a third. Your own fire does nothing to you, your Pokémon or your partner, and a roll takes you through anyone's. Fire Pokémon do not mind. Wild ones near it run. It does not catch in the rain, and rain, Water and Ice put it out. At most 24 fires at once: the oldest gives way.
+- **Ice on water.** The water freezes where the move lands, and for a shot along its last 170 px as well, so that a few of them make a bridge. The ice carries everyone for 25 seconds. Over the last five it cracks, and where somebody stands it holds up to five more. Then whoever is still on it is brought to the nearest shore, and so is what lay there. Fire melts it in a second. It does not freeze where somebody swims. At most 14 patches.
+- **Electricity in water.** An Electric move that comes down in shallow water, or hits somebody standing in it, reaches everyone else in that water within 130 px with about a third of its force. Not you, your Pokémon or your partner.
+- **Boulders.** Eleven cracked ones stand on every island, where somebody gets to them, and one in most caves. They hold 110 points: a move takes away its power, 1.4 times as much if it is a Fighting, Ground or Steel one, three times as much if it is Rock Smash. Outside there is an item in it, a better one, or a wild Rock Pokémon that is dazed for a moment. In a cave it shuts a **hidden chamber**, solid rock on the map until then, with three things in it.
+- **For your map:** a boulder is marked once you have come within about 330 px. The goal card sends you to one nearby when nothing matters more. Near one for the first time, and the first time a move of yours does one of these things, a line tells you.
+- **Rivals** set grass on fire and freeze water as they fight, and walk out of a fire once they notice it: after a fifth of a second if they are good, half a second if not.
 
 ## Fossils
 

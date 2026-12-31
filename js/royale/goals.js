@@ -6,7 +6,7 @@
 // Most bring a prize, and it is what you are short of: balls, medicine, a Revive, or a Rare Candy if the others are ahead of you.
 // Only people have goals. Each machine sees to its own player's, and the prize goes in your own bag, so nothing is sent. Nothing here draws a random number.
 const GL_SEE = 1000, GL_REST = { wish: 600, shop: 2400, berry: 900, circle: 600, level: 60, rival: 600, fill: 5400, rest: 1800, mid: 1200, evolve: 60, catch: 120, fish: 7200, bond: 600, egg: 3600, fetch: 3600 }, GL_SKIP = 5400; // how far round you it looks (what the small map shows), how long a kind rests once done, and once you tapped it away
-const GL_UP = '#ffd23f', GL_BAD = '#ff7a6a', GL_COL = { wish: '#8fe0ff', wonder: '#ffb05c', fossil: '#e8c98c', bond: '#ff7fa8', away: GL_BAD, shun: GL_BAD, circle: '#d9a6ff', heal: '#6ae08a', rest: '#ff9ac0', send: '#6ae08a', rival: '#ff9a6a', raid: '#ff9a6a', gym: '#ffd23f', rocket: '#ff7a8a', champ: '#ffd23f', trader: '#c8a0ff', roam: '#ffe27a', outbreak: '#7fe3c0', cave: '#a9b8ff', shop: '#7cb4ff', berry: '#8fd86a', fish: '#6fc4ff', egg: '#fff2cf', fetch: '#ffcf5a', mid: '#d9a6ff' };
+const GL_UP = '#ffd23f', GL_BAD = '#ff7a6a', GL_COL = { wish: '#8fe0ff', wonder: '#ffb05c', fossil: '#e8c98c', rock: '#e0a873', bond: '#ff7fa8', away: GL_BAD, shun: GL_BAD, circle: '#d9a6ff', heal: '#6ae08a', rest: '#ff9ac0', send: '#6ae08a', rival: '#ff9a6a', raid: '#ff9a6a', gym: '#ffd23f', rocket: '#ff7a8a', champ: '#ffd23f', trader: '#c8a0ff', roam: '#ffe27a', outbreak: '#7fe3c0', cave: '#a9b8ff', shop: '#7cb4ff', berry: '#8fd86a', fish: '#6fc4ff', egg: '#fff2cf', fetch: '#ffcf5a', mid: '#d9a6ff' };
 function glPt(o) { return o.wild ? o.poke : o.room ? { x: cvDoor(o.room, BR.self.x, BR.self.y).dx, y: cvDoor(o.room, BR.self.x, BR.self.y).dy } : o; } // where something is on the island: a wild one's Pokemon, what is indoors at its door
 function glFar(V, o) { const q = glPt(o); return Math.hypot(q.x - V.me.x, q.y - V.me.y); }
 function glSafe(V, o) { const q = glPt(o); return Math.hypot(q.x - V.nx, q.y - V.ny) < V.nr - 40; } // inside the next circle
@@ -92,6 +92,7 @@ const GL = {
     const T = B.map.towns[K.S[K.S.length - 1][3]], ago = Math.round((B.t - K.S[K.S.length - 1][2]) / 60); G.o = o; G.ic = 'paw'; G.p = clamp(1 - f, 0, 0.98); G.hi = m === 'bay' && f < 0.45 && d < BR_BALL_R - 20 && !w.cap ? 'ball' : ''; G.tx = 'Catch ' + roName(B);
     G.sub = !w ? (d < 260 ? 'It went the way its tracks point' : 'Seen ' + ago + ' s ago' + (T ? ' near ' + T.name : '')) : w.cap ? 'Will it stay in?' : m === 'bay' ? (f < 0.45 ? glKeyBall(B) : 'It has to stand: strike now') : m === 'flee' ? 'Keep after it: it soon runs out of breath' : d < 430 ? 'It has not noticed you: sneak up on it' : 'It is near: cut it off'; return hot ? 85 : clamp(75 - d / 160 - Math.max(0, up) * 3, 0, 78); },
   fossil: function (B, s, V, G) { return foGoal(B, s, V, G); }, // (since 2.83.0) one in the ground, one you carry, one in the tank: fossil.js
+  rock: function (B, s, V, G) { return elGoal(B, s, V, G); }, // (since 2.89.0) a cracked boulder near you: elements.js
   wonder: function (B, s, V, G) { return ieGoal(B, s, V, G); }, // (since 2.82.0) the volcano, the low tide, the meteors: wonder.js
   wish: function (B, s, V, G) { return wsGoal(B, s, V, G); }, // (since 2.79.0) the one you look for: wish.js
   egg: function (B, s, V, G) { // (since 2.50.0) a nest you have seen, and no egg with you
@@ -184,6 +185,7 @@ const GL_PX = { // little pictures, a letter a texel: # its colour, o lighter, x
   paw: ['..oo...oo..', '.o##x.o##x.', '.o##x.o##x.', '..xx...xx..', 'oo...o...oo', '##x.o##.o##', 'xx.o####.xx', '..o######..', '.o########.', '.x###xx###x', '..xx....xx.'],
   fish: ['...........', '....ooo....', '...o##oo...', '..o#####..o', '.o#######o#', 'o#x########', '#########x#', '.x######x.#', '..x####x..x', '....xxx....', '...........'],
   fossil: ['...ooooo...', '.oo#####oo.', '.o#xxxxx#x.', 'o#x#ooo#x#x', 'o#x#oxx#x#x', 'o#x#oxo#x#x', 'o#x#xx##x#x', 'o#xx####x#x', '.o#xxxxx##x', '.xx######x.', '...xxxxx...'],
+  rock: ['...........', '...oooo....', '..o##x##o..', '.o##x####o.', '.o###x###x.', 'o###xxx###x', 'o##x##x###x', 'o#x####xx#x', '####x####xx', '.x##x###xx.', '..xxxxxxx..'],
   egg: ['....ooo....', '...o###o...', '..o#####x..', '.o##xx###x.', '.o##xx###x.', 'o#######x#x', 'o######xx#x', 'o#x####x##x', '.o#######x.', '..o#####x..', '...xxxxx...'],
   berry: ['.....x.....', '....x......', '...oo#oo...', '..o#####o..', '.o##o#o##x.', '.o#o#x#o#x.', '.x###x###x.', '..x#####x..', '...xxxxx...', '.....x.....', '....xxx....'],
   bang: ['....ooo....', '...o###o...', '...o###o...', '...o###o...', '....###....', '....###....', '....x#x....', '...........', '....o#o....', '....###....', '....xxx....'],

@@ -21,7 +21,7 @@ function* islRoomsBy(M) { // (in steps: islMakeBy) the room behind each door: wa
   for (let i = 0; i < M.loot.length; i++) { const L = M.loot[i]; if (L.bi == null || M.props[L.bi].room == null) continue; const R = M.rooms[M.props[L.bi].room]; L.x = R.lx; L.y = R.ly; L.room = R.i; } // a building's item ball waits inside
   yield* cvRoomsBy(M);
 }
-function islTerAt(M, x, y) { const cx = Math.floor(x / ISL_C), cy = Math.floor(y / ISL_C); if (cx >= ISL_RX && M.rter && cx < ISL_RX + ISL_RN && cy >= 0 && cy < ISL_RH) return M.rter[cy * ISL_RN + cx - ISL_RX]; return cx < 0 || cy < 0 || cx >= ISL_N || cy >= ISL_N ? TT.DEEP : M.ter[cy * ISL_N + cx]; } // (since 2.20.0 a cave has a ground of its own: rock, and pools; a house's floor is still DEEP, which nobody asks about)
+function islTerAt(M, x, y) { const cx = Math.floor(x / ISL_C), cy = Math.floor(y / ISL_C); if (cx >= ISL_RX && M.rter && cx < ISL_RX + ISL_RN && cy >= 0 && cy < ISL_RH) return M.rter[cy * ISL_RN + cx - ISL_RX]; return cx < 0 || cy < 0 || cx >= ISL_N || cy >= ISL_N ? TT.DEEP : M.ice && M.ice[cy * ISL_N + cx] ? TT.BRIDGE : M.ter[cy * ISL_N + cx]; } // (since 2.20.0 a cave has a ground of its own: rock, and pools; a house's floor is still DEEP, which nobody asks about)
 function islFree(M, x, y) { return !islSol(M, x - 6, y) && !islSol(M, x + 6, y) && !islSol(M, x, y - 3) && !islSol(M, x, y + 3); } // the feet are a flat 12x6 oval
 function islMove(M, e, dx, dy) { // slide along walls one axis at a time; returns true when something stopped us
   let hit = false; const ax = Math.abs(dx), ay = Math.abs(dy);

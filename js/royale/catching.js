@@ -1,7 +1,7 @@
 'use strict';
 // Royale: throwing a ball, and what happens next.
 // ---- catching ----
-function brCatchUn(t, w) { const P = w.poke; if (w.roam) return 1; /* (it is always on its guard) */ return (!w.foe && !w.fleeT ? 2 : 1) + (P.fx * (t.x - P.x) + P.fy * (t.y - P.y) < 0 ? 1 : 0) + (t.sneak && islTerAt(BR.map, t.x, t.y) === TT.TALL ? 1 : 0); } /* (since 1.110.0) the ambush bonus; a ball thrown at a wild Pokemon keeps the one you had when you threw it, the chance shown: letting go of the stick to watch the ball had cut a 94% catch to 71% */
+function brCatchUn(t, w) { const P = w.poke; if (w.roam) return 1; /* (it is always on its guard) */ return (!w.foe && !w.fleeT ? 2 : 1) + (P.fx * (t.x - P.x) + P.fy * (t.y - P.y) < 0 ? 1 : 0) + (t.sneak && elTall(BR, t.x, t.y) ? 1 : 0); } /* (since 1.110.0) the ambush bonus; a ball thrown at a wild Pokemon keeps the one you had when you threw it, the chance shown: letting go of the stick to watch the ball had cut a 94% catch to 71% */
 function brCatchA(t, w, id, un0) { // the Gen 3-4 catch value: 255 is a sure catch
   if (BR && BR.prac) return 255; // (on the training island every ball holds)
   if (id === 'master') return 255; const P = w.poke, M = P.mhp, H = Math.max(1, P.hp), rate = w.raid ? 3 : w.roam ? roRate(w) : brRate(P.m);

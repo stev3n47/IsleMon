@@ -2,6 +2,14 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.89.0: Moves that change the island
+- **Fire burns tall grass.** Hit it with any Fire move and it catches, spreads for a few seconds and leaves black ground that nobody can hide in, until it grows back. Wild Pokémon run out of it, and it burns everyone but you. Rain stops it, and so does a Water or Ice move.
+- **Ice freezes water.** Send an Ice move over a river, a lake or the sea and walk across. The ice holds for about 25 seconds and cracks before it goes. When it melts under your feet you get to the shore, a little wet.
+- **Electricity runs through water.** Hit somebody in the shallows with an Electric move, and everyone near who stands in that water gets a jolt as well, but not you.
+- **Cracked boulders.** Eleven of them stand about the island. A strong move or two breaks one: there is an item in it, something better, or a wild Rock Pokémon that was asleep. Fighting, Ground and Steel moves break them fastest, and Rock Smash fastest of all.
+- **Hidden chambers.** In many a cave one of these boulders shuts a side room nobody has been in. What lies there is worth the trouble.
+- **Rivals know all this too,** and get out of a burning meadow as fast as you do. A boulder you have come by stays on your map until somebody breaks it.
+
 ## 2.88.0: Explore
 - **A region to yourself.** Pick any of the ten islands and wander: no storm, no rivals, no clock. Catch, fish, hatch eggs, search caves, dig for fossils, beat a Gym, take photos. It is on the start screen, on **Play**, once you have played a match.
 - **A good way to fill your Pokédex.** The sheet tells you how many of a region’s kinds you have. Out there your goal leads to a wild Pokémon that is new to you, or to the land where most of the missing ones live. The Professor pays for what you catch, and more for what is new.

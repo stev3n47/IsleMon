@@ -15,6 +15,7 @@ function brGzNew(B, t, mv, ax, ay) { // a move's patch lands
   if (L.length >= BR_GZ_MAX) L.shift();
   const G = { k: mv.z, x: q.x, y: q.y, r: K.r, t: 0, T: K.T, own: t, P: P, mv: mv, room: t.room || null, in: new Map(), rl: null, sp: null }; L.push(G);
   if (mv.t === T_WATER) brGzDouse(B, t, mv.t, G.x, G.y, G.r * 0.5); // (a whirlpool where a fire burns)
+  elHit(B, t, mv, 0.5, G.x, G.y, G.r * 0.8);
   if (brNear(B, G.x, G.y)) brGzLook(B, G);
   if (t.self && mv.z === 'smoke' && !B.tipSmoke) { B.tipSmoke = true; brTip(B, 'In your smoke no one more than a few steps away can see or aim at you. Attacking gives you away for a second', 2, '', 300); }
   return G;

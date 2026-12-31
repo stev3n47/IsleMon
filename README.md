@@ -54,6 +54,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Raid night.** You and your friends on one side against one of 38 legendaries. Raise a team in two and a half minutes, break its barrier together, and beat it before the time is up.
 - **Battle a friend.** Three winners each in a roped ring, all equally strong, with your friends round it cheering. The game keeps the score between you.
 - **Beat my match.** Send a match of yours as a link. Your friend plays the same one whenever they like, with you running along as a ghost, and the result says who did better.
+- **Moves that change the island.** Fire burns the tall grass somebody hides in, ice makes a bridge over a river, electricity runs through water, and a strong move breaks a boulder with something behind it.
 - **Explore.** A region to yourself, with no storm and no rivals. Catch what your Pokédex is missing, by day and by night, with a team that travels with you from trip to trip.
 - **The Battle Tower.** Fight after fight with three of your winners, on a roof that rises a floor with each one you beat. Leave whenever you like: your climb waits for you.
 - **Friends as rivals.** Whoever has played with you turns up in your own matches too, under their name and with the Pokémon that have won with them.

@@ -249,6 +249,7 @@ function* islMakeBy(seed, id) { // (since 2.62.0) the same, stopping for a breat
   // wild loot in the wilds: fewer, rarer
   for (let k = 0; k < 60; k++) { const cx = Math.floor(rnd() * N), cy = Math.floor(rnd() * N), t = ter[cy * N + cx]; if ((t === TT.FOREST || t === TT.ROCK || t === TT.TALL || (t >= TT.SAND && t <= TT.TALL && X.reg[cy * N + cx])) && !sol[cy * N + cx]) loot.push({ x: cx * C + C / 2, y: cy * C + C / 2, tier: rnd() < 0.15 ? 2 : rnd() < 0.4 ? 1 : 0, town: -1 }); }
   beTrees(seed, N, ter, sol, X, towns, props, loot); // (since 2.28.0) the berry trees: berry.js
+  elRocks(seed, N, ter, sol, X, towns, props, loot); // (since 2.89.0) the cracked boulders: elements.js
   yield;
   // shoreline wave spots for the animated surf
   const waves = [];

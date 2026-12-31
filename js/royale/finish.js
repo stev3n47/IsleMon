@@ -47,7 +47,7 @@ function fnTick(B) { // all that are under way, once a step
       fnHit(B, F, function (x, y) { const q = sgIn(m, x, y); return q[0] > -6 && q[0] < m.d + 12 && q[0] > d0 - 34 && Math.abs(q[1]) < m.W + 6 ? { x: x - m.ux * 30, y: y - m.uy * 30 } : null; }, 1); }
     if (F.t >= F.T && fnNow(P)) P.act = null; if (F.t >= FN_W + FN_END) L.splice(i, 1); } }
 function fnDown(B, F, x, y, r) { // walls and fires where it comes down
-  const ty = F.ty, own = F.own; if (B.gz.length) brGzDouse(B, own, ty, x, y, r); const b = own.net && !own.hum ? null : brBldAt(B.map, x, y, r); if (b) brBldHit(B, b, F.m.k === 'o' ? 220 : 90); }
+  const ty = F.ty, own = F.own; if (B.gz.length) brGzDouse(B, own, ty, x, y, r); elHit(B, own, BRM[FN_ID + ty], 1, x, y, r); const b = own.net && !own.hum ? null : brBldAt(B.map, x, y, r); if (b) brBldHit(B, b, F.m.k === 'o' ? 220 : 90); }
 function fnHit(B, F, on, far) { // whoever on(x, y) says it reaches, once each. (Someone who rolls as it lands has got away with it)
   const t = F.own, mv = BRM[FN_ID + F.ty]; if (!t.alive) return; for (let i = 0; i < B.all.length; i++) { const o = B.all[i]; if (F.hit.has(o) || brOwn(o, t) || !o.alive || o.cap || o.sky || o.room || (o.wild && !o.awake && !o.raid)) continue; const D = o.poke, up = !!D && D.hp > 0; if (o.wild && !up) continue;
     const q = up ? D : o, p = on(q.x, q.y); if (!p) continue; if (o.rollT > 0) { F.hit.add(o); if (brNear(B, q.x, q.y)) brTxt(B, q.x, q.y - 46, 'DODGE', '#8fd0ff', true, q.y); if (o.self) fnFree(B, F); continue; } if (!o.wild && brTruce(B, t, o)) { F.hit.add(o); continue; }
