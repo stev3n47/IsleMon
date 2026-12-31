@@ -303,7 +303,7 @@ function brHurtBy(B, tgt, src, A, dot) { // (since 1.99.0) a status move landing
   if (tgt.self && A && (!src.wild || tgt.room || !brOnScr(B, A.x, A.y, 8))) brUnderAttack(B, A, src);
 }
 function brOutSay(B, t, src, storm, L) { // that t is out, and by whom, in the feed (L: who helped)
-  hwOut(B, t, src, storm); const who = src && src !== t ? brName(src) : null, asN = L.length ? ' (assist: ' + L.map(brName).join(', ') + ')' : '';
+  hwOut(B, t, src, storm); crOut(B, t, storm ? null : src); const who = src && src !== t ? brName(src) : null, asN = L.length ? ' (assist: ' + L.map(brName).join(', ') + ')' : '';
   if (!B.du) B.feed.push({ msg: storm ? (t.self ? 'The storm got you' : brName(t) + ' lost to the storm') + asN : t.self ? (who ? who + ' eliminated you' : 'You were eliminated') + asN : (who ? who + ' eliminated ' + brName(t) : brName(t) + ' was eliminated') + asN, col: t.self ? '#ff6060' : storm ? '#c98fff' : src && src.self ? '#ffd23f' : '#8fd0ff', life: 240, dex: t.dex }); if (t.tm) brTeamSay(B, t);
 }
 function brHelped(B, t, src) { // who shares the credit for t: anyone who hurt it in the last 15 s, a hit or their poison
@@ -313,7 +313,7 @@ function brElim(B, t, src, storm) { // storm: lost to the storm (since 1.99.0 th
   if (B.lg) return; /* (nor in a region's final match, where nothing goes for a trainer) */ if (B.nr) { nrGo(B, t); return; } /* (since 2.68.0: nor on a raid night, where you drop in again) */ if (B.ex && t.self) { exSave(B); return; } /* (since 2.88.0: nor while you explore) */ if (B.prac && prSave(B, t)) return; /* (since 2.33.0: nobody goes out on the training island, but for the last lesson) */ if (agMay(B, t)) { agTake(B, t, src, storm); return; } /* (since 2.26.0, in a room: not out yet, the airship comes back for them) */ if (t.self) { B.wp = null; brBuzz(450, 1, 0.7); } // (since 1.50.0) your waypoint goes when you are out
   t.hp = 0; t.alive = false; t.elimT = 45; t.rollT = 0; t.ride = null; if (t.poke) { t.poke.cast = null; t.poke.act = null; t.poke.z = 0; }
   const L = brHelped(B, t, src); brOutSay(B, t, src, storm, L); brKOd(B, t, src);
-  if (B.rv) rvOut(B, t, src); if (B.pl) plOut(B, t, src); const it = brGone(B, t, src); if (RN) rnElim(B, t, src, storm, L, it); if (t.tm && (!RN || RN.host)) brTeamOut(B, t);
+  if (B.rv) rvOut(B, t, src); if (B.pl) plOut(B, t, src); if (t.crK !== undefined) crLeave(B, t); const it = brGone(B, t, src); if (RN) rnElim(B, t, src, storm, L, it); if (t.tm && (!RN || RN.host)) brTeamOut(B, t);
   if (brNear(B, t.x, t.y)) sfx('ko'); feelOut(B, t, true);
 }
 function brMonMove(M, P, dx, dy) { // Pokemon stop at water and walls: whole feet clear, in small steps so a lunge cannot hop a hedge

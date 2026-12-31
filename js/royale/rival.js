@@ -37,7 +37,7 @@ function rvWay(B, t, zx, zy, zr) { // on the way to you: true, with where to go
 function rvOut(B, t, src) { // one of the two of you is out
   const s = B.self, V = st.br.rv, r = B.rv; if (!r || !V) return; if (t === s && src === r) { rvSay(B, r, 'Too slow! Better luck next time.', 260); return; } if (t !== r) return;
   B.rvBy = !!src && (src === s || brOwn(src, s)); if (B.rvBy) for (const k in RV_BAG) t.bag[k] = (t.bag[k] || 0) + RV_BAG[k]; if (!s.alive) return;
-  if (B.rvBy) rvSay(B, r, V.w > V.l + 1 ? 'Again?! How do you do that…' : 'No way… I’ll get you next time!', 260); else { brTip(B, V.n + ' is out. You lasted longer!', true, '', 600); B.tips.forEach(function (T) { if (T.m.indexOf(V.n + ' is out') === 0) T.who = t.dex; }); } }
+  if (B.rvBy) rvSay(B, r, V.w > V.l + 1 ? 'Again?! How do you do that…' : 'No way… I’ll get you next time!', 260); else { brTip(B, V.n + ' is out. You lasted longer!', true, '', 600); (B.tips || []).forEach(function (T) { if (T.m.indexOf(V.n + ' is out') === 0) T.who = t.dex; }); } }
 function rvDone(B) { // a match has gone into your record: who lasted longer?
   const t = B.rv, V = st.br.rv; if (!t || !V || B.rvR) return; B.rvR = !t.alive ? B.rvBy ? 2 : 1 : B.outBy === t.nick ? -2 : -1; V.r = B.rvR; if (V.r > 0) V.w++; else V.l++; }
 function rvRes(V, r) { return r === 2 ? 'You beat ' + V.n : r === 1 ? 'You outlasted ' + V.n : r === -1 ? V.n + ' outlasted you' : r === -2 ? V.n + ' beat you' : ''; }

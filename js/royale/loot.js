@@ -85,6 +85,7 @@ function brShipInit(B) { // every bot picks a place to land and jumps when the s
   S.jumpBy = S.T; for (let k = S.T; k > 0; k -= 8) { const x = S.x0 + (S.x1 - S.x0) * k / S.T, y = S.y0 + (S.y1 - S.y0) * k / S.T; if (islReach(M, x, y) && !islSol(M, x, y)) { S.jumpBy = Math.max(60, k - 30); break; } } // the last moment the ship is still over the island
   const inTown = M.towns.map(function () { return 0; });
   for (let i = 0; i < B.nt.length; i++) { const t = B.nt[i]; if (t.hum) continue; let q = null;
+    if (t.crK !== undefined) q = crSpot(B, t, off2); // (since 2.91.0) a Fisherman to the shore, a Hiker to the mountains
     for (let k = 0; k < 12 && !q; k++) { const ti = M.towns.length && R() < 0.6 ? Math.floor(R() * M.towns.length) : -1, T = ti >= 0 && inTown[ti] < 2 ? M.towns[ti] : null, p = T ? islLand(M, R, T.x, T.y, T.r, 40) : islLand(M, R);
       if (p && off2(p) < 900) { q = p; if (T) inTown[ti]++; } } // a parachute steers about 960 px on the way down
     if (!q) { const s0 = 0.15 + R() * 0.7; q = islLand(M, R, S.x0 + (S.x1 - S.x0) * s0, S.y0 + (S.y1 - S.y0) * s0, 760, 60) || islLand(M, R) || { x: c, y: c }; }

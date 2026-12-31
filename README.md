@@ -55,6 +55,7 @@ A Pokémon battle royale for the browser, on a phone or a computer, on your own 
 - **Battle a friend.** Three winners each in a roped ring, all equally strong, with your friends round it cheering. The game keeps the score between you.
 - **Beat my match.** Send a match of yours as a link. Your friend plays the same one whenever they like, with you running along as a ghost, and the result says who did better.
 - **Moves that change the island.** Fire burns the tall grass somebody hides in, ice makes a bridge over a river, electricity runs through water, and a strong move breaks a boulder with something behind it.
+- **Rivals with character.** The Fisherman fishes, the Hiker lives in caves, the Ninja Boy is gone in a puff of smoke, and the Rich Boy pays you to let him go. Each says so in their own words.
 - **Ruins with riddles.** In one of the caves lies an old chamber with letters on its floor. Walk the answer to the riddle, and one of the ancient golems wakes.
 - **Explore.** A region to yourself, with no storm and no rivals. Catch what your Pokédex is missing, by day and by night, with a team that travels with you from trip to trip.
 - **The Battle Tower.** Fight after fight with three of your winners, on a roof that rises a floor with each one you beat. Leave whenever you like: your climb waits for you.

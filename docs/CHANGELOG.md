@@ -2,6 +2,16 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.91.0: Rivals with character
+- **They live up to their name.** Fishermen and Sailors keep to the shore and really fish. Hikers and Ruin Maniacs go to the mountains and look into every cave, Bug Catchers to the woods, Beauties to town.
+- **A Rich Boy pays his way out.** Wear him down and he offers you money to let him go: ₽2,000 or more. Hold your fire until the coin’s ring has run out, and it is yours. Hit him and the deal is off.
+- **A Ninja Boy is gone in a puff of smoke** when it gets tight. **A Black Belt** never steps back. **A Gentleman** waits politely until your next Pokémon is out. **A Psychic** notices you even when you sneak.
+- **Everyone has something to say:** as they see you, when it gets close, when you beat them and when they beat you. In a fight nobody else talks.
+- **They leave what fits them.** A beaten Fisherman always has a Mystic Water on them, a Hiker a Hard Stone, a Black Belt a Black Belt, an Expert a Rare Candy. Go for the one who has what your team needs.
+- A new medal, **Who’s who**: knock out all 26 kinds of trainer.
+- Fixed: when somebody else knocked out your rival during your very first steps on an island, the rival’s bag did not drop.
+- Fixed: when the low tide ended, everybody who was standing in deep water anywhere on the island was washed up on that one beach.
+
 ## 2.90.0: Ruins with riddles
 - **An old chamber.** Deep in one of the island’s caves lies a paved room that is much older than the cave. Nine stones with letters lie on its floor, letters with an eye, and a riddle is carved into the wall.
 - **Spell the answer with your feet.** Walk over its letters one by one. A right one begins to shine, a wrong one puts them all out. After two mistakes the plain letters stand beside them.

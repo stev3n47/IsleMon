@@ -35,7 +35,7 @@ function brGzTick(B) { // the patches, once a tick: who is in them, and what it 
     if (!G.own.alive) brGzOff(G); if (G.T - G.t <= BR_GZ_END) continue; // (it dies down once whoever laid it is out)
     const K = BR_GZ[G.k], src = G.own, near = brNear(B, G.x, G.y); if (near) brGzDust(B, G); if (G.k === 'fate') { brFate(B, G, near); continue; }
     for (let j = 0; j < B.all.length; j++) { const o = B.all[j]; if (!o.alive || o.sky || o.cap || (o.wild && !o.awake) || (o.room || null) !== G.room) continue; const D = o.poke, up = !!D && D.hp > 0;
-      if (G.k === 'smoke') { if (!o.of && brGzOn(G, o.wild ? D : o, -10)) o.smk = B.t; continue; } // (from 10 px in: at the very rim you still show)
+      if (G.k === 'smoke') { if (!o.of && brGzOn(G, o.wild ? D : o, -10)) o.smk = Math.max(o.smk || 0, B.t); continue; } // (from 10 px in: at the very rim you still show)
       if (o.net || brOwn(o, src) || (o.wild && src.wild) || o.rollT > 0 || o.ride || (!o.wild && o.shieldT > B.t) || brTruce(B, src, o)) continue; // (a roll, a saddle and a Center's mat keep you out of it)
       if (K.pull && !o.wild && !o.of && !src.wild && brGzOn(G, o)) { o.gzS = o.gzT === B.t ? Math.min(o.gzS, K.sp) : K.sp; o.gzT = B.t; brGzPull(G, o, K.pull, islMove, M); } // (a wild one's leaves trainers be, as its blows do)
       const b = up ? D : !o.wild && !o.of && !src.wild && !(o.sendT > 0) ? o : null; if (!b) continue; let n = G.in.get(b) || 0;

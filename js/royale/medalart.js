@@ -2,6 +2,7 @@
 // Royale: what a medal looks like (since 2.34.0): its emblem, the metal, the enamel and the ribbon, painted pixel by pixel in whatever light falls on it. What there is to win is in medals.js.
 // ----- the emblems: 17 x 17, row by row. '.' the enamel, 'o' low metal, '#' high metal, '*' the emblem's second colour. Rows of 9 are the left half with the middle column: the other half is its mirror image -----
 const ML_ART = {
+  faces: '........./.....####/....#####/...######/...######/..*******/...oooooo/...oo.ooo/...oo.ooo/...oooooo/....ooo../.....oooo/...**ooo./..*******/.********/.********/.........',
   land: '........./......###/....##***/...#**###/..#**#***/.#**##***/.#**#****/.##.##.##/..#...#../...#..#../....#..#./.....#.#./......###/......#o#/......#o#/......###/.........',
   crown: '........./........*/.......**/........#/..*....##/.**....##/..#...###/..##..###/..##.####/..#######/..#######/..#######/..ooooooo/..#*##*##/..ooooooo/........./.........',
   steps: '........*......../.......***......./.....*******...../......*****....../......**.**....../................./......#####....../......#oooo....../......#oooo....../.######oooo....../.#oooo#oooo....../.#oooo#oooo#####./.#oooo#oooo#ooo#./.#oooo#oooo#ooo#./.###############./................./.................',

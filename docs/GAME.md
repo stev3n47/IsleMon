@@ -926,6 +926,31 @@ Quill comes down in a balloon once a match, in the full and the fifteen-minute o
 
 ## Rivals
 
+**They live up to their name** (since 2.91.0, `character.js`). Each of the 26 kinds of trainer has a line in one table (`CR`): where they like to be, what only they do, what a beaten one always leaves, and their words. Your own rival, friends in rivals' seats and people have none of it.
+
+| Who | Where | What only they do | A beaten one leaves |
+|---|---|---|---|
+| Fisherman, Sailor | shore | go from one shadow in the water to the next and fish | Mystic Water; Water Stone |
+| Hiker, Ruin Maniac | snow, desert, volcano, near caves | look into a cave every minute and a half; a Ruin Maniac always digs when a fossil is near | Hard Stone; Soft Sand |
+| Rich Boy | town | has ₽3,500 more than others and shops with it; worn down, offers to pay you off | Ultra Ball and Full Restore |
+| Gentleman | town | does not strike while your Pokémon has fainted and the next is on its way | two Ultra Balls |
+| Black Belt | anywhere | never backs off while a Pokémon of theirs stands | Black Belt |
+| Ninja Boy | woods | below 45% HP a cloud of smoke, once a minute, and out of sight for about three seconds | Poison Barb |
+| Psychic | anywhere | sees you as far when you sneak | Twisted Spoon |
+| Expert ♂ ♀ | anywhere | a Veteran at least | Rare Candy |
+| Youngster | anywhere | an Ace at most, but goes for everyone, and sooner after landing | two Potions |
+| Pokéfan ♂ ♀ | town | their first partner has a heart more | Sitrus Berry; Thunder Stone |
+| Artist, Cameraman | anywhere | always go to see what the island does; the Cameraman takes pictures of your fights | Silk Scarf; Magnet |
+| Bug Catcher, Camper | woods | | Silver Powder; Super Potion |
+| Lass, Picnicker | meadows | | Pixie Plate; Lemonade |
+| Beauty, School Kid | town | | Miracle Seed; a TM |
+| Hex Maniac | swamp, glowing wood | | Spell Tag |
+| Swimmer ♂ ♀, Tuber | shore | | Fresh Water, Soda Pop |
+
+- **Where they go.** Three in four jump straight to a spot they like if the airship passes one, and with nothing else to do they wander there, up to the third circle.
+- **The Rich Boy's offer** comes once, to a person who has hurt him in the last two seconds, when the last of his Pokémon is below 35% or he himself is below 45%. He stands still for four and a half seconds and does not strike. Nobody hits him in that time (shots already in the air for the first 1.25 s do not count): he pays what he has, ₽2,000 to ₽5,000, runs, and leaves you be for 30 seconds. Beating him brings half of his money and his bag instead.
+- **What they say** is looks only: every page picks its own from who is on its screen within 330 px. One bubble at a time, five seconds apart, a greeting once and again after a minute and a half at the least. While you fight a trainer only that one talks.
+
 **They stand by their own** (since 2.44.0). A rival keeps the ones it has raised: it lets one go only for a catch that is worth more, and each heart of the [bond](#your-pokémon) counts as two levels, and so does being its first partner. It sends out the one worth most, and calls that one back once it has rested. If its whole team is down it waits when one comes round within 15 seconds, and any catch it makes then stays.
 
 **They raise their whole team** (since 2.64.0, `squad.js`). Out of a fight a rival sends out one that has fallen three levels or more behind and looks for wild Pokémon that suit it. A Rookie raises only its best, an Ace two, Veterans and Leaders all three. As soon as a trainer comes within 460 px its best takes over. Which one that is goes by level and bond, and from Ace up by types as well: what it hits hard with, and what it is weak to. In a fight a good one changes when another would do at least 18 to 40% better, at most every eight seconds, and says so when it is up against you: *Go, Vaporeon!* From the fourth circle on nobody trains any more. In tests the third Pokémon of a rival is within about six levels of its best at the end; before, it was ten behind.
@@ -990,7 +1015,7 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Medals and your trainer card
 
-Since 2.34.0 there are medals, now 48 in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 140 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
+Since 2.34.0 there are medals, now 49 in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 143 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
 
 - **What counts** is what counts for your record: the whole match on either clock, quick matches, teams of two, double battles, today's match, and rooms with the usual rules. A match with changed rules, practice and watching add nothing.
 - **In a room** each player's own page counts for them. What everyone does together, like beating Team Rocket's boss, counts for all who helped, and for those too whose line was down just then (since 2.46.3).

@@ -10,7 +10,7 @@ const BD_AT = [3, 8, 14], BD_X = 0.05, BD_HANG = 3600, BD_SAFE = 45; // the leve
 function bdOf(P) { if (P.bl === undefined) return P.bd || 0; const n = P.lv - P.bl; return n >= BD_AT[2] ? 3 : n >= BD_AT[1] ? 2 : n >= BD_AT[0] ? 1 : 0; } // its hearts, 0 to 3
 function bdJoin(P, h) { P.bl = P.lv - (h ? BD_AT[h - 1] : 0); } // it joins a trainer, with h hearts
 function bdStart(B) { // everyone sets out: the first partner has a heart already, and in a match that starts late as many as it would have by then
-  const h = B.lv0 < 15 ? 1 : B.lv0 < 35 ? 2 : 3; B.tr.forEach(function (t) { if (!t.net) t.party.forEach(function (P, i) { bdJoin(P, i > (B.dbl ? 1 : 0) ? h - 1 : h); if (!i) P.fp = 1; }); }); } // (since 2.84.0 both of the two you set out with)
+  const h = B.lv0 < 15 ? 1 : B.lv0 < 35 ? 2 : 3; B.tr.forEach(function (t) { if (!t.net) t.party.forEach(function (P, i) { bdJoin(P, i > (B.dbl ? 1 : 0) ? h - 1 : crBond(t, h)); if (!i) P.fp = 1; }); }); } // (since 2.84.0 both of the two you set out with)
 function bdBoss(w) { w.poke.bd = w.gym && w.gym.cm ? 3 : 1; } // whoever waits for you raised theirs too: a heart for a Leader's and a villain's, all three for a Champion's (a raid, which has nobody, is as tough: else a team that has grown together would walk through them all)
 function bdMul(A, D) { return (1 + BD_X * bdOf(A)) * (1 - BD_X * bdOf(D)); } // what the two bonds make of a blow from A to D
 function bdWorth(P) { return P.lv + 2 * bdOf(P) + (P.fp ? 2 : 0) + (P.vit ? 2 * P.vit.reduce(function (a, v) { return a + v; }, 0) : 0); } // what it is worth to its trainer, in levels (a vitamin counts as two)

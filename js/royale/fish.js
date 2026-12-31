@@ -144,8 +144,8 @@ function fiShoreBy(B, f, a0) { // a dry spot to stand on within a cast of shadow
   const M = B.map; for (let k = 0; k < 12; k++) for (let r = 48; r < 150; r += 14) { const x = f.x + Math.cos(a0 + k * 0.5236) * r, y = f.y + Math.sin(a0 + k * 0.5236) * r; if (islFree(M, x, y) && islTerAt(M, x, y) > TT.SHAL && islReach(M, x, y)) return { x: x, y: y }; } return null; }
 function fiWant(B, t, near, zr, dz) { // it has nowhere to be, and there is a shadow about: does it cast a line, or stroll over to one?
   if (near || t.fi || t.net || (t.fiCd || 0) > B.t || !B.fish || !B.fish.length || B.zone.phase > 3 || dz > zr - 60 || !(t.poke && t.poke.hp > 0) || !fiCan(B, t)) return false;
-  if (fiNear(B, t.x, t.y, 165, t.room)) { const A = t.fiGo > B.t || Math.random() < 0.7 ? fiAim(B, t) : null; t.fiGo = 0; t.fiCd = B.t + (A ? 3000 : 900); if (!A) return false; fiCast(B, t, A); return true; }
-  if (t.room || t.fiGo > B.t || Math.random() < 0.45) return false; const f = fiNear(B, t.x, t.y, 460), q = f && fiShoreBy(B, f, Math.atan2(t.y - f.y, t.x - f.x)); if (!q) return false; t.destX = q.x; t.destY = q.y; t.holdT = 20; t.fiGo = B.t + 900; return false; }
+  if (fiNear(B, t.x, t.y, 165, t.room)) { const A = t.fiGo > B.t || Math.random() < (t.crK === 'fish' ? 1 : 0.7) ? fiAim(B, t) : null; t.fiGo = 0; t.fiCd = B.t + (A ? t.crK === 'fish' ? 900 : 3000 : 900); /* (since 2.91.0 a Fisherman and a Sailor hardly do anything else) */ if (!A) return false; fiCast(B, t, A); return true; }
+  if (t.room || t.fiGo > B.t || Math.random() < (t.crK === 'fish' ? 0.05 : 0.45)) return false; const f = fiNear(B, t.x, t.y, t.crK === 'fish' ? 900 : 460), q = f && fiShoreBy(B, f, Math.atan2(t.y - f.y, t.x - f.x)); if (!q) return false; t.destX = q.x; t.destY = q.y; t.holdT = 20; t.fiGo = B.t + 900; return false; }
 function fiBot(B, t, near, nd2, dz, zr) { // still at it? True: it stands there with its rod
   if ((near && nd2 < 230 * 230 && !(near.fish && near.arc)) || dz > zr || !(t.poke && t.poke.hp > 0)) { fiStop(B, t); return false; } t.vx = t.vy = 0; t.why = 'fish'; return true; }
 // ----- online: which are gone, for someone who comes in later -----
