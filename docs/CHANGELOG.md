@@ -8,6 +8,7 @@ What changed in each version, newest first. How the game works today is in [GAME
 - **Skip it** with a tap or Enter. In a match on your own the island waits while you watch. **REPLAY** on the result card, or V, shows it again.
 - Don’t want it by itself? Turn **Replay** off in Settings. The button on the card stays.
 - The Pokédex counts to 914 now. The six Pokémon of the ruins were in the game but not yet in that number.
+- Fixed: whoever swam out to sea could swim on past the edge of the map. The sea ends there now, for you and for the others.
 
 ## 2.92.0: Your own controls
 - **Buttons where your thumbs are.** On a phone, drag the stick, your moves, HEAL, DODGE and the pause button to where you want them, and make each bigger or smaller. **Buttons**, in Settings and on the pause card, opens the page for it. From the pause card you do it right over your match.
