@@ -11,6 +11,10 @@ What changed in each version, newest first. How the game works today is in [GAME
 - **Alone or with friends.** There is a card for it on the start screen, and in a room it is the row “Battles” in the rules. On any map, at any length, and in teams of two as well.
 - **It counts.** Double battles have a record of their own, and a win moves you up the ladder, brings medals and puts your team in the Hall of Fame.
 - **Fixed online: the badge you had earned.** If the host’s connection broke in the very second a Gym Leader’s Pokémon fell, what you had done to it no longer counted, and now and then that cost you the badge. The same went for Team Rocket and the Champion.
+- **Fixed: a jumping view after a knockout.** While you read your result, the view leapt into a house and raced back over the whole island each time whoever beat you walked through a door. Now it stays put.
+- **Fixed: a battle with a friend that counted twice.** If you loaded the page again after a battle at camp, its result could be added to your score against that friend once more.
+- **Fixed online: two players with the same place.** It could happen when they went out just as the host’s connection broke.
+- **Fixed online: thrown out of the room.** If the page that had only just taken over a match closed again, whoever had just come back was told that the room is closed. Now you wait for the room together, and are back in once it opens.
 
 ## 2.83.0: Fossils
 - **Dig up a fossil.** Four places on the island hold one, two of them inside caves. Stand still in the pit for a few seconds and it is yours. A Ground type at your side digs along, twice as fast.
