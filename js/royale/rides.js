@@ -149,10 +149,10 @@ function brFlyAt(B, x, y, what) { // set where the flight goes: where that sets 
 }
 function brFlyStep(B, ux, uy) { // the arrows or the D-pad: on to the next town or landmark that way
   const G = B.mgr, c = G.to ? { x: G.to.tx, y: G.to.ty } : brMePos(B), L = B.map.towns; let b = null, bd = 1e12; for (let i = 0; i < L.length; i++) { const dx = L[i].x - c.x, dy = L[i].y - c.y, d = Math.hypot(dx, dy), k = d > 1 ? (dx * ux + dy * uy) / d : 0; if (k < 0.4) continue; const s = d * (1 + 2 * (1 - k)); if (s < bd) { bd = s; b = L[i]; } }
-  if (b) brFlyAt(B, b.x, b.y, b.name); else sfx('deny');
+  if (b) { brFlyAt(B, b.x, b.y, b.name); mzShow(B); } else sfx('deny');
 }
 function brFlyTap(B, x, y, pin, Tn) { // a tap on the map while you choose: that spot; the same spot again, and off you go
-  const G = B.mgr, q = G.to, X = Tn ? Tn.x : x, Y = Tn ? Tn.y : y; if (q && !q.why && Math.hypot(q.tx - X, q.ty - Y) < 200) { brFlyGo(B); return; } if (pin && B.wp) brFlyAt(B, B.wp.x, B.wp.y, 'your waypoint'); else brFlyAt(B, X, Y, Tn ? Tn.name : '');
+  const G = B.mgr, q = G.to, X = Tn ? Tn.x : x, Y = Tn ? Tn.y : y; if (q && !q.why && Math.hypot(q.tx - X, q.ty - Y) < 200 / mzZ(B)) { brFlyGo(B); return; } if (pin && B.wp) brFlyAt(B, B.wp.x, B.wp.y, 'your waypoint'); else brFlyAt(B, X, Y, Tn ? Tn.name : '');
 }
 function brFlyKey(B, k) { // and the keys: true when it was one of these
   if (k === 'enter' || k === ' ') brFlyGo(B); else if (k === 'arrowup' || k === 'w') brFlyStep(B, 0, -1); else if (k === 'arrowdown' || k === 's') brFlyStep(B, 0, 1); else if (k === 'arrowleft' || k === 'a') brFlyStep(B, -1, 0); else if (k === 'arrowright' || k === 'd') brFlyStep(B, 1, 0); else return k === 'c' || k === 'delete' || k === 'backspace' || k === 'tab' || k === 'i' || k === 'b'; return true;

@@ -2,6 +2,14 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.94.0: A closer look at the map
+- **Zoom into the big map.** Close up it is the real island, with its trees, houses, paths and lava, and your waypoint can go right to a doorstep.
+- **On a phone** put two fingers on the map and spread them. Drag to look round. A tap still sets a waypoint; it counts when you lift your finger.
+- **On a computer** turn the mouse wheel over the map, or press + and −. Drag to look round, or use the arrow keys.
+- **With a controller** RT goes closer and LT goes back. The right stick looks round, and A puts a waypoint in the middle.
+- **Buttons in the corner** do the same. The gold ring takes you back to where you are.
+- It works on the airship and when you pick a town to fly to as well.
+
 ## 2.93.0: What just happened?
 - **See how you were knocked out.** As soon as you go down, the last seconds wind back and play once more. You and whoever did it are both in the picture, and it slows down for the last hit.
 - **Who, with what, and how many hits.** A card names the trainer, their Pokémon, the move and the damage. Along the bottom you see your HP go down hit by hit, each in the colour of its move.
