@@ -338,6 +338,24 @@ Abra and Kadabra teleport away, and Abra is usually asleep. Metapod and Kakuna s
 
 **Catching.** Weaken one and throw a ball. The roll is the games' Gen 3/4 formula made 1.5 times easier, with up to three wobbles. Within throwing range a little ball and a percentage under the Pokémon's level show your chance with the ball G would throw: green from 60%, yellow from 30%, red below. One that has not noticed you is twice as easy, more so from behind, and more again while you sneak through tall grass.
 
+**A good throw** (since 2.97.0: `throw.js`, its looks in `throwkit.js`, what it is worth `TH_M` in `catching.js`). Hold what throws a ball (G, the middle mouse button, the D-pad up, or a ball in your bag bar) and a ring closes in on the wild Pokémon. Let go and the ball flies.
+
+| The ring | | The catch value |
+|---|---|---|
+| less than 38% closed | a plain throw | as ever |
+| from 38% | **Nice** | × 1.2 |
+| from 66% | **Great** | × 1.5 |
+| from 87% | **Excellent** | × 2 |
+
+- **A short press** (under 190 ms) throws straight away, just as before.
+- **The ring** takes 0.9 seconds to close on a Pokémon that is hard to catch, and up to 1.3 on an easy one. For the raid and the roaming legendary it takes 0.86. Then it starts again, as often as you like.
+- **The number over it** is your chance if you let go now. The three stars, its colour, a note and a light buzz say how good the throw is.
+- **The ball** goes at the one the ring is on, whatever else runs by. Walk on, dodge and aim your moves meanwhile. If it gets out of reach, the ring is gone and the ball stays in your bag. On a phone, slide your finger off the ball to change your mind.
+- **A raid you have beaten:** your share of the damage is still the least chance you have, and a good throw adds half of what it is worth to it.
+- **Until you have done it three times,** words under the ring say when to let go, and a tip tells you about it when one breaks free.
+- **Online** the one who throws times it, and the host works the catch out with it. Rivals throw plainly.
+- The ring runs in your own time and takes no random number of the match.
+
 - It never faints from the hit that would knock it out from above 1 HP. It holds on at 1 HP, and for three quarters of a second nothing takes it lower. Poison, burns and a confused one's own hits stop at 1 HP too.
 - A thrown ball curves toward the Pokémon it was thrown at. One that breaks free is dazed for 0.9 seconds, time for another throw.
 

@@ -21,7 +21,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   if (moveKey(k, 1)) return true;
   if (k === 'tab' || k === 'i' || k === 'b') { if (!e.repeat && !paused) brMgrOpen(B, k === 'b' ? 'bag' : 'mon'); return true; } // Tab or I: your Pokemon; B: your bag (since 1.48.0)
   if (k === 'escape' || k === 'p') { if (!out && B.ph !== 'pick') togglePause(); else if (k === 'escape' && !e.repeat) { if (B.ph === 'pick') brQuit(); else if (B.specOn && !B.won) { if ((RN && RN.wa) || B.du) brQuit(); else B.specOn = false; } else if (brResUp(B)) brQuit(); } return true; }
-  if (paused) return false; const BK = { q: 'prev', e: 'next', g: 'ball', r: 'heal', x: 'use', v: 'rel', t: 'teach', n: 'nolearn', shift: 'lock', m: 'ride', f: 'fish', '5': 'fin' }; // F casts your rod; Q/E switch Pokemon, G throws a ball, R heals, X uses an item, V (twice) releases, T then 1-4 / N: a move on offer, Shift locks on, M rides
+  if (paused) return false; const BK = { q: 'prev', e: 'next', r: 'heal', x: 'use', v: 'rel', t: 'teach', n: 'nolearn', shift: 'lock', m: 'ride', f: 'fish', '5': 'fin' }; // F casts your rod; Q/E switch Pokemon, G throws a ball, R heals, X uses an item, V (twice) releases, T then 1-4 / N: a move on offer, Shift locks on, M rides
   if (k === 'enter' || (k === 'r' && out)) { if (out && brResUp(B) && !e.repeat && !(RN && B.specOn && !B.won)) { if (B.lg && B.wonSelf && k === 'enter') brQuit(); /* (a region won: back to the map with it) */ else brRestart(k === 'r'); } }
   else if (B.du && !B.self.alive && !B.won && (k === 'f' || k === 'enter')) { if (!e.repeat) duCheer(B); }
   else if (k === 'h' && out && !B.specOn && !B.du) { if (!e.repeat && brResUp(B)) hwOpen(B); }
@@ -30,6 +30,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   else if (k === 'c') held.sneak = 1;
   else if (k === 'n' && !armed) { if (!e.repeat) brMgrOpen(B, 'map'); }
   else if (armed && k in MV_KEYS) { if (!e.repeat) held.brCmd = 'learn' + MV_KEYS[k]; }
+  else if (k === 'g') { if (!e.repeat) thDown(B, 'g', null, function () { held.brCmd = 'ball'; }); } // (since 2.97.0 held, a ring closes in on the wild one)
   else if (k in BK) { if (!e.repeat) held.brCmd = BK[k]; }
   else if (B.ph === 'pick' && (k === '5' || k === '6')) { if (!e.repeat) press(+k - 1); } else if (B.ph === 'pick' && /^[789]$/.test(k)) { if (!e.repeat) wnKey(B, +k - 7); }
   else if (k === '[' || k === ',' || k === ']' || k === '.') { if (!e.repeat) brTurn(B, k === '[' || k === ',' ? -1 : 1); }
@@ -37,7 +38,7 @@ function brKeyDn(e, k) { // a key pressed. True: it was one of the match's
   else if (k in MV_KEYS || k === 'h') { if (!e.repeat) { const i = k in MV_KEYS ? MV_KEYS[k] : 0; press(i, k in MV_KEYS && held.rpt); if (e.isTrusted) mvHoldSet('k' + k, i); } }
   else if (k === ' ') { if (B.self.fi) held.rod = 1; else if (!e.repeat) held.rod = 0; if (!e.repeat || !held.rod) held.dodgeT = 12; /* (held down on a line, it pulls once: not again and again until the line breaks, nor a roll once the catch is out) */ } else return false;
   return true; }
-function brKeyUp(e, k) { if (BR && BR.camp) { cpKeyUp(k); return; } mvHoldOff('k' + k); if (k === ' ') held.basic = false; else if (k === 'c') held.sneak = 0; }
+function brKeyUp(e, k) { if (BR && BR.camp) { cpKeyUp(k); return; } mvHoldOff('k' + k); if (k === 'g') thUp('g'); if (k === ' ') held.basic = false; else if (k === 'c') held.sneak = 0; }
 const PAD_MV = ['RT', 'LT', 'X', 'Y']; // the controller: left stick moves, right stick aims, RT / LT / X / Y the four moves (held, they fire again as soon as they can), A rolls (and jumps
 // from the airship), B heals, LB / RB switch Pokemon, d-pad up a ball, down an item, left ride, right the map, View the Pokemon screen,
 // L3 (held) sneaks, R3 locks on, Menu pauses. On a screen: d-pad or left stick choose, A picks, B goes back, LB / RB change tab.
@@ -68,18 +69,18 @@ function brPad(p) {
   if (tap(0)) { if (b[8] && padRep.vdown) { padKey('f'); padRep.vturn = 1; } else padKey(' '); } // (since 2.23.0: View held, then A, casts your rod)
   if (armed) { if (tap(1)) padKey('n'); if (tap(8)) padKey('t'); } else { if (tap(1)) padKey('r'); if (o) { if (tap(8)) padKey('t'); } else { if (tap(8)) padRep.vdown = 1; if (rel(8) && padRep.vdown && !padRep.vturn) padKey('Tab'); } } // (View opens the Pokémon screen as it lets go, unless it turned the camera while held)
   if (b[8] && padRep.vdown) { if (tap(4) || tap(5)) { brTurn(B, tap(4) ? -1 : 1); padRep.vturn = 1; } } else { if (tap(4)) padKey('q'); if (tap(5)) padKey('e'); } if (!b[8]) padRep.vturn = padRep.vdown = 0; // View held, then LB or RB: the stacked view's camera turns (since 1.62.0)
-  if (tap(12)) padKey('g'); if (tap(13)) padKey('x'); if (tap(14)) padKey('m'); if (tap(15)) brMgrOpen(B, 'map');
+  if (tap(12)) padKey('g'); if (rel(12)) padKey('g', true); if (tap(13)) padKey('x'); if (tap(14)) padKey('m'); if (tap(15)) brMgrOpen(B, 'map');
   if (tap(10)) { padKey('c'); padRep.sn = 1; } if (padRep.sn && !b[10]) { padRep.sn = 0; padKey('c', true); } if (b[10] && b[11]) { if (!padRep.fin) { padRep.fin = 1; padKey('5'); } } else { padRep.fin = 0; if (tap(11)) padKey('Shift'); } /* (both sticks pressed: the finisher, since 2.57.0) */ if (tap(9)) padKey('Escape'); // (L3 held sneaks; let go of it while paused or in a screen, the sneak ends once you are back: since 1.96.0)
 }
-function brMoved(e) { if (PH) { phMove(e); return; } if (mzMove(e)) return; if (BR.camp && BR.camp.yd) ydMoved(BR, e); const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) { D.x = e.clientX; D.y = e.clientY; } if (U && U.pid === e.pointerId && Math.hypot(e.clientX - U.x, e.clientY - U.y) > 14) BR.uiHold = null; }
+function brMoved(e) { if (PH) { phMove(e); return; } if (mzMove(e)) return; if (BR.camp && BR.camp.yd) ydMoved(BR, e); thPtr(e); const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) { D.x = e.clientX; D.y = e.clientY; } if (U && U.pid === e.pointerId && Math.hypot(e.clientX - U.x, e.clientY - U.y) > 14) BR.uiHold = null; }
 function brDown(e) { // the mouse or a finger on the canvas
   const mouse = e.pointerType === 'mouse', s = BR.self; if (PH) { phDown(e); return; } if (mzMore(e)) return;
   if (!paused && brUiHit(e.clientX, e.clientY, e.pointerId, mouse, e.button)) { e.preventDefault(); audio(); if (mouse) mouseAt(e); mzGrab(e); return; } // the buttons drawn there: party, bag, starters, results
   if (BR.camp) { e.preventDefault(); audio(); if (mouse) mouseAt(e); cpDown(BR, e); return; }
   if (!paused && s.alive && s.sky === 2 && (!mouse || e.button === 0)) { e.preventDefault(); audio(); BR.dropTgt = brS2W(BR, e.clientX, e.clientY); BR.dropHold = { pid: e.pointerId, x: e.clientX, y: e.clientY, t0: performance.now() }; if (mouse) mouseAt(e); return; } // on the way down: click (or tap) where to land; held down, the spot keeps moving on ahead (since 1.65.0: only what was on screen could be reached)
   const on = BR.ph === 'play' && !paused && !s.sky; if (!mouse) { if (on && s.alive) { held.lockAt = brS2W(BR, e.clientX, e.clientY); held.brCmd = 'lock'; } return; } // touch: tap a rival or a wild Pokemon to lock on, tap it again to let go
-  e.preventDefault(); audio(); mouseAt(e); if (!on) return; if (e.button === 1) held.brCmd = 'ball'; else { const i = e.button === 2 ? 1 : 0; press(i); mvHoldSet('m' + e.button, i); } }
-function brUp(e) { if (PH) { phUp(e); return; } if (mzUp(e)) return; if (BR.camp) cpUp(e); const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) BR.dropHold = null; if (U && U.pid === e.pointerId) BR.uiHold = null; if (e.type === 'pointerup' && e.pointerType === 'mouse') mvHoldBtns(e.buttons); }
+  e.preventDefault(); audio(); mouseAt(e); if (!on) return; if (e.button === 1) thDown(BR, 'm1', null, function () { held.brCmd = 'ball'; }); else { const i = e.button === 2 ? 1 : 0; press(i); mvHoldSet('m' + e.button, i); } }
+function brUp(e) { if (PH) { phUp(e); return; } if (mzUp(e)) return; if (BR.camp) cpUp(e); thPtr(e, true); const D = BR.dropHold, U = BR.uiHold; if (D && D.pid === e.pointerId) BR.dropHold = null; if (U && U.pid === e.pointerId) BR.uiHold = null; if (e.type === 'pointerup' && e.pointerType === 'mouse') mvHoldBtns(e.buttons); }
 function brBind() {
   hwBind(); ghBind(); plBind();
   for (let i = 0; i < 4; i++) { // a move goes on release: tap to aim by itself, or drag to aim
@@ -118,7 +119,7 @@ const brGame = addGame({
   tell: function (msg) { if (!BR.self) return false; BR.tipNet = true; brTip(BR, msg, true); return true; }, // (as a tip: a toast would sit on the touch controls)
   bind: brBind, sets: brHudPills, mon: brMonPage, key: brKeyDn, keyUp: brKeyUp, pad: brPad, padKeys: { basic: 'B' }, down: brDown, moved: brMoved, held: mvHoldBtns, up: brUp,
   stick: function (u) { return u < 0.4 ? u * 1.25 : Math.min(1, 0.5 + (u - 0.4) * 2); }, // (since 1.69.0) full speed from two thirds of the way out, half speed (sneaking) up to 40%: a thumb at 70% walked slower than the bots, and 0 of 24 got away
-  letGo: function () { mvHold.length = 0; held.sneak = 0; brAimReset(); },
+  letGo: function () { TH.on = null; mvHold.length = 0; held.sneak = 0; brAimReset(); },
   pausing: function () { if (RN && RN.over) return false; brHudPills(); quitArm = 0; held.brCmd = null; brAimReset(); if (!paused) rpKeep(); $('pzphoto').classList.toggle('hid', !phMay(BR)); $('pzshare').classList.toggle('hid', !!RN || !!BR.prac || !!BR.ex); if (BR.ex) setTimeout(function () { if (paused && BR && BR.ex) $('quit').textContent = 'GO HOME'; }, 0); /* (input.js has written QUIT by then) */ $('laterow').classList.toggle('hid', !kpMay(BR)); $('prskip').classList.toggle('hid', !BR.pr || BR.ph !== 'play'); return true; },
   away: function () { return !RN && BR.ph !== 'pick' && BR.self.alive && !BR.won; }, quit: brQuitAsk,
   back: function () { if (PH) phOff(); else if (BR.mgr) brMgrClose(BR); else if (BR.ph === 'pick' || !BR.self.alive || BR.won || (RN && RN.over)) brQuit(); else togglePause(); },
@@ -159,7 +160,7 @@ function brFrame(now) {
   else if ((!paused || viLive(BR)) && (!BR.mgr || brMapLive(BR))) { acc += feelPace(dt) * esPace(BR); let n = 0; while (acc >= TICK && n < 4) { acc -= TICK; n++; if (!brTick(BR, paused ? VI_STILL : BR.mgr ? brMapInp(brInput()) : brInput())) { if (!BR) return; break; } kpTick(BR); } if (n === 4) acc = 0; }
   else if (BR.mgr) { acc = 0; if (!paused && BR.self.swapCd > 0) BR.self.swapCd -= dt / TICK; const c = held.brCmd; held.brCmd = null; if (c === 'nolearn') brLearnPick(BR, BR.self, -1); else if (c && c.slice(0, 5) === 'learn') brLearnPick(BR, BR.self, +c.slice(5)); } // the Pokemon screen: the match waits (a move card over it still takes its answer; since 1.98.0 the switch wait runs down, so a swap it refused goes through a second later: it had never run out while the screen was open)
   if (!!BR.mgr !== !!BR.mgrCls) { BR.mgrCls = !!BR.mgr; $('battle').classList.toggle('brmgr', BR.mgrCls); brStkT = -1e9; } // (the touch controls step aside)
-  if (paused || BR.mgr) BR.uiHold = null; else brUiHoldTick(BR);
+  if (paused || BR.mgr) BR.uiHold = null; else brUiHoldTick(BR); thTick(BR, dt);
   if (PH) { phFrame(BR, dt); if (!BR) return; }
   const B = BR, idle = !krOn(BR) && ((paused && !RN && !viLive(BR) && !phLive(now)) || (B.won && B.t - B.wonT > (B.fm ? B.fm.end : 0) + 240 && !mlRun(B))); brCamTurn(B, dt); const due = pfDue(B, now, idle); if (due) { restAt = now; restRs = rsGen; brLerp(B, ((paused && !viLive(B)) || (B.mgr && !brMapLive(B))) && !RN ? 1 : acc / TICK); try { if (krOn(B)) krDraw(B, dt); else esDraw(B); } finally { brUnlerp(B); if (brLoadEl && brLoadEl.old !== B) { brLoadEl.remove(); brLoadEl = null; } } } brCursor(B); pfShut(B, now, d0, due); /* (paused, the island is drawn 10 times a second, not 60: since 1.83.0, as in Battle; since 1.102.0 also 4 s after the match is decided, as Battle's result card; since 2.36.0 pfDue says when) */ // (the new match's first frame: PLAY AGAIN's old match draws on till then)
 }

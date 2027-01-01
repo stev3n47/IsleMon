@@ -2,15 +2,16 @@
 // Royale: throwing a ball, and what happens next.
 // ---- catching ----
 function brCatchUn(t, w) { const P = w.poke; if (w.roam) return 1; /* (it is always on its guard) */ return (!w.foe && !w.fleeT ? 2 : 1) + (P.fx * (t.x - P.x) + P.fy * (t.y - P.y) < 0 ? 1 : 0) + (t.sneak && elTall(BR, t.x, t.y) ? 1 : 0); } /* (since 1.110.0) the ambush bonus; a ball thrown at a wild Pokemon keeps the one you had when you threw it, the chance shown: letting go of the stick to watch the ball had cut a 94% catch to 71% */
-function brCatchA(t, w, id, un0) { // the Gen 3-4 catch value: 255 is a sure catch
+const TH_M = [1, 1.2, 1.5, 2]; // (since 2.97.0) what a throw is worth: plain, nice, great, excellent (throw.js). The chance grows by as much
+function brCatchA(t, w, id, un0, q) { // the Gen 3-4 catch value: 255 is a sure catch
   if (BR && BR.prac) return 255; // (on the training island every ball holds)
   if (id === 'master') return 255; const P = w.poke, M = P.mhp, H = Math.max(1, P.hp), rate = w.raid ? 3 : w.roam ? roRate(w) : brRate(P.m);
   const lvm = t.poke ? clamp(1 - (P.lv - t.poke.lv) * 0.03, 0.45, 1.15) : 1, stt = P.nap || (P.st && (P.st.k === 2 || P.st.k === 3)) ? 2.5 : P.st || brGripped(P) ? 1.5 : 1; // (since 1.122.0 one that is held counts as one with a condition)
   const un = un0 || brCatchUn(t, w); // the ambush bonus: unaware x2, +1 behind it, +1 sneaking in the grass
-  return Math.min(255, (3 * M - 2 * H) * rate * BR_IT[id][3] / (3 * M) * stt * lvm * un * BR_CATCHX);
+  return Math.min(255, (3 * M - 2 * H) * rate * BR_IT[id][3] / (3 * M) * stt * lvm * un * BR_CATCHX * TH_M[q || 0]);
 }
-function brCatchP(t, w, id, un0) { const a = brCatchA(t, w, id, un0); if (a >= 255) return 1; const b = 1048560 / Math.sqrt(Math.sqrt(16711680 / Math.max(1, a))); let p = Math.pow(b / 65536, 4);
-  if (w.raid && w.downed && w.dmgAll > 0 && t._i !== undefined) p = Math.max(p, Math.min(0.99, ((w.dmg[t._i] || 0) / w.dmgAll) * BR_IT[id][3])); // your share of the damage is the catch floor — you earn it
+function brCatchP(t, w, id, un0, q) { const a = brCatchA(t, w, id, un0, q); if (a >= 255) return 1; const b = 1048560 / Math.sqrt(Math.sqrt(16711680 / Math.max(1, a))); let p = Math.pow(b / 65536, 4);
+  if (w.raid && w.downed && w.dmgAll > 0 && t._i !== undefined) p = Math.max(p, Math.min(0.99, ((w.dmg[t._i] || 0) / w.dmgAll) * BR_IT[id][3] * (1 + TH_M[q || 0]) / 2)); // your share of the damage is the catch floor — you earn it
   return p; }
 function brBestBall(t, w) { // the cheapest ball with a fair chance, else the best you have; the Master Ball only for a raid or as the last ball
   let best = null; const L = ['poke', 'great', 'ultra'];
@@ -27,20 +28,23 @@ function brBallTarget(B, t, ax, ay) { // the wild Pokemon you meant: the one nea
       if (vl > BR_BALL_R + 30 || (vx * ux + vy * uy) / (vl * ul) < 0.86) continue; if (vl < bd) { bd = vl; best = w; } } }
   return best;
 }
-function brThrow(B, t, id, ax, ay, tw) { // a ball in an arc at (ax, ay), a body-height point; tw: the wild Pokemon it is thrown at (the ball curves toward it)
+function brThrow(B, t, id, ax, ay, tw, q) { // a ball in an arc at (ax, ay), a body-height point; tw: the wild Pokemon it is thrown at (the ball curves toward it)
   if (!t.alive || t.sky || t.ballCd > 0 || !brHas(t, id)) return false;
   const gx = ax, gy = ay + 12, dx = gx - t.x, dy = gy - t.y, d = Math.hypot(dx, dy) || 1, s = Math.min(d, BR_BALL_R);
-  B.balls.push({ id: id, own: t, x0: t.x + dx / d * 8, y0: t.y, x1: t.x + dx / d * s, y1: t.y + dy / d * s, t: 0, T: Math.round(clamp(s / 9, 12, 36)), x: t.x, y: t.y, z: 22, spin: Math.random() * 6, tw: tw || null, un: tw ? brCatchUn(t, tw) : 0 }); if (RN) rnThrown(B, t, B.balls[B.balls.length - 1]);
+  B.balls.push({ id: id, own: t, x0: t.x + dx / d * 8, y0: t.y, x1: t.x + dx / d * s, y1: t.y + dy / d * s, t: 0, T: Math.round(clamp(s / 9, 12, 36)), x: t.x, y: t.y, z: 22, spin: Math.random() * 6, tw: tw || null, un: tw ? brCatchUn(t, tw) : 0 }); if (q) B.balls[B.balls.length - 1].q = q; if (RN) rnThrown(B, t, B.balls[B.balls.length - 1]);
   t.bag[id]--; t.ballCd = BR_BALL_CD; t.fx = dx / d; t.fy = dy / d; if (Math.abs(dx) > Math.abs(dy)) t.dir = dx > 0 ? 2 : 6; else t.dir = dy > 0 ? 0 : 4;
   if (brNear(B, t.x, t.y)) sfx('throw'); return true;
 }
-function brThrowSmart(B, t, id, useAim) { // G: at the wild Pokemon you are pointing at (or the nearest), with the right ball
+function brThrowAt(B, t, useAim) { // whom a ball from t would go at: { w, or null; lw: because you locked onto it; lk: the one you locked onto }
+  const lk = t.self && useAim ? brLockOk(B, t) : null, lw = !!(lk && lk.wild); let ax, ay; if (lw || (useAim === true && t.self && (lk || (useMouse && mouseAim)))) { const a = brAimPt(B, t); ax = a.x; ay = a.y; } // at the locked target, or the cursor (from the bag: only at a wild one you locked onto)
+  return { lw: lw, lk: lk, w: lw ? (lk.alive && !lk.cap && (lk.poke.x - t.x) * (lk.poke.x - t.x) + (lk.poke.y - t.y) * (lk.poke.y - t.y) <= (BR_BALL_R + 30) * (BR_BALL_R + 30) ? lk : null) : brBallTarget(B, t, ax, ay) || (ax !== undefined ? brBallTarget(B, t) : null) }; // nothing where you point: the nearest one in reach (never another than the one you locked onto: since 1.98.0 not even one beside it)
+}
+function brThrowSmart(B, t, id, useAim, G) { // G (since 2.97.0): a throw with the ring, { w, q }: at that one, and how good it was. The key G: at the wild Pokemon you are pointing at (or the nearest), with the right ball
   if (t.self && t.lock && t.lock.wild && t.lock.alive && t.lock.cap) { brTxt(B, t.x, t.y - 62, 'A ball is on it: wait', '#c5cde4', false, t.y); return false; } // (since 1.102.0) the one you locked onto is in a ball: a second ball had gone at another wild Pokemon in reach
   if (t.ride) { if (t.self) brTxt(B, t.x, t.y - 66, 'Get down to throw (' + brKey(B, 'M', 'D-pad left', 'GET DOWN') + ')', '#c5cde4', false, t.y); return false; }
   if (gyBall(B, t)) return false; // (since 2.12.0) not at a Gym Leader's
-  const lk = t.self && useAim ? brLockOk(B, t) : null, lw = !!(lk && lk.wild); let ax, ay; if (lw || (useAim === true && t.self && (lk || (useMouse && mouseAim)))) { const a = brAimPt(B, t); ax = a.x; ay = a.y; } // at the locked target, or the cursor (from the bag: only at a wild one you locked onto)
-  if (lw && lk.free === t) { if (t.self) brTxt(B, t.x, t.y - 62, 'You let it go: it won’t come back to you', '#c5cde4', false, t.y); return false; } // (since 1.98.0: a ball had gone at a wild one beside it, or said Too far)
-  const w = lw ? (lk.alive && !lk.cap && (lk.poke.x - t.x) * (lk.poke.x - t.x) + (lk.poke.y - t.y) * (lk.poke.y - t.y) <= (BR_BALL_R + 30) * (BR_BALL_R + 30) ? lk : null) : brBallTarget(B, t, ax, ay) || (ax !== undefined ? brBallTarget(B, t) : null); // nothing where you point: the nearest one in reach (never another than the one you locked onto: since 1.98.0 not even one beside it)
+  const at = G ? { w: G.w, lw: true } : brThrowAt(B, t, useAim), lk = at.lk, lw = at.lw, w = at.w; let ax, ay;
+  if (lk && lw && lk.free === t) { if (t.self) brTxt(B, t.x, t.y - 62, 'You let it go: it won’t come back to you', '#c5cde4', false, t.y); return false; } // (since 1.98.0: a ball had gone at a wild one beside it, or said Too far)
   if (!w) { if (t.self) brTxt(B, t.x, t.y - 62, lw ? 'Too far to throw: get closer' : 'No wild Pokémon in reach', '#c5cde4', false, t.y); return false; }
   if (w.raid && !w.downed) { if (t.self) brTxt(B, t.x, t.y - 62, 'Too strong to catch: knock it below the gold mark first', '#ffb060', false, t.y); return false; } // (since 1.67.0 the ball stays in your bag: it had been thrown and lost)
   id = id || brBestBall(t, w); if (!id) { if (t.self) brTxt(B, t.x, t.y - 62, 'No Poké Balls!', '#ff9a8a', false, t.y); return false; }
@@ -49,7 +53,7 @@ function brThrowSmart(B, t, id, useAim) { // G: at the wild Pokemon you are poin
   if (t.self && t.party.length + pend >= BR_PARTY) { const n = (t.pen ? t.pen.length : 0) + Math.max(0, t.party.length + pend - BR_PARTY); // a full party: the catch waits in your pen, and with the pen full too there is nowhere to keep it
     if (n >= BR_PEN && !B.ex) { brTxt(B, t.x, t.y - 62, pend ? 'Your last free slot is for the catch under way' : 'Party and pen full: release one first (' + brKey(B, 'Tab', 'View', 'tap POKÉMON') + ')', '#ffb060', false, t.y); return false; }
     if (!(t.fullWarnT > B.t)) { t.fullWarnT = B.t + 600; B.feed.push({ msg: 'Party full: a catch waits in your pen (' + n + '/' + BR_PEN + ')', col: '#c5cde4', life: 200 }); } }
-  return brThrow(B, t, id, ax, ay, w);
+  return brThrow(B, t, id, ax, ay, w, G ? G.q : 0);
 }
 function brBallTick(B) {
   for (let i = B.balls.length - 1; i >= 0; i--) {
@@ -74,10 +78,11 @@ function brCapStart(B, w, b) { // the ball opens, the Pokemon goes in, and the s
   const P = w.poke, t = b.own;
   if (w.raid && !w.downed) { if (t.bag) t.bag[b.id] = (t.bag[b.id] || 0) + 1; if (brNear(B, P.x, P.y)) { sfx('deny'); brTxt(B, P.x, P.y - 48, "It’s too strong! Knock it down first", '#ffb060', true, P.y); } return; } // a raid boss shrugs off any ball until it is downed (since 1.67.0 the ball comes back)
   if (w.free && w.free === t) { if (t.bag) t.bag[b.id] = (t.bag[b.id] || 0) + 1; if (brNear(B, P.x, P.y)) { sfx('deny'); brTxt(B, P.x, P.y - 48, "It won’t come back to you!", '#c5cde4', true, P.y); } return; } // one you let go stays free of you (the ball comes back)
+  const q = b.tw === w ? b.q || 0 : 0; if (t.self) thLand(B, w, q);
   if (w.net) { rnCapAsk(B, w, b); return; } // (online: the host rolls it)
-  let ok = false, sh = 0; const un0 = b.tw === w ? b.un : 0, a = brCatchA(t, w, b.id, un0);
+  let ok = false, sh = 0; const un0 = b.tw === w ? b.un : 0, a = brCatchA(t, w, b.id, un0, q);
   if (a >= 255) { ok = true; sh = 3; } else { const bb = 1048560 / Math.sqrt(Math.sqrt(16711680 / Math.max(1, a))); let n = 0; while (n < 4 && Math.random() * 65536 < bb) n++; ok = n === 4; sh = Math.min(3, n); }
-  if (!ok && w.raid && w.downed && a < 255) { const p = brCatchP(t, w, b.id, un0), p0 = Math.pow(1048560 / Math.sqrt(Math.sqrt(16711680 / Math.max(1, a))) / 65536, 4); if (p > p0 && Math.random() < (p - p0) / (1 - p0)) { ok = true; sh = 3; } } // a downed raid boss: your share of the damage is a floor on the catch chance, as the ball tiles show (since 1.64.0: they showed it, but the roll left it out, so 80% was really about 3%)
+  if (!ok && w.raid && w.downed && a < 255) { const p = brCatchP(t, w, b.id, un0, q), p0 = Math.pow(1048560 / Math.sqrt(Math.sqrt(16711680 / Math.max(1, a))) / 65536, 4); if (p > p0 && Math.random() < (p - p0) / (1 - p0)) { ok = true; sh = 3; } } // a downed raid boss: your share of the damage is a floor on the catch chance, as the ball tiles show (since 1.64.0: they showed it, but the roll left it out, so 80% was really about 3%)
   w.cap = { by: t, id: b.id, t: 0, sh: sh, ok: ok }; P.cast = P.act = null; P.z = 0; w.vx = w.vy = 0; if (RN) rnCapOut(B, w);
   if (brNear(B, P.x, P.y)) { sfx('ballin'); emit('magic', P.x, P.y, 12, 10, { spd: 1.4, life: 14, s: 3, ty: 0 }); }
 }
@@ -91,7 +96,7 @@ function brCapTick(B, w) {
     return;
   }
   if (C.t < end + 12) return;
-  w.cap = null; P.nap = 0; P.hit = 8; w.awake = true; w.dazeT = B.t + BR_DAZE_T; abFetch(B, t, C.id); if (t && t.alive) brWildRile(B, w, t, 600); else w.foe = null; // broke free, and it is not happy (a shy one runs), once its head clears
+  w.cap = null; P.nap = 0; P.hit = 8; w.awake = true; w.dazeT = B.t + BR_DAZE_T; abFetch(B, t, C.id); if (t && t.self) thTip(B); if (t && t.alive) brWildRile(B, w, t, 600); else w.foe = null; // broke free, and it is not happy (a shy one runs), once its head clears
   if (brNear(B, P.x, P.y)) { sfx('breakout'); if (!pfxPlay('spawn/poof', P.x, P.y + 2)) emit('magic', P.x, P.y, 12, 10, { spd: 1.6, life: 14, s: 3, ty: 0 }); }
   brTxt(B, P.x, P.y - 48, ['Oh no! It broke free!', 'Aww! It appeared to be caught!', 'Aargh! Almost had it!', 'Gah! It was so close, too!'][C.sh], '#ffb060', true, P.y);
 }

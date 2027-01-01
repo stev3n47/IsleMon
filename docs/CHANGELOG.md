@@ -2,6 +2,13 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.97.0: A good throw
+- **Hold the ball instead of tapping it,** and a ring closes in on the Pokémon. Let go while it is small for a **Nice**, **Great** or **Excellent** throw, which catches up to twice as well.
+- **Your chance is right above it** and grows as the ring closes. So do the stars, and you hear and feel it too.
+- **It works with everything that throws:** G, the middle mouse button, the D-pad, and a ball in your bag bar. Slide your finger off the ball to change your mind.
+- **A short press throws straight away,** just as before.
+- **The harder it is to catch, the faster the ring.** Legendary Pokémon give you the least time.
+
 ## 2.96.0: Evolutions worth watching
 - **When one of yours evolves,** the camera moves in close. It turns to light, grows into its new shape before your eyes, and bursts out with flames, leaves or drops, whatever suits its type.
 - **Then you see what it has gained:** every stat before and now, its types, and a new move.
