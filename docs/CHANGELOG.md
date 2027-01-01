@@ -2,6 +2,10 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.101.2: Ice goes out with the tide
+- **No more invisible walls on the dry sea floor.** Water that somebody had frozen just before the sea went out left walls nobody could see, once the ice melted. The ice now goes with the sea.
+- **The island is as it was once the sea is back.** Some water could be left wrong for the rest of the match, and rivals took a bit of shallow water for dry land.
+
 ## 2.101.1: The legendary stays on the map
 - **The legendary that runs about can no longer slip off the edge of the map.** One that flies or crosses water could run out to sea past the border, where nobody could follow it or hit it.
 
