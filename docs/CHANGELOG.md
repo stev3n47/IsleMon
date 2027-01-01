@@ -2,6 +2,17 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.99.0: Catch streaks
+- **Catch the same kind again and again, and it pays off.** A chain over your head gets a link longer with each one. Evolved forms of the same line count too.
+- **More of them come to you,** and shiny ones get likelier: one in 150 after two in a row, one in 60 after four, one in 20 after seven.
+- **From three in a row stronger ones come out,** from four they join you with a heart, from seven with two.
+- **Every third one brings a Rare Candy,** and each catch is worth more EXP than the one before.
+- **Extra ones teach yours.** With a full party, one that is no better than yours doesn’t take a place in your pen: it gives your own half a level. So you can keep going even with everything full.
+- **You see what you throw at.** A small chain beside the chance says how far you are. A broken one says that catching this Pokémon would end your streak. On both maps those that count have a ring.
+- **Only catching another kind ends it.** A missed ball or a lost fight doesn’t. Raids, Alphas, legendaries, gifts, eggs and fossils leave it alone.
+- Your goals point to the next one, your match’s story remembers your longest streaks, and there is a new medal. In Explore a streak goes on from one trip to the next.
+- **Explore:** now and then a trip began in the first town and not where you had stopped, because a tree or a rock stood there this time. Now you start right beside it.
+
 ## 2.98.0: Alpha Pokémon
 - **Up to four Alphas live on every island:** full-grown, far bigger than others of their kind, with glowing red eyes. Each rules its own corner, well away from the towns.
 - **It wants you gone.** Come near and it roars, and then it comes for you. It is stronger than anything around it, so go round it, sneak past, or face it with a team that is up to it. Run far enough and it lets you go, walks home and gets its strength back.

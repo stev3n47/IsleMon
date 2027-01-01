@@ -854,9 +854,23 @@ Since 2.98.0 a few of the island's Pokémon are Alphas (`alpha.js`; how they loo
 - **The den.** Bare, torn ground with at least two item balls of the best kind. If one is taken while it isn't fighting, it turns on whoever is nearest. Rivals leave those balls alone, and the Alpha too, unless they have three healthy Pokémon of about its level.
 - **Beaten,** it leaves two Rare Candies, a Max Revive, two Ultra Balls and a Hyper Potion, kept for 15 seconds for whoever did the most, and twice the experience.
 - **Caught** (the chance is six tenths of the usual), it keeps its moves and stays an Alpha: a quarter bigger, a tenth more HP, red eyes as it fights, and two red eyes on its picture. It stays one as it evolves, as you give it away, and if you let it go.
-- **What you hear of it.** The first time one comes on your screen a card shows its eyes in the dark and then the whole of it. From then on it is on both maps, with the ground it rules round it on the big one. The goal *Take on the Alpha …* comes up once your best is at most four levels below it. Medals: *King of the hill* (1, 5 and 20 beaten or caught) and *Those red eyes* (1, 3 and 10 caught). In the photo album: *Red eyes*.
+- **What you hear of it.** The first time one comes on your screen a card shows its eyes in the dark and then the whole of it. From then on it is on both maps, with the ground it rules round it on the big one. The goal *Take on the Alpha …* comes up once your best is at most four levels below it and it isn't far. Medals: *King of the hill* (1, 5 and 20 beaten or caught) and *Those red eyes* (1, 3 and 10 caught). In the photo album: *Red eyes*.
 - **The eyes** are on no sheet: `apFind` looks for them in each frame, small dark spots on the upper half with something bright beside them, two at one height from the front and one from the side, and none from behind.
 - **Online** the host has them. Guests know who and where from the match number, see them as anybody's wild Pokémon, and hear `ap` when one is beaten, caught or gone; whoever takes over from the host goes on with their wounds and who did how much.
+
+## Catch streaks
+
+Since 2.99.0 it pays to catch the same kind time after time (`streak.js`; how it looks and sounds: `streakkit.js`). A streak is how many of one line you have caught in a row, whatever their stage. Only people have them, not rivals.
+
+- **What counts.** Any wild one, from the grass, a cave, the water or an outbreak. A raid, an Alpha, a legendary, a gift, an egg and a fossil neither count nor end it. Catching one of another line ends it; a ball that misses, a lost fight or time don't.
+- **More of them.** When a wild Pokémon is to come out near you (`brWildSpawn`), it is one of that line in 15% of cases after one catch, then 30%, 40% and 50%, where the line can live and while fewer than three are near you. If none of its places is near, somebody else comes.
+- **Shiny.** One in 300 as usual, then one in 150, 90, 60, 40, 30, and one in 20 from seven on; double on a day with that twist. In an outbreak of the same line the better of the two chances counts.
+- **Stronger.** Usually those near you are up to three levels below your best. From three in a row it is at most one below, from five as high or one higher, from seven one or two higher, and they no longer run off.
+- **Hearts.** From four in a row one joins you with a heart, from seven with two.
+- **A Rare Candy** for every third one. The experience for a catch grows by a quarter each time, up to three times. With no room for the candy, what it is worth goes to the Pokémon that is out.
+- **Extra ones.** With a full party, one that isn't shiny and is no higher than the best of its line you have takes no place: it teaches that one half a level and goes. So with party and pen full you can still throw at one of your streak. A better or a shiny one then takes the place of the lowest of its line in your pen.
+- **What you see.** After each catch from the second on, a link flies from there to the chain over your head, each time a note higher. Beside the chance to catch stands a small chain with how many you have, or from three on a broken one over those that would end it. A ring marks those that count on both maps (on the small one from two on). The goal *Catch another …* comes from two on. The story notes a streak of three or more. Medal: *One more of those* (3, 5 and 8).
+- **Online** every page counts everybody's catches, so the host knows whom to send to whom, and so does whoever takes over. Yours is in `rnPack`, for a page loaded again; Explore keeps it with your team.
 
 ## The island does something big
 
@@ -1048,7 +1062,7 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Medals and your trainer card
 
-Since 2.34.0 there are medals, now 51 in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 149 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
+Since 2.34.0 there are medals, now 52 in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 152 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
 
 - **What counts** is what counts for your record: the whole match on either clock, quick matches, teams of two, double battles, today's match, and rooms with the usual rules. A match with changed rules, practice and watching add nothing.
 - **In a room** each player's own page counts for them. What everyone does together, like beating Team Rocket's boss, counts for all who helped, and for those too whose line was down just then (since 2.46.3).

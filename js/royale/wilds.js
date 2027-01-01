@@ -43,11 +43,11 @@ function brMedLv(B) { // the middle standing trainer's best level, worked out on
   a.sort(function (x, y) { return x - y; }); B.medT = B.t + 60; B.medLv = a.length ? a[a.length >> 1] : B.lv0; B.midLv = a.length ? a[a.length - 1 >> 1] : B.lv0; return B.medLv;
 }
 function brSeesOther(B, x, y) { for (let i = 0; i < B.hum.length; i++) { const o = B.hum[i]; if (o.self || !o.alive) continue; const q = { x: islX(o), y: islY(o) }; if (Math.abs(x - q.x) < (o.vhw || 300) * 1.2 + 60 && Math.abs(y - q.y) < (o.vhh || 180) * 1.2 + 60) return true; } return false; } // (online) in another player's sight, or nearly
-function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the safe circle (the next one, while it is announced); far: out of your sight; nr: within 900 px of you, so it shows on your minimap, at about your level ({x, y, lv})
-  const Z = B.zone, H = B.hab; let hab = 'tall', r = Math.random();
+function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the safe circle (the next one, while it is announced); far: out of your sight; nr: within 900 px of you, so it shows on your minimap, at about your level ({x, y, lv, o}: o is you, with whom you have caught in a row: streak.js)
+  const Z = B.zone, H = B.hab, K = nr && nr.o ? ksPick(B, nr.o) : null; let hab = 'tall', r = Math.random();
   for (let i = 0; i < BR_HABW.length; i++) { r -= BR_HABW[i][1]; if (r <= 0) { hab = BR_HABW[i][0]; break; } }
   if (hab !== 'water' && hab !== 'shore') { const n = H.n, near = nr ? rgAt(B.map, nr.x, nr.y) : 0; if (nr) { if (near && Math.random() < 0.8) hab = RG_K[near]; } else { let q = Math.random() * n.reduce(function (a, v) { return a + v; }, 0); for (let k = 1; k < n.length; k++) { q -= n[k]; if (q < 0) { hab = RG_K[k]; break; } } } } // (since 2.19.0) each region gets as many as its share of the land; near you: those of where you are
-  if (!H[hab].length) hab = 'tall'; if (!H[hab].length || (Z.closing ? Z.targetR : Z.r) < 60) return null;
+  if (K) hab = K.h; if (!H[hab].length) hab = 'tall'; if (!H[hab].length || (Z.closing ? Z.targetR : Z.r) < 60) return null;
   const cx = Z.closing ? Z.tcx : Z.cx, cy = Z.closing ? Z.tcy : Z.cy, zr = Math.max(0, (Z.closing ? Z.targetR : Z.r) - 30), vx = vw / (B.zoom || 1) * 0.6 + 60, vy = vh / (B.zoom || 1) * 0.6 + 60, vR = B.self && B.self.room, cvx = vR ? islX(B.self) : B.camX, cvy = vR ? islY(B.self) : B.camY; // (indoors: what you see on the way out)
   const gap = clamp(zr * 0.35, 70, 240), seen = zr < Math.max(vx, vy) * 1.1; // since 1.42.0: the gap kept round trainers shrinks with the circle, and once the circle fits on screen a wild may come out of the grass in sight
   let cells = H[hab];
@@ -63,7 +63,7 @@ function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the
     let nearTr = false; for (let i = 0; i < B.all.length && !nearTr; i++) { const o = B.all[i]; nearTr = !o.wild && o.alive && !o.sky && !o.room && Math.abs(o.x - x) < gap && Math.abs(o.y - y) < gap; } if (nearTr) continue; // wild ones never pop up beside a trainer
     const lv = brWildBand(B), cap = brMedLv(B) + (brClock(B) > 240 * 60 * brClkK(B) ? 1 : 3), l1 = Math.max(BR_LV0, Math.min(lv[1], cap)), l0 = Math.max(BR_LV0, Math.min(lv[0], l1 - 4)); let L = nr ? Math.max(BR_LV0, nr.lv - 3 + Math.floor(Math.random() * 4)) : l1 <= l0 ? l1 : l0 + Math.floor(Math.random() * (l1 - l0 + 1)); // near you: from 3 below your best to as high (since 2.44.0; to 1 above it before: a stranger was better than your own); never far above the trainers still standing (from the drop on: the clock alone ran wilds 5-8 levels past them in minutes 2-4)
     const dc = Math.hypot(x - ISL_W / 2, y - ISL_W / 2) / (ISL_W / 2), tier = dc < 0.45 ? 2 : dc < 0.8 ? 1 : 0;
-    if (B.ex) L = exLv(B, x, y); const base = B.ex ? exPick(B, hab, tier, L) : brWildPick(hab, tier); let dex = brWildKind(base, L); const ag = brWildAgg(B, dex) && !(B.ex && L > exBest(B) + EX_CALM); /* (since 2.88.0: exploring, by the place) */
+    if (B.ex) L = exLv(B, x, y); if (K) L = B.ex ? Math.max(L, ksLv(K, L)) : ksLv(K, nr.lv); const base = K ? K.d : B.ex ? exPick(B, hab, tier, L) : brWildPick(hab, tier); let dex = brWildKind(base, L); const ag = !K && brWildAgg(B, dex) && !(B.ex && L > exBest(B) + EX_CALM); /* (since 2.88.0: exploring, by the place) */
     if (ag && !B.ex && L > brMedLv(B) - 1) { L = Math.max(2, brMedLv(B) - 1); dex = brWildKind(base, L); } // one that attacks on sight is a level below the middle trainer at most
     if (ag) { const sk = Math.max(0, Math.round(((BYDEX[dex] ? BYDEX[dex].bst : 400) - 400) / 50)); if (sk) { L = Math.max(2, L - sk); dex = brWildKind(base, L); } } // (since 1.67.0) and a strong kind a level lower for each 50 its base stats run past 400: Aerodactyl, Scyther and Pinsir had beaten your Pokémon more often than not
     const w0 = brWild(B, dex, L, x, y, false, ag && !BR_SHY.has(dex)), pk = BR_PACK[dex]; // (since 1.102.0 a Gyarados rolled red and moved down to a Magikarp is a shy Magikarp: it had hunted your Pokemon, then run when hit)
@@ -73,10 +73,10 @@ function brWildSpawn(B, far, nr) { // one wild Pokemon in its habitat inside the
     if (pk && !w0.agg && !w0.aqua) { const gn = pk[0] + Math.floor(Math.random() * (pk[1] - pk[0] + 1)) - 1;
       for (let g = 0; g < gn; g++) { const px = x + (Math.random() * 2 - 1) * 26, py = y + (Math.random() * 2 - 1) * 26;
         if (islFree(B.map, px, py) && islReach(B.map, px, py) && (px - cx) * (px - cx) + (py - cy) * (py - cy) <= zr * zr) { const gL = Math.max(2, L - Math.floor(Math.random() * 3)); const gw = brWild(B, brWildForm(base, gL), gL, Math.round(px), Math.round(py), false, ag); gw.group = w0; (w0.herd || (w0.herd = [])).push(gw); } } } // the rest of its flock or herd, a level or two off
-    lfYoung(B, w0, L, cx, cy, zr);
+    if (nr && nr.o && nr.o.ks) { ksShine(B, nr.o, w0); if (w0.herd) w0.herd.forEach(function (g) { ksShine(B, nr.o, g); }); if (K && K.n > 2) w0.shy = false; } lfYoung(B, w0, L, cx, cy, zr);
     return w0;
   }
-  return null;
+  return K ? brWildSpawn(B, far, { x: nr.x, y: nr.y, lv: nr.lv }) : null; // (none of them could live near here: then somebody else)
 }
 function brWildTick(B, w) { // a wild Pokemon: dozes, ambles round its patch, and fights back (the aggressive ones start it)
   const P = w.poke, M = B.map; if (w.gym) { (w.gym.cm ? cmTick : w.gym.rk ? rkTick : gyTick)(B, w); return; }
@@ -170,7 +170,7 @@ function brWildUpkeep(B) { // every half second: keep the wilds topped up inside
       if ((Z.closing ? Z.targetR : Z.r) < 500) { w.alive = false; P.hp = 0; P.faintT = 0; rnSay(B, P.m.name + (brFlies(P) ? ' flew away' : ' left the island'), '#ffd23f', 200); continue; } } // (the storm is closing on it and the circles are small now: it leaves)
     if (w.raid && !w.foe && !(w.flyT > B.t) && Z.closing && Z.targetR >= 500 && (P.x - Z.tcx) * (P.x - Z.tcx) + (P.y - Z.tcy) * (P.y - Z.tcy) > Z.targetR * Z.targetR && !brNearAny(B, P.x, P.y)) { const q = islLand(B.map, Math.random, Z.tcx, Z.tcy, Z.targetR * 0.6, 80); if (q) { w.flyT = B.t + 1800; P.x = w.x = w.hx = Math.round(q.x); P.y = w.y = w.hy = Math.round(q.y); rnSay(B, P.m.name + (brFlies(P) ? ' flew into the circle' : ' moved into the circle'), '#ffd23f', 200); } } // once, and never into the last small circles, where it would wipe everyone's team
     let aw = !!w.foe; for (let j = 0; j < B.all.length && !aw; j++) { const o = B.all[j]; if (o.wild || !o.alive) continue; aw = Math.abs(islX(o) - P.x) < 1100 && Math.abs(islY(o) - P.y) < 900; } w.awake = aw; }
-  cvUpkeep(B); if (B.ph === 'play' && B.wk) { wxLure(B, PL, n, want + 12); let sp = false; for (let j = 0; j < PL.length; j++) { const q = PL[j]; if (!q.o.room && q.nb < 10 && (n < want ? q.nb < 4 || Math.random() < 0.5 : q.nb < 4 && n < want + 8)) { sp = true; if (brWildSpawn(B, true, { x: q.o.x, y: q.o.y, lv: q.hb })) n++; } } if (!sp && n < want) brWildSpawn(B, true); } // about half of them near you at your level (on your minimap), and a few past the count while fewer than 4 are near (since 1.68.0: wild ones levelled with the trainers, and those below them were cleared away, so a player who trained on wild ones found none to fight after 5:00 and fell 15 levels behind by 11:00)
+  cvUpkeep(B); if (B.ph === 'play' && B.wk) { wxLure(B, PL, n, want + 12); let sp = false; for (let j = 0; j < PL.length; j++) { const q = PL[j]; if (!q.o.room && q.nb < 10 && (n < want ? q.nb < 4 || Math.random() < 0.5 : q.nb < 4 && n < want + 8)) { sp = true; if (brWildSpawn(B, true, { x: q.o.x, y: q.o.y, lv: q.hb, o: q.o })) n++; } } if (!sp && n < want) brWildSpawn(B, true); } // about half of them near you at your level (on your minimap), and a few past the count while fewer than 4 are near (since 1.68.0: wild ones levelled with the trainers, and those below them were cleared away, so a player who trained on wild ones found none to fight after 5:00 and fell 15 levels behind by 11:00)
   brWildSweep(B);
 }
 function brWildSweep(B) { // those that are gone
