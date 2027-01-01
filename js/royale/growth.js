@@ -109,11 +109,11 @@ function brEvolve(B, t, P, to, now) { // now: no animation (a Pokemon resting in
   if (t.self) B.feed.push({ msg: 'What? ' + P.m.name + ' is evolving!', col: '#ffe08a', life: 160, dex: t.dex });
   return true;
 }
-function brEvoFx(B, t, P) { if (brNear(B, P.x, P.y)) { cry(P.dex, 1, 0.32); pfxPlay('ui/confetti', P.x, P.y - 4, { opt: { seed: 7 } }); efkPlay('burst', P.x, P.y, { z: 20, life: 26 }); sfx('ult'); brTxt(B, P.x, P.y - 64, P.m.name.toUpperCase() + '!', '#ffe08a', true, P.y); if (t.self) B.shake = Math.min(14, B.shake + 6); } }
+function brEvoFx(B, t, P) { if (brNear(B, P.x, P.y)) { cry(P.dex, 1, 0.32); pfxPlay('ui/confetti', P.x, P.y - 4, { opt: { seed: 7 } }); efkPlay('burst', P.x, P.y, { z: 20, life: 26 }); sfx('ult'); esPop(B, P); brTxt(B, P.x, P.y - 64, P.m.name.toUpperCase() + '!', '#ffe08a', true, P.y); if (t.self) B.shake = Math.min(14, B.shake + 6); } }
 function brEvoDone(B, t, P, to) { if (to > MGA) { brMgDone(B, t, P); return; }
-  const from = P.m.name, od = P.dex; P.evo = null; P.dex = to; P.m = BYDEX[to]; if (P.te) pwTera(P, P.te - 1); brLevel(P, P.lv); P.an = ''; // the cooldowns carry on: evolving is no free reset
+  const from = P.m.name, od = P.dex, old = { dex: od, a: esStat(P) }; P.evo = null; P.dex = to; P.m = BYDEX[to]; if (P.te) pwTera(P, P.te - 1); brLevel(P, P.lv); P.an = ''; // the cooldowns carry on: evolving is no free reset
   if (t.poke === P) t.pref = brPref(P);
-  if (dbOut(t, P)) brEvoFx(B, t, P);
+  if (!esDone(B, t, P, old) && dbOut(t, P)) brEvoFx(B, t, P); // (since 2.96.0 the scene has its own)
   if (t.self) { hwAdd(B, 'evo', { m: from, d: to, s: P.shiny ? 1 : 0 }); B.feed.push({ msg: from + ' evolved into ' + P.m.name + '!', col: '#ffe08a', life: 260, dex: t.dex }); if (P.shiny) brShinyGot(B, t); } // (each kind on the way counts for your shiny collection)
   { const L = BR_LEARN[P.dex], O = BR_LEARN[od] || [], had = {}; for (let i = 0; i < O.length; i += 2) if (O[i] <= P.lv) had[O[i + 1]] = 1; // what the new form knows by now that the old one could not learn (Butterfree's Confusion, Charizard's Heat Wave and Wing Attack)
     if (L) for (let i = 0; i < L.length; i += 2) if (L[i] <= P.lv && !had[L[i + 1]]) brOffer(B, t, P, L[i + 1]); }

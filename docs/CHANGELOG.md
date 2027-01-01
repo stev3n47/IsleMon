@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.96.0: Evolutions worth watching
+- **When one of yours evolves,** the camera moves in close. It turns to light, grows into its new shape before your eyes, and bursts out with flames, leaves or drops, whatever suits its type.
+- **Then you see what it has gained:** every stat before and now, its types, and a new move.
+- **On your own, the match waits for it.** Online it goes on, and the camera only comes a little closer. A tap, Enter or A takes you on, and a second one back to the match.
+- **In a fight it still evolves on the spot.** A card tells you what it has gained as soon as it is quiet.
+- **The last shake of a catch** has its own close-up: it gets dark round the ball, time slows down, and then it clicks. Or not.
+- **Rivals’ Pokémon** evolve in the same light.
+- You can switch the close-ups off in Settings, under *In a match*.
+
 ## 2.95.0: Room to breathe on big screens
 - **On a tablet and a big screen** the map, the bag, your Pokémon, the choice of a partner and the result are much bigger now. They had stayed as small as on a phone, with a lot of empty space around them.
 - **A tablet held upright** gets the tall card, with a map more than a third bigger than before.

@@ -1163,6 +1163,18 @@ Since 2.16.0 (`story.js`). While you play, the game notes your trail (a step eve
 - After a win: a Gym if you have no badge from this match, a fight if you knocked nobody out, the raid, or a new partner.
 - Noting it draws none of the match's random numbers, and changes nothing in a match.
 
+### Close-ups
+
+Since 2.96.0 (`evoscene.js`, its looks in `evokit.js`; the switch *Close-ups* in Settings, on at first). The camera goes near for two moments.
+
+- **One of yours evolves,** and nobody is near who wants to fight (`brEvolve`): 0.5 seconds for the camera, 1.9 in which a shape of light grows from the old one into the new, 2.7 to read what it has become, and 0.4 back. The card has its types, all six stats before and now, and the move it has learned or can learn. On your own the match stands still meanwhile. Two stages at once are two scenes.
+- **Going on:** a tap, Enter, Space, E or A goes straight to what it has become, the next one back to the match, but not in the first 0.6 seconds. The keys that walk go through, so you run on as it ends. Esc still pauses.
+- **Online** the match goes on: the camera comes half as close again while you stand still near it, and hardly at all while you walk.
+- **In a fight, in its ball, or with the switch off** there is no scene. The news has a card then, with the three stats that gained most (`esCard`), as soon as nobody fights you.
+- **The last shake of a ball:** when yours holds as far as the third shake, within 260 pixels of you, and nobody fights you, the camera leans towards it and it gets dark around. On your own the match runs at half its pace for that shake and a quarter for the breath before the click. Whether it holds was decided when the ball closed.
+- **With less motion asked for,** the shape changes once, halfway, nothing spins or flies about, and the flash is soft.
+- None of it takes a random number of the match or changes what happens in it. Only the time an evolution takes is different: with the scene, on your own, none of the match's.
+
 ### How you were knocked out, once more
 
 Since 2.93.0 (`replay.js`, its looks in `replaykit.js`). While you play, the game keeps the last five and a half seconds round you: every second step, who stood where within 640 pixels, what flew, burned and sparked, and every blow on you (every sixth step while nobody is about and nothing is the matter).

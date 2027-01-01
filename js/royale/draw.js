@@ -69,6 +69,7 @@ function brTell(B, t) { // a wild Pokémon's (since 1.73.0 any but your own) mov
     pxTell(me, al, k, [Math.min(P.x, X) - m, Math.min(P.y, Y) - m, Math.max(P.x, X) + m, Math.max(P.y, Y) + m], function (x, y) { const dx = x - P.x, dy = y - P.y, s = dx * cx + dy * cy, p = Math.abs(dy * cx - dx * cy); return Math.min(W - p, s - 4, (L + W - s - p) * 0.7); }, function (x, y) { return ((x - P.x) * cx + (y - P.y) * cy) / L; }); }
 }
 function brDrawMon(B, t) {
+  if (ES.on && ES.on.P === t.poke && esOn(B)) return; // (since 2.96.0: the close-up draws it itself, over the dark)
   const P = t.poke, set = brPk(P, t.self ? 2 : true); if (cries[P.m.dex] === undefined) cryLoad(P.m.dex);
   if (!set) { if (P.hp > 0 && !(P.act && P.act.k === 'burrow')) { ctx.globalAlpha = 0.26; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(P.x, P.y, 9, 3.5, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 0.6; ctx.fillStyle = TCOL[P.m.ty[0]] || '#c5cde4'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 12 - P.z, 9, 11, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; } return; } // (since 1.74.0) its sprite not in yet: a shadow and a pale body stand in, and brRender marks its wind-up, so nothing attacks unseen // on screen: fetch its sprite (and cry) ahead of the rest
   const faintF = P.hp > 0 ? 1 : P.faintT / 30, SA = t.raid ? sgNow(t) : null; if (faintF <= 0 || (SA && SA.hide)) return; // (since 2.9.0 a raid can be up in the sky or under the ground: sgDraw shows where)
@@ -81,12 +82,7 @@ function brDrawMon(B, t) {
   const tm = brMonAnim(B, P), ph = P.dex * 0.7 + t.dex * 0.3, still = P.hp > 0 && !P.cast && !P.act && !P.fireT && !rd && !t.who; // (with someone on its back it only moves as its legs do, and they with it: see brRidePose)
   const hop = still && !P.nap ? (P.moving ? -Math.abs(Math.sin(B.t * 0.3 + ph)) * 1.6 : Math.sin(B.t * 0.07 + ph) * 0.5) : 0, sc = pxSc(1.3 * (P.big || 1)); // (since 2.2.0 at a size whose pixels are all as big as each other)
   if (P.evo && P.evo.mg) { brMgShow(B, P, set, sc, tm); return; }
-  if (P.evo) { // evolving: a white shape flickering between the old form and the new, faster and faster, then a flash
-    const E = P.evo, k = E.t / E.T, s2 = brShi(E.to, P.shiny), nw = !!s2 && (RMQ.matches ? k > 0.5 : Math.sin(k * k * 80) > 0), a = 0.3 + throb(B.t * 0.3) * 0.15; // (since 1.102.0, with the device set to reduce motion, the shape changes once, halfway, and the flash stays soft: it had flickered between the forms 26 times)
-    ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(P.x, P.y - 14, 26 + k * 10, 30 + k * 10, 0, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
-    scDraw(ctx, nw ? s2 : set, 'Idle', B.t, P.row, P.x, P.y, sc * (nw ? 1.08 : 1), 'rgba(255,255,255,' + Math.min(1, 0.45 + k).toFixed(2) + ')');
-    if (k > 0.9) { ctx.globalAlpha = (k - 0.9) * (RMQ.matches ? 4 : 10); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(P.x, P.y - 14, 40 + (k - 0.9) * 300, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; }
-    return; }
+  if (P.evo) { esWorld(B, P, set, sc); return; } // evolving: a shape of light that grows from the old form into the new (since 1.102.0, with the device set to reduce motion, the shape changes once, halfway, and the flash stays soft)
   const fr = P.st && P.st.k === 3, par = P.st && P.st.k === 1 && (B.t >> 2) % 4 === 0;
   const wash = B.t - P.mgB < 12 ? 'rgba(255,255,255,' + (1 - (B.t - P.mgB) / 12).toFixed(2) + ')' : P.hit > 4 ? 'rgba(255,255,255,1)' : P.hit > 0 ? 'rgba(255,255,255,.45)' : P.cast && P.cast.mv.boom ? brBoomWash(P.cast) : fr ? 'rgba(150,220,255,.55)' : par ? 'rgba(255,230,80,.45)' : P.te && P.hp > 0 ? pwWash(B, P) : P.power > 0 && (B.t >> 3) % 2 ? 'rgba(255,120,60,.22)' : null;
   const rw = P.act && P.act.k === 'roll' && P.act.t < P.act.mv.q.t && !RMQ.matches ? (P.row + (B.t >> 1)) % 8 : P.row; const pk = t.pfxK || (t.pfxK = 'b' + (++pfxSeq)), ak = near && P.hp > 0 ? akBody(B, t, P, P.guard > 0) : 0, pstk = P.hp > 0 && near && !(ak & 2) ? (P.st ? P.st.k : 0) : 0, pfast = P.hp > 0 && near && !(ak & 4) && P.haste > 0 && P.moving && Math.abs(P.fx) > 0.35 ? Math.sign(P.fx) : 0;

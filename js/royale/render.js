@@ -190,7 +190,7 @@ function brRender(B) {
   const plates = function () {
   if (!VR && B.fns.length) fnNames(B, lab);
   for (let i = 0; i < ents.length; i++) {
-    const e = ents[i]; if (!e.e || e.e === 3 || fmOn(B)) continue; const t = e.t; if (!t.alive || t.cap || brUnseen(B, t)) continue; // (no labels on one hidden in smoke)
+    const e = ents[i]; if (!e.e || e.e === 3 || fmOn(B) || esOn(B)) continue; const t = e.t; if (!t.alive || t.cap || brUnseen(B, t)) continue; // (no labels on one hidden in smoke)
     if (e.e === 2) { // the Pokemon's level and health
       const P = t.poke; if (P.hp <= 0 || (P.act && P.act.k === 'burrow')) continue; if (mgIs(P)) brMgWords(B, t, P, lab);
       if (t.mnt) { brMntTag(B, t, lab); continue; } if (!brPk(P)) continue; if (t.wild) { brWildTag(B, t, function (ax, ay) { lab(P.x, P.y, ax, ay); }, wHide.has(t)); continue; } const by = P.y + 6, pkf = P.hp / P.mhp, BW = 26, bx = P.x - BW / 2 + 6; // under its feet, clear of the trainer's nameplate
@@ -239,6 +239,7 @@ function brRender(B) {
   });
   if (PH) { phFront(B); return; } // (since 2.61.0: a photo has the world, and what the photo adds to it)
   if (krOn(B)) { krFront(B); return; } // (since 2.93.0) how you were knocked out, once more
+  if (esOn(B)) { esFront(B); return; } esVeil(B); // (since 2.96.0) one of yours evolves, seen from close up; the last shake of a ball
   if (!fmOn(B)) vcGrab(B); // (since 2.53.0: a clip of your win has the world, not the buttons)
   // ===== HUD, screen space =====
   { const K = brHudK(); if (K !== brDomK) { brDomK = K; $('battle').style.setProperty('--hk', String(K)); } ctRun(); const I = fmOn(B) ? [0, 0, 0, 0] : brInset(); if (K !== 1 || I[0] + I[1] + I[2] + I[3] > 0) { brKs = [vw, vh, dpr, mouseAim]; brK = K; brEx = Math.round(I[0] * dpr); brEy = Math.round(I[2] * dpr); brOx = brEx / dpr; brOy = brEy / dpr; vw = (vw - brOx - I[1]) / K; vh = (vh - brOy - I[3]) / K; dpr *= K; if (mouseAim) mouseAim = { x: (mouseAim.x - brOx) / K, y: (mouseAim.y - brOy) / K }; } } // (since 1.51.0) the HUD size: the rest is drawn on a screen K times smaller, K times bigger (since 2.46.10: and inside the part of it that no notch covers; the winner's scene fills it all)
