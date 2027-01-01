@@ -69,13 +69,14 @@ const NAV_S = 16, NAV_N = ISL_W / NAV_S, NAV_DX = [1, -1, 0, 0, 1, 1, -1, -1], N
 let navG = null, navF = null, navP = null, navSeen = null, navHeap = null, navId = 0;
 function islNavBuild(M) { const n = NAV_N, A = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i * NAV_S + 8, y = j * NAV_S + 8; A[j * n + i] = islFree(M, x, y) && islReach(M, x, y) ? (islTerAt(M, x, y) === TT.SHAL ? 2 : 1) : 0; } M.nav = A; } // (2: shallow water, walkable but slow)
 function islClear(M, x0, y0, x1, y1, dry) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6); for (let i = 1; i <= n; i++) { const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k; if (!islFree(M, x, y) || (dry && islTerAt(M, x, y) === TT.SHAL)) return false; } return true; } // a straight walk with no wall, tree or water on it (dry: and no wading, since 1.100.0)
-function islNavSnap(A, x, y, n, h) { // the grid node for a spot, or the nearest open one (n by h nodes)
+function islNavSnap(A, x, y, n, h, M, X, Y) { // the grid node for a spot, or the nearest open one (n by h nodes). With M (since 2.95.0) rather one that can be walked to from (X, Y): from a nook in a hedge the way had begun on its other side
   const i = clamp(Math.floor(x / NAV_S), 0, n - 1), j = clamp(Math.floor(y / NAV_S), 0, h - 1); if (A[j * n + i]) return j * n + i;
+  if (M) { let b = -1, bd = 1e9; for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) { const a = i + ox, c = j + oy, px = (a + 0.5) * NAV_S, py = (c + 0.5) * NAV_S, d = Math.hypot(px - x, py - y); if (a >= 0 && c >= 0 && a < n && c < h && d < bd && A[c * n + a] && islClear(M, X, Y, X + px - x, Y + py - y)) { bd = d; b = c * n + a; } } if (b >= 0) return b; }
   for (let r = 1; r <= 3; r++) for (let oy = -r; oy <= r; oy++) for (let ox = -r; ox <= r; ox++) { if (Math.max(Math.abs(ox), Math.abs(oy)) !== r) continue; const a = i + ox, b = j + oy; if (a >= 0 && b >= 0 && a < n && b < h && A[b * n + a]) return b * n + a; }
   return -1;
 }
 function islPath(M, x0, y0, x1, y1, cap, K) { // the corners to walk through from (x0, y0) to (x1, y1); null when it is cut off or the search runs past cap nodes; K: a cave's own grid (since 2.20.0: cvNav)
-  const A = K ? K.a : M.nav, n = K ? K.w : NAV_N, nh = K ? K.h : NAV_N, KX = K ? K.x : 0, KY = K ? K.y : 0, s = islNavSnap(A, x0 - KX, y0 - KY, n, nh), g = islNavSnap(A, x1 - KX, y1 - KY, n, nh); if (s < 0 || g < 0) return null;
+  const A = K ? K.a : M.nav, n = K ? K.w : NAV_N, nh = K ? K.h : NAV_N, KX = K ? K.x : 0, KY = K ? K.y : 0, s = islNavSnap(A, x0 - KX, y0 - KY, n, nh, M, x0, y0), g = islNavSnap(A, x1 - KX, y1 - KY, n, nh); if (s < 0 || g < 0) return null;
   if (!navG) { const N2 = NAV_N * NAV_N; navG = new Float32Array(N2); navF = new Float32Array(N2); navP = new Int32Array(N2); navSeen = new Uint32Array(N2); navHeap = new Int32Array(N2 * 2); }
   const op = 2 * ++navId, cl = op + 1, gx = g % n, gy = (g / n) | 0; let hn = 0, it = 0, found = s === g;
   const hOf = function (c) { const dx = Math.abs(c % n - gx), dy = Math.abs(((c / n) | 0) - gy); return dx > dy ? dx + 0.4142 * dy : dy + 0.4142 * dx; };
@@ -89,7 +90,7 @@ function islPath(M, x0, y0, x1, y1, cap, K) { // the corners to walk through fro
       const ng = navG[c] + (ox && oy ? 1.4142 : 1) * (A[q] === 2 ? 1.6 : 1); if (navSeen[q] === op && ng >= navG[q]) continue; // (wading is slow: round the shallows when that is about as short)
       navSeen[q] = op; navG[q] = ng; navF[q] = ng + hOf(q) * 1.05; navP[q] = c; push(q); } }
   if (!found) return null;
-  const pts = []; if (s !== g) for (let c = g; c >= 0 && c !== s; c = navP[c]) pts.push({ x: KX + (c % n) * NAV_S + 8, y: KY + ((c / n) | 0) * NAV_S + 8, wet: A[c] === 2 }); pts.reverse(); pts.push({ x: x1, y: y1, wet: islTerAt(M, x1, y1) === TT.SHAL }); // (ending on the spot itself)
+  const pts = [], nook = s !== clamp(Math.floor((y0 - KY) / NAV_S), 0, nh - 1) * n + clamp(Math.floor((x0 - KX) / NAV_S), 0, n - 1), node = function (c) { pts.push({ x: KX + (c % n) * NAV_S + 8, y: KY + ((c / n) | 0) * NAV_S + 8, wet: A[c] === 2 }); }; for (let c = g; c >= 0 && c !== s; c = navP[c]) node(c); if (nook) node(s); /* (since 2.95.0: from a nook the first square as well, or the first step could lead through a bush) */ pts.reverse(); pts.push({ x: x1, y: y1, wet: islTerAt(M, x1, y1) === TT.SHAL }); // (ending on the spot itself)
   const wc = [0]; for (let k = 0; k < pts.length; k++) wc.push(wc[k] + (pts[k].wet ? 1 : 0)); // (how many of the path's points so far are in the shallows)
   const out = []; let ax = x0, ay = y0, i = -1, aw = islTerAt(M, x0, y0) === TT.SHAL; // string-pull: from each corner, on to the farthest one still in plain sight (since 1.100.0 across the shallows only where the path itself wades, so the search's choice to go round them stands)
   while (i < pts.length - 1) { let j = Math.min(pts.length - 1, i + 24); while (j > i + 1 && !islClear(M, ax, ay, pts[j].x, pts[j].y, !aw && wc[j + 1] === wc[i + 1])) j--; const q = pts[j]; q.wade = aw || wc[j + 1] > wc[i + 1]; out.push(q); ax = q.x; ay = q.y; aw = q.wet; i = j; }

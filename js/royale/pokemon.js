@@ -104,7 +104,7 @@ function brMgrCard(B, P, x, y, w, h, i, compact, T) { // one Pokemon in the list
 function brDrawMgr(B, touch, narrow) {
   const s = B.self, M = B.mgr, P = brMgrSel(B), T = Math.floor(performance.now() / 16.67), now = performance.now(); if (!P && M.tab === 'mon') { brMgrClose(B); return; }
   ctx.fillStyle = 'rgba(6,10,22,.72)'; hudAll();
-  const tall = narrow || vw < 620, W = tall ? 380 : 720, H = tall ? 640 : 436, sc = Math.min(1.15, (vw - 12) / W, (vh - 12) / H); hudT(sc); ctx.lineJoin = 'round'; // (round: outlined labels get no miter spikes off their corners)
+  const tall = narrow || vw < 620 || brCardK(380, 640, 1.15) > brCardK(720, 436, 1.15) * 1.2 /* (since 2.95.0 a tablet held upright has the phone's card, drawn much bigger) */, W = tall ? 380 : 720, H = tall ? 640 : 436, sc = brCardK(W, H, 1.15); hudT(sc); ctx.lineJoin = 'round'; // (round: outlined labels get no miter spikes off their corners)
   const up = B.learn && B.learn.length ? (vh - 104) / sc - H : 1e9, X = (vw / sc - W) / 2, Y = Math.min((vh / sc - H) / 2, up * sc >= 4 ? up : 1e9), /* (up: room under it for the card of a new move, where the screen has it) */ U = function (x, y, w, h, f) { brUi(B, x * sc, y * sc, w * sc, h * sc, f); };
   brUiAll(B, function () { const S0 = BR; if (S0) brMgrClose(S0); }); // a click or tap outside the card closes it
   hudRound(ctx, X, Y, W, H, 18); ctx.fillStyle = '#0e1428'; ctx.fill(); hudRound(ctx, X, Y, W, 6, 18); ctx.fillStyle = '#ffd23f'; ctx.fill(); U(X, Y, W, H, function () {}); brUiBg(B);

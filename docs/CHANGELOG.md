@@ -2,6 +2,14 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.95.0: Room to breathe on big screens
+- **On a tablet and a big screen** the map, the bag, your Pokémon, the choice of a partner and the result are much bigger now. They had stayed as small as on a phone, with a lot of empty space around them.
+- **A tablet held upright** gets the tall card, with a map more than a third bigger than before.
+- **The pause card** grows with the screen as well.
+- **Names on the map** keep clear of fossils and field labs, and no mark covers a town’s name any more.
+- **The way out of a tight spot.** Between two bushes the trail could begin on the wrong side of the hedge. It starts on your side now, and your rivals find their way out as well.
+- Fixed: a tap on a button’s frame just after DONE, while the page for moving your buttons was still fading, caused an error.
+
 ## 2.94.0: A closer look at the map
 - **Zoom into the big map.** Close up it is the real island, with its trees, houses, paths and lava, and your waypoint can go right to a doorstep.
 - **On a phone** put two fingers on the map and spread them. Drag to look round. A tap still sets a waypoint; it counts when you lift your finger.
