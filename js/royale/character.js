@@ -42,7 +42,7 @@ function crBond(t, h) { return Math.min(3, h + (t.crK === 'fan' ? 1 : 0)); } // 
 function crFits(B, h, x, y) { // is (x, y) a spot for someone who likes h?
   const M = B.map, r = rgAt(M, x, y), ter = islTerAt(M, x, y); if (h === 'town') return M.towns.some(function (T) { return Math.hypot(T.x - x, T.y - y) < T.r; });
   if (h === 'shore') { for (let k = 0; k < 8; k++) { const c = Math.cos(k * 0.7854), s = Math.sin(k * 0.7854); if (islTerAt(M, x + c * 90, y + s * 90) <= TT.SHAL || islTerAt(M, x + c * 150, y + s * 150) <= TT.SHAL) return true; } return false; }
-  if (h === 'caves') return r === 1 || r === 2 || r === 3 || (M.rooms || []).some(function (R) { return R.cave && R.ways.some(function (w) { return Math.hypot(w.dx - x, w.dy - y) < 420; }); });
+  if (h === 'caves') return r === 1 || r === 2 || r === 3 || (M.rooms || []).some(function (R) { return R.cave && !R.sea && R.ways.some(function (w) { return Math.hypot(w.dx - x, w.dy - y) < 420; }); });
   if (h === 'swamp') return r === 4 || r === 10; if (h === 'woods') { if (r === 7 || r === 8 || r === 10) return true; let n = 0; for (let k = 0; k < 8; k++) { const q = islTerAt(M, x + Math.cos(k * 0.7854) * 70, y + Math.sin(k * 0.7854) * 70); if (q === TT.TALL || q === TT.FOREST) n++; } return n >= 2; }
   return h === 'meadow' ? r === 9 || ((ter === TT.GRASS || ter === TT.TALL) && !crFits(B, 'town', x, y)) : true; }
 function crSpot(B, t, off2) { // (brShipInit) where they jump: three in four go straight to the kind of place they like, if the airship passes one
@@ -51,7 +51,7 @@ function crRoam(B, t, x, y) { // nowhere to be: a few steps on, for choice to wh
   const C = crOf(t); if (!C || !C.h || B.zone.phase > 3 || Math.random() < 0.25) return null; const zr = B.zone.r - 60; for (let k = 0; k < 11; k++) { const p = islLand(B.map, Math.random, x, y, 260 + k * 90, 10); if (p && Math.hypot(p.x - B.zone.cx, p.y - B.zone.cy) < zr && crFits(B, C.h, p.x, p.y)) return p; } return null; }
 function crCave(B, t, zx, zy, zr) { // a Hiker or a Ruin Maniac with nothing better to do: which cave do they look into next?
   if ((t.crK !== 'deep' && t.crK !== 'dig') || t.ride || t.crCv > B.t || B.zone.phase > 2 || !(t.poke && t.poke.hp > t.poke.mhp * 0.5) || B.t - (t.pvpT || -1e9) < 300 || B.t - (t.landT || 0) < 600) return null;
-  let b = null, bd = 1700; (B.map.rooms || []).forEach(function (R) { if (!R.cave || R.dead) return; const W = cvDoor(R, t.x, t.y), d = Math.hypot(W.dx - t.x, W.dy - t.y); if (d < bd && Math.hypot(W.dx - zx, W.dy - zy) < zr - 160) { bd = d; b = R; } }); return b; }
+  let b = null, bd = 1700; (B.map.rooms || []).forEach(function (R) { if (!R.cave || R.sea || R.dead) return; const W = cvDoor(R, t.x, t.y), d = Math.hypot(W.dx - t.x, W.dy - t.y); if (d < bd && Math.hypot(W.dx - zx, W.dy - zy) < zr - 160) { bd = d; b = R; } }); return b; }
 function crShore(B, t, zx, zy, zr) { // a Fisherman or a Sailor: the nearest shadow in the water, and where to stand for it
   if (t.crK !== 'fish' || t.fi || t.ride || t.fiCd > B.t || B.zone.phase > 3 || !B.fish || !(t.poke && t.poke.hp > 0) || B.t - (t.pvpT || -1e9) < 240) return null; if (t.crF && t.crF.T > B.t) return t.crF;
   const f = fiNear(B, t.x, t.y, 1300), q = f && fiShoreBy(B, f, Math.atan2(t.y - f.y, t.x - f.x)); if (!q || Math.hypot(q.x - zx, q.y - zy) > zr - 80) { t.fiCd = B.t + 600; return null; } return { x: q.x, y: q.y, T: B.t + 1800 }; }

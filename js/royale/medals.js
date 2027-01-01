@@ -60,6 +60,8 @@ mlAdd([
   { id: 'berry', g: 3, a: 'berry', c2: '#ff5a72', n: 'Berry picker', v: [3, 50, 250], t: ['Shake # berry trees', 'Shake # berry trees'], k: 'berry' },
   { id: 'lamps', g: 3, a: 'lamp', c2: '#ffd23f', n: 'Light the way', v: [1, 5, 15], t: ['Light every lamp in a cave', 'Light every lamp in a cave # times'], k: 'lamps' },
   { id: 'ruin', g: 3, a: 'eye', c2: '#8fe8ff', n: 'The writing on the wall', v: [1, 5, 15], t: ['Be there as a riddle in the ruins is solved', 'Be there as # riddles in the ruins are solved'], k: 'ruin' }, // (since 2.90.0)
+  { id: 'dive', g: 3, a: 'helmet', c2: '#8fe0ff', n: 'Out of your depth', v: [1, 5, 20], t: ['Dive down to the sea floor', 'Dive down to the sea floor # times'], k: 'dive' }, // (since 2.101.0)
+  { id: 'pearl', g: 3, a: 'pearl', c2: '#ffe6f2', n: 'Pearl diver', v: [1, 10, 40], t: ['Take a pearl from a clam', 'Take # pearls from clams'], k: 'pearl' },
   { id: 'far', g: 3, a: 'compass', c2: '#ff6a4a', n: 'To every corner', v: [1, ML_REG], t: ['Set foot in snow, desert, volcano or swamp', 'Set foot in snow, desert, volcano and swamp'], l: 'reg' },
   { id: 'towns', g: 3, a: 'sign', c2: '#5b3a22', n: 'Around the towns', v: [3, 6, 10], t: ['Visit # different towns', 'Visit # different towns'], l: 'town' },
   { id: 'sky', g: 3, a: 'sky', c2: '#ffc83a', n: 'Rain or shine', v: [1, 2], m: [1, 2], t: ['Win a match in the rain or in bright sun', 'Win in the rain, and win in bright sun'], l: 'sky' },

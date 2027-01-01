@@ -2,6 +2,17 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.101.0: Diving
+- **There is a world under the sea now.** Every island has dark patches in the water off its coast, and both maps mark them. Ride out on a Water Pokémon and dive: F, View + A, or a tap on DIVE.
+- **Three kinds of valley,** two on every island: a **kelp forest** that sways over your head, a bright **coral garden** full of small fish, and a **sunken temple** in the deep.
+- **Pokémon live there that you don’t meet on land,** and in one of the two valleys there is a **Phione**. In some temples **Manaphy** keeps watch. Your Pokédex now counts to 916. Look for either of them there, and the next match has one waiting in the first valley you dive to.
+- **Treasure.** By the wreck, the giant clam or the temple lies the best of it, with a strong Pokémon beside it. Six more item balls lie in the side valleys.
+- **Pearls.** A clam snaps shut when you rush up to it. Sneak, and its pearl is yours: ₽500, or ₽1,800 for the big one.
+- **It is another place to fight.** Kelp hides whoever stands in it, Fire moves do half, and you walk a little slower. The storm reaches down there too.
+- **The way up** is a shaft of light, and you come up on your Pokémon’s back.
+- With friends you can go down together. What lies there is for whoever comes first; the pearls everyone finds for themselves.
+- Your goals show you the way when your team is up to it. There are two new medals and a new picture to take for your album, and your match’s story remembers where you have been.
+
 ## 2.100.0: Dares
 - **Fifteen dares, each worth a star.** Win without riding, without medicine, with your first partner alone, with every Pokémon you own only ever using its first move, and eleven more. You find them on the start screen, on a notice board of their own.
 - **Five bronze, five silver, five gold.** Bronze ones ask for a little care, gold ones for all you have. The stars are on the back of your trainer card, for your friends to see.

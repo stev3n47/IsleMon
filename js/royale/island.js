@@ -226,7 +226,7 @@ function* islMakeBy(seed, id) { // (since 2.62.0) the same, stopping for a breat
       else deco.push({ x0: x - 1 - (rnd() < 0.5 ? 1 : 0), y0: y - 1, x1: x + 1, y1: y, c: th.fl }); }
     if (own && th.k) hsFurnish({ props: props, C: C }, T, ti, th, thing); // (since 2.39.0 how a region's houses are built, and the small things about them: townkit.js. It draws no number)
   });
-  yield; rgTidy(X, ter); yield; rgBig(X, ter, sol, towns, props, loot, N, seed); yield; const caves = yield* cvPlaceBy(seed, N, ter, sol, X, towns, props, loot, P); yield;
+  yield; rgTidy(X, ter); yield; rgBig(X, ter, sol, towns, props, loot, N, seed); yield; const caves = yield* cvPlaceBy(seed, N, ter, sol, X, towns, props, loot, P); yield; const dives = yield* dvPlaceBy(seed, N, ter, X); yield; /* (since 2.101.0 the dark patches off the coast: dive.js) */
   // ---- nature: trees, rocks, bushes on a jittered 3-cell lattice ----
   for (let gy = 1; gy < N - 2; gy += 3) { if (gy % 48 === 1) yield; for (let gx = 1; gx < N - 2; gx += 3) {
     const cx = gx + Math.floor(rnd() * 3), cy = gy + Math.floor(rnd() * 3), t = ter[cy * N + cx], r = rnd(), x = cx * C + C / 2, y = (cy + 1) * C;
@@ -255,7 +255,7 @@ function* islMakeBy(seed, id) { // (since 2.62.0) the same, stopping for a breat
   const waves = [];
   for (let cy = 1; cy < N - 1; cy++) { if (!(cy & 127)) yield; for (let cx = 1; cx < N - 1; cx++) { const t = ter[cy * N + cx]; if (t !== TT.SHAL || X.reg[cy * N + cx]) continue; let sand = false; for (let o = 0; o < 4 && !sand; o++) { const u = at(cx + [1, -1, 0, 0][o], cy + [0, 0, 1, -1][o]); if (u === TT.SAND || u === TT.GRASS) sand = true; } if (sand && !islInTown(towns, cx, cy) && islHash(cx, cy, seed + 5) < 0.3) waves.push({ x: cx * C + C / 2, y: cy * C + C / 2, ph: islHash(cy, cx, seed) * 6.28 }); } }
   yield; rgTidy(X, ter); yield; rgKinds(X, props, towns, N); yield; hsTidy(brg, brw, ter, N);
-  return { mp: P.id, seed: seed, N: N, C: C, ter: ter, sol: sol, hg: hg, towns: towns, props: props, loot: loot, waves: waves, tsty: tsty, deco: deco, reg: X.reg, rgd: X.dep, rgc: X.C, rgb: X.big, caves: caves, brg: brg, brw: brw };
+  return { mp: P.id, seed: seed, N: N, C: C, ter: ter, sol: sol, hg: hg, towns: towns, props: props, loot: loot, waves: waves, tsty: tsty, deco: deco, reg: X.reg, rgd: X.dep, rgc: X.C, rgb: X.big, caves: caves, dives: dives, brg: brg, brw: brw };
 }
 // ---- island runtime: collision, baked ground chunks, buildings, props, minimap ----
 const ISL_CH = 512, ISL_CB = 256, ISL_NCH = ISL_W / ISL_CH; // ground is baked in 512 px chunks at half resolution, drawn at 2x like the arenas
