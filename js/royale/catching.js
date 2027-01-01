@@ -5,7 +5,7 @@ function brCatchUn(t, w) { const P = w.poke; if (w.roam) return 1; /* (it is alw
 const TH_M = [1, 1.2, 1.5, 2]; // (since 2.97.0) what a throw is worth: plain, nice, great, excellent (throw.js). The chance grows by as much
 function brCatchA(t, w, id, un0, q) { // the Gen 3-4 catch value: 255 is a sure catch
   if (BR && BR.prac) return 255; // (on the training island every ball holds)
-  if (id === 'master') return 255; const P = w.poke, M = P.mhp, H = Math.max(1, P.hp), rate = w.raid ? 3 : w.roam ? roRate(w) : brRate(P.m);
+  if (id === 'master') return 255; const P = w.poke, M = P.mhp, H = Math.max(1, P.hp), rate = w.raid ? 3 : w.roam ? roRate(w) : brRate(P.m) * (w.ap ? AP_RATE : 1);
   const lvm = t.poke ? clamp(1 - (P.lv - t.poke.lv) * 0.03, 0.45, 1.15) : 1, stt = P.nap || (P.st && (P.st.k === 2 || P.st.k === 3)) ? 2.5 : P.st || brGripped(P) ? 1.5 : 1; // (since 1.122.0 one that is held counts as one with a condition)
   const un = un0 || brCatchUn(t, w); // the ambush bonus: unaware x2, +1 behind it, +1 sneaking in the grass
   return Math.min(255, (3 * M - 2 * H) * rate * BR_IT[id][3] / (3 * M) * stt * lvm * un * BR_CATCHX * TH_M[q || 0]);
@@ -62,7 +62,7 @@ function brBallTick(B) {
     b.x = b.x0 + (b.x1 - b.x0) * k; b.y = b.y0 + (b.y1 - b.y0) * k; b.z = 22 * (1 - k) + Math.sin(k * Math.PI) * (20 + b.T * 1.4);
     if (b.own.net) { if (b.t >= b.T || (b.tw && b.tw.cap)) B.balls.splice(i, 1); continue; } // (online: whoever threw it says what it hit)
     if (k > 0.3) for (let j = 0; j < B.all.length && !done; j++) { const o = B.all[j]; if (o === b.own || o.of === b.own || !o.alive || (b.tw && o !== b.tw && b.tw.alive && !b.tw.cap)) continue; /* (since 1.110.0 a ball thrown at a wild Pokemon passes the others while that one is still there to catch: a healthy one beside it, or a rival's, had caught 26% of such balls) */ const D = o.poke; if (!D || (D.hp <= 0 && !o.cap) || D.z > 6) continue;
-      const r = o.wild ? BR_PR + 9 + (o.raid ? 12 : 0) : 16, ex = D.x - b.x, ey = D.y - 12 - (b.y - b.z); if (ex * ex + ey * ey > r * r) continue;
+      const r = o.wild ? BR_PR + 9 + (o.raid || o.ap ? 12 : 0) : 16, ex = D.x - b.x, ey = D.y - 12 - (b.y - b.z); if (ex * ex + ey * ey > r * r) continue;
       if (o.cap) { if (b.own.bag) b.own.bag[b.id] = (b.own.bag[b.id] || 0) + 1; if (b.own.self) brTxt(B, D.x, D.y - 40, 'ALREADY IN A BALL', '#c5cde4', false, D.y); if (brNear(B, D.x, D.y)) sfx('deny'); } // someone else got there first: you get the ball back
       else if (o.wild && !o.gym) brCapStart(B, o, b); else { brTxt(B, D.x, D.y - 40, "CAN'T CATCH THAT!", '#c5cde4', false, D.y); if (brNear(B, D.x, D.y)) sfx('deny'); }
       done = true; }
@@ -109,10 +109,10 @@ function brCaught(B, w, t) {
   if (RN && !RN.host && !t.alive) { w.cap = null; w.alive = false; return; }
   if (!t || !t.alive || t.wild) { if (RN) rnEmit(['cf', w.wid]); w.cap = null; P.nap = 0; P.hit = 8; w.foe = null; w.awake = true; brTxt(B, P.x, P.y - 48, 'It broke free!', '#ffb060', true, P.y); return; } // the thrower is out: nobody to keep it
   if (brRaidN(B, w) > MGA && (!RN || RN.host)) { brDrop(B, { x: P.x, y: P.y, tier: 2, kind: 'drop', items: { key: 1 }, drop: true, ph: 0, res: t, resT: B.t + 900 }); rnSay(B, P.m.name + ' left a Key Stone behind', '#ffd23f', 260); } // (since 1.127.0; kept for them for 15 s, as a beaten one's prize)
-  if (w.roam) roGot(B, w, t); if (t.net) { rnCaught(B, w, t); return; } w.gone = -3;
+  if (w.roam) roGot(B, w, t); if (w.ap) apGot(B, w, t); if (t.net) { rnCaught(B, w, t); return; } w.gone = -3;
   if (t.self) { padRumble(160, 0.4, 0.4); buzz([24, 60, 45]); } // (it is yours: since 2.8.0 you feel it too)
   w.cap = null; w.alive = false; P.faintT = 0; P.hp = 0;
-  const N = brMon(plAs(B, t, w), P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid || w.roam) N.mv = w.roam ? roMv(B, P) : brRaidMv(B, P); else if (RU_MV[P.dex]) N.mv = RU_MV[P.dex].slice(); if (P.shiny) N.shiny = 1; bdJoin(N, twIs(B, 'heart') ? 2 : 0); // (since 1.123.0: let go again, it still has its star; since 1.127.0 a raid keeps the moves it fought with, and since 2.46.2 so does every legendary on the run: the regions' own used to get others)
+  const N = brMon(plAs(B, t, w), P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid || w.roam) N.mv = w.roam ? roMv(B, P) : brRaidMv(B, P); else if (RU_MV[P.dex]) N.mv = RU_MV[P.dex].slice(); else if (w.ap) N.mv = P.mv.slice(); if (w.ap || P.al) apOwn(N); if (P.shiny) N.shiny = 1; bdJoin(N, twIs(B, 'heart') ? 2 : 0); // (since 1.123.0: let go again, it still has its star; since 1.127.0 a raid keeps the moves it fought with, and since 2.46.2 so does every legendary on the run: the regions' own used to get others)
   t.caught = (t.caught || 0) + 1; const fresh = t.self && brDexGot(B, N.dex); if (B.ex && t.self) exGot(B, N); if (t.self && (!w.roam || brOnce(B, 'l') > 1)) hwGot(B, N, w.roam ? 2 : w.raid); // (even one there is no room for: you did catch it)
   let pen = false;
   if (t.party.length < BR_PARTY) t.party.push(N);

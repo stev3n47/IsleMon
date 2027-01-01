@@ -40,6 +40,8 @@ mlAdd([
   { id: 'gym', g: 1, a: 'gem', c2: '#6fd8ff', n: 'Challenger', v: [1, 10, 50], t: ['Win a Gym battle', 'Win # Gym battles'], f: function (R) { return Object.keys(R.bm || {}).reduce(function (n, k) { return n.concat(R.bm[k]); }, R.bg).reduce(function (a, b) { return a + b; }, 0); } }, // (since 2.41.0 with those of the regions)
   { id: 'badge', g: 1, a: 'ring', c2: '#ffe27a', n: 'Badge case', v: [3, 7, ML_BG], t: ['Win # different badges, in any region', 'Win # different badges, in any region'], f: function (R) { return mlBgAll(R); } },
   { id: 'raid', g: 1, a: 'comet', c2: '#ff9a3a', n: 'Giant problem', v: [1, 5, 20], t: ['Do the most to bring down a raid Pokémon', 'Do the most to bring down a raid Pokémon # times'], k: 'raid' },
+  { id: 'alpha', g: 1, a: 'glare', c2: '#ff5a44', n: 'King of the hill', v: [1, 5, 20], t: ['Beat or catch an Alpha Pokémon', 'Beat or catch # Alpha Pokémon'], k: 'alpha' }, // (since 2.98.0)
+  { id: 'alphac', g: 2, a: 'glare', c2: '#ffd23f', n: 'Those red eyes', v: [1, 3, 10], t: ['Catch an Alpha Pokémon', 'Catch # Alpha Pokémon'], k: 'alphac' },
   { id: 'dodge', g: 1, a: 'gust', c2: '#9fe8ff', n: 'Not a scratch', v: [1, 10, 50], t: ['Dodge a raid Pokémon’s whole attack', 'Dodge # whole attacks of raid Pokémon'], k: 'dodge' },
   { id: 'rocket', g: 1, a: 'streak', c2: '#fff0a0', n: 'Blasting off', v: [1, 5, 20], t: ['Help to beat a villain team’s boss', 'Help to beat a villain team’s boss # times'], k: 'rocket' },
   { id: 'free', g: 1, a: 'key', c2: '#ffe27a', n: 'Set free', v: [1, 3, 5], t: ['Free a Pokémon from a villain team’s cage', 'Free # different kinds from a villain team’s cage'], l: 'free' },

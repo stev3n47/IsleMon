@@ -63,7 +63,7 @@ function brSwap(B, t, j, force, scr) { // send out party member j (scr: from the
   N.x = t.x + (t.dir === 6 ? -24 : 24); N.y = t.y + 5; if (!islFree(B.map, N.x, N.y)) { N.x = t.x; N.y = t.y + 2; }
   N.cast = N.act = null; N.z = 0; N.faintT = 0; N.gcd = 20; N.an = ''; N.hit = 0; N.fx = t.fx || 0; N.fy = t.fy || 1;
   t.poke = N; t.act = j; t.swapCd = BR_SWAP_CD; t.sendT = 0; t.pref = brPref(N);
-  if (hw) sfx('cursor'); else if (brNear(B, N.x, N.y)) { sfx('swap'); pfxPlay('spawn/poof', N.x, N.y + 2); cry(brVo(N), 1, 0.22); if (N.shiny) brShine(B, N); } abCome(B, t, N);
+  if (hw) sfx('cursor'); else if (brNear(B, N.x, N.y)) { sfx('swap'); pfxPlay('spawn/poof', N.x, N.y + 2); cry(brVo(N), 1, 0.22); if (N.shiny) brShine(B, N); if (N.al) apShow(B, N); } abCome(B, t, N);
   if (t.self) { B.feed.push({ msg: hw ? N.m.name + ' comes out when you get down' : 'Go! ' + N.m.name + '!', col: '#9fe0ff', life: 150, dex: t.dex }); held.move = -1; held.moveT = 0; brAimReset(); }
   return true;
 }
@@ -100,7 +100,7 @@ function brSetFree(B, t, P) { // since 1.42.0 a released Pokemon goes back to th
 }
 function brFreeAt(B, t, P, x, y, out) { // t's P is a wild one from here on, at (x, y) (out: it was out beside its trainer)
   const w = brWild(B, P.dex, P.lv, Math.round(x), Math.round(y), false, false), N = w.poke;
-  if (P.vit) { N.vit = P.vit.slice(); brLevel(N, P.lv); } N.mv = P.mv.slice(); N.own = (P.own || [0, 0, 0, 0]).slice(); N.xp = P.xp; w.pref = brPref(N);
+  if (P.vit) { N.vit = P.vit.slice(); brLevel(N, P.lv); } if (P.al) apOwn(N); N.mv = P.mv.slice(); N.own = (P.own || [0, 0, 0, 0]).slice(); N.xp = P.xp; w.pref = brPref(N);
   N.hp = P.hp > 0 ? Math.min(N.mhp, P.hp) : Math.max(1, Math.round(N.mhp * 0.25)); N.nap = 0; N.st = null; N.fx = P.fx || 0; N.fy = P.fy || 1; w.cocoon = 0; w.agg = false; w.free = t;
   w.shiny = N.shiny = P.shiny ? 1 : 0; w.shS = 1; /* (since 1.124.0 a plain one let go can't turn shiny: one in 300 did) */ if (P.shiny) scGet(N.dex + SHI);
   if (brNear(B, N.x, N.y)) { if (!out) pfxPlay('spawn/poof', N.x, N.y + 2); cry(N.dex, 1, 0.22); brTxt(B, N.x, N.y - 46, 'BYE-BYE!', '#c5cde4', true, N.y); }

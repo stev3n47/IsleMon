@@ -18,6 +18,7 @@ syNews({ k: 'roam', at: 'roC', len: RO_CARD, p: 62, wait: 3600, draw: roCard, on
 syNews({ k: 'rocket', at: 'rkC', len: RK_CARD, p: 60, wait: 3600, draw: rkCard, on: rkOn, says: / has taken over .+!$/, dup: true });
 syNews({ k: 'champ', at: 'cmC', len: CM_CARD, p: 64, wait: 3600, h: 62, draw: cmCard, on: function (B) { return !!B.chp && (B.chp.st === 'come' || B.chp.st === 'on'); }, says: /^(Champion .+ is flying in|Step into the ring and win)/ });
 syNews({ k: 'outbreak', at: 'obC', len: OB_CARD, p: 58, wait: 1800, draw: obCard, on: obOn, says: /^Lots of .+ have been seen / });
+syNews({ k: 'alpha', at: 'apC', len: AP_CARD, p: 57, wait: 900, draw: apCard, on: function (B) { return !!apCardE(B); }, fo: apCardBy }); // (fo: it stays although that one has turned on you)
 syNews({ k: 'pals', at: 'plC', len: PL_CARD, p: 56, wait: 1800, draw: plCard, on: function (B) { return plIn(B).length > 0; }, says: / on the island too$/ });
 syNews({ k: 'medal', at: function (B, v) { const L = B.ml; if (!L || L.rs) return 0; if (v !== undefined) L.at = v > 0 ? v : 0; return L.at; }, len: ML_T, p: 40, wait: 1800, h: ML_H * 2, draw: mlDrop }); // (one that found no quiet moment is handed over with the result)
 svIn({ sym: false }, function (s) { svOn(s, ['sym']); }); // the small map: only what matters now, or everything
@@ -51,7 +52,7 @@ function syTurn(B) { // whose turn it is: 'tip', 'banner', the name of a card, o
     const set = function (v) { put(v); w.c = v; }, cut = function () { if (T < 90) w.n = 1; if (T < len - SY_OUT) set(B.t - len + SY_OUT); S.out = k; S.now = ''; }; // (n: it had hardly begun, so it comes again)
     if (S.now === k || S.out === k) { if (T <= len) { if (S.out !== k) { if (may) cur = { p: p, cut: cut }; else cut(); } if (S.out === k) out = true; return; } if (S.out === k) S.out = ''; if (!w.n) return; w.n = 0; } else if (T > len && !w.held) return;
     w.held = 1; if (!ok || B.t - w.t0 > wait) { set(-1e9); w.held = 0; return; } set(B.t); if (may && (!best || p > best.p)) best = { k: k, p: p, w: w }; };
-  for (let i = 0; i < SY_NEWS.length; i++) { const N = SY_NEWS[i], c = syAt(B, N); if (c) want(N.k, N.p, undefined, c, N.len, N.wait, s.alive && !B.won && (!N.on || N.on(B)), function (v) { syAt(B, N, v); }, up && !busy && !S.fo && room); }
+  for (let i = 0; i < SY_NEWS.length; i++) { const N = SY_NEWS[i], c = syAt(B, N); if (c) want(N.k, N.p, undefined, c, N.len, N.wait, s.alive && !B.won && (!N.on || N.on(B)), function (v) { syAt(B, N, v); }, up && !busy && (!S.fo || (!!N.fo && !S.hot && N.fo(B, S.fo))) && room); }
   { const b = B.banner; if (b) { const pl = syPlace(b); want('banner', pl ? 30 : 50, b, b.t, SY_BAN, b.w || (b.ti >= 0 ? 1200 : pl ? 200 : 1200), !(b.ti >= 0) || B.town === b.ti, function (v) { b.t = v; }, !busy && !S.fo && !(s.alive && s.sky && B.touch)); } }
   if (!out) S.out = ''; // (its owner took it away before it was quite gone: a medal, or the banner as you walk into a Gym)
   if (S.now === 'tip' && (T0 !== S.tip || !up)) S.now = '';

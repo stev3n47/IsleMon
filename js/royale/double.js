@@ -51,7 +51,7 @@ function dbNext(B, t) { // who comes out beside the first: whoever was there bef
   const u = t.two, ok = function (p) { return !!p && p !== t.poke && p.hp > 0 && !p.evo && t.party.indexOf(p) >= 0; }; if (ok(u.next)) return u.next; if (t.hum) return t.party.find(ok) || null;
   const D = (sqFoe(B, t) || t).poke; let N = null, b = -1; t.party.forEach(function (p) { const v = ok(p) ? sqWorth(t, p, D) : -1; if (v > b) { b = v; N = p; } }); return N; }
 function dbSend(B, t, N) { const u = t.two; dbPlace(B, t, N); N.cast = N.act = null; N.z = 0; N.faintT = 0; N.gcd = 20; N.an = ''; N.hit = 0; N.fx = t.fx || 0; N.fy = t.fy || 1; u.poke = u.next = N; u.sendT = 0; u.foe = null; u.pref = brPref(N); u.x = N.x; u.y = N.y; dbLike(u);
-  if (brNear(B, N.x, N.y)) { sfx('swap'); pfxPlay('spawn/poof', N.x, N.y + 2); cry(brVo(N), 1, 0.18); if (N.shiny) brShine(B, N); } abCome(B, u, N); if (t.self) { msndWantMv(N.mv); brMfxWant(N.mv); if (B.t - t.landT > 120) B.feed.push({ msg: N.m.name + ' joins in!', col: '#9fe0ff', life: 150, dex: t.dex }); } }
+  if (brNear(B, N.x, N.y)) { sfx('swap'); pfxPlay('spawn/poof', N.x, N.y + 2); cry(brVo(N), 1, 0.18); if (N.shiny) brShine(B, N); if (N.al) apShow(B, N); } abCome(B, u, N); if (t.self) { msndWantMv(N.mv); brMfxWant(N.mv); if (B.t - t.landT > 120) B.feed.push({ msg: N.m.name + ' joins in!', col: '#9fe0ff', life: 150, dex: t.dex }); } }
 // ----- whom it goes for -----
 function dbFit(B, t, F) { if (!F.alive || F.cap || F.sky || brOwn(F, t) || (F.room || null) !== (t.room || null) || brHid(B, F, t.poke.x, t.poke.y)) return false; const q = brTgtPt(F); return (q.x - t.x) * (q.x - t.x) + (q.y - t.y) * (q.y - t.y) < DB_SEE * DB_SEE; }
 function dbFoe(B, t) { // yours (a rival's goes for whom the rival is at: pfBot)

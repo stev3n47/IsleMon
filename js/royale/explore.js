@@ -92,7 +92,7 @@ function exStep(B) { // once a tick
   if (B.t % 60 === 11) { const me = brMePos(B), n = exMid(B, me.x, me.y); if (n !== E.lv) { E.lv = n; E.lb = 'WILD LV ' + Math.max(BR_LV0, n - 2) + ' TO ' + Math.min(BR_LVMAX, n + 2); } exSky(B); exOver(B); }
   if (B.t % 1800 === 11) exLoot(B); const b = exBusy(B); if (b) { E.on = b; E.at = B.t + EX_GAP; return; } E.on = ''; if (B.t >= E.at && !s.room) { if (!exNext(B)) E.at = B.t + 600; else E.at = B.t + EX_GAP; } }
 // ----- goals: what is new to you -----
-const EX_OK = ['wish', 'balls', 'fill', 'heal', 'send', 'rest', 'berry', 'stone', 'evolve', 'bond', 'raid', 'roam', 'outbreak', 'wonder', 'fossil', 'rock', 'ruin', 'cave', 'egg', 'fish', 'shop', 'gym']; // what a match's goals have that is of use here
+const EX_OK = ['wish', 'balls', 'fill', 'heal', 'send', 'rest', 'berry', 'stone', 'evolve', 'bond', 'raid', 'roam', 'alpha', 'outbreak', 'wonder', 'fossil', 'rock', 'ruin', 'cave', 'egg', 'fish', 'shop', 'gym']; // what a match's goals have that is of use here
 const EX_WHERE = { tall: 'the long grass', grass: 'the open meadows', forest: 'the woods', rock: 'the rocky heights', shore: 'the beaches', snow: 'the snow', desert: 'the desert', volcano: 'the volcano', swamp: 'the swamp', autumn: 'the autumn woods', jungle: 'the jungle', flowers: 'the flower fields', glow: 'the glowing woods' };
 const EX_GL = {
   fresh: function (B, s, V, G) { // a wild one near you that you don't have

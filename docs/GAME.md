@@ -843,6 +843,21 @@ Lots of one Pokémon gather in one place (since 2.71.0, `outbreak.js`, drawn by 
 - **Rivals** hear of it too. Up to four at a time go there, twelve seconds after the news, if they are healthy and within 1,700 px.
 - **It ends** when there are none left, after 2¾ minutes (1 min 50 s in the shorter match), or when the storm reaches the place. Those that are left then are ordinary wild Pokémon.
 
+## Alpha Pokémon
+
+Since 2.98.0 a few of the island's Pokémon are Alphas (`alpha.js`; how they look and sound: `alphakit.js`). The idea is from Pokémon Legends: Arceus; the eyes, the card, the den and the mark are our own.
+
+- **How many, and where.** Four on a whole match, three on the 15 minute storm, two or fewer when you join late, six in Explore; none in the quick final, without wild Pokémon, on the training island, in raid night, a battle or your camp. Each has open ground to itself: 560 from any town, 900 from the next one (less on small islands), and well away from outbreaks, fossils, caves, the Champion's ring and the trader. The first ones lie where the storm closes in last, so that one is still there late. It is the same for everybody with the same match number (`brRng(seed, 36)`).
+- **Who.** A kind that lives there, full-grown, with base stats of 440 to 600 in all. Nothing that only heals, teleports or takes hits.
+- **How strong.** Five levels above the middle trainer, at least 12, and it grows with the match while nobody is at it. Three times the HP of its kind, 1.7 times as big, and it hits at full strength (other wild ones are toned down). Its moves are those it would learn 14 levels later, never one that makes it faint. Three Pokémon of the trainers' level, played sensibly, beat one about six times in ten; three that are six levels higher nine times in ten; a single one twice in ten.
+- **Its ground.** It minds you from 170 away, but only once it stands well on your screen; sneaking makes that less than half, and tall grass a third. First it roars for 1.3 seconds, with a red "!" over its head. It leaves you alone again once you are 380 away, goes home, and after eight seconds in peace it gets better, 3% a second. Rivals far below its level it doesn't bother with.
+- **The den.** Bare, torn ground with at least two item balls of the best kind. If one is taken while it isn't fighting, it turns on whoever is nearest. Rivals leave those balls alone, and the Alpha too, unless they have three healthy Pokémon of about its level.
+- **Beaten,** it leaves two Rare Candies, a Max Revive, two Ultra Balls and a Hyper Potion, kept for 15 seconds for whoever did the most, and twice the experience.
+- **Caught** (the chance is six tenths of the usual), it keeps its moves and stays an Alpha: a quarter bigger, a tenth more HP, red eyes as it fights, and two red eyes on its picture. It stays one as it evolves, as you give it away, and if you let it go.
+- **What you hear of it.** The first time one comes on your screen a card shows its eyes in the dark and then the whole of it. From then on it is on both maps, with the ground it rules round it on the big one. The goal *Take on the Alpha …* comes up once your best is at most four levels below it. Medals: *King of the hill* (1, 5 and 20 beaten or caught) and *Those red eyes* (1, 3 and 10 caught). In the photo album: *Red eyes*.
+- **The eyes** are on no sheet: `apFind` looks for them in each frame, small dark spots on the upper half with something bright beside them, two at one height from the front and one from the side, and none from behind.
+- **Online** the host has them. Guests know who and where from the match number, see them as anybody's wild Pokémon, and hear `ap` when one is beaten, caught or gone; whoever takes over from the host goes on with their wounds and who did how much.
+
 ## The island does something big
 
 Once in a match, about 7½ minutes in, one of three things may happen (since 2.82.0, `wonder.js`, drawn by `wonderkit.js`): in two of three full matches, and in half of the fifteen-minute ones after about 5. Not in quick matches, late starts, practice, a raid night or the final at the League. Which, where and when follow from the match's number. The news comes 25 seconds ahead. If the storm has reached the place by then, it does not happen.
@@ -1033,7 +1048,7 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Medals and your trainer card
 
-Since 2.34.0 there are medals, now 49 in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 143 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
+Since 2.34.0 there are medals, now 51 in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 149 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
 
 - **What counts** is what counts for your record: the whole match on either clock, quick matches, teams of two, double battles, today's match, and rooms with the usual rules. A match with changed rules, practice and watching add nothing.
 - **In a room** each player's own page counts for them. What everyone does together, like beating Team Rocket's boss, counts for all who helped, and for those too whose line was down just then (since 2.46.3).

@@ -2,6 +2,16 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.98.0: Alpha Pokémon
+- **Up to four Alphas live on every island:** full-grown, far bigger than others of their kind, with glowing red eyes. Each rules its own corner, well away from the towns.
+- **It wants you gone.** Come near and it roars, and then it comes for you. It is stronger than anything around it, so go round it, sneak past, or face it with a team that is up to it. Run far enough and it lets you go, walks home and gets its strength back.
+- **Good loot lies at its den.** Help yourself and it notices.
+- **Beat it** for Rare Candies, a Max Revive and Ultra Balls. **Or catch it:** harder than usual, but it stays an Alpha. It is bigger and tougher than others, and it knows strong moves long before its time.
+- **One you have seen is on your map,** two red eyes on a dark disc. Your goals tell you when your team is ready for one.
+- **In Explore** there are six of them, and a new one comes some time after you have beaten or caught one.
+- Two new medals, and one more thing to find for your photo album.
+- **Online,** guests now see the red “!” over a wild Pokémon that is about to attack. Only the host had seen it.
+
 ## 2.97.0: A good throw
 - **Hold the ball instead of tapping it,** and a ring closes in on the Pokémon. Let go while it is small for a **Nice**, **Great** or **Excellent** throw, which catches up to twice as well.
 - **Your chance is right above it** and grows as the ring closes. So do the stars, and you hear and feel it too.
