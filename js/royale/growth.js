@@ -103,7 +103,7 @@ function brFoeNear(B, t, R, big) { // a rival trainer (or a wild Pokemon after t
   return false;
 }
 function brEvolve(B, t, P, to, now) { // now: no animation (a Pokemon resting in its ball)
-  if (P.evo || !BYDEX[to]) return false; scGet(to, !!t.self); if (P.shiny) scGet(to + SHI, !!t.self); brOw(to);
+  if (P.evo || !BYDEX[to] || daIs(t, 'young')) return false; scGet(to, !!t.self); if (P.shiny) scGet(to + SHI, !!t.self); brOw(to);
   if (now || !dbOut(t, P) || P.hp <= 0 || (t.ride && t.ride.W) || brFoeNear(B, t, 360)) { brEvoDone(B, t, P, to); return true; } // in a fight it evolves on the spot: the scene would be a free two seconds of safety
   P.evo = { t: 0, T: 130, to: to }; cryLoad(to); P.cast = null; P.act = null; P.z = 0;
   if (t.self) B.feed.push({ msg: 'What? ' + P.m.name + ' is evolving!', col: '#ffe08a', life: 160, dex: t.dex });

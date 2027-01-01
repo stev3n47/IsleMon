@@ -37,6 +37,7 @@ function beFall(B, b, S) { // (everywhere) the berries let go
 function beHere(B, q) { return B.t - q.t > BE_FALL; } // it lies on the ground
 // ----- eating one -----
 function beFor(t, k) { // which of t's it would help this moment: a Pokémon, t itself, or null
+  if (daIs(t, 'dry')) return null;
   if (k === 4) return t.hp < t.mhp - 3 ? t : null; const P = t.poke, up = function (p) { return p && p.hp > 0 && !p.evo; }, out = up(P) && !(t.ride && t.ride.W) ? P : null, sick = function (p) { return !!p.st || p.conf > 0 || !!p.seed; };
   if (k === 3) return out && (out.cds.some(function (c) { return c > 90; }) || out.hp < out.mhp * 0.85) ? out : null; if (k === 2 && t.party.some(function (p) { return up(p) && sick(p); })) return out && sick(out) ? out : t.party.find(function (p) { return up(p) && sick(p); });
   if (out && out.hp < out.mhp * 0.96) return out; let b = null; for (let i = 0; i < t.party.length; i++) { const p = t.party[i]; if (up(p) && p.hp < p.mhp * 0.9 && (!b || p.hp / p.mhp < b.hp / b.mhp)) b = p; } return b; } // (the one that is out first, then the worst off of the others)
@@ -62,7 +63,7 @@ function beStep(B) { // (from brStep) the trees grow, whoever rolls into one sha
   for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i]; if (t.rollT > 0 && !t.net && beCan(B, t)) { const b = beRipe(B, t.x + t.rx * 8, t.y + t.ry * 8, 21); if (b) beShake(B, b, t, 1); } }
   for (let j = B.bOn.length - 1; j >= 0; j--) { const q = B.bOn[j]; if (B.t > q.T) { B.bOn.splice(j, 1); continue; } if (B.t - q.t === BE_FALL) beLand(B, q); if (!beHere(B, q) || (B.t + j) % 2) continue;
     for (let i = 0; i < B.tr.length; i++) { const t = B.tr[i], P = t.poke; if (!t.alive || t.net || t.sky || t.room || B.won || (t.ride && t.ride.k === 'fly')) continue; const by = Math.abs(t.x - q.x) < 19 && Math.abs(t.y - q.y) < 15, mon = P && P.hp > 0 && !t.ride && P.z < 8 && Math.abs(P.x - q.x) < 19 && Math.abs(P.y - q.y) < 15; if (!by && !mon) continue;
-      const o = beFor(t, q.k); if (!o || (!by && o !== P)) { if (by && t.self && !(t.beNo > B.t) && Math.abs(t.vx) + Math.abs(t.vy) > 0.5) { t.beNo = B.t + 900; brTxt(B, t.x, t.y - 62, 'Nobody needs that now', '#c5cde4', false, t.y); } continue; } beEat(B, t, q, o); beTake(B, q); if (RN) rnEmit(['be', 2, q.id, t.ni]); break; } }
+      const o = beFor(t, q.k); if (!o || (!by && o !== P)) { if (by && t.self && !(t.beNo > B.t) && Math.abs(t.vx) + Math.abs(t.vy) > 0.5) { t.beNo = B.t + 900; if (!daNo(B, t, 'dry')) brTxt(B, t.x, t.y - 62, 'Nobody needs that now', '#c5cde4', false, t.y); } continue; } beEat(B, t, q, o); beTake(B, q); if (RN) rnEmit(['be', 2, q.id, t.ni]); break; } }
   const s = B.self; if (B.t % 6) return; const n = beCan(B, s) ? beRipe(B, s.x, s.y, BE_NEAR) : null; B.bN = n ? n.i : -1; if (n && !B.tipBe && B.t % 30 === 0 && !(s.fightT > B.t - 240)) { B.tipBe = true; brTip(B, 'A berry tree: ' + brKey(B, 'press F', 'hold View and press A', 'tap it') + ' to shake it. The berries heal', true, 'berry', 420, function () { return B.bN >= 0; }); } }
 function beShot(B, p) { // a shot has hit something solid at (p.x, p.y + 12): a tree with berries? (its own machine says so, and the host for the wild ones)
   if (!B.bTr || p.own.net || p.x > BR_MAP_W) return; const b = beRipe(B, p.x, p.y + 16, 26); if (b) beShake(B, b, p.own.wild ? null : p.own, 2); }

@@ -2,6 +2,15 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.100.0: Dares
+- **Fifteen dares, each worth a star.** Win without riding, without medicine, with your first partner alone, with every Pokémon you own only ever using its first move, and eleven more. You find them on the start screen, on a notice board of their own.
+- **Five bronze, five silver, five gold.** Bronze ones ask for a little care, gold ones for all you have. The stars are on the back of your trainer card, for your friends to see.
+- **Nobody loses a star by a slip of the thumb.** What a dare forbids simply can’t be done, and the game says why. What it asks for is counted beside the storm’s clock.
+- **It is still a real match.** It counts for your record, your rank and your medals. Only a dare that goes wrong doesn’t count against you when the game sees how hard your next rivals should be.
+- **Your goals know your dare:** they leave out what you may not do, and point to what you still need.
+- **A dare lasts at least 15 minutes,** also when your start screen stands on Quick, so that there is time for it.
+- There is a new medal for dares done: one, five, ten and all fifteen.
+
 ## 2.99.0: Catch streaks
 - **Catch the same kind again and again, and it pays off.** A chain over your head gets a link longer with each one. Evolved forms of the same line count too.
 - **More of them come to you,** and shiny ones get likelier: one in 150 after two in a row, one in 60 after four, one in 20 after seven.

@@ -52,9 +52,9 @@ function brRecord(B) { // your Royale record, kept in this browser: played, wins
   if (!B.place || brRuleAny(B.rule)) return; /* (since 1.120.0 not a match with changed rules) */ const me = B.self, R = me.tm ? st.br.t : B.dbl ? st.br.d : brQuick(B) ? st.br.q : st.br; // (since 2.6.0 quick matches have a record of their own, since 2.7.0 teams of two and since 2.84.0 double battles as well)
   if (RN && ROOM && !B.rec && ROOM.rec && ROOM.rec[0] === ROOM.got) B.rec = ROOM.rec[1]; // (since 1.123.0: your page was loaded again after this match had been counted)
   const u = !RN && mlOk(B) ? mlOf(B).u : 0; if (u && !B.rec && st.br.lc.indexOf(u) >= 0) B.rec = { place: B.place }; // (since 2.46.25: another tab went on with this match, and it has been counted there)
-  if (B.rec) { if (B.place < B.rec.place) { if (B.place === 1) R.w++; if (B.place < R.best) { R.best = B.place; B.rec.best = true; } B.rec.place = B.place; brDayDone(B); ldDone(B); fmKeep(B); mlDone(B); save(); brgoSub(); } return; } // (since 1.102.0) the crown on KOs after you and the last rival went out on the same tick: the match had stayed saved as 2nd place, with no win
+  if (B.rec) { if (B.place < B.rec.place) { if (B.place === 1) R.w++; if (B.place < R.best) { R.best = B.place; B.rec.best = true; } B.rec.place = B.place; brDayDone(B); ldDone(B); fmKeep(B); daDone(B); mlDone(B); save(); brgoSub(); } return; } // (since 1.102.0) the crown on KOs after you and the last rival went out on the same tick: the match had stayed saved as 2nd place, with no win
   B.rec = { best: !R.n || B.place < R.best, first: !R.n, place: B.place };
-  if (u) st.br.lc = st.br.lc.concat(u).slice(-4); R.n++; if (B.place === 1) R.w++; if (!R.best || B.place < R.best) R.best = B.place; R.k += me.kills || 0; R.c += me.caught || 0; brDayDone(B); ldDone(B); rvDone(B); plDone(B); fmKeep(B); mlDone(B); save(); brgoSub(); if (RN && ROOM) { ROOM.rec = [ROOM.got, B.rec]; rmKeep(); }
+  if (u) st.br.lc = st.br.lc.concat(u).slice(-4); R.n++; if (B.place === 1) R.w++; if (!R.best || B.place < R.best) R.best = B.place; R.k += me.kills || 0; R.c += me.caught || 0; brDayDone(B); ldDone(B); rvDone(B); plDone(B); fmKeep(B); daDone(B); mlDone(B); save(); brgoSub(); if (RN && ROOM) { ROOM.rec = [ROOM.got, B.rec]; rmKeep(); }
 }
 function brBagOut(t) { // what falls when a trainer goes down: everything they had
   for (let i = 0; i < t.party.length; i++) { const p = t.party[i]; if (p.held) { t.bag[p.held] = (t.bag[p.held] || 0) + 1; p.held = null; } } // what its Pokemon held falls with the bag
@@ -123,7 +123,7 @@ function brPickStarter(B, i) { // your partner for the match
 }
 function brPickGo(B, dex, i, i2) { // and off you go (i: the pick, wnDex; i2: since 2.84.0 the second one, where two of yours fight)
   const s = B.self;
-  s.poke = brMon(dex, B.lv0, s.x + 18, s.y + 2); s.party = [s.poke].concat(B.mates); s.act = 0; s.pref = brPref(s.poke); scGet(dex, 2); const Q = B.dbl ? dbMine(B, i2) : null; if (B.rv) rvPick(B, dex); dbInit(B); bdStart(B); const old = B.old; wnBack(B, s.poke, i); if (Q) { B.old = old; wnBack(B, Q, i2); }
+  s.poke = brMon(dex, B.lv0, s.x + 18, s.y + 2); s.party = [s.poke].concat(B.mates); s.act = 0; s.pref = brPref(s.poke); scGet(dex, 2); const Q = B.dbl ? dbMine(B, i2) : null; if (B.rv) rvPick(B, dex); dbInit(B); bdStart(B); const old = B.old; wnBack(B, s.poke, i); if (Q) { B.old = old; wnBack(B, Q, i2); } daSet(B);
   B.ph = 'ship'; B.t0 = B.t - B.clock0; sfx('pick'); cry(dex, 1, 0.3); msndWantMv(s.poke.mv); brMfxWant(s.poke.mv); B.feed.push({ msg: s.poke.m.name + (Q ? ' and ' + Q.m.name : '') + ', I choose you!', col: '#ffd23f', life: 200, dex: s.dex }); if (B.rule.at) brSetDown(B); twTell(B);
   if (netWarned && netBack && !B.tipNet) { B.tipNet = true; brTip(B, netMsg(), true); } // (since 1.75.0) the warning came as a toast in the menu: while the host still fails, say it again in the match
 }

@@ -144,7 +144,7 @@ function fnBoom(B, F, x, y, r, big) { // it comes down
   if (!akFinOn(F)) emit(FN_PT[ty], x, y, 8, FEEL.lite ? 14 : 34, { jx: r * 0.8, jy: r * 0.6, spd: 6, up: 5.5, life: 40, s: 5, ty: ty, c: FN_PC[ty] }); emit('dust', x, y, 2, 14, { jx: r, jy: r * 0.7, spd: 4, life: 34, s: 8 }); if (big) brScar(B, ty === 1 || ty === 5 || ty === 8 ? 'quake' : scarKind(ty), x, y, r * 0.66); gsAdd(x, y, r * 1.6 + 30, big ? 6.5 : 4); mdRing(x, y, r * 2.2, 2.4); ltShake(B, x, y, r * 1.8, 0, 0, 3, false);
   fnQuake(B, x, y, big ? 18 : 9); const s = B.self, d = Math.hypot(s.x - x, s.y - y); if (big && d < 620) { brBuzz(300, 0.9, 0.7); if (d < 460) feelHold(70, 130); } }
 // ----- on your screen: how full it is, and the key or the button that lets it go -----
-function fnShow(B) { const s = B.self, P = s.poke; return !!(s.alive && P && P.hp > 0 && fnMay(P) && !s.ride); }
+function fnShow(B) { const s = B.self, P = s.poke; return !!(s.alive && P && P.hp > 0 && fnMay(P) && !s.ride) && !fnBan(s); }
 function fnWide(P) { const up = fnUp(P), tw = pxWide(ctx, FN_T[fnTy(P)][0].toUpperCase(), up ? 17 : 11); return Math.round(up ? tw + (padOn ? 58 : 20) + 40 : Math.max(190, tw + 60)); }
 function fnLeft(B) { if (!fnShow(B)) return 1e9; const G = brBarGeo(); return Math.round(G.x0 + 2 * (G.sw + G.gap) - G.gap / 2 - fnWide(B.self.poke) / 2) - 6; } // where it starts: the line of keys over the bag stops short of it
 function fnBar(B) { // on a computer, over the move bar: how far along it is, and once it is charged the way to use it

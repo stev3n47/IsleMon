@@ -311,7 +311,7 @@ function brRender(B) {
     ctx.strokeText(label, stX + 12, stY + 24); ctx.fillStyle = closing ? '#f3d0ff' : '#f0f3ff'; ctx.fillText(label, stX + 12, stY + 24); }
   }
   hudT();
-  if (!(stormMe && touch) && B.ph === 'play') glHud(B, 16, (B.hudBt - brOy) / (hs * brK) + 7, 300, hs, fz); if (B.pr) prHud(B, touch, narrow); glMark(B, touch); // the goal, under your party; in the storm a phone's own warning says it
+  if (B.da && B.ph === 'play' && !B.won && me.alive && !me.sky) { const gy = (B.hudBt - brOy) / (hs * brK) + 7; hudT(hs); if (!narrow) daSign(B, stX + stW + 8, stY, 38, 260); else daSign(B, 16, gy + (B.gl && B.gl.g ? 48 : 0), 26, 300); hudT(); } /* (since 2.100.0) your dare */ if (!(stormMe && touch) && B.ph === 'play') glHud(B, 16, (B.hudBt - brOy) / (hs * brK) + 7, 300, hs, fz); if (B.pr) prHud(B, touch, narrow); glMark(B, touch); // the goal, under your party; in the storm a phone's own warning says it
   // Kill feed with portraits: top right on desktop; on phones beside or under the minimap, or under the card when narrow
   ctx.textAlign = 'left'; syTurn(B);
   const turnRow = st.stk && !B.vr; // (the stacked view's compass and turn buttons go by the map)

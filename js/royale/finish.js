@@ -15,8 +15,9 @@ function fnMv(P) { return BRM[FN_ID + fnTy(P)]; }
 function fnMay(P) { return P.fnz > 0 || (P.lv >= FN_LV && bdOf(P) > 2); } // is it one that has a finisher?
 function fnUp(P) { return !!P && P.fn >= 1 && P.hp > 0; } // is it charged?
 function fnNow(P) { return !!(P && P.act && P.act.k === 'fn'); } // is it making one?
+function fnBan(t) { return daIs(t, 'plain') || daIs(t, 'trick'); } // (since 2.100.0) a dare without them
 function fnGain(B, P, k) { // it dealt or took k of a whole health bar
-  if (!P || P.hp <= 0 || P.fn >= 1 || !(k > 0) || !fnMay(P) || fnNow(P)) return; P.fn = Math.min(1, (P.fn || 0) + Math.min(1, k) * FN_GAIN); if (P.fn < 1) return; const s = B.self; if (P !== s.poke) return; const sec = s.dbl === 1; /* (since 2.84.0: your second? You steer it to let it go) */
+  if (!P || P.hp <= 0 || P.fn >= 1 || !(k > 0) || !fnMay(P) || fnNow(P) || (fnBan(B.self) && B.self.party.indexOf(P) >= 0)) return; P.fn = Math.min(1, (P.fn || 0) + Math.min(1, k) * FN_GAIN); if (P.fn < 1) return; const s = B.self; if (P !== s.poke) return; const sec = s.dbl === 1; /* (since 2.84.0: your second? You steer it to let it go) */
   sfx('ult'); brBuzz(220, 0.3, 0.6); brTxt(B, P.x, P.y - 62, 'CHARGED!', TLT0[fnTy(P)], true, P.y); B.feed.push({ msg: P.m.name + ' is charged: ' + (sec ? 'steer it for ' + fnMv(P).n + '!' : fnMv(P).n + ' is ready!'), col: '#ffe08a', life: 260, dex: s.dex });
   if (!B.tipFn && !sec) { B.tipFn = true; brTip(B, brKey(B, 'Press 5', 'Press L3 and R3 together', 'Tap the button over your moves') + ' for ' + fnMv(P).n + '. Everyone sees where it comes down a second before: use it on someone who is busy', 2, '', 900); } }
 const TLT0 = TCOL.map(function (c) { return mixHex(c, 0.45); }); // each type's light colour, as the pixel letters take it
@@ -24,7 +25,7 @@ function fnHurt(B, A, mv, tgt, D, n) { // A took n HP from tgt's Pokémon D with
   if (A && D && n > 0 && !mv.fin) fnGain(B, A, n / D.mhp * (tgt.wild && !tgt.raid ? 0.5 : 1)); }
 function fnLeast(v, D, tgt, e) { return tgt.wild ? v : Math.max(v, Math.round(D.mhp * FN_MIN * clamp(e, 0.5, 1) * (fnNow(D) ? 0.5 : 1))); } // however sturdy the other one is, it was worth the wait
 function fnWhy(B, t) { // why it can't go off just now ('' if it can, 'wait' if it can in a moment)
-  const P = t.poke; if (!P || P.hp <= 0) return 'Send out a Pokémon first'; if (!fnMay(P)) return 'A finisher takes three hearts and Lv ' + FN_LV; if (!(P.fn >= 1)) return Math.floor((P.fn || 0) * 100) + '% charged: fight on'; if (t.ride) return 'Not while it carries you'; if (t.room) return 'There is no room for it in here';
+  if (fnBan(t)) return DA_ID[BR.rule.dare].w; const P = t.poke; if (!P || P.hp <= 0) return 'Send out a Pokémon first'; if (!fnMay(P)) return 'A finisher takes three hearts and Lv ' + FN_LV; if (!(P.fn >= 1)) return Math.floor((P.fn || 0) * 100) + '% charged: fight on'; if (t.ride) return 'Not while it carries you'; if (t.room) return 'There is no room for it in here';
   if (P.evo || P.cast || P.act || P.gcd > 0) return 'wait'; if (P.st && (P.st.k === 2 || P.st.k === 3)) return P.m.name + (P.st.k === 2 ? ' is asleep' : ' is frozen'); return ''; }
 function fnAsk(B, t) { // you ask for it
   const w = fnWhy(B, t); if (w && w !== 'wait') { if (!(B.fnSayT > B.t)) { B.fnSayT = B.t + 60; brTxt(B, t.x, t.y - 62, w, '#c5cde4', false, t.y); } return; } t.fnQ = B.t + 45; fnOwn(B, t); }

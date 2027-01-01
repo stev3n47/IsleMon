@@ -42,6 +42,7 @@ mlAdd([
   { id: 'raid', g: 1, a: 'comet', c2: '#ff9a3a', n: 'Giant problem', v: [1, 5, 20], t: ['Do the most to bring down a raid Pokémon', 'Do the most to bring down a raid Pokémon # times'], k: 'raid' },
   { id: 'alpha', g: 1, a: 'glare', c2: '#ff5a44', n: 'King of the hill', v: [1, 5, 20], t: ['Beat or catch an Alpha Pokémon', 'Beat or catch # Alpha Pokémon'], k: 'alpha' }, // (since 2.98.0)
   { id: 'alphac', g: 2, a: 'glare', c2: '#ffd23f', n: 'Those red eyes', v: [1, 3, 10], t: ['Catch an Alpha Pokémon', 'Catch # Alpha Pokémon'], k: 'alphac' },
+  { id: 'dare', g: 0, a: 'dare', c2: '#ffe27a', n: 'Dared and done', v: [1, 5, 10, 15], t: ['Win a match with a dare', 'Win # different dares'], f: function () { return daHas(); } },
   { id: 'chain', g: 2, a: 'chain', c2: '#7fe3c0', n: 'One more of those', v: [3, 5, 8], t: ['Catch # of the same kind in a row', 'Catch # of the same kind in a row'], f: function (R, X) { return X.c.chain; } },
   { id: 'dodge', g: 1, a: 'gust', c2: '#9fe8ff', n: 'Not a scratch', v: [1, 10, 50], t: ['Dodge a raid Pokémon’s whole attack', 'Dodge # whole attacks of raid Pokémon'], k: 'dodge' },
   { id: 'rocket', g: 1, a: 'streak', c2: '#fff0a0', n: 'Blasting off', v: [1, 5, 20], t: ['Help to beat a villain team’s boss', 'Help to beat a villain team’s boss # times'], k: 'rocket' },

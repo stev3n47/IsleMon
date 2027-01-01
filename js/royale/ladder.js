@@ -21,7 +21,7 @@ function ldRead(v, cnt, wins) { const o = { on: true, n: 0, b: 0, c: 0, l: 0 }; 
   o.on = v.on !== false; o.b = Math.min(LD_TOP, cnt(v.b)); o.n = Math.min(o.b, cnt(v.n)); o.c = cnt(v.c); o.l = cnt(v.l); return o; }
 function ldFor(rule) { return !RN && st.br.ld.on && !rule.diff && !brRuleAny(rule) ? st.br.ld.n : -1; } // the rung a match is played on; -1: none (in a room, today's match, practice, a difficulty of your choice)
 function ldDone(B) { // a match has gone into your record
-  const L = st.br.ld, n = B.rank; if (!(n >= 0) || B.rkR) return; if (B.place > 1) { if (!B.rkL) { B.rkL = true; L.l++; } return; }
+  const L = st.br.ld, n = B.rank; if (!(n >= 0) || B.rkR) return; if (B.place > 1) { if (!B.rkL && !B.rule.dare) { B.rkL = true; L.l++; } return; }
   L.l = 0; if (n >= LD_TOP) L.c++; L.n = Math.min(LD_TOP, Math.max(L.n, n + 1)); L.b = Math.max(L.b, L.n); B.rkR = { a: n, b: L.n, c: L.c }; }
 function ldStep(d) { const L = st.br.ld; L.n = clamp(L.n + d, 0, L.b); L.l = 0; save(); }
 // ----- its pictures -----

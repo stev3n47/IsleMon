@@ -47,6 +47,7 @@ function brThrowSmart(B, t, id, useAim, G) { // G (since 2.97.0): a throw with t
   if (lk && lw && lk.free === t) { if (t.self) brTxt(B, t.x, t.y - 62, 'You let it go: it won’t come back to you', '#c5cde4', false, t.y); return false; } // (since 1.98.0: a ball had gone at a wild one beside it, or said Too far)
   if (!w) { if (t.self) brTxt(B, t.x, t.y - 62, lw ? 'Too far to throw: get closer' : 'No wild Pokémon in reach', '#c5cde4', false, t.y); return false; }
   if (w.raid && !w.downed) { if (t.self) brTxt(B, t.x, t.y - 62, 'Too strong to catch: knock it below the gold mark first', '#ffb060', false, t.y); return false; } // (since 1.67.0 the ball stays in your bag: it had been thrown and lost)
+  if (t.self && B.da) { const n = daWhy(B, t, w.poke.dex); if (n) { daSay(B, t, n); return false; } }
   id = id || brBestBall(t, w); if (!id) { if (t.self) brTxt(B, t.x, t.y - 62, 'No Poké Balls!', '#ff9a8a', false, t.y); return false; }
   { const P = w.poke; ax = P.x + (w.vx || 0) * 6; ay = P.y - 12 + (w.vy || 0) * 6; }
   const pend = t.self ? B.balls.filter(function (b) { return b.own === t; }).length + B.wilds.filter(function (x) { return x.cap && x.cap.by === t; }).length : 0; // (since 1.64.0) balls in the air and catches under way count against the room left: a second catch had been made, then let go
@@ -114,7 +115,7 @@ function brCaught(B, w, t) {
   w.cap = null; w.alive = false; P.faintT = 0; P.hp = 0;
   const N = brMon(plAs(B, t, w), P.lv, t.x + 18, t.y + 2); N.hp = Math.max(1, Math.round(N.mhp * f)); if (w.raid || w.roam) N.mv = w.roam ? roMv(B, P) : brRaidMv(B, P); else if (RU_MV[P.dex]) N.mv = RU_MV[P.dex].slice(); else if (w.ap) N.mv = P.mv.slice(); if (w.ap || P.al) apOwn(N); if (P.shiny) N.shiny = 1; bdJoin(N, twIs(B, 'heart') ? 2 : 0); // (since 1.123.0: let go again, it still has its star; since 1.127.0 a raid keeps the moves it fought with, and since 2.46.2 so does every legendary on the run: the regions' own used to get others)
   const kw = t.ks, kn = ksHit(B, t, w), kx = kn > 1 ? ksExtra(B, t, N) : null; if (ksHearts(kn) > bdOf(N)) bdJoin(N, ksHearts(kn)); // (since 2.99.0) one more of the same kind in a row? kx: the one of yours that this one teaches, and then it takes no place (streak.js)
-  t.caught = (t.caught || 0) + 1; const fresh = t.self && brDexGot(B, N.dex); if (B.ex && t.self) exGot(B, N); if (t.self && (!w.roam || brOnce(B, 'l') > 1)) hwGot(B, N, w.roam ? 2 : w.raid); // (even one there is no room for: you did catch it)
+  t.caught = (t.caught || 0) + 1; daCaught(B, t, N); const fresh = t.self && brDexGot(B, N.dex); if (B.ex && t.self) exGot(B, N); if (t.self && (!w.roam || brOnce(B, 'l') > 1)) hwGot(B, N, w.roam ? 2 : w.raid); // (even one there is no room for: you did catch it)
   let pen = false;
   if (kx) ksTeach(B, t, kx);
   else if (t.party.length < BR_PARTY) t.party.push(N);

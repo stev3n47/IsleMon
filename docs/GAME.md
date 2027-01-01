@@ -1062,7 +1062,7 @@ Your best place, wins, matches, KOs, catches, shinies and Pokédex are kept in t
 
 ## Medals and your trainer card
 
-Since 2.34.0 there are medals, now 52 in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 152 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
+Since 2.34.0 there are medals, now 53 in five groups (`ML` in `medals.js`): the way up, battle, catching, the island and heart. Most have two to four steps, up to platinum, 156 in all. They are honour only: nothing in a match is easier for having one. Five stay hidden until you have them, a dark shape with a hint.
 
 - **What counts** is what counts for your record: the whole match on either clock, quick matches, teams of two, double battles, today's match, and rooms with the usual rules. A match with changed rules, practice and watching add nothing.
 - **In a room** each player's own page counts for them. What everyone does together, like beating Team Rocket's boss, counts for all who helped, and for those too whose line was down just then (since 2.46.3).
@@ -1073,9 +1073,38 @@ Since 2.34.0 there are medals, now 52 in five groups (`ML` in `medals.js`): the 
 - **On the result** they come one after another into a row above the buttons, the three finest held up large first. A tap skips that. Tap one in the row to read what it was for.
 - **On the start screen**, under *You*, the case shows the newest, and what you are closest to. All medals has every one, by group or newest first, with how far you are. The light on the metal follows the pointer, or a phone as you tilt it, where its browser tells the page.
 
-**The trainer card** has two sides. In front are your name, trainer, best rank, favourite Pokémon and three medals: the ones you chose, or else your finest. On the back are matches, wins, wins in a row, KOs, catches, Pokédex, shinies and badges. Your favourite is the one you have had with you most often at the end of a match, or one you pick, from the list under the card or from its page in a match. From Ultra Ball 1 up the card is foil, and it grows richer with the rank. It can be shared or saved as a picture, 1200 by 630. In a room everyone can look at everyone's card.
+**The trainer card** has two sides. In front are your name, trainer, best rank, favourite Pokémon and three medals: the ones you chose, or else your finest. On the back are matches, wins, wins in a row, KOs, catches, Pokédex, shinies, the stars of your dares (since 2.100.0) and badges. Your favourite is the one you have had with you most often at the end of a match, or one you pick, from the list under the card or from its page in a match. From Ultra Ball 1 up the card is foil, and it grows richer with the rank. It can be shared or saved as a picture, 1200 by 630. In a room everyone can look at everyone's card.
 
 All of it is kept in `st.br.ml` and goes along in the save code.
+
+## Dares
+
+Since 2.100.0 a match of your own can be made harder for a star (`dare.js`; how it looks: `darekit.js`). There are fifteen dares in three grades, and the star is of bronze, silver or gold. They bind you and nobody else. Online there are none.
+
+| | Dare | What it asks |
+|---|---|---|
+| Bronze | On foot | Win without riding, and without a sky taxi |
+| | Under the open sky | Win without Pokémon Centers and Poké Marts |
+| | No tricks | Win without finishers, Mega Evolution, Z-Moves, Dynamax and Tera types |
+| | Mixed bag | Catch eight different kinds in the match, and win |
+| | Two badges | Win two Gym battles, and then the match |
+| Silver | True to type | Catch only Pokémon that share a type with your first partner |
+| | Tough it out | Win without potions, Revives, drinks and berries. A Pokémon Center is fine |
+| | On the hunt | Knock out six trainers yourself, and win |
+| | Leader of the pack | Win with an Alpha on your team |
+| | King of the pond | Set out with a Magikarp, and win with it still on your team |
+| Gold | Just the two of us | Win with your first partner alone |
+| | Forever young | None of yours evolves, and only those that still could may join |
+| | Gone for good | One of yours that faints is gone |
+| | One-trick pony | Each of yours uses only its first move. Its best one is put first, and as it learns another you choose which to replace |
+| | Made of glass | You yourself have 25 HP |
+
+- **Where.** The notice board on the start screen, once you have played a match. It names the next one you might try. Tap one to read what it asks, whether you have it and how often you tried.
+- **The match** is one of your own with everything else as usual: the map you chose, 25 or 15 minutes. Quick becomes 15 minutes. It counts for your record, rank, medals and everything else. A dare that is lost doesn't count as one of the lost matches in a row after which rivals go easier on you.
+- **What is forbidden can't be done.** The word over your head says why, and the sign shakes. An egg or a fossil that may not stay goes its own way and leaves what it held. A Mart's goal never tells you to buy what you may not use.
+- **The sign** stands beside the storm's clock, on an upright phone under your goal, with what it asks or how far you are. It turns green once that is done.
+- **The star.** As you win it flies into its place on the result card, before your medals. Fifteen small ones stand on the back of the trainer card. Done again, the count goes up and the day stays that of the first time.
+- **Kept** in `st.br.da`, and it goes along in the save code. A match put aside keeps its dare and says so where you go on with it.
 
 ## Your camp
 
