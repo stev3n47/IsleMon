@@ -2,6 +2,9 @@
 
 What changed in each version, newest first. How the game works today is in [GAME.md](GAME.md). Versions before 2.0.0 are in [HISTORY.md](HISTORY.md), from when the game was a mode of Pokémon Arena.
 
+## 2.101.1: The legendary stays on the map
+- **The legendary that runs about can no longer slip off the edge of the map.** One that flies or crosses water could run out to sea past the border, where nobody could follow it or hit it.
+
 ## 2.101.0: Diving
 - **There is a world under the sea now.** Every island has dark patches in the water off its coast, and both maps mark them. Ride out on a Water Pokémon and dive: F, View + A, or a tap on DIVE.
 - **Three kinds of valley,** two on every island: a **kelp forest** that sways over your head, a bright **coral garden** full of small fish, and a **sunken temple** in the deep.
